@@ -467,6 +467,12 @@ void redirect_and_external_client()
 void cancel_pending_open()
 {
 	riwo::io_context_t context;
+	ws::client_config client_config;
+	client_config.http.protocols.requirement =
+		http::protocol_requirement::v1;
+	ws::client client(context, client_config);
+	bool received_request = false;
+
 	asio::ip::tcp::acceptor acceptor(context);
 	http::server_config server_config;
 	server_config.protocols.requirement =
@@ -474,8 +480,10 @@ void cancel_pending_open()
 	http::server service(std::move(acceptor), server_config);
 	service.bind({riwo::ip_type::v4, 0});
 	service.on_request<http::method::get>("/stall",
-	[](http::server_exchange &exchange) -> riwo::awaitable<void>
+	[&](http::server_exchange &exchange) -> riwo::awaitable<void>
 	{
+		received_request = true;
+		client.cancel();
 		asio::steady_timer timer(exchange.get_executor());
 		timer.expires_after(std::chrono::seconds(10));
 		auto [error] = co_await timer.async_wait(
@@ -485,10 +493,6 @@ void cancel_pending_open()
 	});
 	service.start();
 
-	ws::client_config client_config;
-	client_config.http.protocols.requirement =
-		http::protocol_requirement::v1;
-	ws::client client(context, client_config);
 	const auto endpoint = std::format("ws://127.0.0.1:{}/stall",
 		service.acceptor().local_endpoint().port());
 	bool completed = false;
@@ -503,12 +507,6 @@ void cancel_pending_open()
 		context.stop();
 	});
 	RIWO_TEST_CHECK_EQ(client.pending_open_count(), 1U);
-	asio::steady_timer cancellation(context);
-	cancellation.expires_after(std::chrono::milliseconds(10));
-	cancellation.async_wait([&](riwo::error_code error)
-	{
-		if( not error ) client.cancel();
-	});
 	asio::steady_timer watchdog(context);
 	watchdog.expires_after(std::chrono::seconds(2));
 	watchdog.async_wait([&](riwo::error_code error)
@@ -520,7 +518,27 @@ void cancel_pending_open()
 		}
 	});
 	context.run();
+	RIWO_TEST_CHECK(received_request);
 	RIWO_TEST_CHECK(completed);
+}
+
+void cancel_queued_open()
+{
+	riwo::io_context_t context;
+	ws::client client(context);
+	size_t completions = 0;
+	client.open("ws://127.0.0.1:1/", [&](riwo::error_code error, ws::stream stream)
+	{
+		RIWO_TEST_CHECK_EQ(error,
+			asio::error::make_error_code(asio::error::operation_aborted));
+		RIWO_TEST_CHECK(not stream.is_open());
+		RIWO_TEST_CHECK_EQ(client.pending_open_count(), 0U);
+		++completions;
+	});
+	RIWO_TEST_CHECK_EQ(client.pending_open_count(), 1U);
+	client.cancel();
+	riwo::ignore_unused(context.run_for(std::chrono::seconds(2)));
+	RIWO_TEST_CHECK_EQ(completions, 1U);
 }
 
 #if RIWO_WEBSOCKET_ZLIB_SUPPORT
@@ -640,6 +658,7 @@ int main(int argc, const char *const argv[])
 		{"standalone server accept queue", standalone_accept_queue},
 		{"redirect and external HTTP client", redirect_and_external_client},
 		{"cancel pending open", cancel_pending_open},
+		{"cancel queued open", cancel_queued_open},
 #if RIWO_WEBSOCKET_ZLIB_SUPPORT
 		{"HTTP/1 WebSocket compression", http1_upgrade_compression},
 #endif

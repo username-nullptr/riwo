@@ -65,10 +65,14 @@ elseif (Riwo_ASIO_PROVIDER STREQUAL "EXTERNAL")
 	endif ()
 
 	if (NOT TARGET @RIWO_ASIO_PACKAGE_TARGET@)
+		if (NOT "@RIWO_ASIO_INSTALL_PREFIX@" STREQUAL "")
+			find_path(Riwo_ASIO_INCLUDE_DIR NAMES asio.hpp
+				PATHS "@RIWO_ASIO_INSTALL_PREFIX@" PATH_SUFFIXES include NO_DEFAULT_PATH
+			)
+		endif ()
+
 		find_path(Riwo_ASIO_INCLUDE_DIR
-			NAMES asio.hpp
-			HINTS "@RIWO_ASIO_INSTALL_PREFIX@"
-			PATH_SUFFIXES include
+			NAMES asio.hpp PATH_SUFFIXES include
 		)
 		if (NOT Riwo_ASIO_INCLUDE_DIR)
 			set(Riwo_FOUND FALSE)
@@ -129,7 +133,10 @@ if (@RIWO_OPENSSL_SUPPORT@)
 	find_dependency(OpenSSL)
 endif ()
 
-if (@RIWO_PACKAGE_HTTP_NEEDS_NGHTTP2@)
+if (@RIWO_PACKAGE_HTTP_NEEDS_NGHTTP2@ AND NOT TARGET Riwo::http_nghttp2 AND (
+	NOT Riwo_FIND_COMPONENTS OR "http" IN_LIST Riwo_FIND_COMPONENTS OR
+	(Riwo_websocket_FOUND AND "websocket" IN_LIST Riwo_FIND_COMPONENTS)
+))
 	set(_riwo_http_nghttp2_target "")
 
 	if (Riwo_HTTP_NGHTTP2_PROVIDER STREQUAL "config")

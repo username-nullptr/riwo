@@ -114,8 +114,8 @@ protected:
 private:
 	void finish_launch()
 	{
-		auto operation_type = asio::cancellation_type::none;
-		auto timer_type = asio::cancellation_type::none;
+		asio::cancellation_type operation_type;
+		asio::cancellation_type timer_type;
 		{
 			std::lock_guard lock(m_mutex);
 			if( m_completed )
@@ -155,16 +155,16 @@ private:
 			emit_cancellation(type, type);
 	}
 
-	void operation_complete(std::exception_ptr exception, result_t result)
+	void operation_complete(const std::exception_ptr &exception, result_t result)
 	{
 		bool cancel_timer = false;
-		bool complete = false;
+		bool complete;
 		{
 			std::lock_guard lock(m_mutex);
 			if( m_completed or m_operation_done )
 				return ;
 
-			m_operation_exception = std::move(exception);
+			m_operation_exception = exception;
 			if( not m_operation_exception )
 			{
 				if( m_first_success == first_success::none )
@@ -195,7 +195,7 @@ private:
 	void timer_complete(error_code error)
 	{
 		bool cancel_operation = false;
-		bool complete = false;
+		bool complete;
 		{
 			std::lock_guard lock(m_mutex);
 			if( m_completed or m_timer_done )
@@ -348,7 +348,7 @@ private:
 		auto allocator = asio::get_associated_allocator(handler);
 
 		auto completion = asio::bind_allocator(allocator, [
-			handler = std::move(handler), exception = std::move(exception),
+			handler = std::move(handler), exception = exception,
 			result = std::move(result)
 		]() mutable {
 			std::move(handler)(std::move(exception), std::move(result));
@@ -1074,8 +1074,8 @@ protected:
 private:
 	void finish_launch()
 	{
-		auto io_type = asio::cancellation_type::none;
-		auto timer_type = asio::cancellation_type::none;
+		asio::cancellation_type io_type;
+		asio::cancellation_type timer_type;
 		{
 			std::lock_guard lock(m_mutex);
 			if( m_completed )
@@ -1118,7 +1118,7 @@ private:
 	void io_complete(error_code error, Value value)
 	{
 		bool cancel_timer = false;
-		bool complete = false;
+		bool complete;
 		{
 			std::lock_guard lock(m_mutex);
 			if( m_completed or m_io_done )
@@ -1153,7 +1153,7 @@ private:
 	void timer_complete(error_code error)
 	{
 		bool cancel_io = false;
-		bool complete = false;
+		bool complete;
 		{
 			std::lock_guard lock(m_mutex);
 			if( m_completed or m_timer_done )
@@ -1496,6 +1496,11 @@ inline error_code exception_error(const std::exception_ptr &exception) noexcept
 	catch(const std::system_error &ex) {
 		return detail::canonical_error(ex.code());
 	}
+#if RIWO_USING_BOOST_ASIO
+	catch(const boost::system::system_error &ex) {
+		return detail::canonical_error(ex.code());
+	}
+#endif //RIWO_USING_BOOST_ASIO
 	catch(const std::bad_alloc&) {
 		return make_system_error_code(std::errc::not_enough_memory);
 	}

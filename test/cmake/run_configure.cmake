@@ -173,6 +173,46 @@ if (TEST_EXPECT_SUCCESS)
 		endif ()
 	endif ()
 
+	if (TEST_TOGGLE_HTTP2)
+		set(engine_object
+			"riwo/http/CMakeFiles/riwo.http.dir/protocol/v2/engine.cpp${TEST_CXX_OUTPUT_EXTENSION}"
+		)
+		foreach(enabled 1 0)
+			if (NOT enabled)
+				execute_process (
+					COMMAND ${configure_command} -DRIWO_HTTP2_SUPPORT=OFF
+					RESULT_VARIABLE reconfigure_result
+				)
+				if (NOT reconfigure_result EQUAL 0)
+					message(FATAL_ERROR "Disabling HTTP/2 in the existing build failed.")
+				endif ()
+			endif ()
+
+			file(STRINGS "${TEST_BINARY_DIR}/compile_commands.json" engine_command
+				REGEX "\"command\".*protocol[/\\\\]+v2[/\\\\]+engine\\.cpp"
+			)
+			if (NOT engine_command MATCHES "[-/]DRIWO_HTTP_HTTP2_SUPPORT=${enabled}([ \"\\\\]|$)")
+				message(FATAL_ERROR "The HTTP/2 compiler command did not track the capability switch to ${enabled}.")
+			endif ()
+
+			execute_process (
+				COMMAND "${CMAKE_COMMAND}" --build "${TEST_BINARY_DIR}" --target "${engine_object}"
+				RESULT_VARIABLE build_result
+			)
+			if (NOT build_result EQUAL 0)
+				message(FATAL_ERROR "HTTP/2 engine compilation failed with support set to ${enabled}.")
+			endif ()
+
+			file(SHA256 "${TEST_BINARY_DIR}/${engine_object}" engine_hash)
+
+			if (enabled)
+				set(enabled_engine_hash "${engine_hash}")
+			elseif (engine_hash STREQUAL enabled_engine_hash)
+				message(FATAL_ERROR "Disabling HTTP/2 left the engine object unchanged.")
+			endif ()
+		endforeach()
+	endif ()
+
 	message(STATUS "Configuration '${TEST_NAME}' succeeded as expected.")
 
 else ()

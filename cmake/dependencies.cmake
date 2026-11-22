@@ -144,6 +144,39 @@ int main(void)
 endfunction()
 
 
+function(riwo_check_external_asio target)
+	include(CMakePushCheckState)
+	include(CheckCXXSourceCompiles)
+
+	cmake_push_check_state(RESET)
+
+	set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+	set(CMAKE_REQUIRED_LIBRARIES ${target})
+
+	set(CMAKE_REQUIRED_DEFINITIONS -DASIO_STANDALONE=1)
+	unset(RIWO_EXTERNAL_ASIO_HAS_REQUIRED_API CACHE)
+
+	check_cxx_source_compiles([=[
+#include <asio.hpp>
+#include <asio/detail/initiation_base.hpp>
+
+struct initiation {};
+static_assert(sizeof(asio::partial_as_tuple) > 0);
+static_assert(sizeof(asio::detail::initiation_base<initiation>) > 0);
+]=] RIWO_EXTERNAL_ASIO_HAS_REQUIRED_API)
+
+	cmake_pop_check_state()
+
+	if (NOT RIWO_EXTERNAL_ASIO_HAS_REQUIRED_API)
+		message(FATAL_ERROR
+			"${PRO_NAME}: External standalone Asio lacks the required completion-token API. "
+			"Select headers providing partial_as_tuple and detail::initiation_base "
+			"with RIWO_ASIO_INSTALL_PREFIX, or use RIWO_ASIO_PROVIDER=BUNDLED."
+		)
+	endif ()
+endfunction()
+
+
 # Resolve nghttp2 from the supported providers, verify the exact HTTP/2 API
 # surface used by HTTP, and publish the normalized result to the caller.
 function(riwo_configure_http_nghttp2)

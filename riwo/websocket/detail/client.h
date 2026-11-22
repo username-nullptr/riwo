@@ -69,7 +69,7 @@ class RIWO_WEBSOCKET_TAPI open_cancellation_state
 public:
 	void activate(const std::shared_ptr<exchange_t> &exchange) noexcept
 	{
-		bool cancel_now = false;
+		bool cancel_now;
 		{
 			std::lock_guard lock(m_mutex);
 			m_active = exchange;
@@ -381,7 +381,9 @@ co_open(http::basic_client<Exec> *http_client, connect_request request,
 	catch(...)
 	{
 		co_return std::tuple {
-			exception_error(std::current_exception()),
+			cancellation_error(cancellation->cancelled(),
+				exception_error(std::current_exception())
+			),
 			std::move(result)
 		};
 	}
@@ -419,13 +421,18 @@ RIWO_WEBSOCKET_TAPI void start_open(http::basic_client<Exec> &http_client, conne
 	[handler = std::forward<Handler>(handler), executor, slot, cancellation, coroutine_cancellation]
 	(const std::exception_ptr &exception, optional<std::tuple<error_code,basic_stream<Exec>>> value) mutable
 	{
-		ignore_unused(cancellation, coroutine_cancellation);
+		ignore_unused(coroutine_cancellation);
 		if( slot.is_connected() )
 			slot.clear();
 
 		if( exception )
-			std::move(handler)(exception_error(exception), basic_stream<Exec>(executor));
-
+		{
+			std::move(handler)(cancellation_error (
+				cancellation->cancelled(), exception_error(exception)
+				),
+				basic_stream<Exec>(executor)
+			);
+		}
 		else if( value )
 			std::move(handler)(std::get<0>(*value), std::move(std::get<1>(*value)));
 		else

@@ -13,7 +13,6 @@ namespace riwo::http { namespace
 	std::array<std::byte,32> bytes {};
 	auto random = crypto::secure_random_bytes(mutable_buffer(bytes.data(), bytes.size()));
 	sys_expected_loc_throw(random, "Failed to generate HTTP application session ID");
-
 	return crypto::base64url_encode(bytes);
 }
 
