@@ -83,6 +83,15 @@ if (RIWO_BUILD_WEBSOCKET)
 	add_riwo_test(websocket.client-server websocket/client_server.cpp riwo.websocket)
 endif ()
 
+if (RIWO_BUILD_BUS)
+	add_riwo_test(bus bus/main.cpp riwo.bus)
+	target_sources(riwo.test.bus PRIVATE
+		bus/extension.cpp
+		bus/local.cpp
+		bus/udp.cpp
+	)
+endif ()
+
 if (RIWO_BUILD_UTILITIES)
 	add_riwo_test(utils utils/basic.cpp riwo.utils)
 	add_riwo_test(utils.runtime utils/runtime.cpp riwo.utils)

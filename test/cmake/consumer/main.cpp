@@ -21,6 +21,13 @@
 #if RIWO_CONSUME_WEBSOCKET
 # include <riwo/websocket.h>
 #endif
+#if RIWO_CONSUME_BUS
+# include <riwo/bus/options.h>
+# include <riwo/bus.h>
+# include <riwo/bus/backend/interface.h>
+# include <riwo/bus/backend/local.h>
+# include <riwo/bus/backend/udp.h>
+#endif
 #if RIWO_CONSUME_UTILS
 # include <riwo/utils.h>
 # include <spdlog/spdlog.h>
@@ -66,6 +73,26 @@ int main()
 	riwo::websocket::stream_config websocket_config;
 	if(websocket_config.max_message_size == 0)
 		return 5;
+#endif
+
+#if RIWO_CONSUME_BUS
+	static_assert(RIWO_BUS_SUPPORT);
+	asio::io_context io;
+	riwo::bus::domain domain(io);
+	if( not domain.set_backend(riwo::bus::local::make_backend()) )
+		return 9;
+	bool opened = false;
+	bool closed = false;
+	domain.open([&](riwo::error_code error) {
+		opened = not error;
+		if( opened )
+			domain.close([&](riwo::error_code close_error) { closed = not close_error; });
+	});
+	io.run();
+	if( not opened )
+		return 8;
+	if( not closed )
+		return 10;
 #endif
 
 #if RIWO_CONSUME_UTILS

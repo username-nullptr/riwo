@@ -10,6 +10,7 @@ Enable examples and every module you want to inspect:
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+  -DRIWO_BUILD_BUS=ON \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
@@ -87,6 +88,33 @@ Requires `RIWO_BUILD_CORO=ON` (the default).
 | [`condition_variable`](coro/condition_variable.cpp) | Predicate wait and notification |
 
 These programs are self-contained and take no arguments.
+
+## Bus
+
+Requires `RIWO_BUILD_BUS=ON`.
+
+| Program | Demonstrates | Arguments / default |
+| --- | --- | --- |
+| [`local`](bus/local.cpp) | Synchronous text publish/subscribe and reliable queue acknowledgement | None |
+| [`backends`](bus/backends.cpp) | Awaitable domain startup and subscription readiness, a default backend factory, and a per-domain override | `[local\|udp]`, default `local` |
+| [`binary`](bus/binary.cpp) | Move a byte vector into publish and read the received bytes | None |
+
+```sh
+cmake --build build --target riwo.example.bus.local riwo.example.bus.backends riwo.example.bus.binary
+./build/output/examples/bus/local
+./build/output/examples/bus/backends local
+./build/output/examples/bus/backends udp
+./build/output/examples/bus/binary
+```
+
+For Windows shared builds, add `<build>/output/bin` to `PATH` before running
+the examples from the build tree.
+
+In `local`, a separate thread drives the domain executor while the caller
+uses synchronous operations. The receipt confirms queue acceptance before
+the example runs the subscription callback. In `backends`, the telemetry
+domain uses the configured default and the control domain selects local
+explicitly. UDP mode requires IPv4 multicast loopback.
 
 ## HTTP
 

@@ -164,6 +164,14 @@ add_riwo_configure_case(system-disabled SUCCESS
 		"RIWO_BUILD_CORO=OFF"
 	COMPONENTS core
 )
+add_riwo_configure_case(bus-with-core-only SUCCESS
+	OPTIONS
+		"RIWO_BUILD_BUS=ON"
+		"RIWO_BUILD_CORO=OFF"
+		"RIWO_BUILD_CRYPTO=OFF"
+		"RIWO_BUILD_SYSTEM=OFF"
+	COMPONENTS core bus
+)
 add_riwo_configure_case(crypto-disabled SUCCESS
 	OPTIONS
 		"RIWO_BUILD_CRYPTO=OFF"
@@ -515,7 +523,7 @@ if (RIWO_BUILD_CRYPTO)
 	list(APPEND riwo_consumer_components crypto)
 endif ()
 
-foreach(component system coro http websocket utils)
+foreach(component system coro http websocket bus utils)
 	string(TOUPPER "${component}" component_upper)
 
 	if (component STREQUAL "utils")
@@ -533,7 +541,7 @@ endforeach()
 string(JOIN "," riwo_consumer_components_arg ${riwo_consumer_components})
 set(riwo_missing_component unknown)
 
-foreach(component system coro http websocket utils)
+foreach(component system coro http websocket bus utils)
 	if (NOT component IN_LIST riwo_consumer_components)
 		set(riwo_missing_component ${component})
 		break()

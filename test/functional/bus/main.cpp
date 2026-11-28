@@ -1,0 +1,39 @@
+// SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
+// SPDX-License-Identifier: MIT
+
+#include "fixture.h"
+
+#include <riwo.h>
+
+#ifdef RIWO_BUS_BACKEND_INTERFACE_H
+# error "The Bus front end must not include the backend extension interface"
+#endif
+
+namespace riwo::test::bus
+{
+
+static_assert(RIWO_BUS_SUPPORT);
+
+void run(asio::io_context &io, asio::awaitable<void> test)
+{
+	auto result = asio::co_spawn(io, std::move(test), asio::use_future);
+	io.run();
+	result.get();
+}
+
+} //namespace riwo::test::bus
+
+int main(int argc, const char *const argv[])
+{
+	using namespace riwo::test::bus;
+	return riwo::test::run(argc, argv, {
+		{"domain and backend configuration", configuration},
+		{"default domain name", default_domain_name},
+		{"local QoS and domain isolation", local_backend},
+		{"typed domain and endpoint executors", typed_executor},
+		{"local text and raw interoperability", text_delivery},
+		{"cancellation waits for callbacks", cancellation},
+		{"backend extension and publish cancellation", extension},
+		{"UDP multicast and reassembly", udp_backend}
+	});
+}

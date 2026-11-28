@@ -1,0 +1,35 @@
+// SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
+// SPDX-License-Identifier: MIT
+
+#ifndef RIWO_TEST_BUS_FIXTURE_H
+#define RIWO_TEST_BUS_FIXTURE_H
+
+#include "test.h"
+
+#include <riwo/bus.h>
+
+#include <future>
+
+namespace riwo::test::bus
+{
+
+namespace rb = riwo::bus;
+using riwo::error_code;
+using riwo::use_awaitable;
+using asio::redirect_error;
+using namespace std::chrono_literals;
+
+void run(asio::io_context &, asio::awaitable<void>);
+void configuration();
+void default_domain_name();
+void local_backend();
+void typed_executor();
+void text_delivery();
+void cancellation();
+void extension();
+void udp_backend();
+
+} //namespace riwo::test::bus
+
+
+#endif //RIWO_TEST_BUS_FIXTURE_H

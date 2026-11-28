@@ -112,6 +112,15 @@ if (RIWO_BUILD_WEBSOCKET)
 	endif ()
 endif ()
 
+option(RIWO_BUILD_BUS
+	"-- ${PRO_NAME}: Build module <Bus>." OFF
+)
+set(RIWO_BUS_SUPPORT ${RIWO_BUILD_BUS})
+
+if (RIWO_BUILD_BUS)
+	message(STATUS "${PRO_NAME}: Build module <Bus>.")
+endif ()
+
 option(RIWO_BUILD_UTILITIES
 	"-- ${PRO_NAME}: Build module <Utilities>." OFF
 )

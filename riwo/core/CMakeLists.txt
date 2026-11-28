@@ -61,9 +61,10 @@ if (UNIX)
 elseif (WIN32)
 	# OpenSSL is an Asio dependency and is linked above. Keep its Windows API
 	# closure after the static archive; compression remains in HTTP/WebSocket.
+	# Asio's Windows pipe implementation also uses BCryptGenRandom.
 	if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
 		target_link_libraries(${target_name} PUBLIC
-			ws2_32 wsock32 crypt32 ole32 shell32 uuid
+			ws2_32 wsock32 bcrypt crypt32 ole32 shell32 uuid
 		)
 	endif()
 endif()

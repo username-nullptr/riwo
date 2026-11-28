@@ -26,6 +26,10 @@
 # include <riwo/websocket.h>
 #endif //RIWO_WEBSOCKET_SUPPORT
 
+#if RIWO_BUS_SUPPORT
+# include <riwo/bus.h>
+#endif //RIWO_BUS_SUPPORT
+
 #if RIWO_UTILITIES_SUPPORT
 # include <riwo/utils.h>
 #endif //RIWO_UTILITIES_SUPPORT
