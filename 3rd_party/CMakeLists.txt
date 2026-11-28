@@ -119,10 +119,14 @@ elseif (RIWO_ASIO_PROVIDER STREQUAL "EXTERNAL")
 	elseif (TARGET Asio::asio)
 		set(RIWO_ASIO_PACKAGE_TARGET Asio::asio)
 	else ()
+		if (RIWO_ASIO_INSTALL_PREFIX)
+			find_path(RIWO_ASIO_INCLUDE_DIR NAMES asio.hpp
+				PATHS "${RIWO_ASIO_INSTALL_PREFIX}" PATH_SUFFIXES include NO_DEFAULT_PATH
+			)
+		endif ()
+
 		find_path(RIWO_ASIO_INCLUDE_DIR
-			NAMES asio.hpp
-			HINTS "${RIWO_ASIO_INSTALL_PREFIX}"
-			PATH_SUFFIXES include
+			NAMES asio.hpp PATH_SUFFIXES include
 		)
 		if (NOT RIWO_ASIO_INCLUDE_DIR)
 			message(FATAL_ERROR
@@ -139,6 +143,7 @@ elseif (RIWO_ASIO_PROVIDER STREQUAL "EXTERNAL")
 		mark_as_advanced(RIWO_ASIO_INCLUDE_DIR)
 	endif ()
 
+	riwo_check_external_asio(${RIWO_ASIO_PACKAGE_TARGET})
 	target_link_libraries(riwo.asio INTERFACE ${RIWO_ASIO_PACKAGE_TARGET})
 	target_compile_definitions(riwo.asio INTERFACE ASIO_STANDALONE=1)
 endif ()

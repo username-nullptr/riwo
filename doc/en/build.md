@@ -115,7 +115,9 @@ responsibilities even when OpenSSL support is compiled in.
 | `RIWO_SPDLOG_INSTALL_PREFIX` | empty | Hint for external spdlog |
 
 External standalone Asio and spdlog can be CMake packages or header trees below
-the supplied prefixes:
+the supplied prefixes. Configuration checks standalone Asio for `partial_as_tuple`
+and `detail::initiation_base`. When searching for Asio headers directly, CMake
+checks the specified prefix before the general search paths.
 
 ```sh
 cmake -S . -B build \

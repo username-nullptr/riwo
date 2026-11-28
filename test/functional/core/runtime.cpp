@@ -359,6 +359,15 @@ void runtime_recovers_from_handler_exception()
 	RIWO_TEST_CHECK(not riwo::is_run());
 }
 
+#if RIWO_USING_BOOST_ASIO
+void boost_cancellation_exception_preserves_error()
+{
+	const auto aborted = asio::error::make_error_code(asio::error::operation_aborted);
+	const auto exception = std::make_exception_ptr(boost::system::system_error(aborted));
+	RIWO_TEST_CHECK_EQ(riwo::exception_error(exception), aborted);
+}
+#endif //RIWO_USING_BOOST_ASIO
+
 void global_event_loop()
 {
 	auto result = std::async(std::launch::async, [] { return riwo::exec(); });
@@ -396,6 +405,9 @@ int main(int argc, const char *const argv[])
 		{"cross-thread periodic cancellation", cross_thread_periodic_cancellation},
 		{"awaitable and absolute work", awaitable_and_absolute_work},
 		{"runtime recovers from handler exception", runtime_recovers_from_handler_exception},
+#if RIWO_USING_BOOST_ASIO
+		{"Boost cancellation exception preserves its error", boost_cancellation_exception_preserves_error},
+#endif //RIWO_USING_BOOST_ASIO
 		{"global event loop", global_event_loop},
 	});
 }

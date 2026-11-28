@@ -4,7 +4,7 @@
 set(riwo_cmake_test_work_dir "${CMAKE_CURRENT_BINARY_DIR}/work")
 
 function(add_riwo_configure_case name)
-	cmake_parse_arguments(CASE "SUCCESS" "ASIO;ERROR;HTTP2;ZLIB"
+	cmake_parse_arguments(CASE "SUCCESS;TOGGLE_HTTP2" "ASIO;ERROR;HTTP2;ZLIB"
 		"OPTIONS;COMPONENTS" ${ARGN}
 	)
 	string(MD5 case_work_id "configure-${name}")
@@ -39,6 +39,8 @@ function(add_riwo_configure_case name)
 			"-DTEST_EXPECT_ASIO=${CASE_ASIO}"
 			"-DTEST_EXPECT_ERROR=${CASE_ERROR}"
 			"-DTEST_EXPECT_HTTP2=${CASE_HTTP2}"
+			"-DTEST_TOGGLE_HTTP2=${CASE_TOGGLE_HTTP2}"
+			"-DTEST_CXX_OUTPUT_EXTENSION=${CMAKE_CXX_OUTPUT_EXTENSION}"
 			"-DTEST_EXPECT_ZLIB=${CASE_ZLIB}"
 			"-DTEST_OPTIONS=${case_options}"
 			"-DTEST_EXPECT_COMPONENTS=${case_components}"
@@ -84,6 +86,7 @@ function(add_riwo_package_probe_case name)
 			"-DTEST_RC_COMPILER=${CMAKE_RC_COMPILER}"
 			"-DTEST_MT=${CMAKE_MT}"
 			"-DTEST_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}"
+			"-DTEST_VCPKG_TARGET_TRIPLET=${VCPKG_TARGET_TRIPLET}"
 			"-DTEST_BUILD_TYPE=${CMAKE_BUILD_TYPE}"
 			-DTEST_EXPECT_SUCCESS=ON
 			"-DTEST_OPTIONS=${case_options}"
@@ -304,6 +307,27 @@ add_riwo_configure_case(external-header-providers SUCCESS
 		"RIWO_SPDLOG_INSTALL_PREFIX=${PROJECT_SOURCE_DIR}/3rd_party/spdlog"
 	COMPONENTS core system coro
 )
+set(riwo_legacy_asio_dir "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/asio-legacy")
+
+set(riwo_asio_header_options
+	"RIWO_ASIO_PROVIDER=EXTERNAL"
+	"CMAKE_DISABLE_FIND_PACKAGE_asio=TRUE"
+	"CMAKE_DISABLE_FIND_PACKAGE_Asio=TRUE"
+)
+add_riwo_configure_case(external-asio-missing-token-api
+	ERROR "External standalone Asio lacks the required completion-token API"
+	OPTIONS ${riwo_asio_header_options}
+		"RIWO_ASIO_INSTALL_PREFIX=${riwo_legacy_asio_dir}"
+)
+set(riwo_asio_explicit_prefix_options ${riwo_asio_header_options}
+	"RIWO_ASIO_INSTALL_PREFIX=${PROJECT_SOURCE_DIR}/3rd_party/asio"
+	"CMAKE_PREFIX_PATH=${riwo_legacy_asio_dir}"
+)
+add_riwo_configure_case(external-asio-prefers-explicit-header-prefix SUCCESS
+	ASIO EXTERNAL
+	OPTIONS ${riwo_asio_explicit_prefix_options}
+	COMPONENTS core system coro
+)
 add_riwo_configure_case(utils-udp-default-without-udp
 	ERROR "Unsupported Utilities.SoftBus interface: udp"
 	OPTIONS
@@ -427,6 +451,8 @@ add_riwo_configure_case(invalid-seed
 )
 
 set(riwo_unavailable_dependency_probe_options
+	# Keep the consumer's search isolated even when vcpkg injects installed headers.
+	"CMAKE_TOOLCHAIN_FILE="
 	"CMAKE_DISABLE_FIND_PACKAGE_spdlog=TRUE"
 	"CMAKE_FIND_ROOT_PATH=${riwo_cmake_test_work_dir}/unavailable-root"
 	"CMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY"
@@ -481,6 +507,7 @@ add_riwo_package_probe_case(utils-restores-external-spdlog
 set(riwo_websocket_zlib_options
 	"RIWO_BUILD_STATIC=ON"
 	"RIWO_BUILD_HTTP=ON"
+	"RIWO_HTTP2_SUPPORT=OFF"
 	"RIWO_BUILD_WEBSOCKET=ON"
 	"RIWO_HTTP_ZLIB_SUPPORT=OFF"
 	"RIWO_WEBSOCKET_ZLIB_SUPPORT=ON"
@@ -517,6 +544,66 @@ add_riwo_package_probe_case(http-restores-zlib
 	COMPONENTS core system coro http
 	PROBE_OPTIONS "CMAKE_DISABLE_FIND_PACKAGE_ZLIB=TRUE"
 )
+add_riwo_package_probe_case(external-asio-consumer-prefers-explicit-header-prefix FOUND
+	COMPONENT core
+	OPTIONS ${riwo_asio_explicit_prefix_options}
+	COMPONENTS core system coro
+	PROBE_OPTIONS
+		"CMAKE_DISABLE_FIND_PACKAGE_asio=TRUE"
+		"CMAKE_DISABLE_FIND_PACKAGE_Asio=TRUE"
+		"CMAKE_PREFIX_PATH=${riwo_legacy_asio_dir}"
+		"PROBE_EXPECT_TARGET=asio::asio"
+		"PROBE_EXPECT_INCLUDE_DIR=${PROJECT_SOURCE_DIR}/3rd_party/asio"
+)
+
+if (RIWO_HTTP_HTTP2_SUPPORT)
+	set(riwo_http2_test_options "RIWO_BUILD_HTTP=ON" "RIWO_HTTP2_SUPPORT=ON")
+	set(riwo_http2_probe_options "PROBE_EXPECT_TARGET=Riwo::http_nghttp2")
+
+	if (RIWO_HTTP_NGHTTP2_PROVIDER STREQUAL "library")
+		list(APPEND riwo_http2_test_options
+			"RIWO_NGHTTP2_INCLUDE_DIR=${RIWO_NGHTTP2_INCLUDE_DIR}"
+			"RIWO_NGHTTP2_LIBRARY=${RIWO_NGHTTP2_LIBRARY}"
+		)
+		list(APPEND riwo_http2_probe_options
+			"Riwo_NGHTTP2_INCLUDE_DIR=${RIWO_NGHTTP2_INCLUDE_DIR}"
+			"Riwo_NGHTTP2_LIBRARY=${RIWO_NGHTTP2_LIBRARY}"
+		)
+	endif ()
+
+	add_riwo_package_probe_case(static-http2-restores-nghttp2 FOUND
+		COMPONENT http
+		OPTIONS ${riwo_http2_test_options} "RIWO_BUILD_STATIC=ON"
+		COMPONENTS core system coro http
+		PROBE_OPTIONS ${riwo_http2_probe_options}
+	)
+	add_riwo_package_probe_case(static-websocket-restores-nghttp2 FOUND
+		COMPONENT websocket
+		OPTIONS ${riwo_http2_test_options} "RIWO_BUILD_STATIC=ON" "RIWO_BUILD_WEBSOCKET=ON"
+		COMPONENTS core system coro http websocket
+		PROBE_OPTIONS ${riwo_http2_probe_options}
+	)
+	add_riwo_package_probe_case(core-ignores-unused-nghttp2 FOUND
+		COMPONENT core
+		OPTIONS ${riwo_http2_test_options} "RIWO_BUILD_STATIC=ON"
+		COMPONENTS core system coro http
+		PROBE_OPTIONS
+			"PROBE_UNEXPECTED_TARGET=Riwo::http_nghttp2"
+			"CMAKE_DISABLE_FIND_PACKAGE_PkgConfig=TRUE"
+			"CMAKE_DISABLE_FIND_PACKAGE_nghttp2=TRUE"
+			"CMAKE_FIND_ROOT_PATH=${riwo_cmake_test_work_dir}/unavailable-root"
+			"CMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY"
+			"CMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY"
+	)
+	if (CMAKE_GENERATOR STREQUAL "Ninja")
+		add_riwo_configure_case(http2-incremental-toggle SUCCESS TOGGLE_HTTP2
+			HTTP2 1
+			OPTIONS ${riwo_http2_test_options} "CMAKE_EXPORT_COMPILE_COMMANDS=ON"
+			COMPONENTS core system coro http
+		)
+	endif ()
+endif ()
+
 set(riwo_consumer_components core)
 
 if (RIWO_BUILD_CRYPTO)

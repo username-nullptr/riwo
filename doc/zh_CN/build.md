@@ -108,7 +108,9 @@ epoll 作为平台 reactor。因此当容器、seccomp 或 LSM 策略拒绝 io_u
 | `RIWO_USE_BUNDLED_SPDLOG` | ON | 使用随附 spdlog 头文件 |
 | `RIWO_SPDLOG_INSTALL_PREFIX` | 空 | 外部 spdlog 的位置提示 |
 
-外部 standalone Asio 和 spdlog 可以是 CMake package，也可以是指定前缀下的头文件树：
+外部 standalone Asio 和 spdlog 可以是 CMake package，也可以是指定前缀下的头文件树。
+配置阶段会检查 standalone Asio 是否提供 `partial_as_tuple` 和 `detail::initiation_base`。
+当 CMake 从头文件树查找 Asio 时，指定的前缀优先于通用搜索路径。
 
 ```sh
 cmake -S . -B build \

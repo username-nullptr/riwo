@@ -7,6 +7,10 @@
 #include <riwo/core/execution.h>
 #include <riwo/core/sys_expected.h>
 
+#if RIWO_USING_BOOST_ASIO
+# include <boost/system/system_error.hpp>
+#endif //RIWO_USING_BOOST_ASIO
+
 namespace riwo
 {
 

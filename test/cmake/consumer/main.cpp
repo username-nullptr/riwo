@@ -15,6 +15,7 @@
 # include <riwo/http.h>
 # include <riwo/http/protocol/body_spec.h>
 # include <riwo/http/protocol/v1/engine.h>
+# include <riwo/http/protocol/v2/engine.h>
 # include <riwo/http/transport/byte_stream.h>
 # include <riwo/http/version.h>
 #endif
@@ -67,6 +68,11 @@ int main()
 		.body = riwo::http::body_spec::empty()
 	}))
 		return 7;
+# if RIWO_HTTP_HTTP2_SUPPORT
+	riwo::http::v2::connection_engine h2({.role = riwo::http::protocol_role::client});
+	if(h2.selected_protocol() != riwo::http::protocol::v2)
+		return 8;
+# endif //RIWO_HTTP_HTTP2_SUPPORT
 #endif
 
 #if RIWO_CONSUME_WEBSOCKET
