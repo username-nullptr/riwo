@@ -10,25 +10,17 @@
 namespace riwo::bus::detail
 {
 
-class domain_state;
-
-struct endpoint_state : std::enable_shared_from_this<endpoint_state>
+struct RIWO_DECL_HIDDEN endpoint_state
 {
-	endpoint_state(const std::shared_ptr<domain_state> &, std::string);
-	virtual ~endpoint_state() = default;
+	endpoint_state(strand, std::string);
+	bool begin_close(completion<>);
+	void finish(error_code);
 
-	void close(completion<> = {});
-	void finish(const std::shared_ptr<domain_state> &, error_code);
-
-	virtual void deactivate() {}
-	virtual void close_endpoint(std::shared_ptr<domain_state>) = 0;
-
-	const std::weak_ptr<domain_state> owner;
 	const strand serial;
 	const std::string topic;
 	std::atomic_bool closing{false};
 	bool close_started = false;
-	bool finished = false;
+	std::atomic_bool finished{false};
 	error_code close_error;
 	std::vector<completion<>> waiters;
 };

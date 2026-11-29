@@ -3,6 +3,7 @@
 
 #include "endpoint.h"
 #include "reassembly.h"
+#include <riwo/bus/detail/address.h>
 
 namespace riwo::bus::udp::detail
 {
@@ -259,7 +260,11 @@ void receiver::receive(std::span<const std::byte> bytes)
 		return;
 	}
 
-	if( part->domain != m_context.domain_name or not m_topics.contains(part->topic) )
+	if( part->domain != m_context.domain_name )
+		return;
+	if( not m_topics.contains(part->topic) and
+		not m_topics.contains(riwo::bus::detail::all_topics_star) and
+		not m_topics.contains(riwo::bus::detail::all_topics_sharp) )
 		return;
 
 	topic_address address{std::string(part->domain), std::string(part->topic)};

@@ -18,8 +18,8 @@ using namespace std::chrono_literals;
 
 riwo::awaitable<void> run(asio::io_context &io)
 {
-	rb::domain telemetry(io, "telemetry");
-	rb::domain control(io, "control");
+	rb::participant telemetry(io, "telemetry");
+	rb::participant control(io, "control");
 	control.set_backend(rb::local::make_backend()).value();
 	co_await telemetry.open(riwo::use_awaitable);
 	co_await control.open(riwo::use_awaitable);
@@ -27,13 +27,12 @@ riwo::awaitable<void> run(asio::io_context &io)
 
 	asio::steady_timer arrival(io, 3s);
 	bool received = false;
-	auto subscriber = telemetry.subscribe("status",
+	auto subscriber = co_await telemetry.subscribe("status",
 		[&](rb::message value) {
 			received = true;
 			std::cout << value.address.domain << '/' << value.address.topic << ": " << value.text() << '\n';
 			arrival.cancel();
-		});
-	co_await subscriber.reply(riwo::use_awaitable);
+		}, riwo::use_awaitable);
 	auto publisher = telemetry.publisher("status").value();
 	const auto receipt = co_await publisher.publish("ready", {arrival.expiry()}, riwo::use_awaitable);
 	if( receipt.confirmed != rb::acknowledgement::backend_accepted )

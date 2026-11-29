@@ -13,16 +13,12 @@
 namespace riwo::bus::detail
 {
 
-class RIWO_DECL_HIDDEN publisher_state final : public endpoint_state
+struct RIWO_DECL_HIDDEN publisher_state
 {
-public:
-	publisher_state(const std::shared_ptr<domain_state> &, std::string, reliability);
-	void publish(message, publish_options, asio::cancellation_slot, completion<publish_receipt>);
+	publisher_state(strand serial, std::string topic, reliability mode) :
+		endpoint(std::move(serial), std::move(topic)), delivery(mode) {}
 
-private:
-	void send(message, publish_options, std::shared_ptr<request<publish_receipt>>);
-	void close_endpoint(std::shared_ptr<domain_state>) override;
-
+	endpoint_state endpoint;
 	const reliability delivery;
 	std::set<std::shared_ptr<request<publish_receipt>>> active;
 };

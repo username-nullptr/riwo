@@ -37,7 +37,8 @@ public:
 			return;
 		}
 		m_context = std::move(context);
-		std::move(done)(error_code{}, capabilities{false, m_options.max_payload_bytes});
+		std::move(done)(error_code{}, capabilities{
+			.max_payload_bytes = m_options.max_payload_bytes, .wildcard_subscriptions = true});
 	}
 
 	void async_publish(message value, reliability delivery, publish_options options, send_handler done) override

@@ -5,6 +5,7 @@
 #include "address.h"
 #include "publisher_state.h"
 #include "queue.h"
+#include "request.h"
 #include "subscription_state.h"
 
 #include <random>
@@ -111,7 +112,7 @@ error_code domain_state::open_status() const
 	return start_error.value_or(error_code(asio::error::not_connected));
 }
 
-result<publisher_ptr> domain_state::make_publisher(std::string topic, publisher_options options)
+result<std::shared_ptr<publisher_state>> domain_state::make_publisher(std::string topic, publisher_options options)
 {
 	std::lock_guard lock(config_mutex);
 	if( auto error = open_status() )
@@ -122,9 +123,48 @@ result<publisher_ptr> domain_state::make_publisher(std::string topic, publisher_
 		return sys_unexpected(make_error_code(errc::invalid_configuration));
 	if( options.delivery == reliability::reliable and not supported.reliable_delivery )
 		return sys_unexpected(make_error_code(errc::qos_not_supported));
-	auto endpoint = std::make_shared<publisher_state>(shared_from_this(), std::move(topic), options.delivery);
-	endpoints.insert(endpoint);
-	return endpoint;
+	auto publisher = std::make_shared<publisher_state>(serial, std::move(topic), options.delivery);
+	publishers.insert(publisher);
+	return publisher;
+}
+
+void domain_state::publish(const std::shared_ptr<publisher_state> &publisher, message value,
+	publish_options options, asio::cancellation_slot slot, completion<publish_receipt> done)
+{
+	if( not options.deadline and publisher->delivery == reliability::reliable )
+		options.deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+	auto op = make_request(std::move(done), serial, slot);
+	asio::post(serial, [self = shared_from_this(), publisher, value = std::move(value), options,
+		op = std::move(op)]() mutable {
+		self->send(publisher, std::move(value), options, op);
+	});
+}
+
+void domain_state::send(const std::shared_ptr<publisher_state> &publisher, message value,
+	publish_options options, const std::shared_ptr<request<publish_receipt>> &op)
+{
+	if( publisher->endpoint.closing or op->cancelled )
+	{
+		op->finish(asio::error::operation_aborted, {});
+		return;
+	}
+	if( auto error = prepare_publish(value, publisher->endpoint.topic, options) )
+	{
+		op->finish(error, {});
+		return;
+	}
+	op->cancel_wait = {};
+	publisher->active.insert(op);
+	auto done = [self = shared_from_this(), publisher, op, id = value.id](error_code outcome, acknowledgement confirmed) {
+		asio::post(self->serial, [self, publisher, op, id, outcome, confirmed] {
+			publisher->active.erase(op);
+			op->finish(outcome, outcome ? publish_receipt{} : publish_receipt{id, confirmed});
+			if( publisher->endpoint.close_started and publisher->active.empty() )
+				self->finish_publisher_close(publisher);
+		});
+	};
+	implementation->async_publish(std::move(value), publisher->delivery, options,
+		asio::bind_cancellation_slot(op->signal.slot(), std::move(done)));
 }
 
 error_code domain_state::prepare_publish(message &value, const std::string &topic,
@@ -141,17 +181,13 @@ error_code domain_state::prepare_publish(message &value, const std::string &topi
 	return {};
 }
 
-void domain_state::async_publish(message value, reliability delivery, publish_options options, send_handler done)
-{
-	implementation->async_publish(std::move(value), delivery, options, std::move(done));
-}
-
-subscription_ptr domain_state::subscribe(std::string topic, subscribe_options options, message_handler handler)
+std::shared_ptr<subscription_state> domain_state::subscribe(std::string topic, subscribe_options options,
+	message_handler handler)
 {
 	auto executor = options.executor.value_or(asio::any_io_executor(serial));
 	auto queue = std::make_shared<queue_state>(queues, std::move(executor), std::move(options),
 		std::move(handler), reporter());
-	auto subscriber = std::make_shared<subscription_state>(shared_from_this(), std::move(topic), std::move(queue));
+	auto subscriber = std::make_shared<subscription_state>(serial, std::move(topic), std::move(queue));
 	asio::post(serial, [self = shared_from_this(), subscriber] {
 		self->subscribe_on_strand(subscriber);
 	});
@@ -161,25 +197,32 @@ subscription_ptr domain_state::subscribe(std::string topic, subscribe_options op
 void domain_state::subscribe_on_strand(const std::shared_ptr<subscription_state> &subscriber)
 {
 	auto error = open_status();
-	if( subscriber->closing )
+	if( subscriber->endpoint.closing )
 		error = asio::error::operation_aborted;
 	if( error )
 	{
-		subscriber->finish_registration(error);
+		finish_registration(subscriber, error);
 		return;
 	}
-	if( not valid_topic(subscriber->topic) )
+	const auto &topic = subscriber->endpoint.topic;
+	const auto wildcard = is_all_topics(topic);
+	if( not wildcard and not valid_topic(topic) )
 	{
-		subscriber->finish_registration(make_error_code(errc::invalid_topic));
+		finish_registration(subscriber, make_error_code(errc::invalid_topic));
 		return;
 	}
 	const auto &queue = *subscriber->queue;
 	if( not queue.handler or not queue.limits.queue_messages or not queue.limits.queue_bytes or not queue.executor )
 	{
-		subscriber->finish_registration(make_error_code(errc::invalid_configuration));
+		finish_registration(subscriber, make_error_code(errc::invalid_configuration));
 		return;
 	}
-	queue_topic(subscriber->topic, [this, subscriber] { register_subscription(subscriber); });
+	if( wildcard and not supported.wildcard_subscriptions )
+	{
+		finish_registration(subscriber, make_system_error_code(std::errc::operation_not_supported));
+		return;
+	}
+	queue_topic(topic, [this, subscriber] { register_subscription(subscriber); });
 }
 
 void domain_state::queue_topic(const std::string &topic, topic_operation action)
@@ -213,44 +256,50 @@ void domain_state::finish_topic(const std::string &topic)
 void domain_state::register_subscription(const std::shared_ptr<subscription_state> &subscriber)
 {
 	auto complete = [this, subscriber](error_code error) {
-		auto &entry = topics.at(subscriber->topic);
+		const auto &topic = subscriber->endpoint.topic;
+		auto &entry = topics.at(topic);
 		if( not error )
 			entry.registered = true;
-		if( subscriber->closing or queues->stopping.load() )
+		if( subscriber->endpoint.closing or queues->stopping.load() )
 			error = asio::error::operation_aborted;
 		if( not error )
 		{
-			entry.subscribers.insert(subscriber);
-			{
-				std::lock_guard lock(config_mutex);
-				endpoints.insert(subscriber);
-			}
-			subscriber->finish_registration({});
-			finish_topic(subscriber->topic);
+			entry.subscribers.insert(subscriber->queue);
+			subscriptions.insert(subscriber);
+			finish_registration(subscriber, {});
+			finish_topic(topic);
 			return;
 		}
-		remove_registration(subscriber->topic, [this, subscriber, error](error_code cleanup_error) {
+		remove_registration(topic, [this, subscriber, error](error_code cleanup_error) {
 			remember_error(cleanup_error);
-			subscriber->finish_registration(error);
-			finish_topic(subscriber->topic);
+			finish_registration(subscriber, error);
+			finish_topic(subscriber->endpoint.topic);
 		});
 	};
 
-	if( subscriber->closing or queues->stopping.load() )
+	if( subscriber->endpoint.closing or queues->stopping.load() )
 	{
 		complete(asio::error::operation_aborted);
 		return;
 	}
-	if( topics.at(subscriber->topic).registered )
+	const auto &topic = subscriber->endpoint.topic;
+	if( topics.at(topic).registered )
 	{
 		complete({});
 		return;
 	}
 
-	implementation->async_subscribe(subscriber->topic, asio::bind_cancellation_slot(subscriber->registration_cancel.slot(),
+	implementation->async_subscribe(topic, asio::bind_cancellation_slot(subscriber->registration_cancel.slot(),
 		[self = shared_from_this(), complete = std::move(complete)](error_code error) mutable {
 			asio::post(self->serial, [self, complete = std::move(complete), error]() mutable { complete(error); });
 		}));
+}
+
+void domain_state::finish_registration(const std::shared_ptr<subscription_state> &subscriber, error_code error)
+{
+	subscriber->finish_registration(error);
+	if( subscriber->endpoint.close_started )
+		close_endpoint(subscriber);
 }
 
 void domain_state::remove_registration(const std::string &topic, completion<> done)
@@ -263,18 +312,6 @@ void domain_state::remove_registration(const std::string &topic, completion<> do
 	}
 	implementation->async_unsubscribe(topic, [self = shared_from_this(), done = std::move(done)](error_code error) mutable {
 		asio::post(self->serial, [self, done = std::move(done), error]() mutable { std::move(done)(error); });
-	});
-}
-
-void domain_state::unsubscribe(const std::shared_ptr<subscription_state> &subscriber,
-	completion<> done)
-{
-	queue_topic(subscriber->topic, [this, subscriber, done = std::move(done)]() mutable {
-		topics.at(subscriber->topic).subscribers.erase(subscriber);
-		remove_registration(subscriber->topic, [this, subscriber, done = std::move(done)](error_code error) mutable {
-			std::move(done)(error);
-			finish_topic(subscriber->topic);
-		});
 	});
 }
 
@@ -301,31 +338,35 @@ result<void> domain_state::deliver(message value, reliability delivery, publish_
 	if( expired() )
 		return sys_unexpected(error_code(asio::error::timed_out));
 
-	const auto found = topics.find(value.address.topic);
+	const std::array candidates{
+		topics.find(value.address.topic), topics.find(all_topics_star), topics.find(all_topics_sharp)};
 	if( delivery == reliability::best_effort )
 	{
-		if( found != topics.end() )
-		{
-			auto shared = std::make_shared<const message>(std::move(value));
-			for(const auto &subscriber : found->second.subscribers)
-				subscriber->queue->enqueue(shared);
+		std::shared_ptr<const message> shared;
+		for(const auto &found : candidates) {
+			if( found == topics.end() or found->second.subscribers.empty() )
+				continue;
+			if( not shared )
+				shared = std::make_shared<const message>(std::move(value));
+			for(const auto &queue : found->second.subscribers)
+				queue->enqueue(shared);
 		}
 		return {};
 	}
-	if( found == topics.end() )
-		return sys_unexpected(make_error_code(errc::no_subscribers));
 
 	std::lock_guard lock(queues->mutex);
 	if( queues->stopping.load() )
 		return sys_unexpected(error_code(asio::error::operation_aborted));
 	std::vector<queue_state *> matching;
-	for(const auto &subscriber : found->second.subscribers) {
-		auto &queue = *subscriber->queue;
-		if( queue.accepting() )
-		{
-			if( not queue.has_space(size) )
+	for(const auto &found : candidates) {
+		if( found == topics.end() )
+			continue;
+		for(const auto &queue : found->second.subscribers) {
+			if( not queue->accepting() )
+				continue;
+			if( not queue->has_space(size) )
 				return sys_unexpected(make_error_code(errc::queue_full));
-			matching.push_back(&queue);
+			matching.push_back(queue.get());
 		}
 	}
 	if( matching.empty() )
@@ -374,6 +415,91 @@ message_id domain_state::next_id()
 	return id;
 }
 
+template<typename State>
+void domain_state::request_endpoint_close(std::shared_ptr<domain_state> owner,
+	const std::shared_ptr<State> &state, completion<> done)
+{
+	auto &endpoint = state->endpoint;
+	if( not endpoint.closing.exchange(true) or done )
+		asio::post(endpoint.serial, [owner = std::move(owner), state, done = std::move(done)]() mutable {
+			if( not state->endpoint.begin_close(std::move(done)) )
+				return;
+			if( owner )
+				owner->close_endpoint(state);
+			else
+				// A handle with an expired domain has already closed or never became active.
+				state->endpoint.finish({});
+		});
+}
+
+void domain_state::request_close(std::shared_ptr<domain_state> owner,
+	const std::shared_ptr<publisher_state> &publisher, completion<> done)
+{
+	request_endpoint_close(std::move(owner), publisher, std::move(done));
+}
+
+void domain_state::request_close(std::shared_ptr<domain_state> owner,
+	const std::shared_ptr<subscription_state> &subscriber, completion<> done)
+{
+	subscriber->queue->stop();
+	request_endpoint_close(std::move(owner), subscriber, std::move(done));
+}
+
+void domain_state::close_endpoint(const std::shared_ptr<publisher_state> &publisher)
+{
+	if( publisher->active.empty() )
+	{
+		finish_publisher_close(publisher);
+		return;
+	}
+	for(const auto &op : publisher->active)
+		op->cancel();
+}
+
+void domain_state::finish_publisher_close(const std::shared_ptr<publisher_state> &publisher)
+{
+	publisher->endpoint.finish({});
+	{
+		std::lock_guard lock(config_mutex);
+		publishers.erase(publisher);
+	}
+	finish_close();
+}
+
+void domain_state::close_endpoint(const std::shared_ptr<subscription_state> &subscriber)
+{
+	if( not subscriber->registration_error )
+	{
+		subscriber->registration_cancel.emit(asio::cancellation_type::terminal);
+		return;
+	}
+
+	auto wait_for_callback = [this, subscriber](error_code error) {
+		subscriber->queue->on_idle([self = shared_from_this(), subscriber, error] {
+			asio::post(self->serial, [self, subscriber, error] {
+				subscriber->endpoint.finish(error);
+				self->remember_error(error);
+				self->subscriptions.erase(subscriber);
+				self->finish_close();
+			});
+		});
+	};
+	if( *subscriber->registration_error )
+	{
+		wait_for_callback({});
+		return;
+	}
+
+	queue_topic(subscriber->endpoint.topic, [this, subscriber, done = std::move(wait_for_callback)]() mutable {
+		const auto &topic = subscriber->endpoint.topic;
+		topics.at(topic).subscribers.erase(subscriber->queue);
+		remove_registration(topic, [this, subscriber, done = std::move(done)](error_code error) {
+			done(error);
+			finish_topic(subscriber->endpoint.topic);
+		});
+	});
+}
+
 void domain_state::request_close(completion<> done)
 {
 	bool first;
@@ -399,13 +525,16 @@ void domain_state::begin_close(completion<> done)
 		close_waiters.push_back(std::move(done));
 	if( not std::exchange(closing, true) )
 	{
+		const auto self = shared_from_this();
 		{
 			std::lock_guard lock(config_mutex);
-			for(const auto &endpoint : endpoints)
-				endpoint->close();
+			for(const auto &publisher : publishers)
+				request_close(self, publisher, {});
 		}
+		for(const auto &subscriber : subscriptions)
+			request_close(self, subscriber, {});
 		if( not backend_closed )
-			implementation->async_close([self = shared_from_this()](error_code error) {
+			implementation->async_close([self](error_code error) {
 				asio::post(self->serial, [self, error] {
 					self->remember_error(error);
 					self->backend_closed = true;
@@ -422,23 +551,14 @@ void domain_state::remember_error(error_code error)
 		close_error = error;
 }
 
-void domain_state::release_endpoint(const std::shared_ptr<endpoint_state> &endpoint, error_code error)
-{
-	remember_error(error);
-	{
-		std::lock_guard lock(config_mutex);
-		endpoints.erase(endpoint);
-	}
-	finish_close();
-}
-
 void domain_state::finish_close()
 {
-	if( not closing or closed or not backend_closed or (starting and not start_error) or not topics.empty() )
+	if( not closing or closed or not backend_closed or (starting and not start_error) or
+		not topics.empty() or not subscriptions.empty() )
 		return;
 	{
 		std::lock_guard lock(config_mutex);
-		if( not endpoints.empty() )
+		if( not publishers.empty() )
 			return;
 	}
 	closed = true;

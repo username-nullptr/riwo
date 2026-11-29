@@ -93,9 +93,9 @@ sys_expected<std::filesystem::path> home_directory() noexcept
 	const auto error = FAILED(result) ?
 		HRESULT_CODE(result) : ERROR_PATH_NOT_FOUND;
 
-	return sys_error(error == ERROR_SUCCESS ?
-		ERROR_PATH_NOT_FOUND : error
-	);
+	return sys_error(static_cast<DWORD>(
+		error == ERROR_SUCCESS ? ERROR_PATH_NOT_FOUND : error
+	));
 }
 
 } //namespace riwo::system

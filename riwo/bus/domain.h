@@ -4,8 +4,9 @@
 #ifndef RIWO_BUS_DOMAIN_H
 #define RIWO_BUS_DOMAIN_H
 
-#include <riwo/bus/publisher.h>
-#include <riwo/bus/subscription.h>
+#include <riwo/bus/options.h>
+#include <riwo/core/execution.h>
+#include <riwo/core/operation/token_concepts.h>
 
 namespace riwo::bus
 {
@@ -16,6 +17,7 @@ namespace riwo::bus
 RIWO_BUS_API void set_default_domain(std::string_view name);
 [[nodiscard]] RIWO_BUS_API std::string default_domain();
 
+// Owns the backend and the lifetime of all endpoints bound to it.
 template<riwo::concepts::exec Exec = asio::any_io_executor>
 class basic_domain
 {
@@ -24,9 +26,6 @@ class basic_domain
 public:
 	using executor_type = Exec;
 	using executor_t = executor_type;
-
-	using publisher_t = basic_publisher<executor_t>;
-	using subscription_t = basic_subscription<executor_t>;
 
 	template<riwo::concepts::sched Scheduler>
 	explicit basic_domain(Scheduler &&exec, std::string_view name = default_domain(), domain_options = {})
@@ -42,14 +41,11 @@ public:
 	[[nodiscard]] result<void> set_backend(std::unique_ptr<backend>);
 	[[nodiscard]] executor_t get_executor() const noexcept;
 
+	// Capture the context for binding endpoints, including deferred opens.
+	[[nodiscard]] auto get_endpoint_binding() const noexcept;
+
 	template<riwo::concepts::tf_opt_token<error_code> Token = use_sync_t>
 	auto open(Token &&token = {});
-
-	[[nodiscard]] result<publisher_t> publisher(std::string topic, publisher_options = {});
-
-	[[nodiscard]] subscription_t subscribe(std::string topic, message_handler handler);
-
-	[[nodiscard]] subscription_t subscribe(std::string topic, subscribe_options options, message_handler handler);
 
 	template<riwo::concepts::opt_token<error_code> Token = use_sync_t>
 	auto close(Token &&token = {});
@@ -59,8 +55,9 @@ public:
 
 private:
 	class impl;
+	class endpoint_binding;
 
-	std::shared_ptr<impl> m_impl;
+	std::unique_ptr<impl> m_impl;
 };
 
 using domain = basic_domain<>;

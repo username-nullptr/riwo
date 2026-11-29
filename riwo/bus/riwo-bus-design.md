@@ -1,210 +1,262 @@
 # Riwo Bus 模块设计
 
-`riwo::bus::domain` 是一条独立的总线，也是发布订阅的入口和生命周期的根。应用直接打开一个域，在该域内按 Topic 收发消息。每个域默认使用内置的进程内 `local` 后端。应用可以设置新域的默认后端工厂，也可以给某个域传入具体的后端对象。
+Riwo Bus 按域和 Topic 收发字节消息。应用通过 `riwo::bus::participant` 打开域、创建发布者和注册订阅。每个域独占一个后端，域内的端点共享该后端。内置的 `local` 后端用于同一域对象内的通信，UDP 后端用于 IPv4 多播。载荷格式由收发双方约定。
 
-每个域持有 executor、后端、队列、消息 ID 与关闭状态，应用可独立打开和关闭多个域。参见[域接口](domain.h)和[后端接口](backend/interface.h)。
+应用从 `<riwo/bus.h>` 引入公开 API，构建时启用 `RIWO_BUILD_BUS`，通过 CMake 目标 `Riwo::bus` 链接。[公开入口](../bus.h) · [Bus 示例](../../examples/README.md#bus)
 
-## 打开域与选择后端
+## 应用接入
 
-`basic_domain<Exec>(scheduler, name, options)` 直接构造域对象。`scheduler` 可以是兼容的 Asio executor 或 execution context。`domain`、`publisher` 和 `subscription` 是使用 `asio::any_io_executor` 的默认别名。`domain(name, options)` 使用 `riwo::get_executor()`。`domain_options` 提供可选的诊断回调。无效的域名或空执行器会抛出携带 `invalid_configuration` 的 `riwo::system_error`。每个域对象可移动，拥有独立状态，同一域的所有发布者和订阅者共用后端。
+### 创建并打开域
 
-省略域名时，构造函数读取进程内的默认域名，初始值为 `default`。`riwo::bus::default_domain()` 返回当前域名的副本。`riwo::bus::set_default_domain(name)` 校验并复制域名，仅影响之后省略域名的构造。传入非法域名时抛出 `riwo::invalid_argument`。
+- `participant(scheduler, name, options)` 接受兼容的 Asio executor 或 execution context。省略调度器时使用 `riwo::get_executor()`。无效域名或空执行器会使构造抛出携带 `invalid_configuration` 的 `riwo::system_error`。
+- 省略名称时使用当前的进程默认域名，初始为 `default`。`default_domain()` 返回名称的副本。`set_default_domain(name)` 影响此后省略名称的构造，非法名称会抛出 `riwo::invalid_argument`。
+- `open(token)` 启动后端。初始化尚未完成时，打开端点会报告 `asio::error::not_connected`。同一域的多个 `open` 调用共享一次初始化及其结果。启动失败或域关闭后，可以构造新域重新打开。
 
-| 配置 | 生效范围 |
-| --- | --- |
-| 内置 `local` 工厂 | 进程启动时的默认工厂，为每个采用它的域创建独立的后端 |
-| `riwo::bus::set_default_backend(factory)` | 设置进程内默认工厂，之后构造的域取得该工厂 |
-| `domain.set_backend(std::move(backend))` | 将后端对象的独占所有权交给指定域，优先于该域取得的默认工厂 |
-
-设置接口返回 `result<void>`，传入空工厂或空对象返回 `invalid_configuration`。默认工厂的类型是 `std::function<std::unique_ptr<backend>()>`。域构造时记录工厂，调用 `domain.open(token)` 后在串行 executor 上启动后端。域已经接管后端对象时直接启动该对象，否则先调用记录的工厂。后端可在启动、订阅或发送时建立协议资源。
-
-首次发起 `open` 时锁定后端配置，之后调用 `set_backend` 返回 `invalid_configuration`。同一域上的 `open` 共享一次初始化和结果。工厂返回空对象或抛出异常时，`open` 报告 `backend_unavailable`。应用应等待 `open` 成功再创建端点。域还在等待初始化时，`publisher` 的结果和 `subscription.reply` 报告 `asio::error::not_connected`。域保留初始化错误，需要用新配置启动时可构造另一个域。
-
-下面设置 UDP 为新域的默认后端，让 `control` 域单独使用 `local`。
+以下片段在默认配置下通过 `local` 发布状态。协程先确认订阅注册成功，再发布消息。`receipt.id` 与收到的消息 ID 对应，`receipt.confirmed` 此时为 `subscribers_enqueued`。
 
 ```cpp
 #include <riwo/bus.h>
-#include <riwo/bus/backend/local.h>
-#include <riwo/bus/backend/udp.h>
 
+// 在由 io 驱动的协程中执行。
 namespace rb = riwo::bus;
 
-rb::udp::config lan;
-lan.multicast_group = asio::ip::make_address_v4("239.255.71.83");
-lan.port = 57183;
-rb::set_default_backend([lan] { return rb::udp::make_backend(lan); }).value();
-
-rb::domain telemetry(executor, "telemetry");
-rb::domain control(executor, "control");
-control.set_backend(rb::local::make_backend()).value();
-co_await telemetry.open(riwo::use_awaitable);
-co_await control.open(riwo::use_awaitable);
-```
-
-只给 `telemetry` 域启用 UDP 时，可在内置默认配置下直接调用 `telemetry.set_backend(rb::udp::make_backend(lan))`。
-
-## 消息如何序列化与反序列化
-
-Topic 是域中的消息流名称。发布者与订阅者按名称建立，所有消息共用同一套字节收发接口。`message` 持有逻辑地址、消息 ID 和不可变载荷。应用发送前按需要编码，接收后按约定解析。Bus 从报文中取出载荷并原样交付，发布回执涵盖传输或队列接纳，解析失败由应用处理。
-
-Topic 按业务消息流划分。同一 Topic 可以承载多种结构体的编码结果，例如采集值、状态变化和故障事件都可以发往 `device/events`。该流采用多种消息时，收发双方在应用协议中约定稳定的消息类型和版本标识，接收方据此选择解析逻辑。类型单一的消息流可以直接采用双方约定的载荷格式。结构体的数量与 Topic 的数量独立。
-
-### 载荷与所有权
-
-| 发布输入 | 传入方式 |
-| --- | --- |
-| Core `any_string_p` 支持的字符串、字符串视图、字符指针与字符数组 | 直接传给 `publish`。借用的输入在返回前按字节复制。 |
-| `std::span<const std::byte>` | 直接传给 `publish`，接口在返回前复制视图内的字节。 |
-| 右值 `std::string`、右值 `std::vector<std::byte>` | 将容器移交给 `publish`。载荷持有原容器，无需转成另一种容器。 |
-
-订阅回调接收 `message`。文本用 `message::text()` 取得 `std::string_view`，二进制用 `message::bytes()` 取得 `std::span<const std::byte>`。两个视图都指向原载荷，保留显式长度及其中的空字节。复制 `message` 时共享其不可变载荷。需要保留视图时，同时保留一份消息。发布的复制或所有权转移在 API 返回之前完成，也适用于延迟启动的 CompletionToken。
-
-所有字符类型都按原始代码单元的字节表示发送。使用宽字符时，收发双方约定字符宽度、编码与字节序。`text()` 提供原始字节的 `char` 视图。
-
-### 使用已有的序列化接口
-
-- **纯文本**直接调用 `pub.publish("ready", token)`，接收回调读 `msg.text()`。字符编码由双方约定。文本含嵌入的空字符时，使用具有显式长度的 `std::string_view` 或 `std::string`。
-- **二进制**直接传入字节容器或视图，接收回调读 `msg.bytes()`。参见 [二进制收发示例](../../examples/bus/binary.cpp)。
-- **Core stream** 可以直接将 `riwo::streamer<T>::encode(value)` 产出的字节容器交给 `publish`。当前 Core 的 `decode` 接收 `const std::vector<std::byte>&`。要直接从收到的视图解码，可在 Core 增加接受 `std::span<const std::byte>` 的入口，并保留现有调用方式。参见 [Core streamer 接口](../core/serialization/codec.h)和[现有结构体编解码实现](../core/serialization/detail/codec_custom.h)。
-- **Protobuf** 可以用 `SerializeToString` 写入 `std::string`，成功后用 `std::move` 交给发布接口。接收时从字节视图取地址和长度，确认长度可表示为 `int` 后直接调用 `ParseFromArray`。参见 [Protobuf C++ MessageLite](https://protobuf.dev/reference/cpp/api-docs/google.protobuf.message_lite/)。
-
-应用可以把重复的编解码与分派逻辑封装成普通函数或模板，继续使用同一套发布订阅句柄。
-
-## 消息发往何处，从哪接收
-
-域打开后，使用 `domain.publisher(topic, options)` 创建发布者，用 `domain.subscribe(topic, options, on_message)` 发起订阅。应用在域对象上指定精确的 Topic，跨进程通信时双方还要约定域名，例如 `("telemetry", "sensor/reading")`。Topic 中的 `/` 用于组织名称。
-
-域名由小写 ASCII 字母、数字、点、下划线和连字符组成，最多 128 字节。Topic 区分大小写，由 `/` 分隔的非空段组成，最多 1024 字节，段内额外允许大写 ASCII 字母。后端可进一步限制报文元数据和载荷大小，超限时由订阅或发布操作返回 `message_too_large`。
-
-| 后端 | 发布目的地 | 订阅来源 |
-| --- | --- | --- |
-| `local` | 当前域对象中匹配 Topic 的订阅队列。 | 通过当前域对象向该 Topic 发布的消息。两个独立打开的 `local` 域即使同名也相互隔离。 |
-| UDP | 后端配置的 IPv4 多播组与端口，经配置的出站网卡发送。 | 在配置的网卡上加入该多播组、监听对应端口，重组报文后按域与 Topic 交付。 |
-
-UDP 两端需使用相同的多播组、端口、逻辑地址和兼容的报文与载荷格式。网卡由各节点按部署选择。多个域可共用组与端口，报文中的域字段提供隔离。发送和接收的网络参数由域所用后端统一配置，打开 Topic 时只填写消息流名称。原始消息的 `message.address` 提供逻辑地址。
-
-## 通信可靠性
-
-可靠性通过 `publisher(topic, options)` 中的 `publisher_options::delivery` 选择。省略发布者选项时采用 `best_effort`。订阅者配置自己的队列容量，接收匹配地址的消息。同一个 Topic 上的发布者可以请求不同的确认级别。
-
-| 选项 | 成功回执 | 成功保证 |
-| --- | --- | --- |
-| `best_effort`（默认） | `backend_accepted` | `local` 已完成对当前匹配队列的投递尝试。UDP 已完成该消息所有分片的本地 socket 发送，网络接收仍可能出现丢失、重复或乱序。 |
-| `reliable` | `subscribers_enqueued` | 发布时存在匹配且仍接收消息的订阅者，消息在截止时间前进入该集合中的每个订阅队列。应用在订阅回调中按需解析和处理载荷。 |
-
-`local` 支持两种级别。`best_effort` 下，即使没有匹配订阅者，发布也可以成功。订阅队列满时，丢弃发往该队列的新到消息并计数，其他匹配队列继续接收。`reliable` 下，由域一次检查并提交整组匹配队列。没有匹配订阅者时返回 `no_subscribers`，任一队列容量不足时立即返回 `queue_full`，两种情况下均无队列接纳该消息。UDP 支持 `best_effort`，请求 `reliable` 时在打开发布者阶段返回 `qos_not_supported`。
-
-`publish_options::deadline` 可传入基于 `steady_clock` 的截止时间。`reliable` 缺省使用从操作发起算起的 5 秒。`publish` 的回执在成功时有效，含本次发布的消息 ID 和确认级别。再次发布会获得新的消息 ID。超时或取消可能发生在传输已经开始之后，尤其是 UDP 部分分片已经交给 socket 的情况。需要确认业务处理结果时，应用在消息协议中定义处理回执和关联标识。
-
-## API 的阻塞与非阻塞行为
-
-应用通过完成 token 选择 I/O 操作的完成方式。`open`、`reply`、`publish` 和 `close` 省略 token 时使用 `riwo::use_sync`。域创建的端点分别是 `basic_publisher<Exec>` 和 `basic_subscription<Exec>`。指定具体 `Exec` 时，三个类型的 `get_executor()` 都返回构造域时选定的执行器，须在有效句柄上调用。默认别名返回类型擦除后的域 strand。`subscribe_options::executor` 控制订阅消息回调的调度。参见 [Riwo I/O 模型](../../doc/zh_CN/io-model.md)。
-
-| 操作 | 回调完成签名 | 完成边界 |
-| --- | --- | --- |
-| `domain.open(token)` | `void(riwo::error_code)` | 后端初始化结束，域取得后端能力或启动错误。 |
-| `domain.publisher(topic, options)` | 直接返回 `result<publisher>` | 校验域状态、Topic 与 QoS 后创建本地发布句柄。 |
-| `domain.subscribe(topic, options, on_message)` | 直接返回 `subscription` | 已提交订阅请求。 |
-| `subscription.reply(token)` | `void(riwo::error_code)` | 返回该订阅的注册结果。成功时订阅已可接纳消息。 |
-| `publisher.publish(payload, options, token)` | `void(riwo::error_code, publish_receipt)` | 发布已达到所选确认级别，或返回错误。 |
-| `publisher.close(token)`、`subscription.close(token)`、`domain.close(token)` | `void(riwo::error_code)` | 对象所负责的协议操作、回调及资源已完成收尾。 |
-| `publisher.shutdown()`、`domain.shutdown()` | 直接返回 `void` | 已停止接纳相关新操作。取消与资源释放由 executor 推进。 |
-
-表中带 `options` 的操作可省略选项。订阅句柄保存注册结果，可多次调用 `reply`。注册完成后立即生效，消息回调可以先于 `reply` 的完成通知运行。`subscription.cancel()` 发起撤销，停止接纳新消息并清理排队消息。`subscription.close(token)` 等待注册或注销收尾及在途回调退出。
-
-### 同步与异步 token
-
-| token | 调用方获得的结果 |
-| --- | --- |
-| 省略或 `riwo::use_sync` | 阻塞调用线程，完成后返回值或 `void`。失败抛出 `std::system_error`。 |
-| `riwo::error_code&` 或 `std::error_code&` | 同步完成，通过传入的错误码报告失败。 |
-| `riwo::as_expected(riwo::use_sync)` 或 `riwo::as_tuple(riwo::use_sync)` | 同步返回 `riwo::sys_expected<T>` 或错误码与结果的元组。 |
-| `riwo::use_awaitable` | 返回 `riwo::awaitable<T>`，`co_await` 挂起协程，失败以异常交付。 |
-| 回调、`riwo::use_future`、`riwo::deferred` | 分别提供完成回调、Future 或延迟发起操作。支持项目现有的错误重定向和结果适配器。 |
-
-`open`、`publish` 和 `close` 接受 `riwo::detached`。`reply` 只接受能接收结果的 token。异步的 `open`、`reply` 和 `publish` 支持关联取消槽及 `riwo::redirect_time`。取消或超时会结束对应的 `open` 或 `reply` 等待，已经开始的域初始化和订阅注册会继续。订阅尚在注册时，`cancel()` 或 `close(token)` 会请求取消注册。发布同时指定 `publish_options::deadline` 时，两项时间限制都生效。关闭一经发起，完成通知以资源实际收尾为准。
-
-异步结果按完成处理器的关联 executor 调度。同一域的后端状态与协议操作在该域的 strand 上串行化。不同域可以并发使用，同一对象的发起、取消、关闭、移动和析构应按项目规则串行化。参见 [Core token 约束](../core/operation/token_concepts.h)和 [I/O 发起接口](../core/async_expected.h)。
-
-### 线程与关闭
-
-同步 token 从调用线程等待同一个域操作的结果。Bus 的后端接口只需实现一套异步协议操作。同步调用须从域 strand 外发起，等待期间由其他线程驱动相关 executor。完成依赖订阅回调退出时，等待方也须在该回调之外。可识别的同 strand 同步重入返回 `std::errc::operation_would_block`，需要在 executor 上等待时使用异步 token。对 `use_future` 返回的 Future 调用 `get()` 时，同样要保证相关 executor 能继续运行。
-
-订阅的消息回调在其配置的 executor 上串行执行，缺省使用域的 executor。回调所需状态应在发起订阅前准备好。队列同时限制消息数和载荷字节数。域的诊断回调可报告协议错误、队列丢弃和回调异常。
-
-订阅句柄析构时自动发起撤销。调用 `subscription.detach()` 后，订阅由域继续持有，原句柄还可以显式调用 `cancel()` 或 `close(token)`。句柄销毁后，订阅保持有效直到所在域关闭，回调所需状态须覆盖这段生命周期。
-
-`publisher.shutdown()` 立即停止该发布者接纳新发布，并发起取消在途发布。`domain.shutdown()` 立即停止整个域接纳新操作及消息，并发起撤销端点、取消在途操作及关闭后端。两者都可以重复调用，也可从该域的回调中调用。正在运行的回调可以执行完，后端和取消完成仍由 executor 推进。发布者和域析构时发起相同的关闭流程。
-
-`close(token)` 适用于需要确认所有相关操作和回调都已收尾的场景。`shutdown()` 后仍可调用 `close(token)`，它等待同一次关闭并报告结果。应用在停止 executor 或销毁回调使用的对象前，应先确认相应的收尾已完成。
-
-下面的协程在使用 `local` 的域中订阅和发布文本。`consume_text` 接收 `std::string_view`。
-
-```cpp
-co_await domain.open(riwo::use_awaitable);
-auto sub = domain.subscribe("status", [](rb::message msg) { consume_text(msg.text()); });
-co_await sub.reply(riwo::use_awaitable);
-auto pub = domain.publisher("status", {.delivery = rb::reliability::reliable}).value();
+rb::participant bus(io, "telemetry");
+co_await bus.open(riwo::use_awaitable);
+auto sub = co_await bus.subscribe("sensor/status", [](rb::message msg) {
+    consume_text(msg.text());
+}, riwo::use_awaitable);
+auto pub = bus.publisher("sensor/status", {.delivery = rb::reliability::reliable}).value();
 auto receipt = co_await pub.publish("ready", riwo::use_awaitable);
 ```
 
-此处 `receipt.confirmed` 为 `subscribers_enqueued`，表示 `"ready"` 已进入匹配的订阅队列。从同步调用线程发布同一条消息时，使用 `pub.publish("ready")` 或 `pub.publish("ready", riwo::as_expected(riwo::use_sync))`。订阅句柄应留存到接收结束，析构会发起撤销。
+保持 `sub` 存活直至业务接收结束。如果需要等待回调处理这条消息，由回调通知应用，然后再关闭域。完整的同步和协程用法见 [文本示例](../../examples/bus/local.cpp)和[二进制示例](../../examples/bus/binary.cpp)。
 
-## 自定义后端
+### 选择后端
 
-自定义传输只需派生一个 `backend`，可直接把对象交给域，也可通过工厂让各域创建。发布者与订阅句柄由域创建。同一域的发布者都调用该后端的 `async_publish`，收到的消息统一交回域验证和投递。后端可以在内部按需维护 socket、会话和协议注册。
+| 配置 | 生效时点和范围 |
+| --- | --- |
+| 内置默认工厂 | 为使用默认配置的每个域创建一个独立的 `local` 后端。 |
+| `set_default_backend(factory)` | 更新进程默认工厂。此后构造的域各自保存该工厂，在首次打开时调用。 |
+| `bus.set_backend(std::move(backend))` | 在首次发起 `open` 前为此域交付一个后端对象，替代其保存的工厂。 |
 
-```cpp
-struct capabilities {
-    bool reliable_delivery = false;
-    std::optional<std::size_t> max_payload_bytes;
-};
+工厂类型为 `std::function<std::unique_ptr<backend>()>`。传入空工厂、空后端对象或在首次发起 `open` 后替换后端时，设置接口返回 `invalid_configuration`。工厂抛出异常或返回空对象时，`open` 报告 `backend_unavailable`。
 
-using status_handler = asio::any_completion_handler<void(error_code)>;
-using start_handler = asio::any_completion_handler<void(error_code, capabilities)>;
-using send_handler = asio::any_completion_handler<void(error_code, acknowledgement)>;
+只给一个域启用 UDP 时，可在 `open` 前为其调用 `bus.set_backend(rb::udp::make_backend(config)).value()`。`udp::config` 集中配置多播组、端口、网卡和传输限额。UDP 在首个订阅注册时创建接收 socket，在首次发布时创建发送 socket。配置两种后端的完整用法见 [后端示例](../../examples/bus/backends.cpp)和[UDP 配置](backend/udp.h)。
 
-struct backend_context {
-    asio::any_io_executor executor;
-    std::string domain_name;
-    std::function<result<void>(message, reliability, publish_options)> deliver;
-    backend_diagnostic report;
-};
+### 直接管理域和端点
 
-class backend {
-public:
-    virtual ~backend() = default;
-    virtual void async_start(backend_context, start_handler) = 0;
-    virtual void async_publish(message, reliability, publish_options, send_handler) = 0;
-    virtual void async_close(status_handler) = 0;
+`participant` 持有一个 `domain`。需要独立管理端点时，可以通过 `participant.get_domain()` 借用该域，也可以自行构造和打开 `domain`。`publisher` 和 `subscription` 均可先构造为空句柄，再通过各自的 `open(domain, topic, ...)` 绑定到已打开的域。发布者的 `open` 直接返回 `result<void>`，订阅的 `open` 通过 token 交付注册结果。对仍打开的端点再次调用 `open` 返回 `asio::error::already_open`。端点完成关闭后可绑定到处于打开状态的域。
 
-    virtual void async_subscribe(std::string topic, status_handler);
-    virtual void async_unsubscribe(std::string topic, status_handler);
-};
+默认别名 `participant`、`domain`、`publisher` 和 `subscription` 使用 `asio::any_io_executor`，其有效句柄的 `get_executor()` 返回类型擦除后的域 strand。需要具体 executor 类型时，使用 `basic_participant<Exec>` 或 `basic_domain<Exec>`，对应端点也使用同一个 `Exec`。具体类型的 `get_executor()` 返回构造域时选定的执行器。域的后端操作仍使用域 strand。[Participant 接口](participant.h) · [域接口](domain.h) · [发布者接口](publisher.h) · [订阅接口](subscription.h)
+
+移动会把运行状态及其关闭责任交给目标对象。源对象保留原来的执行器，发布者和订阅可以重新绑定，域可以接收新的移动赋值。发起前已取得域状态的延迟操作仍使用原来的状态。
+
+## 地址与载荷
+
+消息的逻辑地址由 `message.address.domain` 和 `message.address.topic` 组成，域名取自域对象，Topic 取自发布者。
+
+- 域名长度为 1 至 128 字节，允许小写 ASCII 字母、数字、`.`、`_` 和 `-`。
+- Topic 长度为 1 至 1024 字节，区分大小写。`/` 分隔非空段，段内在域名字符之外还允许大写 ASCII 字母。
+- 精确订阅按完整 Topic 匹配。`"*"` 和 `"#"` 作为完整的订阅参数均匹配当前域的所有 Topic，包括之后出现的 Topic。`participant.subscribe` 省略 Topic 时使用 `"*"`，显式传入空字符串会报告 `invalid_topic`。发布端使用具体 Topic，消息保留实际发布地址。
+
+| 后端 | 逻辑地址如何映射到传输 |
+| --- | --- |
+| `local` | 在同一个域对象内匹配订阅。两个独立的 `local` 域即使同名也相互隔离。 |
+| UDP | 发送到配置的 IPv4 多播组和端口。收发双方使用相同的组、端口和域名，并按各自部署选择网卡。接收端依据报文中的域和 Topic 过滤，再重组并投递。多个域可以共用组和端口。 |
+
+后端可进一步限制载荷大小和地址所占的报文元数据长度。超出 UDP 的载荷或报文元数据限制时，相应的发布或订阅会报告 `message_too_large`。`local` 和 UDP 均支持全域订阅。自定义后端须声明 `wildcard_subscriptions`，否则全域订阅注册会返回 `std::errc::operation_not_supported`。
+
+### 字节表示和所有权
+
+每次发布准备发送时，域分配一个新的 `message_id`。`message` 携带地址、ID 和不可变载荷。应用可按业务流划分 Topic，并为同一 Topic 上的不同消息结构约定类型和版本字段。应用负责序列化、解析和处理解析错误。
+
+- 字符串、字符串视图、字符指针、字符数组，以及可转为 `std::span<const std::byte>` 的输入，可以直接传给 `publish`。借用的数据在调用返回前完成复制。右值 `std::string` 和右值 `std::vector<std::byte>` 会把容器所有权移交给消息。使用延迟发起的 token 时，载荷也在接口返回前取得所有权。
+- `message::text()` 和 `message::bytes()` 分别返回 `std::string_view` 和 `std::span<const std::byte>`，都保留载荷长度和嵌入的空字节。视图的有效期由持有同一份载荷的 `message` 决定，复制消息会共享这份载荷。
+- 需要发送嵌入的空字符时，使用带长度的字符串或字符串视图。字符载荷按代码单元的原始字节发送，使用宽字符时由收发双方约定字符宽度、编码和字节序。
+- 应用可直接发布 `riwo::streamer<T>::encode(value)` 产生的字节容器。使用 Core 中接收 `const std::vector<std::byte>&` 的 `decode` 时，先从收到的 `bytes()` 构造该容器。[Core 序列化实现](../core/serialization/detail/codec_custom.h)
+
+## 发布确认与队列
+
+`publisher_options::delivery` 决定该发布者采用的确认语义。同一 Topic 上可以有采用不同级别的发布者。
+
+| 发布级别 | 成功回执 | 成功的含义 |
+| --- | --- | --- |
+| `best_effort`（默认） | `backend_accepted` | `local` 已尝试投递到当前匹配的队列，即使没有匹配订阅者也可成功。UDP 已完成全部分片的本地 socket 发送，接收端仍可能丢失、重复或乱序。 |
+| `reliable` | `subscribers_enqueued` | 存在仍接收消息的匹配订阅者，且消息在截止时间前进入该集合中的全部队列。内置后端中，`local` 提供该级别。 |
+
+队列按订阅分别设置，默认容纳 256 条待处理消息和 4 MiB 待处理载荷。回调开始处理消息时，该消息即释放占用的队列容量。精确订阅和全域订阅均参与投递。
+
+- `best_effort` 下，容量不足的订阅队列丢弃本次投递，并递增该订阅的 `dropped_messages()`。其他匹配队列继续接收。
+- `reliable` 下，域在一次提交中检查并接纳整组投递。没有匹配订阅者时返回 `no_subscribers`。任一匹配队列容量不足时立即返回 `queue_full`。两种失败都不会向任何队列提交本次消息。
+- UDP 在打开请求 `reliable` 的发布者时报告 `qos_not_supported`。
+
+`publish_options::deadline` 使用 `steady_clock` 的绝对时间。`reliable` 默认采用从操作实际发起算起的 5 秒截止时间。发布回执只在成功时有效，包含 `id` 和 `confirmed`。需要确认应用处理结果时，可由订阅方另行发送带关联标识的业务回执。已经开始的网络发送可能在取消或超时前发出部分分片。[发布选项](options.h) · [消息和回执](message.h)
+
+## 执行与生命周期
+
+### 操作完成边界
+
+| 操作 | 完成签名或返回类型 | 完成时点 |
+| --- | --- | --- |
+| 域或 participant 的 `open(token)` | `void(error_code)` | 后端启动成功或失败。 |
+| `participant.publisher(topic, options)` / `publisher.open(domain, topic, options)` | `result<publisher_t>` / `result<void>` | 同步校验并绑定发布端点。 |
+| `participant.subscribe(..., riwo::detached)` | `subscription_t` | 提交注册并立即返回句柄。省略 token 时采用这种形式。 |
+| `participant.subscribe(..., token)`（等待结果） | `void(error_code, subscription_t)` | 注册结束，成功时交付句柄。 |
+| `subscription.open(domain, topic, ..., token)` / `subscription.wait_registered(token)` | `void(error_code)` | 取得该句柄的注册结果。`open` 也接受 `riwo::detached`，`wait_registered` 要求能接收结果的 token。 |
+| `publisher.publish(payload, options, token)` | `void(error_code, publish_receipt)` | 达到请求的确认级别或操作失败。 |
+| 域、participant、发布者或订阅的 `close(token)` | `void(error_code)` | 该对象负责的操作及资源收尾完成。订阅和域的关闭也等待相关在途消息回调退出。 |
+
+订阅注册成功后即可接纳消息，消息回调可能先于注册完成通知执行。发起订阅前应准备好回调需要的状态。`wait_registered` 可以重复查询同一次注册的结果。使用延迟发起的 token 调用 `subscription.open` 时，句柄须在操作实际发起前保持有效。
+
+### 同步、调度与取消
+
+- 除 `participant.subscribe` 外，带 token 的操作默认使用 `riwo::use_sync`。同步调用阻塞调用线程，失败时抛出异常。也可传入错误码，或用 `riwo::as_expected(riwo::use_sync)`、`riwo::as_tuple(riwo::use_sync)` 接收结果。
+- 异步操作可使用 `riwo::use_awaitable`、回调、`riwo::use_future` 或 `riwo::deferred`。完成通知按处理器的关联 executor 调度，缺省使用域 strand。每个订阅的消息回调串行执行，缺省使用域 strand，可通过 `subscribe_options::executor` 调整。
+- 同步等待要在域 strand 外进行，等待期间由其他线程推进有关 executor。在域 strand 中同步发起需要等待的操作会报告 `std::errc::operation_would_block`。等待 `close` 或 Future 时，也要让完成所依赖的消息回调及 executor 继续运行。同一个句柄的操作发起、移动与析构由调用方协调。
+- 异步的 `open`、`wait_registered`、等待结果的 `participant.subscribe` 和 `publish` 支持关联取消槽及 `riwo::redirect_time`。对域 `open`、直接打开订阅的 `subscription.open` 或 `wait_registered` 取消等待时，已经开始的初始化或注册仍可继续。等待结果的 `participant.subscribe` 失败时，其内部句柄会发起撤销。发布进行中收到取消请求时，域将请求传给后端。发布截止时间和 token 上的超时设置各自生效。
+
+[Riwo I/O 模型](../../doc/zh_CN/io-model.md)
+
+### 关闭顺序
+
+- `subscription.cancel()` 停止接纳新消息，清空待处理队列，并发起撤销。注册仍在进行时，撤销会请求取消注册。`close(token)` 还会等待注册或注销收尾及在途回调退出。析构默认发起撤销。`subscription.detach()` 让域在句柄销毁后继续持有订阅，直到域关闭。在句柄仍有效时，应用可以显式调用 `cancel()` 或 `close(token)`。
+- `publisher.shutdown()` 停止接纳新的发布，并发起取消在途发送。域或 participant 的 `shutdown()` 停止整个域接纳新操作和消息，并发起端点及后端的收尾。这些操作可重复调用，析构也会发起同样的收尾。
+- 需要确认收尾时，在停止 executor 或销毁回调所用状态之前等待相应的 `close(token)`。`shutdown()` 后仍可通过 `close` 等待同一次关闭。关闭会清理待处理订阅消息。需要排空业务消息时，先由应用确认处理完成，再关闭。
+
+`domain_options::on_diagnostic` 可接收后端错误、队列丢弃和消息回调异常等诊断。诊断在域 strand 上调度，事件可携带逻辑地址和消息 ID。
+
+## 自定义后端契约
+
+实现 `<riwo/bus/backend/interface.h>` 中的 `backend`，即可通过工厂或 `set_backend` 接入。域在 `backend_context::executor` 指定的串行 executor 上发起操作。后端须在该 executor 上交付收到的消息和操作完成通知，每次操作完成一次。
+
+| 接口 | 后端职责 |
+| --- | --- |
+| `async_start(context, done)` | 保存执行器、域名和接收入口，返回启动状态及 `capabilities`。能力包含 `reliable_delivery`、`max_payload_bytes` 和 `wildcard_subscriptions`。 |
+| `async_publish(message, delivery, options, done)` | 按要求的确认级别和截止时间处理发送，处理关联取消槽的取消请求，返回错误码和确认级别。域用发送前分配的 ID 生成回执。 |
+| `async_subscribe(topic, done)` / `async_unsubscribe(topic, done)` | 按需实现协议注册与注销。默认实现直接完成并报告成功。注册的完成处理器提供取消槽。 |
+| `async_close(done)` | 取消并收尾在途协议操作，包括尚未完成的启动，释放整个域的协议资源。完成后后端可以销毁。 |
+
+同一订阅键的首个订阅触发后端注册，后续订阅共享该注册。最后一个订阅撤销时注销，域整体关闭时由后端统一清理。`"*"` 和 `"#"` 是两个独立跟踪的键。如果后端声明支持全域订阅，就会收到这两个参数的原值。任一全域注册有效时，将当前域收到的消息各交付一次。精确注册与全域注册的重叠由域负责分派。
+
+后端通过 `backend_context::deliver(message, delivery, options)` 交付接收消息。域校验域名、具体 Topic 和载荷长度，再匹配并提交到订阅队列。`local` 直接使用 `deliver` 执行发布，UDP 在报文重组完成后以 `best_effort` 调用它。自定义后端只有在能兑现全部匹配订阅队列的接纳语义时才声明 `reliable_delivery`。调用 `backend_context::report` 可向应用报告协议诊断。[后端接口](backend/interface.h) · [扩展用例](../../test/functional/bus/extension.cpp)
+
+## 迁移与验证
+
+- 原先通过 `domain.publisher()` 或 `domain.subscribe()` 创建端点的代码改用 `participant`。需要继续独立管理域时，可用端点的 `open(domain, ...)`。订阅的 `reply(token)` 改为 `wait_registered(token)`，也可直接把 token 传给 `participant.subscribe`。
+- 原先的总线 fallback 对应进程默认后端工厂，域 fallback 对应显式后端对象。原先为不同 Topic 配置不同后端的用法可按通信范围拆为多个域。可靠性通过发布者选项指定。
+- 使用 `topic_spec<T>`、`typed_publisher<T>`、`message_codec<T>` 或 `schema_id` 的调用方，可沿用应用的编码逻辑并直接发布字节。原先的 `backend_writer`、`backend_reader` 和每订阅 `delivery_sink` 可改为后端内部资源和域统一的 `deliver` 入口。
+- UDP 保留 RBU/1 报文布局。发送时把旧 schema 字段的长度写为零，接收时校验字段边界及分片间一致性，随后交付载荷。旧版原始字节和文本节点可按相同的传输配置互通。依赖旧 schema 匹配的节点需协调升级并对齐应用载荷格式。[报文实现](backend/udp/wire.cpp) · [重组实现](backend/udp/reassembly.cpp)
+- 旧版 Utilities SBUS 仍通过原有入口使用。[Utilities SBUS](../utils/sbus.h)
+
+功能测试覆盖域配置与隔离、全域订阅、端点直接打开、载荷所有权、发布确认、取消与关闭、自定义后端及 UDP 多播重组。[Bus 功能测试](../../test/functional/bus/main.cpp)
+
+## 模块依赖关系图
+
+箭头从使用方指向其依赖。在 CMake 中，`Riwo::bus` 直接链接 `Riwo::core`，使用其执行器、完成 token、错误传播和字节序转换。
+
+### 公开 API
+
+```mermaid
+flowchart TD
+    App["应用"] --> Header["riwo/bus.h"]
+    Header --> Participant["participant"]
+    Participant -->|创建| Endpoints["publisher / subscription"]
+    Participant -->|持有| Domain["domain"]
+    Endpoints -->|绑定| Domain
 ```
 
-- `async_start` 接收域的串行 executor 和接收入口，完成时返回错误码和 `capabilities`。域根据能力校验发布者的可靠性要求和消息载荷大小。
-- `async_publish` 按指定的可靠性和截止时间执行发送，支持完成处理器的关联取消槽。完成时返回错误码和确认级别，域使用发起时分配的消息 ID 生成发布回执。
-- `async_close` 取消并收尾该对象的在途协议操作，包括尚未完成的初始化。关闭完成后后端可以销毁。每个后端操作完成一次，后端在域的串行 executor 上交付完成通知及收到的消息。
-- `async_subscribe` 和 `async_unsubscribe` 默认直接成功。需要协议订阅的后端可以覆盖两者。域在该 Topic 的首个订阅者打开和最后一个订阅者撤销时调用，串行处理同一 Topic 的注册与注销。注册成功后订阅才开始接收消息，同一 Topic 的多个应用订阅共享一份协议注册。后端可通过 `async_subscribe` 完成处理器的关联取消槽接收取消请求。
+### 域状态与订阅队列
 
-`deliver` 由域提供。它校验收到的域名、Topic 和载荷长度，再按所请求的级别提交给匹配的订阅队列。`local` 直接把待发布的消息传给 `deliver`，用其结果生成回执。`reliable` 的全队列容量检查与提交都由域完成。UDP 在收到完整报文后用 `best_effort` 调用 `deliver`，可通过订阅钩子仅在存在订阅时启用接收资源。自定义后端只有在能兑现各匹配订阅队列接纳的承诺时才声明支持 `reliable`。
+`domain_state` 持有后端和已绑定的端点，协调发布、注册、退订和关闭。端点句柄保存自己的状态以及域的弱引用。端点状态只保存本地操作、队列和完成结果。每个 Topic 的投递索引直接引用订阅队列。
 
-## 实现边界与迁移
+```mermaid
+flowchart TD
+    Domain["domain"] --> State["detail::domain_state"]
+    Endpoints["publisher / subscription"] -->|操作| State
+    Endpoints -->|保存| Records["publisher_state / subscription_state"]
+    State -->|投递索引| Queue["订阅队列"]
+    State -->|管理| Records
+    Records -->|订阅状态持有| Queue
+```
 
-- 公开入口保持为 `<riwo/bus.h>`，构建开关为 `RIWO_BUILD_BUS`，安装目标为 `Riwo::bus`。适配器的配置和扩展接口位于 [backend/](backend/)。
-- 构造 `domain` 后调用成员 `open(token)` 启动后端。总线和域的 `fallback` 分别迁移到默认工厂与域后端对象。配置了不同后端的 Topic 按通信范围拆到相应的域，规则中的可靠性迁移到发布者选项。
-- 发布句柄通过 `domain.publisher` 创建。订阅通过 `domain.subscribe` 发起，通过 `subscription.reply(token)` 取得注册结果。自定义后端的虚函数继续采用异步完成处理器。
-- 移除公开 Bus API 中的 `topic_spec<T>`、`typed_publisher<T>`、`message_codec<T>`、`schema_id` 和首次打开 Topic 时绑定模式的逻辑。现有类型化调用由应用直接调用原有的序列化逻辑，再用同一个发布接口发送结果。
-- UDP 继续使用当前 RBU/1 报文布局。发送时将旧模式字段长度设为零，接收时在协议层校验该字段的长度和分片间一致性，重组后只交付载荷字节。这样现有的 UDP 原始字节与文本节点可继续互通。使用旧模式匹配的类型化节点在通信双方对齐应用载荷格式后共同切换。参见 [当前 UDP 报文实现](backend/udp/wire.cpp)。
-- 公开扩展面收敛到 `backend`，现有 `backend_writer`、`backend_reader` 和传入每个订阅的 `delivery_sink` 收敛为后端内部资源和域的统一接收入口。
-- 旧版 [Utilities SBUS](../utils/sbus.h) 继续通过原有入口提供发布订阅、UDP 和缓存。新 Bus 的接入按应用逐步迁移。
+### 后端接口与实现
 
-实现验收覆盖以下场景。
+```mermaid
+flowchart TD
+    Domain["domain"] -->|默认工厂| Local["local"]
+    Local -->|实现| Backend["backend 接口"]
+    State["detail::domain_state"] -->|持有| Backend
+    Udp["UDP"] -->|实现| Backend
+```
 
-1. 无配置时，每个域都走 `local`。两个独立打开的域使用相同的域名和 Topic 时仍相互隔离。关闭一个域后，另一个域继续收发。
-2. 默认工厂变更只作用于此后构造的域，工厂为每个使用它的域创建独立的对象。显式传入后端时跳过默认工厂，同一域内端点共用该对象。覆盖并发首次打开、工厂和初始化错误、首次发起打开后拒绝更换后端。
-3. 在同一 Topic 上收发两种不同结构体的编码结果，验证字节在 `local` 与 UDP 间原样传输，应用可按自己的消息类型解析。覆盖直接发送文本、嵌入空字节、移动缓冲、借用缓冲的生命周期、延迟启动的发布，以及 UDP 原始字节和文本的兼容互通。
-4. 验证两种成功回执、UDP 拒绝可靠请求、无订阅者、队列满时的丢弃或整组拒绝，以及截止时间和取消。
-5. 用一个自定义后端验证工厂和直接传入对象两种用法，以及同 Topic 的多个订阅共用一次协议注册。验证完成通知和订阅回调的 executor 语义，覆盖撤销与投递竞争、初始化中关闭、关闭完成后无订阅回调，以及旧版 SBUS 的回归兼容。
-6. 对同一发布和关闭操作验证默认同步、显式 `use_sync`、错误码和 `as_expected`，以及 awaitable、回调、future 与 deferred。覆盖同步调用由独立线程驱动 executor、同 strand 同步调用的错误路径、异步即时失败只完成一次、超时后取消与收尾。
+## 目录与文件结构
+
+以下路径相对于仓库根目录。`riwo/bus/` 包含模块源码，示例和功能测试分别位于 `examples/` 和 `test/functional/`。
+
+```text
+.
+├── riwo/
+│   ├── bus.h                    # 公开聚合头
+│   └── bus/
+│       ├── CMakeLists.txt       # 构建与安装
+│       ├── riwo-bus-design.md
+│       ├── participant.h        # 应用接入与端点创建
+│       ├── domain.h
+│       ├── domain.cpp           # 进程默认配置与域入口
+│       ├── publisher.h
+│       ├── publisher.cpp
+│       ├── subscription.h
+│       ├── subscription.cpp
+│       ├── options.h            # 域、发布与订阅选项
+│       ├── message.h
+│       ├── message.cpp          # 消息与载荷所有权
+│       ├── error.h
+│       ├── error.cpp
+│       ├── global.h
+│       ├── simple.h
+│       ├── detail/              # 模板实现、状态与操作调度
+│       │   ├── address.h
+│       │   ├── address.cpp
+│       │   ├── completion.h
+│       │   ├── domain.h
+│       │   ├── domain_state.h
+│       │   ├── domain_state.cpp
+│       │   ├── endpoint_state.h
+│       │   ├── endpoint_state.cpp
+│       │   ├── publisher.h
+│       │   ├── publisher_state.h
+│       │   ├── queue.h
+│       │   ├── queue.cpp
+│       │   ├── request.h
+│       │   ├── subscription.h
+│       │   ├── subscription_state.h
+│       │   └── subscription_state.cpp
+│       └── backend/
+│           ├── interface.h      # 后端扩展接口
+│           ├── interface.cpp
+│           ├── local.h
+│           ├── local.cpp        # 进程内投递
+│           ├── udp.h
+│           ├── udp.cpp          # UDP 配置与后端生命周期
+│           └── udp/             # 多播收发、报文与重组
+│               ├── endpoint.h
+│               ├── receiver.cpp
+│               ├── reassembly.h
+│               ├── reassembly.cpp
+│               ├── wire.h
+│               ├── wire.cpp
+│               └── writer.cpp
+├── examples/
+│   └── bus/
+│       ├── backends.cpp
+│       ├── binary.cpp
+│       └── local.cpp
+└── test/
+    └── functional/
+        └── bus/
+            ├── extension.cpp
+            ├── fixture.h
+            ├── local.cpp
+            ├── main.cpp
+            └── udp.cpp
+```

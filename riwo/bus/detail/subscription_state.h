@@ -11,24 +11,23 @@ namespace riwo::bus::detail
 
 struct queue_state;
 
-class RIWO_DECL_HIDDEN subscription_state final : public endpoint_state
+struct RIWO_DECL_HIDDEN subscription_state : std::enable_shared_from_this<subscription_state>
 {
-public:
-	subscription_state(const std::shared_ptr<domain_state> &, std::string, std::shared_ptr<queue_state>);
+	subscription_state(strand serial, std::string topic, std::shared_ptr<queue_state> inbox) :
+		endpoint(std::move(serial), std::move(topic)), queue(std::move(inbox)) {}
 
-	void reply(asio::cancellation_slot, completion<>);
+	void wait_registered(asio::cancellation_slot, completion<>);
 	void finish_registration(error_code);
 
+	endpoint_state endpoint;
 	const std::shared_ptr<queue_state> queue;
 	asio::cancellation_signal registration_cancel;
+	std::optional<error_code> registration_error;
 
 private:
 	void when_registered(completion<>);
-	void deactivate() override;
-	void close_endpoint(std::shared_ptr<domain_state>) override;
 
-	std::optional<error_code> registration_error;
-	std::vector<completion<>> reply_waiters;
+	std::vector<completion<>> registration_waiters;
 };
 
 } //namespace riwo::bus::detail

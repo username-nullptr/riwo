@@ -4,14 +4,11 @@
 #ifndef RIWO_BUS_SUBSCRIPTION_H
 #define RIWO_BUS_SUBSCRIPTION_H
 
-#include <riwo/bus/options.h>
+#include <riwo/bus/domain.h>
 #include <riwo/core/operation/token_concepts.h>
 
 namespace riwo::bus
 {
-
-template<riwo::concepts::exec Exec>
-class basic_domain;
 
 template<riwo::concepts::exec Exec = asio::any_io_executor>
 class basic_subscription
@@ -22,10 +19,17 @@ public:
 	using executor_type = Exec;
 	using executor_t = executor_type;
 
-	basic_subscription() = default;
+	basic_subscription();
 	basic_subscription(basic_subscription &&) noexcept;
 	basic_subscription &operator=(basic_subscription &&) noexcept;
 	~basic_subscription();
+
+	// Starts registration on initiation and completes when it has a result.
+	template<riwo::concepts::tf_opt_token<error_code> Token = use_sync_t>
+	auto open(const basic_domain<Exec> &, std::string topic, message_handler, Token &&token = {});
+
+	template<riwo::concepts::tf_opt_token<error_code> Token = use_sync_t>
+	auto open(const basic_domain<Exec> &, std::string topic, subscribe_options, message_handler, Token &&token = {});
 
 	void cancel() noexcept;
 	// Keep the subscription active when this handle is destroyed.
@@ -33,17 +37,15 @@ public:
 	[[nodiscard]] std::size_t dropped_messages() const noexcept;
 	[[nodiscard]] executor_t get_executor() const noexcept;
 
-	// Wait for the registration started by domain.subscribe().
+	// Wait for the registration started by open(). The result can be read repeatedly.
 	template<riwo::concepts::dis_detached_tf_opt_token<error_code> Token = use_sync_t>
-	auto reply(Token &&token = {});
+	auto wait_registered(Token &&token = {});
 
 	template<riwo::concepts::opt_token<error_code> Token = use_sync_t>
 	auto close(Token &&token = {});
 
 private:
 	class impl;
-	friend class basic_domain<executor_t>;
-	explicit basic_subscription(std::unique_ptr<impl>) noexcept;
 
 	std::unique_ptr<impl> m_impl;
 };

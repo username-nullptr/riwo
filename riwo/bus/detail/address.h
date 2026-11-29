@@ -9,6 +9,14 @@
 namespace riwo::bus::detail
 {
 
+constexpr char all_topics_star[] = "*";
+constexpr char all_topics_sharp[] = "#";
+
+constexpr bool is_all_topics(std::string_view topic) noexcept
+{
+	return topic == all_topics_star or topic == all_topics_sharp;
+}
+
 bool valid_domain(std::string_view);
 bool valid_topic(std::string_view);
 

@@ -13,13 +13,11 @@ namespace riwo::bus
 namespace detail
 {
 
-class publisher_state;
-using publisher_ptr = std::shared_ptr<publisher_state>;
-
 RIWO_BUS_API const strand &get_strand(const publisher_state &) noexcept;
-RIWO_BUS_API void start_publish(publisher_state &, message, publish_options, asio::cancellation_slot,
-	completion<publish_receipt>);
-RIWO_BUS_API void request_close(publisher_state &, completion<>);
+RIWO_BUS_API bool is_closed(const publisher_state &) noexcept;
+RIWO_BUS_API void start_publish(const std::weak_ptr<domain_state> &, const publisher_ptr &, message,
+	publish_options, asio::cancellation_slot, completion<publish_receipt>);
+RIWO_BUS_API void request_close(const std::weak_ptr<domain_state> &, const publisher_ptr &, completion<>);
 
 } //namespace detail
 
@@ -27,20 +25,49 @@ template<riwo::concepts::exec Exec>
 class basic_publisher<Exec>::impl
 {
 public:
-	explicit impl(const executor_t &executor) : exec(executor) {}
+	impl() = default;
+	impl(impl &&other) noexcept : exec(other.exec), owner(std::move(other.owner)), state(std::move(other.state)) {}
 
-	const executor_t exec;
+	impl &operator=(impl &&other) noexcept
+	{
+		exec = other.exec;
+		owner = std::move(other.owner);
+		state = std::move(other.state);
+		return *this;
+	}
+
+	std::shared_ptr<const executor_t> exec;
+	std::weak_ptr<detail::domain_state> owner;
 	detail::publisher_ptr state;
 };
 
 template<riwo::concepts::exec Exec>
-basic_publisher<Exec>::basic_publisher(std::unique_ptr<impl> implementation) noexcept :
-	m_impl(std::move(implementation))
+basic_publisher<Exec>::basic_publisher() : m_impl(std::make_unique<impl>())
 {
 }
 
 template<riwo::concepts::exec Exec>
-basic_publisher<Exec>::basic_publisher(basic_publisher &&) noexcept = default;
+result<void> basic_publisher<Exec>::open(const basic_domain<Exec> &owner, std::string topic,
+	publisher_options options)
+{
+	if( m_impl->state and not detail::is_closed(*m_impl->state) )
+		return sys_unexpected(error_code(asio::error::already_open));
+	const auto binding = owner.get_endpoint_binding();
+	auto state = binding.make_publisher(std::move(topic), options);
+	if( not state )
+		return sys_unexpected(state.error());
+
+	m_impl->exec = binding.executor();
+	m_impl->owner = binding.owner();
+	m_impl->state = std::move(*state);
+	return {};
+}
+
+template<riwo::concepts::exec Exec>
+basic_publisher<Exec>::basic_publisher(basic_publisher &&other) noexcept :
+	m_impl(std::make_unique<impl>(std::move(*other.m_impl)))
+{
+}
 
 template<riwo::concepts::exec Exec>
 auto basic_publisher<Exec>::operator=(basic_publisher &&other) noexcept -> basic_publisher &
@@ -48,7 +75,7 @@ auto basic_publisher<Exec>::operator=(basic_publisher &&other) noexcept -> basic
 	if( this != &other )
 	{
 		shutdown();
-		m_impl = std::move(other.m_impl);
+		*m_impl = std::move(*other.m_impl);
 	}
 	return *this;
 }
@@ -62,14 +89,14 @@ basic_publisher<Exec>::~basic_publisher()
 template<riwo::concepts::exec Exec>
 void basic_publisher<Exec>::shutdown()
 {
-	if( m_impl )
-		detail::request_close(*m_impl->state, {});
+	if( m_impl->state )
+		detail::request_close(m_impl->owner, m_impl->state, {});
 }
 
 template<riwo::concepts::exec Exec>
 auto basic_publisher<Exec>::get_executor() const noexcept -> executor_t
 {
-	return detail::handle_executor<executor_t>(m_impl.get());
+	return detail::handle_executor(m_impl->exec);
 }
 
 namespace detail
@@ -125,12 +152,12 @@ template<riwo::concepts::exec Exec>
 template<concepts::publish_payload Payload, riwo::concepts::tf_opt_token<error_code, publish_receipt> Token>
 auto basic_publisher<Exec>::publish(Payload &&payload, publish_options options, Token &&token)
 {
-	auto state = m_impl ? m_impl->state : nullptr;
+	auto state = m_impl->state;
 	return detail::perform<publish_receipt>(detail::serial_executor(state), std::forward<Token>(token),
-		[state, value = detail::make_publish_message(std::forward<Payload>(payload)), options]
+		[owner = m_impl->owner, state, value = detail::make_publish_message(std::forward<Payload>(payload)), options]
 		(auto done, auto slot) mutable {
 			if( state )
-				detail::start_publish(*state, std::move(value), options, slot, std::move(done));
+				detail::start_publish(owner, state, std::move(value), options, slot, std::move(done));
 			else
 				std::move(done)(asio::error::operation_aborted, publish_receipt{});
 		});
@@ -140,7 +167,7 @@ template<riwo::concepts::exec Exec>
 template<riwo::concepts::opt_token<error_code> Token>
 auto basic_publisher<Exec>::close(Token &&token)
 {
-	return detail::close_handle(m_impl ? m_impl->state : nullptr, std::forward<Token>(token));
+	return detail::close_handle(m_impl->state, m_impl->owner, std::forward<Token>(token));
 }
 
 } //namespace riwo::bus

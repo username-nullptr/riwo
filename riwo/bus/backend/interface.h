@@ -13,6 +13,7 @@ struct capabilities
 {
 	bool reliable_delivery = false;
 	std::optional<std::size_t> max_payload_bytes;
+	bool wildcard_subscriptions = false;
 };
 
 using status_handler = asio::any_completion_handler<void(error_code)>;
@@ -39,6 +40,7 @@ public:
 	virtual void async_publish(message, reliability, publish_options, send_handler) = 0;
 	virtual void async_close(status_handler) = 0;
 
+	// Backends with wildcard_subscriptions receive "*" or "#" for domain-wide registrations.
 	virtual void async_subscribe(std::string topic, status_handler);
 	virtual void async_unsubscribe(std::string topic, status_handler);
 };

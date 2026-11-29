@@ -4,7 +4,7 @@
 #ifndef RIWO_BUS_PUBLISHER_H
 #define RIWO_BUS_PUBLISHER_H
 
-#include <riwo/bus/options.h>
+#include <riwo/bus/domain.h>
 #include <riwo/core/cxx/string_concepts.h>
 #include <riwo/core/operation/token_concepts.h>
 #include <utility>
@@ -12,13 +12,10 @@
 namespace riwo::bus
 {
 
-template<riwo::concepts::exec Exec>
-class basic_domain;
-
 namespace concepts
 {
 
-template<class Payload>
+template<typename Payload>
 concept publish_payload = riwo::concepts::any_string_p<Payload> or
 	std::convertible_to<Payload, std::span<const std::byte>>;
 
@@ -33,10 +30,11 @@ public:
 	using executor_type = Exec;
 	using executor_t = executor_type;
 
-	basic_publisher() = default;
+	basic_publisher();
 	basic_publisher(basic_publisher &&) noexcept;
 	basic_publisher &operator=(basic_publisher &&) noexcept;
 	~basic_publisher();
+	[[nodiscard]] result<void> open(const basic_domain<Exec> &, std::string topic, publisher_options = {});
 	[[nodiscard]] executor_t get_executor() const noexcept;
 
 	// Owns the payload before returning, including when the token defers initiation.
@@ -56,8 +54,6 @@ public:
 
 private:
 	class impl;
-	friend class basic_domain<executor_t>;
-	explicit basic_publisher(std::unique_ptr<impl>) noexcept;
 
 	std::unique_ptr<impl> m_impl;
 };

@@ -14,30 +14,30 @@ namespace riwo::bus::detail
 
 using strand = asio::strand<asio::any_io_executor>;
 
-template<class... Values>
+template<typename... Values>
 using completion = asio::any_completion_handler<void(error_code, Values...)>;
 
-template<class Impl>
-strand serial_executor(const std::shared_ptr<Impl> &state)
+template<typename State>
+strand serial_executor(const std::shared_ptr<State> &state)
 {
 	return state ? get_strand(*state) : strand(asio::system_executor{});
 }
 
-template<class Exec, class Impl>
-Exec handle_executor(const Impl *implementation) noexcept
+template<typename Exec>
+Exec handle_executor(const std::shared_ptr<const Exec> &executor) noexcept
 {
-	if( implementation )
-		return implementation->exec;
+	if( executor )
+		return *executor;
 	if constexpr( std::same_as<Exec, asio::any_io_executor> )
 		return {};
 	else
 		std::terminate();
 }
 
-template<class... Values, class Token, class Start>
+template<typename... Values, typename Token, typename Start>
 auto perform(const strand &executor, Token &&token, Start start)
 {
-	const auto track_work = []<class Executor>(const Executor &target) {
+	const auto track_work = []<typename Executor>(const Executor &target) {
 		if constexpr( asio::execution::is_executor<Executor>::value )
 			return asio::prefer(target, asio::execution::outstanding_work.tracked);
 		else
@@ -119,8 +119,8 @@ auto perform(const strand &executor, Token &&token, Start start)
 	}
 }
 
-template<class Impl, class Token>
-auto close_handle(const std::shared_ptr<Impl> &state, Token &&token)
+template<typename State, typename Token>
+auto close_handle(const std::shared_ptr<State> &state, Token &&token)
 {
 	return perform<>(serial_executor(state), std::forward<Token>(token), [state](auto done, auto) {
 		if( state )

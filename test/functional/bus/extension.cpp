@@ -14,11 +14,13 @@ struct probe_state
 {
 	std::function<void()> publish_started;
 	rb::status_handler pending_registration;
+	std::vector<std::string> subscriptions;
+	std::vector<std::string> unsubscriptions;
 	std::size_t starts = 0;
-	std::size_t subscriptions = 0;
 	std::size_t registration_cancellations = 0;
 	std::size_t backend_closes = 0;
 	bool defer_registration = false;
+	bool wildcard_subscriptions = false;
 };
 
 class probe_backend final : public rb::backend
@@ -31,12 +33,13 @@ public:
 		++m_probe->starts;
 		m_context = std::move(context);
 		m_timer.emplace(m_context.executor);
-		std::move(done)(error_code{}, rb::capabilities{false, 4});
+		std::move(done)(error_code{}, rb::capabilities{
+			.max_payload_bytes = 4, .wildcard_subscriptions = m_probe->wildcard_subscriptions});
 	}
 
-	void async_subscribe(std::string, rb::status_handler done) override
+	void async_subscribe(std::string topic, rb::status_handler done) override
 	{
-		++m_probe->subscriptions;
+		m_probe->subscriptions.push_back(std::move(topic));
 		if( not m_probe->defer_registration )
 		{
 			std::move(done)(error_code{});
@@ -51,6 +54,12 @@ public:
 			}
 		});
 		m_probe->pending_registration = std::move(done);
+	}
+
+	void async_unsubscribe(std::string topic, rb::status_handler done) override
+	{
+		m_probe->unsubscriptions.push_back(std::move(topic));
+		std::move(done)(error_code{});
 	}
 
 	void async_publish(rb::message value, rb::reliability delivery, rb::publish_options options,
@@ -103,15 +112,16 @@ private:
 	bool m_pending = false;
 };
 
-template<class Subscription>
-concept accepts_detached_reply = requires(Subscription &sub) { sub.reply(riwo::detached); };
+template<typename Subscription>
+concept accepts_detached_wait = requires(Subscription &sub) { sub.wait_registered(riwo::detached); };
 
-static_assert(not accepts_detached_reply<rb::subscription>);
+static_assert(not accepts_detached_wait<rb::subscription>);
 
 asio::awaitable<void> subscription_registration(asio::io_context &io)
 {
 	auto probe = std::make_shared<probe_state>();
-	rb::domain domain(io);
+	probe->wildcard_subscriptions = true;
+	rb::participant domain(io);
 	domain.set_backend(std::make_unique<probe_backend>(probe)).value();
 	domain.open(riwo::detached);
 	co_await domain.open(use_awaitable);
@@ -122,7 +132,7 @@ asio::awaitable<void> subscription_registration(asio::io_context &io)
 	{
 		auto sub = domain.subscribe("detached", [&](rb::message) { ++deliveries; });
 		error_code error;
-		co_await sub.reply(riwo::redirect_time(redirect_error(use_awaitable, error), 1ms));
+		co_await sub.wait_registered(riwo::redirect_time(redirect_error(use_awaitable, error), 1ms));
 		RIWO_TEST_CHECK(error == asio::error::timed_out);
 		RIWO_TEST_CHECK(probe->pending_registration);
 		RIWO_TEST_CHECK_EQ(probe->registration_cancellations, std::size_t{0});
@@ -130,36 +140,57 @@ asio::awaitable<void> subscription_registration(asio::io_context &io)
 		asio::post(domain.get_executor(), [probe] {
 			std::exchange(probe->pending_registration, {})(error_code{});
 		});
-		co_await sub.reply(use_awaitable);
-		co_await sub.reply(use_awaitable);
+		co_await sub.wait_registered(use_awaitable);
+		co_await sub.wait_registered(use_awaitable);
 		sub.detach();
 	}
 
 	probe->defer_registration = false;
 	{
 		auto scoped = domain.subscribe("detached", [&](rb::message) { ++deliveries; });
-		co_await scoped.reply(use_awaitable);
+		co_await scoped.wait_registered(use_awaitable);
 	}
 	auto pub = domain.publisher("detached").value();
 	(void)co_await pub.publish("", use_awaitable);
 	RIWO_TEST_CHECK_EQ(deliveries, std::size_t{1});
-	RIWO_TEST_CHECK_EQ(probe->subscriptions, std::size_t{1});
+	RIWO_TEST_CHECK_EQ(probe->subscriptions.size(), std::size_t{1});
+
+	auto star = co_await domain.subscribe("*", [](rb::message) {}, use_awaitable);
+	auto implicit = domain.subscribe([](rb::message) {});
+	auto hash = co_await domain.subscribe("#", [](rb::message) {}, use_awaitable);
+	co_await implicit.wait_registered(use_awaitable);
+	RIWO_TEST_CHECK((probe->subscriptions == std::vector<std::string>{"detached", "*", "#"}));
+	co_await star.close(use_awaitable);
+	RIWO_TEST_CHECK(probe->unsubscriptions.empty());
+	co_await hash.close(use_awaitable);
+	co_await implicit.close(use_awaitable);
+	RIWO_TEST_CHECK((probe->unsubscriptions == std::vector<std::string>{"#", "*"}));
 
 	probe->defer_registration = true;
 	auto pending = domain.subscribe("cancelled", [](rb::message) {});
 	error_code error;
-	co_await pending.reply(riwo::redirect_time(redirect_error(use_awaitable, error), 1ms));
+	co_await pending.wait_registered(riwo::redirect_time(redirect_error(use_awaitable, error), 1ms));
 	RIWO_TEST_CHECK(error == asio::error::timed_out);
 	co_await pending.close(use_awaitable);
-	co_await pending.reply(redirect_error(use_awaitable, error));
+	co_await pending.wait_registered(redirect_error(use_awaitable, error));
 	RIWO_TEST_CHECK(error == asio::error::operation_aborted);
 	RIWO_TEST_CHECK_EQ(probe->registration_cancellations, std::size_t{1});
 
+	auto timed_out = co_await domain.subscribe("timed", [](rb::message) {},
+		riwo::redirect_time(redirect_error(use_awaitable, error), 1ms));
+	RIWO_TEST_CHECK(error == asio::error::timed_out and not timed_out.get_executor());
+	probe->defer_registration = false;
+	auto retried = co_await domain.subscribe("timed", [](rb::message) {},
+		riwo::redirect_time(use_awaitable, 500ms));
+	RIWO_TEST_CHECK_EQ(probe->registration_cancellations, std::size_t{2});
+	co_await retried.close(use_awaitable);
+	probe->defer_registration = true;
+
 	auto closing = domain.subscribe("closing", [](rb::message) {});
-	co_await closing.reply(riwo::redirect_time(redirect_error(use_awaitable, error), 1ms));
+	co_await closing.wait_registered(riwo::redirect_time(redirect_error(use_awaitable, error), 1ms));
 	RIWO_TEST_CHECK(error == asio::error::timed_out);
 	co_await domain.close(use_awaitable);
-	co_await closing.reply(redirect_error(use_awaitable, error));
+	co_await closing.wait_registered(redirect_error(use_awaitable, error));
 	RIWO_TEST_CHECK(error == asio::error::operation_aborted);
 }
 
@@ -167,17 +198,19 @@ asio::awaitable<void> extension_delivery(asio::io_context &io)
 {
 	auto probe = std::make_shared<probe_state>();
 	std::vector<rb::diagnostic_event> diagnostics;
-	rb::domain domain(io, "default", {[&](rb::diagnostic_event event) { diagnostics.push_back(std::move(event)); }});
+	rb::participant domain(io, "default", {[&](rb::diagnostic_event event) { diagnostics.push_back(std::move(event)); }});
 	domain.set_backend(std::make_unique<probe_backend>(probe)).value();
 	co_await domain.open(use_awaitable);
 
+	auto unsupported = co_await domain.subscribe([](rb::message) {}, riwo::as_expected(use_awaitable));
+	RIWO_TEST_CHECK(unsupported.error() == make_system_error_code(std::errc::operation_not_supported));
 	auto pub = domain.publisher("extension").value();
 	std::size_t deliveries = 0;
 	auto sub = domain.subscribe("extension", [&](rb::message) { ++deliveries; });
 	auto other = domain.subscribe("extension", [](rb::message) {});
-	co_await sub.reply(use_awaitable);
-	co_await other.reply(use_awaitable);
-	RIWO_TEST_CHECK_EQ(probe->subscriptions, std::size_t{1});
+	co_await sub.wait_registered(use_awaitable);
+	co_await other.wait_registered(use_awaitable);
+	RIWO_TEST_CHECK_EQ(probe->subscriptions.size(), std::size_t{1});
 	(void)co_await pub.publish("ok", use_awaitable);
 	auto invalid = co_await pub.publish("bad", riwo::as_expected(use_awaitable));
 	RIWO_TEST_CHECK(invalid.error() == rb::errc::invalid_message);

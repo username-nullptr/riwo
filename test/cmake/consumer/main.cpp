@@ -84,15 +84,15 @@ int main()
 #if RIWO_CONSUME_BUS
 	static_assert(RIWO_BUS_SUPPORT);
 	asio::io_context io;
-	riwo::bus::domain domain(io);
-	if( not domain.set_backend(riwo::bus::local::make_backend()) )
+	riwo::bus::participant participant(io);
+	if( not participant.set_backend(riwo::bus::local::make_backend()) )
 		return 9;
 	bool opened = false;
 	bool closed = false;
-	domain.open([&](riwo::error_code error) {
+	participant.open([&](riwo::error_code error) {
 		opened = not error;
 		if( opened )
-			domain.close([&](riwo::error_code close_error) { closed = not close_error; });
+			participant.close([&](riwo::error_code close_error) { closed = not close_error; });
 	});
 	io.run();
 	if( not opened )

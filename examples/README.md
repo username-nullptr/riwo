@@ -96,7 +96,7 @@ Requires `RIWO_BUILD_BUS=ON`.
 | Program | Demonstrates | Arguments / default |
 | --- | --- | --- |
 | [`local`](bus/local.cpp) | Synchronous text publish/subscribe and reliable queue acknowledgement | None |
-| [`backends`](bus/backends.cpp) | Awaitable domain startup and subscription readiness, a default backend factory, and a per-domain override | `[local\|udp]`, default `local` |
+| [`backends`](bus/backends.cpp) | Awaitable participant startup and subscription readiness, a default backend factory, and a per-domain override | `[local\|udp]`, default `local` |
 | [`binary`](bus/binary.cpp) | Move a byte vector into publish and read the received bytes | None |
 
 ```sh

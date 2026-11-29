@@ -14,7 +14,8 @@ public:
 	void async_start(backend_context context, start_handler done) override
 	{
 		m_context = std::move(context);
-		std::move(done)(error_code{}, capabilities{true, {}});
+		std::move(done)(error_code{}, capabilities{
+			.reliable_delivery = true, .max_payload_bytes = {}, .wildcard_subscriptions = true});
 	}
 
 	void async_publish(message value, reliability delivery, publish_options options, send_handler done) override

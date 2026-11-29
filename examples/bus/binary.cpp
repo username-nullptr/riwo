@@ -18,16 +18,15 @@ namespace rb = riwo::bus;
 riwo::awaitable<void> transfer(asio::io_context &io)
 {
 	constexpr std::array packet{std::byte{0x01}, std::byte{0x00}, std::byte{0x80}, std::byte{0xff}};
-	rb::domain domain(io);
-	co_await domain.open(riwo::use_awaitable);
+	rb::participant participant(io);
+	co_await participant.open(riwo::use_awaitable);
 	asio::steady_timer arrival(io, std::chrono::seconds(2));
 	rb::message received;
-	auto subscriber = domain.subscribe("frame", [&](rb::message value) {
+	auto subscriber = co_await participant.subscribe("frame", [&](rb::message value) {
 		received = std::move(value);
 		arrival.cancel();
-	});
-	co_await subscriber.reply(riwo::use_awaitable);
-	auto publisher = domain.publisher("frame").value();
+	}, riwo::use_awaitable);
+	auto publisher = participant.publisher("frame").value();
 
 	// Moving the vector transfers ownership of its bytes to the operation.
 	auto payload = std::vector<std::byte>(packet.begin(), packet.end());
@@ -37,7 +36,7 @@ riwo::awaitable<void> transfer(asio::io_context &io)
 		riwo::error_code error;
 		co_await arrival.async_wait(asio::redirect_error(riwo::use_awaitable, error));
 	}
-	co_await domain.close(riwo::use_awaitable);
+	co_await participant.close(riwo::use_awaitable);
 
 	// The received message owns its bytes independently of the subscription.
 	const auto bytes = received.bytes();

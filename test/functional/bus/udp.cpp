@@ -20,10 +20,10 @@ asio::awaitable<void> udp_roundtrip(asio::io_context &io)
 	udp_options.datagram_bytes = 256;
 	udp_options.max_payload_bytes = 4096;
 
-	rb::domain transmit(io, "plant");
-	rb::domain receive(io, "plant");
-	rb::domain lab(io, "lab");
-	rb::domain different_group(io, "plant");
+	rb::participant transmit(io, "plant");
+	rb::participant receive(io, "plant");
+	rb::participant lab(io, "lab");
+	rb::participant different_group(io, "plant");
 	transmit.set_backend(rb::udp::make_backend(udp_options)).value();
 	receive.set_backend(rb::udp::make_backend(udp_options)).value();
 	lab.set_backend(rb::udp::make_backend(udp_options)).value();
@@ -38,13 +38,18 @@ asio::awaitable<void> udp_roundtrip(asio::io_context &io)
 	auto unsupported = transmit.publisher("reliable", {.delivery = rb::reliability::reliable});
 	RIWO_TEST_CHECK(unsupported.error() == rb::errc::qos_not_supported);
 	std::vector<rb::message> received;
+	std::vector<rb::topic_address> received_all;
 	std::size_t leaked = 0;
+	const auto on_all = [&](rb::message value) {
+		received_all.push_back(std::move(value.address));
+	};
+	auto all = co_await receive.subscribe("*", on_all, use_awaitable);
 	auto sub = receive.subscribe("data", [&](rb::message value) { received.push_back(std::move(value)); });
-	auto wrong_domain = lab.subscribe("data", [&](rb::message) { ++leaked; });
-	auto wrong_group = different_group.subscribe("other", [&](rb::message) { ++leaked; });
-	co_await sub.reply(use_awaitable);
-	co_await wrong_domain.reply(use_awaitable);
-	co_await wrong_group.reply(use_awaitable);
+	auto wrong_domain = lab.subscribe("#", [&](rb::message) { ++leaked; });
+	auto wrong_group = different_group.subscribe([&](rb::message) { ++leaked; });
+	co_await sub.wait_registered(use_awaitable);
+	co_await wrong_domain.wait_registered(use_awaitable);
+	co_await wrong_group.wait_registered(use_awaitable);
 	auto pub = transmit.publisher("data").value();
 	auto other_pub = transmit.publisher("other").value();
 	(void)co_await other_pub.publish(std::span<const std::byte>{}, {}, use_awaitable);
@@ -59,7 +64,16 @@ asio::awaitable<void> udp_roundtrip(asio::io_context &io)
 
 	asio::steady_timer timer(io);
 	const auto stop = std::chrono::steady_clock::now() + 2s;
-	while (received.size() < 2 and std::chrono::steady_clock::now() < stop) {
+	while ((received.size() < 2 or received_all.size() < 3) and std::chrono::steady_clock::now() < stop) {
+		timer.expires_after(5ms);
+		co_await timer.async_wait(use_awaitable);
+	}
+	RIWO_TEST_CHECK_EQ(received_all.size(), std::size_t{3});
+	co_await all.close(use_awaitable);
+	auto hash = co_await receive.subscribe("#", on_all, use_awaitable);
+	(void)co_await other_pub.publish("hash", use_awaitable);
+	const auto hash_stop = std::chrono::steady_clock::now() + 2s;
+	while (received_all.size() < 4 and std::chrono::steady_clock::now() < hash_stop) {
 		timer.expires_after(5ms);
 		co_await timer.async_wait(use_awaitable);
 	}
@@ -69,6 +83,9 @@ asio::awaitable<void> udp_roundtrip(asio::io_context &io)
 	co_await different_group.close(use_awaitable);
 	RIWO_TEST_CHECK_EQ(leaked, std::size_t{0});
 	RIWO_TEST_CHECK_EQ(received.size(), std::size_t{2});
+	RIWO_TEST_CHECK_EQ(received_all.size(), std::size_t{4});
+	RIWO_TEST_CHECK_EQ(std::ranges::count(received_all, rb::topic_address{"plant", "other"}), 2);
+	RIWO_TEST_CHECK_EQ(std::ranges::count(received_all, rb::topic_address{"plant", "data"}), 2);
 	RIWO_TEST_CHECK(received.front().id != received.back().id);
 	const auto bytes = std::as_bytes(std::span(text));
 	for(const auto &value : received) {

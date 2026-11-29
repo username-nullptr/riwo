@@ -19,24 +19,23 @@ try {
 		io.run();
 	});
 
-	rb::domain domain(io);
-	domain.open();
+	rb::participant participant(io);
+	participant.open();
 	rb::message received;
 	rb::subscribe_options options;
 	options.executor = callbacks.get_executor();
-	auto subscriber = domain.subscribe("status", options, [&](rb::message value) {
+	auto subscriber = participant.subscribe("status", options, [&](rb::message value) {
 		received = std::move(value);
 		std::cout << received.address.domain << '/' << received.address.topic << ": " << received.text() << '\n';
-	});
-	subscriber.reply();
-	auto publisher = domain.publisher("status", {.delivery = rb::reliability::reliable}).value();
+	}, riwo::use_sync);
+	auto publisher = participant.publisher("status", {.delivery = rb::reliability::reliable}).value();
 	const auto receipt = publisher.publish("ready");
 	if( receipt.confirmed != rb::acknowledgement::subscribers_enqueued )
 		throw std::runtime_error("Expected a subscription queue acknowledgement");
 	std::cout << "Message enqueued for all matching subscribers\n";
 
 	callbacks.poll();
-	domain.close(riwo::as_expected(riwo::use_sync)).value();
+	participant.close(riwo::as_expected(riwo::use_sync)).value();
 	if( received.id != receipt.id or received.text() != "ready" )
 		throw std::runtime_error("Expected the status message");
 	return 0;

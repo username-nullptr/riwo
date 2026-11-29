@@ -26,7 +26,7 @@ struct operation
 	}
 };
 
-template<class... Values>
+template<typename... Values>
 struct request : operation
 {
 	explicit request(completion<Values...> handler) : done(std::move(handler)) {}
@@ -54,7 +54,7 @@ inline void connect_cancel(const std::shared_ptr<operation> &op, const strand &s
 		});
 }
 
-template<class... Values>
+template<typename... Values>
 auto make_request(completion<Values...> done, const strand &serial, asio::cancellation_slot slot)
 {
 	auto op = std::make_shared<request<Values...>>(std::move(done));

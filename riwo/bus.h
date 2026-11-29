@@ -4,6 +4,6 @@
 #ifndef RIWO_BUS_H
 #define RIWO_BUS_H
 
-#include <riwo/bus/bus.h>
+#include <riwo/bus/participant.h>
 
 #endif //RIWO_BUS_H

@@ -10,7 +10,7 @@
 namespace riwo::bus
 {
 
-template<class T>
+template<typename T>
 using result = sys_expected<T>;
 
 enum class errc

@@ -5,27 +5,43 @@
 #define RIWO_BUS_DETAIL_DOMAIN_H
 
 #include <riwo/bus/detail/completion.h>
+#include <utility>
 
 namespace riwo::bus::detail
 {
 
 class domain_state;
+struct publisher_state;
+struct subscription_state;
+using publisher_ptr = std::shared_ptr<publisher_state>;
+using subscription_ptr = std::shared_ptr<subscription_state>;
 
 RIWO_BUS_API result<std::shared_ptr<domain_state>> make_domain_state(strand, std::string_view, domain_options);
 RIWO_BUS_API const strand &get_strand(const domain_state &) noexcept;
 RIWO_BUS_API result<void> set_domain_backend(domain_state &, std::unique_ptr<backend>);
 RIWO_BUS_API void open_domain(domain_state &, asio::cancellation_slot, completion<>);
+RIWO_BUS_API void request_close(domain_state &, completion<>);
 RIWO_BUS_API result<publisher_ptr> make_domain_publisher(domain_state &, std::string, publisher_options);
 RIWO_BUS_API subscription_ptr subscribe_domain(domain_state &, std::string, subscribe_options, message_handler);
-RIWO_BUS_API void request_close(domain_state &, completion<>);
 
-template<class Exec>
+template<typename State, typename Token>
+auto close_handle(const std::shared_ptr<State> &state, const std::weak_ptr<domain_state> &owner, Token &&token)
+{
+	return perform<>(serial_executor(state), std::forward<Token>(token), [state, owner](auto done, auto) {
+		if( state )
+			request_close(owner, state, std::move(done));
+		else
+			std::move(done)(error_code{});
+	});
+}
+
+template<typename Exec>
 strand make_domain_strand(const Exec &executor)
 {
 	return asio::make_strand(asio::any_io_executor(executor));
 }
 
-template<class Exec>
+template<typename Exec>
 strand make_domain_strand(const asio::strand<Exec> &executor)
 {
 	return executor;
@@ -41,16 +57,61 @@ class basic_domain<Exec>::impl
 {
 public:
 	impl(executor_t executor, std::shared_ptr<detail::domain_state> implementation) :
-		exec(std::move(executor)), state(std::move(implementation))
+		exec(std::make_shared<const executor_t>(std::move(executor))), state(std::move(implementation))
 	{
 	}
 
-	const executor_t exec;
-	const std::shared_ptr<detail::domain_state> state;
+	impl(impl &&other) noexcept : exec(other.exec), state(std::move(other.state)) {}
+
+	impl &operator=(impl &&other) noexcept
+	{
+		exec = other.exec;
+		state = std::move(other.state);
+		return *this;
+	}
+
+	std::shared_ptr<const executor_t> exec;
+	std::shared_ptr<detail::domain_state> state;
 };
 
 template<riwo::concepts::exec Exec>
-basic_domain<Exec>::basic_domain(basic_domain &&) noexcept = default;
+class basic_domain<Exec>::endpoint_binding
+{
+public:
+	endpoint_binding(std::shared_ptr<const executor_t> executor,
+		std::shared_ptr<detail::domain_state> state) noexcept :
+		m_executor(std::move(executor)), m_state(std::move(state))
+	{
+	}
+
+	std::shared_ptr<const executor_t> executor() const noexcept { return m_executor; }
+	detail::strand serial_executor() const { return detail::serial_executor(m_state); }
+	std::weak_ptr<detail::domain_state> owner() const noexcept { return m_state; }
+
+	result<detail::publisher_ptr> make_publisher(std::string topic, publisher_options options) const
+	{
+		if( not m_state )
+			return sys_unexpected(error_code(asio::error::operation_aborted));
+		return detail::make_domain_publisher(*m_state, std::move(topic), options);
+	}
+
+	detail::subscription_ptr subscribe(std::string topic, subscribe_options options, message_handler handler) const
+	{
+		if( not m_state )
+			return {};
+		return detail::subscribe_domain(*m_state, std::move(topic), std::move(options), std::move(handler));
+	}
+
+private:
+	std::shared_ptr<const executor_t> m_executor;
+	std::shared_ptr<detail::domain_state> m_state;
+};
+
+template<riwo::concepts::exec Exec>
+basic_domain<Exec>::basic_domain(basic_domain &&other) noexcept :
+	m_impl(std::make_unique<impl>(std::move(*other.m_impl)))
+{
+}
 
 template<riwo::concepts::exec Exec>
 auto basic_domain<Exec>::operator=(basic_domain &&other) noexcept -> basic_domain &
@@ -58,7 +119,7 @@ auto basic_domain<Exec>::operator=(basic_domain &&other) noexcept -> basic_domai
 	if( this != &other )
 	{
 		shutdown();
-		m_impl = std::move(other.m_impl);
+		*m_impl = std::move(*other.m_impl);
 	}
 	return *this;
 }
@@ -85,7 +146,7 @@ basic_domain<Exec>::basic_domain(Scheduler &&exec, std::string_view name, domain
 		system_error::loc_throw(state.error());
 	if constexpr( std::same_as<executor_t, asio::any_io_executor> )
 		executor = detail::get_strand(**state);
-	m_impl = std::make_shared<impl>(std::move(executor), std::move(*state));
+	m_impl = std::make_unique<impl>(std::move(executor), std::move(*state));
 }
 
 template<riwo::concepts::exec Exec>
@@ -98,7 +159,7 @@ basic_domain<Exec>::basic_domain(std::string_view name, domain_options options)
 template<riwo::concepts::exec Exec>
 result<void> basic_domain<Exec>::set_backend(std::unique_ptr<backend> value)
 {
-	if( not m_impl )
+	if( not m_impl->state )
 		return sys_unexpected(error_code(asio::error::operation_aborted));
 	return detail::set_domain_backend(*m_impl->state, std::move(value));
 }
@@ -106,64 +167,39 @@ result<void> basic_domain<Exec>::set_backend(std::unique_ptr<backend> value)
 template<riwo::concepts::exec Exec>
 auto basic_domain<Exec>::get_executor() const noexcept -> executor_t
 {
-	return detail::handle_executor<executor_t>(m_impl.get());
+	return *m_impl->exec;
+}
+
+template<riwo::concepts::exec Exec>
+auto basic_domain<Exec>::get_endpoint_binding() const noexcept
+{
+	return endpoint_binding(m_impl->exec, m_impl->state);
 }
 
 template<riwo::concepts::exec Exec>
 template<riwo::concepts::tf_opt_token<error_code> Token>
 auto basic_domain<Exec>::open(Token &&token)
 {
-	return detail::perform<>(detail::serial_executor(m_impl ? m_impl->state : nullptr),
-		std::forward<Token>(token),
-		[implementation = m_impl](auto done, auto slot) {
-			if( implementation )
-				detail::open_domain(*implementation->state, slot, std::move(done));
+	return detail::perform<>(detail::serial_executor(m_impl->state), std::forward<Token>(token),
+		[state = m_impl->state](auto done, auto slot) {
+			if( state )
+				detail::open_domain(*state, slot, std::move(done));
 			else
 				std::move(done)(asio::error::operation_aborted);
 		});
 }
 
 template<riwo::concepts::exec Exec>
-auto basic_domain<Exec>::publisher(std::string topic, publisher_options options) -> result<publisher_t>
-{
-	if( not m_impl )
-		return sys_unexpected(error_code(asio::error::operation_aborted));
-	auto handle = std::make_unique<typename publisher_t::impl>(m_impl->exec);
-	auto state = detail::make_domain_publisher(*m_impl->state, std::move(topic), options);
-	if( not state )
-		return sys_unexpected(state.error());
-	handle->state = std::move(*state);
-	return publisher_t(std::move(handle));
-}
-
-template<riwo::concepts::exec Exec>
-auto basic_domain<Exec>::subscribe(std::string topic, message_handler handler) -> subscription_t
-{
-	return subscribe(std::move(topic), subscribe_options{}, std::move(handler));
-}
-
-template<riwo::concepts::exec Exec>
-auto basic_domain<Exec>::subscribe(std::string topic, subscribe_options options, message_handler handler)
-	-> subscription_t
-{
-	if( not m_impl )
-		return {};
-	auto handle = std::make_unique<typename subscription_t::impl>(m_impl->exec);
-	handle->state = detail::subscribe_domain(*m_impl->state, std::move(topic), std::move(options), std::move(handler));
-	return subscription_t(std::move(handle));
-}
-
-template<riwo::concepts::exec Exec>
 template<riwo::concepts::opt_token<error_code> Token>
 auto basic_domain<Exec>::close(Token &&token)
 {
-	return detail::close_handle(m_impl ? m_impl->state : nullptr, std::forward<Token>(token));
+	return detail::close_handle(m_impl->state, std::forward<Token>(token));
 }
 
 template<riwo::concepts::exec Exec>
 void basic_domain<Exec>::shutdown()
 {
-	if( m_impl )
+	if( m_impl->state )
 		detail::request_close(*m_impl->state, {});
 }
 

@@ -87,6 +87,11 @@ void open_domain(domain_state &state, asio::cancellation_slot slot, completion<>
 	state.open(slot, std::move(done));
 }
 
+void request_close(domain_state &state, completion<> done)
+{
+	state.request_close(std::move(done));
+}
+
 result<publisher_ptr> make_domain_publisher(domain_state &state, std::string topic, publisher_options options)
 {
 	return state.make_publisher(std::move(topic), options);
@@ -96,11 +101,6 @@ subscription_ptr subscribe_domain(domain_state &state, std::string topic, subscr
 	message_handler handler)
 {
 	return state.subscribe(std::move(topic), std::move(options), std::move(handler));
-}
-
-void request_close(domain_state &state, completion<> done)
-{
-	state.request_close(std::move(done));
 }
 
 } //namespace detail
