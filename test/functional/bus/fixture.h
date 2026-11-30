@@ -28,6 +28,7 @@ void typed_executor();
 void direct_endpoints();
 void endpoint_lifetime();
 void text_delivery();
+void coroutine_subscription();
 void cancellation();
 void extension();
 void udp_backend();

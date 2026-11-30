@@ -5,7 +5,7 @@
 #define RIWO_BUS_SUBSCRIPTION_H
 
 #include <riwo/bus/domain.h>
-#include <riwo/core/operation/token_concepts.h>
+#include <riwo/bus/message_handler.h>
 
 namespace riwo::bus
 {
@@ -25,10 +25,11 @@ public:
 	~basic_subscription();
 
 	// Starts registration on initiation and completes when it has a result.
-	template<riwo::concepts::tf_opt_token<error_code> Token = use_sync_t>
+	// Message handlers can return riwo::awaitable<T>.
+	template<riwo::concepts::tf_opt_token<error_code> Token = detached_t>
 	auto open(const basic_domain<Exec> &, std::string topic, message_handler, Token &&token = {});
 
-	template<riwo::concepts::tf_opt_token<error_code> Token = use_sync_t>
+	template<riwo::concepts::tf_opt_token<error_code> Token = detached_t>
 	auto open(const basic_domain<Exec> &, std::string topic, subscribe_options, message_handler, Token &&token = {});
 
 	void cancel() noexcept;
@@ -54,5 +55,6 @@ using subscription = basic_subscription<>;
 
 } //namespace riwo::bus
 #include <riwo/bus/detail/subscription.h>
+
 
 #endif //RIWO_BUS_SUBSCRIPTION_H

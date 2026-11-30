@@ -20,7 +20,7 @@ using status_handler = asio::any_completion_handler<void(error_code)>;
 using start_handler = asio::any_completion_handler<void(error_code, capabilities)>;
 using send_handler = asio::any_completion_handler<void(error_code, acknowledgement)>;
 using backend_diagnostic = std::function<void(
-	error_code, std::optional<topic_address>, std::optional<message_id>)>;
+	error_code, std::optional<address>, std::optional<message_id>)>;
 
 struct backend_context
 {

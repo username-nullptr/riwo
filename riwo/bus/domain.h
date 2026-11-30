@@ -4,9 +4,8 @@
 #ifndef RIWO_BUS_DOMAIN_H
 #define RIWO_BUS_DOMAIN_H
 
-#include <riwo/bus/options.h>
 #include <riwo/core/execution.h>
-#include <riwo/core/operation/token_concepts.h>
+#include <riwo/bus/options.h>
 
 namespace riwo::bus
 {

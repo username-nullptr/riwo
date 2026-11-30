@@ -6,7 +6,7 @@
 namespace riwo::bus
 {
 
-message::message(topic_address source, message_id identity, std::vector<std::byte> data) :
+message::message(bus::address source, message_id identity, std::vector<std::byte> data) :
 	address(std::move(source)), id(identity), m_size(data.size())
 {
 	if( not data.empty() )
@@ -17,7 +17,7 @@ message::message(topic_address source, message_id identity, std::vector<std::byt
 	}
 }
 
-message::message(topic_address source, message_id identity, std::string data) :
+message::message(bus::address source, message_id identity, std::string data) :
 	address(std::move(source)), id(identity), m_size(data.size())
 {
 	if( not data.empty() )
@@ -28,10 +28,12 @@ message::message(topic_address source, message_id identity, std::string data) :
 	}
 }
 
-message::message(topic_address source, message_id identity, std::span<const std::byte> data) :
-	message(std::move(source), identity,
-		data.empty() ? std::vector<std::byte>{} : std::vector<std::byte>(data.begin(), data.end()))
+message::message(bus::address source, message_id identity, std::span<const std::byte> data) :
+	message(std::move(source), identity, data.empty() ?
+		std::vector<std::byte>{} : std::vector(data.begin(), data.end())
+	)
 {
+
 }
 
 std::span<const std::byte> message::bytes() const noexcept
@@ -41,7 +43,9 @@ std::span<const std::byte> message::bytes() const noexcept
 
 std::string_view message::text() const noexcept
 {
-	return m_data ? std::string_view(reinterpret_cast<const char *>(m_data.get()), m_size) : std::string_view{};
+	return m_data ?
+		std::string_view(reinterpret_cast<const char *>(m_data.get()), m_size) :
+		std::string_view {};
 }
 
 } //namespace riwo::bus

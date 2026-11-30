@@ -49,18 +49,19 @@ public:
 
 	// A detached token returns the handle immediately. Other tokens receive it after registration.
 	// Omitting the topic or passing "*" or "#" subscribes to the entire domain.
+	// Message handlers can return riwo::awaitable<T> to suspend between receiving and completing a message.
 	template<riwo::concepts::tf_opt_token<error_code, basic_subscription<Exec>> Token = detached_t>
-	auto subscribe(message_handler handler, Token &&token = {});
+	auto subscribe(detail::subscription_handler handler, Token &&token = {});
 
 	template<std::same_as<subscribe_options> Options,
 		riwo::concepts::tf_opt_token<error_code, basic_subscription<Exec>> Token = detached_t>
-	auto subscribe(Options options, message_handler handler, Token &&token = {});
+	auto subscribe(Options options, detail::subscription_handler handler, Token &&token = {});
 
 	template<riwo::concepts::tf_opt_token<error_code, basic_subscription<Exec>> Token = detached_t>
-	auto subscribe(std::string topic, message_handler handler, Token &&token = {});
+	auto subscribe(std::string topic, detail::subscription_handler handler, Token &&token = {});
 
 	template<riwo::concepts::tf_opt_token<error_code, basic_subscription<Exec>> Token = detached_t>
-	auto subscribe(std::string topic, subscribe_options options, message_handler handler, Token &&token = {});
+	auto subscribe(std::string topic, subscribe_options options, detail::subscription_handler handler, Token &&token = {});
 
 	template<riwo::concepts::opt_token<error_code> Token = use_sync_t>
 	auto close(Token &&token = {});

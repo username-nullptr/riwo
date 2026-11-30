@@ -40,7 +40,7 @@ T read_number(const std::byte *&in)
 
 } //namespace
 
-std::size_t metadata_size(const topic_address &address)
+std::size_t metadata_size(const address &address)
 {
 	return header_bytes + address.domain.size() + address.topic.size();
 }

@@ -71,7 +71,7 @@ public:
 
 	void async_subscribe(std::string topic, status_handler done) override
 	{
-		const topic_address address{m_context.domain_name, topic};
+		const address address{m_context.domain_name, topic};
 		if( detail::metadata_size(address) >= m_options.datagram_bytes )
 		{
 			std::move(done)(make_error_code(errc::message_too_large));

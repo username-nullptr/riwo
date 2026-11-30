@@ -38,7 +38,7 @@ asio::awaitable<void> udp_roundtrip(asio::io_context &io)
 	auto unsupported = transmit.publisher("reliable", {.delivery = rb::reliability::reliable});
 	RIWO_TEST_CHECK(unsupported.error() == rb::errc::qos_not_supported);
 	std::vector<rb::message> received;
-	std::vector<rb::topic_address> received_all;
+	std::vector<rb::address> received_all;
 	std::size_t leaked = 0;
 	const auto on_all = [&](rb::message value) {
 		received_all.push_back(std::move(value.address));
@@ -84,12 +84,12 @@ asio::awaitable<void> udp_roundtrip(asio::io_context &io)
 	RIWO_TEST_CHECK_EQ(leaked, std::size_t{0});
 	RIWO_TEST_CHECK_EQ(received.size(), std::size_t{2});
 	RIWO_TEST_CHECK_EQ(received_all.size(), std::size_t{4});
-	RIWO_TEST_CHECK_EQ(std::ranges::count(received_all, rb::topic_address{"plant", "other"}), 2);
-	RIWO_TEST_CHECK_EQ(std::ranges::count(received_all, rb::topic_address{"plant", "data"}), 2);
+	RIWO_TEST_CHECK_EQ(std::ranges::count(received_all, rb::address{"plant", "other"}), 2);
+	RIWO_TEST_CHECK_EQ(std::ranges::count(received_all, rb::address{"plant", "data"}), 2);
 	RIWO_TEST_CHECK(received.front().id != received.back().id);
 	const auto bytes = std::as_bytes(std::span(text));
 	for(const auto &value : received) {
-		RIWO_TEST_CHECK(value.address == (rb::topic_address{"plant", "data"}));
+		RIWO_TEST_CHECK(value.address == (rb::address{"plant", "data"}));
 		if( value.id == empty.id )
 		{
 			RIWO_TEST_CHECK(value.bytes().empty() and value.text().empty());

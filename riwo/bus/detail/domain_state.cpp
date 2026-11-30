@@ -182,7 +182,7 @@ error_code domain_state::prepare_publish(message &value, const std::string &topi
 }
 
 std::shared_ptr<subscription_state> domain_state::subscribe(std::string topic, subscribe_options options,
-	message_handler handler)
+	subscription_handler handler)
 {
 	auto executor = options.executor.value_or(asio::any_io_executor(serial));
 	auto queue = std::make_shared<queue_state>(queues, std::move(executor), std::move(options),
@@ -388,9 +388,9 @@ result<void> domain_state::deliver(message value, reliability delivery, publish_
 backend_diagnostic domain_state::reporter()
 {
 	return [weak = weak_from_this()](error_code error,
-		std::optional<topic_address> address, std::optional<message_id> id) {
+		std::optional<address> address, std::optional<message_id> id) {
 		if( auto self = weak.lock(); self and self->diagnostic )
-			asio::post(self->serial, [self, event = diagnostic_event{error, std::move(address), id}]() mutable {
+			asio::post(self->serial, [self, event = diagnostic_event{std::move(address), id, error}]() mutable {
 				if( not self->closed )
 				{
 					try {

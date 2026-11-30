@@ -7,7 +7,7 @@ namespace riwo::bus::detail
 {
 
 queue_state::queue_state(std::shared_ptr<queue_group> owner, asio::any_io_executor callback_executor,
-	subscribe_options options, message_handler callback, backend_diagnostic report) :
+	subscribe_options options, subscription_handler callback, backend_diagnostic report) :
 	group(std::move(owner)), executor(std::move(callback_executor)), limits(std::move(options)),
 	handler(std::move(callback)), diagnostic(std::move(report))
 {
@@ -95,12 +95,26 @@ void queue_state::drain()
 		bytes -= value->bytes().size();
 	}
 
+	std::exception_ptr error;
 	try {
-		handler(*value);
+		if( auto callback = handler(*value); callback.valid() )
+		{
+			asio::co_spawn(executor, std::move(callback),
+				[self = shared_from_this(), value](std::exception_ptr callback_error) {
+					self->finish_callback(*value, callback_error);
+				});
+			return;
+		}
 	} catch (...) {
-		diagnostic(make_error_code(errc::callback_failed), value->address, value->id);
+		error = std::current_exception();
 	}
+	finish_callback(*value, error);
+}
 
+void queue_state::finish_callback(const message &value, const std::exception_ptr &error)
+{
+	if( error )
+		diagnostic(make_error_code(errc::callback_failed), value.address, value.id);
 	std::function<void()> notify;
 	{
 		std::lock_guard lock(group->mutex);

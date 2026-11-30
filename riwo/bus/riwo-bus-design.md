@@ -111,7 +111,8 @@ auto receipt = co_await pub.publish("ready", riwo::use_awaitable);
 ### 同步、调度与取消
 
 - 除 `participant.subscribe` 外，带 token 的操作默认使用 `riwo::use_sync`。同步调用阻塞调用线程，失败时抛出异常。也可传入错误码，或用 `riwo::as_expected(riwo::use_sync)`、`riwo::as_tuple(riwo::use_sync)` 接收结果。
-- 异步操作可使用 `riwo::use_awaitable`、回调、`riwo::use_future` 或 `riwo::deferred`。完成通知按处理器的关联 executor 调度，缺省使用域 strand。每个订阅的消息回调串行执行，缺省使用域 strand，可通过 `subscribe_options::executor` 调整。
+- 异步操作可使用 `riwo::use_awaitable`、回调、`riwo::use_future` 或 `riwo::deferred`。完成通知按处理器的关联 executor 调度，缺省使用域 strand。
+- `participant.subscribe` 和 `subscription.open` 接受普通消息回调，也接受返回 `riwo::awaitable<T>` 的协程回调。每个订阅等待当前回调完成后再交付下一条消息。回调缺省使用域 strand，可通过 `subscribe_options::executor` 调整。协程的返回值会被丢弃，异常会触发 `callback_failed` 诊断。
 - 同步等待要在域 strand 外进行，等待期间由其他线程推进有关 executor。在域 strand 中同步发起需要等待的操作会报告 `std::errc::operation_would_block`。等待 `close` 或 Future 时，也要让完成所依赖的消息回调及 executor 继续运行。同一个句柄的操作发起、移动与析构由调用方协调。
 - 异步的 `open`、`wait_registered`、等待结果的 `participant.subscribe` 和 `publish` 支持关联取消槽及 `riwo::redirect_time`。对域 `open`、直接打开订阅的 `subscription.open` 或 `wait_registered` 取消等待时，已经开始的初始化或注册仍可继续。等待结果的 `participant.subscribe` 失败时，其内部句柄会发起撤销。发布进行中收到取消请求时，域将请求传给后端。发布截止时间和 token 上的超时设置各自生效。
 

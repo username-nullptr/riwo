@@ -25,7 +25,7 @@ bool reassembly_table::assembly::expired(clock::time_point now, std::chrono::mil
 }
 
 result<std::optional<message>> reassembly_table::accept(const asio::ip::udp::endpoint &sender,
-	topic_address address, const fragment &part, clock::time_point now)
+	address address, const fragment &part, clock::time_point now)
 {
 	if( part.count == 1 )
 	{

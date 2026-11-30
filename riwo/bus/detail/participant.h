@@ -92,7 +92,7 @@ auto basic_participant<Exec>::publisher(std::string topic, publisher_options opt
 
 template<riwo::concepts::exec Exec>
 template<riwo::concepts::tf_opt_token<error_code, basic_subscription<Exec>> Token>
-auto basic_participant<Exec>::subscribe(message_handler handler, Token &&token)
+auto basic_participant<Exec>::subscribe(detail::subscription_handler handler, Token &&token)
 {
 	return subscribe(detail::all_topics_star, std::move(handler), std::forward<Token>(token));
 }
@@ -100,14 +100,14 @@ auto basic_participant<Exec>::subscribe(message_handler handler, Token &&token)
 template<riwo::concepts::exec Exec>
 template<std::same_as<subscribe_options> Options,
 	riwo::concepts::tf_opt_token<error_code, basic_subscription<Exec>> Token>
-auto basic_participant<Exec>::subscribe(Options options, message_handler handler, Token &&token)
+auto basic_participant<Exec>::subscribe(Options options, detail::subscription_handler handler, Token &&token)
 {
 	return subscribe(detail::all_topics_star, std::move(options), std::move(handler), std::forward<Token>(token));
 }
 
 template<riwo::concepts::exec Exec>
 template<riwo::concepts::tf_opt_token<error_code, basic_subscription<Exec>> Token>
-auto basic_participant<Exec>::subscribe(std::string topic, message_handler handler, Token &&token)
+auto basic_participant<Exec>::subscribe(std::string topic, detail::subscription_handler handler, Token &&token)
 {
 	return subscribe(std::move(topic), subscribe_options{}, std::move(handler), std::forward<Token>(token));
 }
@@ -115,7 +115,7 @@ auto basic_participant<Exec>::subscribe(std::string topic, message_handler handl
 template<riwo::concepts::exec Exec>
 template<riwo::concepts::tf_opt_token<error_code, basic_subscription<Exec>> Token>
 auto basic_participant<Exec>::subscribe(std::string topic, subscribe_options options,
-	message_handler handler, Token &&token)
+	detail::subscription_handler handler, Token &&token)
 {
 	const auto &owner = m_impl->domain;
 	if constexpr( is_detached_v<token_unbound_t<Token>> )

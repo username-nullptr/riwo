@@ -300,7 +300,10 @@ void direct_endpoints()
 		std::string received;
 		rb::subscription sub;
 		auto opening = sub.open(domain, "status", {.executor = callbacks.get_executor()},
-			[&](rb::message value) { received = value.text(); }, use_awaitable);
+			[&](rb::message value) -> riwo::awaitable<void> {
+				co_await asio::post(use_awaitable);
+				received = value.text();
+			}, use_awaitable);
 		auto not_started = co_await sub.wait_registered(riwo::as_expected(use_awaitable));
 		RIWO_TEST_CHECK(not_started.error() == asio::error::operation_aborted);
 		co_await std::move(opening);
@@ -402,7 +405,7 @@ void text_delivery()
 		RIWO_TEST_CHECK_EQ(received[3].text(), original);
 		RIWO_TEST_CHECK(received[0].id == receipt.id and received[1].id == raw.id);
 		for(const auto &value : received) {
-			RIWO_TEST_CHECK(value.address == (rb::topic_address{"default", "text"}));
+			RIWO_TEST_CHECK(value.address == (rb::address{"default", "text"}));
 			RIWO_TEST_CHECK(value.text().data() == reinterpret_cast<const char *>(value.bytes().data()));
 		}
 		RIWO_TEST_CHECK(std::ranges::equal(received[0].bytes(), std::as_bytes(std::span(original))));
@@ -411,6 +414,69 @@ void text_delivery()
 		(void)co_await domain.subscribe("text", {}, {}, redirect_error(use_awaitable, error));
 		RIWO_TEST_CHECK(error == rb::errc::invalid_configuration);
 		co_await domain.close(use_awaitable);
+	};
+	run(io, test());
+}
+
+void coroutine_subscription()
+{
+	asio::io_context io;
+	asio::io_context callbacks;
+	auto test = [&]() -> asio::awaitable<void> {
+		std::vector<rb::diagnostic_event> diagnostics;
+		rb::participant domain(io, "plant", {[&](rb::diagnostic_event event) { diagnostics.push_back(std::move(event)); }});
+		co_await domain.open(use_awaitable);
+
+		asio::steady_timer resume(callbacks, asio::steady_timer::time_point::max());
+		std::vector<std::string> events;
+		bool executor_matched = true;
+		auto sub = co_await domain.subscribe("status", {.executor = callbacks.get_executor(), .queue_messages = 1},
+			[&, prefix = std::string("done:")](const rb::message &value) -> riwo::awaitable<int> {
+				const auto executor = co_await asio::this_coro::executor;
+				executor_matched &= executor == callbacks.get_executor();
+				events.emplace_back(value.text());
+				if( value.text() != "second" )
+				{
+					error_code error;
+					co_await resume.async_wait(redirect_error(use_awaitable, error));
+				}
+				events.push_back(prefix + std::string(value.text()));
+				if( value.text() == "first" )
+					throw std::runtime_error("callback failed after suspension");
+				co_return 0;
+			}, use_awaitable);
+		auto pub = domain.publisher("status", {.delivery = rb::reliability::reliable}).value();
+		const auto first = co_await pub.publish("first", use_awaitable);
+		callbacks.poll();
+		(void)co_await pub.publish("second", use_awaitable);
+		callbacks.poll();
+		RIWO_TEST_CHECK(events == (std::vector<std::string>{"first"}));
+		auto overflow = co_await pub.publish("overflow", riwo::as_expected(use_awaitable));
+		RIWO_TEST_CHECK(overflow.error() == rb::errc::queue_full);
+		resume.cancel();
+		callbacks.poll();
+		RIWO_TEST_CHECK(events == (std::vector<std::string>{"first", "done:first", "second", "done:second"}));
+
+		(void)co_await pub.publish("closing", use_awaitable);
+		callbacks.restart();
+		callbacks.poll();
+		(void)co_await pub.publish("discarded", use_awaitable);
+		bool closed = false;
+		sub.close([&](error_code error) { closed = not error; });
+		auto stopped = co_await pub.publish("stopped", riwo::as_expected(use_awaitable));
+		const auto closed_early = closed;
+		resume.cancel();
+		callbacks.poll();
+		co_await sub.close(use_awaitable);
+		co_await domain.close(use_awaitable);
+		RIWO_TEST_CHECK(stopped.error() == rb::errc::no_subscribers);
+		RIWO_TEST_CHECK(executor_matched and closed and not closed_early);
+		RIWO_TEST_CHECK(events == (std::vector<std::string>{"first", "done:first", "second", "done:second",
+			"closing", "done:closing"}));
+		RIWO_TEST_CHECK_EQ(diagnostics.size(), std::size_t{1});
+		RIWO_TEST_CHECK(diagnostics.front().error == rb::errc::callback_failed);
+		RIWO_TEST_CHECK(diagnostics.front().address == (rb::address{"plant", "status"}));
+		RIWO_TEST_CHECK(diagnostics.front().id == first.id);
 	};
 	run(io, test());
 }

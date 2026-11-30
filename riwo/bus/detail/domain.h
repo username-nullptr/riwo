@@ -5,6 +5,7 @@
 #define RIWO_BUS_DETAIL_DOMAIN_H
 
 #include <riwo/bus/detail/completion.h>
+#include <riwo/bus/detail/subscription_handler.h>
 #include <utility>
 
 namespace riwo::bus::detail
@@ -22,7 +23,7 @@ RIWO_BUS_API result<void> set_domain_backend(domain_state &, std::unique_ptr<bac
 RIWO_BUS_API void open_domain(domain_state &, asio::cancellation_slot, completion<>);
 RIWO_BUS_API void request_close(domain_state &, completion<>);
 RIWO_BUS_API result<publisher_ptr> make_domain_publisher(domain_state &, std::string, publisher_options);
-RIWO_BUS_API subscription_ptr subscribe_domain(domain_state &, std::string, subscribe_options, message_handler);
+RIWO_BUS_API subscription_ptr subscribe_domain(domain_state &, std::string, subscribe_options, subscription_handler);
 
 template<typename State, typename Token>
 auto close_handle(const std::shared_ptr<State> &state, const std::weak_ptr<domain_state> &owner, Token &&token)
@@ -95,7 +96,7 @@ public:
 		return detail::make_domain_publisher(*m_state, std::move(topic), options);
 	}
 
-	detail::subscription_ptr subscribe(std::string topic, subscribe_options options, message_handler handler) const
+	detail::subscription_ptr subscribe(std::string topic, subscribe_options options, detail::subscription_handler handler) const
 	{
 		if( not m_state )
 			return {};

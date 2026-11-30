@@ -52,7 +52,7 @@ basic_subscription<Exec>::basic_subscription() : m_impl(std::make_unique<impl>()
 template<riwo::concepts::exec Exec>
 template<riwo::concepts::tf_opt_token<error_code> Token>
 auto basic_subscription<Exec>::open(const basic_domain<Exec> &owner, std::string topic,
-	message_handler handler, Token &&token)
+	detail::subscription_handler handler, Token &&token)
 {
 	return open(owner, std::move(topic), subscribe_options{}, std::move(handler), std::forward<Token>(token));
 }
@@ -60,7 +60,7 @@ auto basic_subscription<Exec>::open(const basic_domain<Exec> &owner, std::string
 template<riwo::concepts::exec Exec>
 template<riwo::concepts::tf_opt_token<error_code> Token>
 auto basic_subscription<Exec>::open(const basic_domain<Exec> &owner, std::string topic,
-	subscribe_options options, message_handler handler, Token &&token)
+	subscribe_options options, detail::subscription_handler handler, Token &&token)
 {
 	auto binding = owner.get_endpoint_binding();
 	auto executor = binding.serial_executor();

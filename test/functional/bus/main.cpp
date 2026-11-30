@@ -35,6 +35,7 @@ int main(int argc, const char *const argv[])
 		{"endpoints opened directly on a domain", direct_endpoints},
 		{"endpoints survive domain destruction", endpoint_lifetime},
 		{"local text and raw interoperability", text_delivery},
+		{"coroutine subscription handlers", coroutine_subscription},
 		{"cancellation waits for callbacks", cancellation},
 		{"backend extension and publish cancellation", extension},
 		{"UDP multicast and reassembly", udp_backend}

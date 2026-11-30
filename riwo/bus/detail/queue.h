@@ -5,6 +5,7 @@
 #define RIWO_BUS_DETAIL_QUEUE_H
 
 #include <riwo/bus/backend/interface.h>
+#include <riwo/bus/detail/subscription_handler.h>
 #include <atomic>
 #include <list>
 #include <mutex>
@@ -22,7 +23,7 @@ struct queue_state : std::enable_shared_from_this<queue_state>
 {
 	using items = std::list<std::shared_ptr<const message>>;
 
-	queue_state(std::shared_ptr<queue_group>, asio::any_io_executor, subscribe_options, message_handler,
+	queue_state(std::shared_ptr<queue_group>, asio::any_io_executor, subscribe_options, subscription_handler,
 		backend_diagnostic);
 
 	void enqueue(const std::shared_ptr<const message> &);
@@ -38,12 +39,13 @@ struct queue_state : std::enable_shared_from_this<queue_state>
 	const std::shared_ptr<queue_group> group;
 	const asio::any_io_executor executor;
 	const subscribe_options limits;
-	const message_handler handler;
+	const subscription_handler handler;
 	const backend_diagnostic diagnostic;
 	std::atomic_size_t dropped{0};
 
 private:
 	void drain();
+	void finish_callback(const message &, const std::exception_ptr &);
 
 	items pending;
 	std::size_t bytes = 0;

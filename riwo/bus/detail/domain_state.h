@@ -15,6 +15,7 @@
 namespace riwo::bus::detail
 {
 
+class subscription_handler;
 struct queue_group;
 struct queue_state;
 struct publisher_state;
@@ -29,7 +30,7 @@ public:
 	result<void> set_backend(std::unique_ptr<backend>);
 	void open(asio::cancellation_slot, completion<>);
 	result<std::shared_ptr<publisher_state>> make_publisher(std::string, publisher_options);
-	std::shared_ptr<subscription_state> subscribe(std::string, subscribe_options, message_handler);
+	std::shared_ptr<subscription_state> subscribe(std::string, subscribe_options, subscription_handler);
 	void request_close(completion<>);
 
 	void publish(const std::shared_ptr<publisher_state> &, message, publish_options,

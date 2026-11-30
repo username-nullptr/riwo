@@ -4,19 +4,21 @@
 #ifndef RIWO_BUS_OPTIONS_H
 #define RIWO_BUS_OPTIONS_H
 
-#include <riwo/bus/error.h>
 #include <riwo/bus/message.h>
+#include <riwo/bus/error.h>
 
 namespace riwo::bus
 {
 
-enum class reliability { best_effort, reliable };
+enum class reliability {
+	best_effort, reliable
+};
 
 struct diagnostic_event
 {
-	error_code error;
-	std::optional<topic_address> address;
-	std::optional<message_id> id;
+	std::optional<bus::address> address {};
+	std::optional<message_id> id {};
+	error_code error {};
 };
 
 class backend;

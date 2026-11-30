@@ -15,7 +15,7 @@ class reassembly_table
 public:
 	explicit reassembly_table(const config &);
 
-	result<std::optional<message>> accept(const asio::ip::udp::endpoint &, topic_address, const fragment &,
+	result<std::optional<message>> accept(const asio::ip::udp::endpoint &, address, const fragment &,
 		std::chrono::steady_clock::time_point);
 	void expire(std::chrono::steady_clock::time_point);
 	[[nodiscard]] bool empty() const noexcept;
@@ -27,7 +27,7 @@ private:
 		[[nodiscard]] std::size_t size() const noexcept;
 		[[nodiscard]] bool expired(std::chrono::steady_clock::time_point, std::chrono::milliseconds) const;
 
-		topic_address address;
+		bus::address address;
 		std::string schema;
 		std::size_t stride;
 		std::chrono::steady_clock::time_point created;

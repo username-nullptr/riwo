@@ -98,7 +98,7 @@ result<publisher_ptr> make_domain_publisher(domain_state &state, std::string top
 }
 
 subscription_ptr subscribe_domain(domain_state &state, std::string topic, subscribe_options options,
-	message_handler handler)
+	subscription_handler handler)
 {
 	return state.subscribe(std::move(topic), std::move(options), std::move(handler));
 }

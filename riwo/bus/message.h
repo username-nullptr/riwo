@@ -10,36 +10,19 @@
 namespace riwo::bus
 {
 
-struct topic_address
+struct address
 {
-	std::string domain;
-	std::string topic;
+	std::string domain {};
+	std::string topic {};
 
-	auto operator<=>(const topic_address &) const = default;
+	auto operator<=>(const address &) const = default;
 };
 
-using message_id = std::array<std::byte, 16>;
+using message_id = std::array<std::byte,16>;
 
-struct RIWO_BUS_API message
-{
-	topic_address address;
-	message_id id{};
-
-	message() = default;
-	message(topic_address, message_id, std::vector<std::byte>);
-	message(topic_address, message_id, std::string);
-	message(topic_address, message_id, std::span<const std::byte>);
-
-	// Views stay valid while a message sharing the backing storage lives.
-	[[nodiscard]] std::span<const std::byte> bytes() const noexcept;
-	[[nodiscard]] std::string_view text() const noexcept;
-
-private:
-	std::shared_ptr<const std::byte> m_data;
-	std::size_t m_size = 0;
+enum class acknowledgement {
+	backend_accepted, subscribers_enqueued
 };
-
-enum class acknowledgement { backend_accepted, subscribers_enqueued };
 
 struct publish_receipt
 {
@@ -47,8 +30,27 @@ struct publish_receipt
 	acknowledgement confirmed = acknowledgement::backend_accepted;
 };
 
-using message_handler = std::function<void(message)>;
+class RIWO_BUS_API message
+{
+public:
+	message() = default;
+	message(bus::address, message_id, std::string);
+	message(bus::address, message_id, std::vector<std::byte>);
+	message(bus::address, message_id, std::span<const std::byte>);
+
+	// Views stay valid while a message sharing the backing storage lives.
+	[[nodiscard]] std::span<const std::byte> bytes() const noexcept;
+	[[nodiscard]] std::string_view text() const noexcept;
+
+	bus::address address {};
+	message_id id {};
+
+private:
+	std::shared_ptr<const std::byte> m_data;
+	std::size_t m_size = 0;
+};
 
 } //namespace riwo::bus
+
 
 #endif //RIWO_BUS_MESSAGE_H

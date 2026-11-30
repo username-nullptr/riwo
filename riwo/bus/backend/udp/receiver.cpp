@@ -67,7 +67,7 @@ private:
 	void read();
 	void finish_close();
 
-	void report(error_code error, std::optional<topic_address> address = {}, std::optional<message_id> id = {});
+	void report(error_code error, std::optional<address> address = {}, std::optional<message_id> id = {});
 
 	bool accept(std::size_t size, clock::time_point now);
 
@@ -200,7 +200,7 @@ void receiver::finish_close()
 		std::exchange(m_closed, {})(m_close_error);
 }
 
-void receiver::report(error_code error, std::optional<topic_address> address, std::optional<message_id> id)
+void receiver::report(error_code error, std::optional<address> address, std::optional<message_id> id)
 {
 	if( m_context.report )
 		m_context.report(error, std::move(address), id);
@@ -267,7 +267,7 @@ void receiver::receive(std::span<const std::byte> bytes)
 		not m_topics.contains(riwo::bus::detail::all_topics_sharp) )
 		return;
 
-	topic_address address{std::string(part->domain), std::string(part->topic)};
+	address address{std::string(part->domain), std::string(part->topic)};
 	auto joined = m_reassembly.accept(m_sender, address, *part, now);
 	schedule_expiry();
 	if( not joined )

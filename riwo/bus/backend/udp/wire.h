@@ -25,7 +25,7 @@ struct fragment
 	std::size_t count = 0;
 };
 
-std::size_t metadata_size(const topic_address &);
+std::size_t metadata_size(const address &);
 std::vector<std::byte> make_header(const message &, std::size_t stride, asio::ip::address_v4 group);
 void write_fragment_index(std::span<std::byte> header, std::uint32_t index);
 bool belongs_to_another_group(std::span<const std::byte>, asio::ip::address_v4 group);
