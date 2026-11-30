@@ -23,7 +23,7 @@ domain_state::domain_state(strand executor, std::string_view domain_name,
 		byte = static_cast<std::byte>(random() & 0xffU);
 }
 
-result<void> domain_state::set_backend(std::unique_ptr<backend> value)
+sys_expected<void> domain_state::set_backend(std::unique_ptr<backend> value)
 {
 	std::lock_guard lock(config_mutex);
 	if( queues->stopping.load() )
@@ -84,7 +84,7 @@ void domain_state::open_on_strand(completion<> done)
 	factory = {};
 	backend_closed = false;
 	implementation->async_start({serial, name,
-		[weak = weak_from_this()](message value, reliability delivery, publish_options options) -> result<void> {
+		[weak = weak_from_this()](message value, reliability delivery, publish_options options) -> sys_expected<void> {
 			if( auto self = weak.lock() )
 				return self->deliver(std::move(value), delivery, options);
 			return sys_unexpected(error_code(asio::error::operation_aborted));
@@ -112,7 +112,7 @@ error_code domain_state::open_status() const
 	return start_error.value_or(error_code(asio::error::not_connected));
 }
 
-result<std::shared_ptr<publisher_state>> domain_state::make_publisher(std::string topic, publisher_options options)
+sys_expected<std::shared_ptr<publisher_state>> domain_state::make_publisher(std::string topic, publisher_options options)
 {
 	std::lock_guard lock(config_mutex);
 	if( auto error = open_status() )
@@ -181,8 +181,7 @@ error_code domain_state::prepare_publish(message &value, const std::string &topi
 	return {};
 }
 
-std::shared_ptr<subscription_state> domain_state::subscribe(std::string topic, subscribe_options options,
-	subscription_handler handler)
+std::shared_ptr<subscription_state> domain_state::subscribe(std::string topic, subscribe_options options, message_handler handler)
 {
 	auto executor = options.executor.value_or(asio::any_io_executor(serial));
 	auto queue = std::make_shared<queue_state>(queues, std::move(executor), std::move(options),
@@ -315,7 +314,7 @@ void domain_state::remove_registration(const std::string &topic, completion<> do
 	});
 }
 
-result<void> domain_state::deliver(message value, reliability delivery, publish_options options)
+sys_expected<void> domain_state::deliver(message value, reliability delivery, publish_options options)
 {
 	if( queues->stopping.load() )
 		return sys_unexpected(error_code(asio::error::operation_aborted));
@@ -415,7 +414,7 @@ message_id domain_state::next_id()
 	return id;
 }
 
-template<typename State>
+template <typename State>
 void domain_state::request_endpoint_close(std::shared_ptr<domain_state> owner,
 	const std::shared_ptr<State> &state, completion<> done)
 {

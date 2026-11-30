@@ -2,10 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include <riwo/bus.h>
-
 #include <iostream>
-#include <stdexcept>
-#include <thread>
 
 namespace rb = riwo::bus;
 

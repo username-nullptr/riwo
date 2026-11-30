@@ -15,7 +15,7 @@ class reassembly_table
 public:
 	explicit reassembly_table(const config &);
 
-	result<std::optional<message>> accept(const asio::ip::udp::endpoint &, address, const fragment &,
+	sys_expected<std::optional<message>> accept(const asio::ip::udp::endpoint &, address, const fragment &,
 		std::chrono::steady_clock::time_point);
 	void expire(std::chrono::steady_clock::time_point);
 	[[nodiscard]] bool empty() const noexcept;

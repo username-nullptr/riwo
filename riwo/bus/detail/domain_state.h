@@ -7,30 +7,32 @@
 #include <riwo/bus/backend/interface.h>
 #include <riwo/bus/detail/completion.h>
 
-#include <deque>
 #include <map>
-#include <mutex>
 #include <set>
 
-namespace riwo::bus::detail
+namespace riwo::bus {
+class message_handler;
+
+namespace detail
 {
 
-class subscription_handler;
 struct queue_group;
 struct queue_state;
+
 struct publisher_state;
 struct subscription_state;
-template<typename... Values> struct request;
+
+template <typename...Values> struct request;
 
 class RIWO_DECL_HIDDEN domain_state final : public std::enable_shared_from_this<domain_state>
 {
 public:
 	domain_state(strand, std::string_view, domain_options, backend_factory);
 
-	result<void> set_backend(std::unique_ptr<backend>);
+	sys_expected<void> set_backend(std::unique_ptr<backend>);
 	void open(asio::cancellation_slot, completion<>);
-	result<std::shared_ptr<publisher_state>> make_publisher(std::string, publisher_options);
-	std::shared_ptr<subscription_state> subscribe(std::string, subscribe_options, subscription_handler);
+	sys_expected<std::shared_ptr<publisher_state>> make_publisher(std::string, publisher_options);
+	std::shared_ptr<subscription_state> subscribe(std::string, subscribe_options, message_handler);
 	void request_close(completion<>);
 
 	void publish(const std::shared_ptr<publisher_state> &, message, publish_options,
@@ -63,10 +65,10 @@ private:
 	void register_subscription(const std::shared_ptr<subscription_state> &);
 	void finish_registration(const std::shared_ptr<subscription_state> &, error_code);
 	void remove_registration(const std::string &, completion<>);
-	result<void> deliver(message, reliability, publish_options);
+	sys_expected<void> deliver(message, reliability, publish_options);
 	backend_diagnostic reporter();
 	message_id next_id();
-	template<typename State>
+	template <typename State>
 	static void request_endpoint_close(std::shared_ptr<domain_state>, const std::shared_ptr<State> &, completion<>);
 	void close_endpoint(const std::shared_ptr<publisher_state> &);
 	void close_endpoint(const std::shared_ptr<subscription_state> &);
@@ -99,6 +101,7 @@ private:
 	bool closed = false;
 };
 
-} //namespace riwo::bus::detail
+}} //namespace riwo::bus::detail
+
 
 #endif //RIWO_BUS_DETAIL_DOMAIN_STATE_H

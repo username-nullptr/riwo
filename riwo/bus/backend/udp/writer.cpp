@@ -154,7 +154,7 @@ void writer::finish_close()
 		std::exchange(m_closed, {})(m_close_error);
 }
 
-result<std::unique_ptr<writer>> open_writer(asio::any_io_executor executor, const config &options,
+sys_expected<std::unique_ptr<writer>> open_writer(asio::any_io_executor executor, const config &options,
 	backend_diagnostic report)
 {
 	auto port = std::make_unique<writer>(std::move(executor), options, std::move(report));

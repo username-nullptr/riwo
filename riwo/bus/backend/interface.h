@@ -5,6 +5,7 @@
 #define RIWO_BUS_BACKEND_INTERFACE_H
 
 #include <riwo/bus/options.h>
+#include <riwo/core/sys_expected.h>
 
 namespace riwo::bus
 {
@@ -26,7 +27,7 @@ struct backend_context
 {
 	asio::any_io_executor executor;
 	std::string domain_name;
-	std::function<result<void>(message, reliability, publish_options)> deliver;
+	std::function<sys_expected<void>(message, reliability, publish_options)> deliver;
 	backend_diagnostic report;
 };
 

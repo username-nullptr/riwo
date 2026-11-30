@@ -112,7 +112,7 @@ private:
 	bool m_pending = false;
 };
 
-template<typename Subscription>
+template <typename Subscription>
 concept accepts_detached_wait = requires(Subscription &sub) { sub.wait_registered(riwo::detached); };
 
 static_assert(not accepts_detached_wait<rb::subscription>);

@@ -24,7 +24,7 @@ bool reassembly_table::assembly::expired(clock::time_point now, std::chrono::mil
 	return std::chrono::duration_cast<std::chrono::milliseconds>(now - created) >= timeout;
 }
 
-result<std::optional<message>> reassembly_table::accept(const asio::ip::udp::endpoint &sender,
+sys_expected<std::optional<message>> reassembly_table::accept(const asio::ip::udp::endpoint &sender,
 	address address, const fragment &part, clock::time_point now)
 {
 	if( part.count == 1 )

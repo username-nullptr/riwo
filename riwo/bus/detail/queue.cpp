@@ -7,7 +7,7 @@ namespace riwo::bus::detail
 {
 
 queue_state::queue_state(std::shared_ptr<queue_group> owner, asio::any_io_executor callback_executor,
-	subscribe_options options, subscription_handler callback, backend_diagnostic report) :
+	subscribe_options options, message_handler callback, backend_diagnostic report) :
 	group(std::move(owner)), executor(std::move(callback_executor)), limits(std::move(options)),
 	handler(std::move(callback)), diagnostic(std::move(report))
 {

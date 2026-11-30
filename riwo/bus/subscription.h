@@ -10,7 +10,7 @@
 namespace riwo::bus
 {
 
-template<riwo::concepts::exec Exec = asio::any_io_executor>
+template <core_concepts::exec Exec = asio::any_io_executor>
 class basic_subscription
 {
 	RIWO_DISABLE_COPY(basic_subscription)
@@ -18,36 +18,40 @@ class basic_subscription
 public:
 	using executor_type = Exec;
 	using executor_t = executor_type;
+	using domain_t =  basic_domain<executor_t>;
 
+public:
 	basic_subscription();
-	basic_subscription(basic_subscription &&) noexcept;
-	basic_subscription &operator=(basic_subscription &&) noexcept;
 	~basic_subscription();
 
-	// Starts registration on initiation and completes when it has a result.
-	// Message handlers can return riwo::awaitable<T>.
-	template<riwo::concepts::tf_opt_token<error_code> Token = detached_t>
-	auto open(const basic_domain<Exec> &, std::string topic, message_handler, Token &&token = {});
+	basic_subscription(basic_subscription &&) noexcept;
+	basic_subscription &operator=(basic_subscription &&) noexcept;
 
-	template<riwo::concepts::tf_opt_token<error_code> Token = detached_t>
-	auto open(const basic_domain<Exec> &, std::string topic, subscribe_options, message_handler, Token &&token = {});
+public:
+	template <core_concepts::tf_opt_token<error_code> Token = detached_t>
+	auto open(const domain_t &domain, core_concepts::text_p<char> auto &&topic,
+		message_handler handler, Token &&token = {});
+
+	template <core_concepts::tf_opt_token<error_code> Token = detached_t>
+	auto open(const domain_t &domain, core_concepts::text_p<char> auto &&topic,
+		subscribe_options options, message_handler handler, Token &&token = {});
+
+	template <core_concepts::opt_token<error_code> Token = use_sync_t>
+	auto close(Token &&token = {});
 
 	void cancel() noexcept;
-	// Keep the subscription active when this handle is destroyed.
 	void detach() noexcept;
+
+public:
+	// Wait for the registration started by open(). The result can be read repeatedly.
+	template <core_concepts::dis_detached_tf_opt_token<error_code> Token = use_sync_t>
+	auto wait_registered(Token &&token = {});
+
 	[[nodiscard]] std::size_t dropped_messages() const noexcept;
 	[[nodiscard]] executor_t get_executor() const noexcept;
 
-	// Wait for the registration started by open(). The result can be read repeatedly.
-	template<riwo::concepts::dis_detached_tf_opt_token<error_code> Token = use_sync_t>
-	auto wait_registered(Token &&token = {});
-
-	template<riwo::concepts::opt_token<error_code> Token = use_sync_t>
-	auto close(Token &&token = {});
-
 private:
 	class impl;
-
 	std::unique_ptr<impl> m_impl;
 };
 

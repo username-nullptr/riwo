@@ -45,7 +45,7 @@ auto receipt = co_await pub.publish("ready", riwo::use_awaitable);
 
 ### 直接管理域和端点
 
-`participant` 持有一个 `domain`。需要独立管理端点时，可以通过 `participant.get_domain()` 借用该域，也可以自行构造和打开 `domain`。`publisher` 和 `subscription` 均可先构造为空句柄，再通过各自的 `open(domain, topic, ...)` 绑定到已打开的域。发布者的 `open` 直接返回 `result<void>`，订阅的 `open` 通过 token 交付注册结果。对仍打开的端点再次调用 `open` 返回 `asio::error::already_open`。端点完成关闭后可绑定到处于打开状态的域。
+`participant` 持有一个 `domain`。需要独立管理端点时，可以通过 `participant.get_domain()` 借用该域，也可以自行构造和打开 `domain`。`publisher` 和 `subscription` 均可先构造为空句柄，再通过各自的 `open(domain, topic, ...)` 绑定到已打开的域。发布者的 `open` 直接返回 `sys_expected<void>`，订阅的 `open` 通过 token 交付注册结果。对仍打开的端点再次调用 `open` 返回 `asio::error::already_open`。端点完成关闭后可绑定到处于打开状态的域。
 
 默认别名 `participant`、`domain`、`publisher` 和 `subscription` 使用 `asio::any_io_executor`，其有效句柄的 `get_executor()` 返回类型擦除后的域 strand。需要具体 executor 类型时，使用 `basic_participant<Exec>` 或 `basic_domain<Exec>`，对应端点也使用同一个 `Exec`。具体类型的 `get_executor()` 返回构造域时选定的执行器。域的后端操作仍使用域 strand。[Participant 接口](participant.h) · [域接口](domain.h) · [发布者接口](publisher.h) · [订阅接口](subscription.h)
 
@@ -99,7 +99,7 @@ auto receipt = co_await pub.publish("ready", riwo::use_awaitable);
 | 操作 | 完成签名或返回类型 | 完成时点 |
 | --- | --- | --- |
 | 域或 participant 的 `open(token)` | `void(error_code)` | 后端启动成功或失败。 |
-| `participant.publisher(topic, options)` / `publisher.open(domain, topic, options)` | `result<publisher_t>` / `result<void>` | 同步校验并绑定发布端点。 |
+| `participant.publisher(topic, options)` / `publisher.open(domain, topic, options)` | `sys_expected<publisher_t>` / `sys_expected<void>` | 同步校验并绑定发布端点。 |
 | `participant.subscribe(..., riwo::detached)` | `subscription_t` | 提交注册并立即返回句柄。省略 token 时采用这种形式。 |
 | `participant.subscribe(..., token)`（等待结果） | `void(error_code, subscription_t)` | 注册结束，成功时交付句柄。 |
 | `subscription.open(domain, topic, ..., token)` / `subscription.wait_registered(token)` | `void(error_code)` | 取得该句柄的注册结果。`open` 也接受 `riwo::detached`，`wait_registered` 要求能接收结果的 token。 |

@@ -21,7 +21,7 @@ RIWO_BUS_API void request_close(const std::weak_ptr<domain_state> &, const publi
 
 } //namespace detail
 
-template<riwo::concepts::exec Exec>
+template <riwo::concepts::exec Exec>
 class basic_publisher<Exec>::impl
 {
 public:
@@ -41,19 +41,20 @@ public:
 	detail::publisher_ptr state;
 };
 
-template<riwo::concepts::exec Exec>
+template <riwo::concepts::exec Exec>
 basic_publisher<Exec>::basic_publisher() : m_impl(std::make_unique<impl>())
 {
 }
 
-template<riwo::concepts::exec Exec>
-result<void> basic_publisher<Exec>::open(const basic_domain<Exec> &owner, std::string topic,
+template <riwo::concepts::exec Exec>
+template <core_concepts::text_p<char> Topic>
+sys_expected<void> basic_publisher<Exec>::open(const domain_t &owner, Topic &&topic,
 	publisher_options options)
 {
 	if( m_impl->state and not detail::is_closed(*m_impl->state) )
 		return sys_unexpected(error_code(asio::error::already_open));
 	const auto binding = owner.get_endpoint_binding();
-	auto state = binding.make_publisher(std::move(topic), options);
+	auto state = binding.make_publisher(detail::make_topic_string(std::forward<Topic>(topic)), options);
 	if( not state )
 		return sys_unexpected(state.error());
 
@@ -63,13 +64,19 @@ result<void> basic_publisher<Exec>::open(const basic_domain<Exec> &owner, std::s
 	return {};
 }
 
-template<riwo::concepts::exec Exec>
+template <riwo::concepts::exec Exec>
+basic_publisher<Exec>::~basic_publisher()
+{
+	shutdown();
+}
+
+template <riwo::concepts::exec Exec>
 basic_publisher<Exec>::basic_publisher(basic_publisher &&other) noexcept :
 	m_impl(std::make_unique<impl>(std::move(*other.m_impl)))
 {
 }
 
-template<riwo::concepts::exec Exec>
+template <riwo::concepts::exec Exec>
 auto basic_publisher<Exec>::operator=(basic_publisher &&other) noexcept -> basic_publisher &
 {
 	if( this != &other )
@@ -80,20 +87,14 @@ auto basic_publisher<Exec>::operator=(basic_publisher &&other) noexcept -> basic
 	return *this;
 }
 
-template<riwo::concepts::exec Exec>
-basic_publisher<Exec>::~basic_publisher()
-{
-	shutdown();
-}
-
-template<riwo::concepts::exec Exec>
+template <riwo::concepts::exec Exec>
 void basic_publisher<Exec>::shutdown()
 {
 	if( m_impl->state )
 		detail::request_close(m_impl->owner, m_impl->state, {});
 }
 
-template<riwo::concepts::exec Exec>
+template <riwo::concepts::exec Exec>
 auto basic_publisher<Exec>::get_executor() const noexcept -> executor_t
 {
 	return detail::handle_executor(m_impl->exec);
@@ -102,7 +103,7 @@ auto basic_publisher<Exec>::get_executor() const noexcept -> executor_t
 namespace detail
 {
 
-template<concepts::publish_payload Payload>
+template <concepts::publish_payload Payload>
 message make_publish_message(Payload &&value)
 {
 	using value_type = std::remove_cvref_t<Payload>;
@@ -141,15 +142,15 @@ message make_publish_message(Payload &&value)
 
 } //namespace detail
 
-template<riwo::concepts::exec Exec>
-template<concepts::publish_payload Payload, riwo::concepts::tf_opt_token<error_code, publish_receipt> Token>
+template <riwo::concepts::exec Exec>
+template <concepts::publish_payload Payload, riwo::concepts::tf_opt_token<error_code, publish_receipt> Token>
 auto basic_publisher<Exec>::publish(Payload &&payload, Token &&token)
 {
 	return publish(std::forward<Payload>(payload), publish_options{}, std::forward<Token>(token));
 }
 
-template<riwo::concepts::exec Exec>
-template<concepts::publish_payload Payload, riwo::concepts::tf_opt_token<error_code, publish_receipt> Token>
+template <riwo::concepts::exec Exec>
+template <concepts::publish_payload Payload, riwo::concepts::tf_opt_token<error_code, publish_receipt> Token>
 auto basic_publisher<Exec>::publish(Payload &&payload, publish_options options, Token &&token)
 {
 	auto state = m_impl->state;
@@ -163,8 +164,8 @@ auto basic_publisher<Exec>::publish(Payload &&payload, publish_options options, 
 		});
 }
 
-template<riwo::concepts::exec Exec>
-template<riwo::concepts::opt_token<error_code> Token>
+template <riwo::concepts::exec Exec>
+template <riwo::concepts::opt_token<error_code> Token>
 auto basic_publisher<Exec>::close(Token &&token)
 {
 	return detail::close_handle(m_impl->state, m_impl->owner, std::forward<Token>(token));

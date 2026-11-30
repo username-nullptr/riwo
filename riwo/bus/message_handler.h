@@ -15,40 +15,22 @@ class RIWO_BUS_API message_handler
 	using async_t = std::function<awaitable<void>(message)>;
 
 public:
+	template <typename Handler>
+	static constexpr bool is_handler_v =
+		not std::same_as<std::remove_cvref_t<Handler>, message_handler> and
+		std::invocable<std::decay_t<Handler>&, message> and
+		std::is_copy_constructible_v<std::decay_t<Handler>>;
+
+public:
 	message_handler() = default;
-	message_handler(std::nullptr_t) noexcept {}
+	message_handler(std::nullptr_t) noexcept;
 
-	template<typename Handler>
-		requires (not std::same_as<std::remove_cvref_t<Handler>, message_handler>) and
-			std::invocable<std::decay_t<Handler> &, message> and std::is_copy_constructible_v<std::decay_t<Handler>>
+	template <typename Handler>
 	message_handler(Handler &&handler)
-	{
-		using return_t = std::invoke_result_t<std::decay_t<Handler> &, message>;
-		if constexpr( is_awaitable_v<return_t> )
-		{
-			std::function<return_t(message &&)> callback(std::forward<Handler>(handler));
-			if( callback )
-				m_handler.emplace<async_t>([callback = std::move(callback)](message value) -> awaitable<void> {
-					// Keep the message alive for handlers that accept it by reference.
-					(void)co_await callback(std::move(value));
-				});
-		}
-		else
-			m_handler.emplace<sync_t>(std::forward<Handler>(handler));
-	}
+		requires is_handler_v<Handler>;
 
-	explicit operator bool() const noexcept
-	{
-		return std::visit([](const auto &callback) { return static_cast<bool>(callback); }, m_handler);
-	}
-
-	[[nodiscard]] awaitable<void> operator()(const message &value) const
-	{
-		if( auto callback = std::get_if<async_t>(&m_handler) )
-			return (*callback)(value);
-		std::get<sync_t>(m_handler)(value);
-		return {};
-	}
+	[[nodiscard]] explicit operator bool() const noexcept;
+	[[nodiscard]] awaitable<void> operator()(const message &value) const;
 
 private:
 	std::variant<sync_t, async_t> m_handler {};

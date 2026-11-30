@@ -6,6 +6,7 @@
 #include <riwo/bus/backend/local.h>
 
 #include <algorithm>
+#include <string_view>
 
 namespace riwo::test::bus
 {
@@ -54,12 +55,15 @@ void default_domain_name()
 	RIWO_TEST_CHECK_EQ(initial, "default");
 	rb::participant original(io);
 
+	rb::set_default_domain('p');
+	RIWO_TEST_CHECK_EQ(rb::default_domain(), "p");
 	std::string name = "plant";
 	rb::set_default_domain(name);
 	name.clear();
 	rb::participant configured(io);
 	rb::participant with_default_executor;
 	rb::participant explicit_name(io, "control");
+	rb::participant short_name('c');
 	RIWO_TEST_CHECK_THROWS(rb::set_default_domain({}), std::invalid_argument);
 	RIWO_TEST_CHECK_THROWS(rb::set_default_domain("Bad"), std::invalid_argument);
 	const auto current = rb::default_domain();
@@ -84,6 +88,7 @@ void default_domain_name()
 		co_await check_address(configured, "plant");
 		co_await check_address(with_default_executor, "plant");
 		co_await check_address(explicit_name, "control");
+		co_await check_address(short_name, "c");
 	};
 	run(io, test());
 }
@@ -177,7 +182,7 @@ void wildcard_subscription()
 		co_await isolated.open(use_awaitable);
 		RIWO_TEST_CHECK(domain.publisher("*").error() == rb::errc::invalid_topic);
 		RIWO_TEST_CHECK(domain.publisher("#").error() == rb::errc::invalid_topic);
-		auto empty = domain.subscribe({}, [](rb::message) {});
+		auto empty = domain.subscribe(std::string_view{}, [](rb::message) {});
 		auto invalid = co_await empty.wait_registered(riwo::as_expected(use_awaitable));
 		RIWO_TEST_CHECK(invalid.error() == rb::errc::invalid_topic);
 
@@ -188,7 +193,7 @@ void wildcard_subscription()
 		auto exact = co_await domain.subscribe("metrics", options, [&](rb::message) { ++exact_count; }, use_awaitable);
 		auto star = co_await domain.subscribe(options,
 			[&](rb::message value) { star_topics.push_back(std::move(value.address.topic)); }, use_awaitable);
-		auto hash = co_await domain.subscribe("#", options,
+		auto hash = co_await domain.subscribe('#', options,
 			[&](rb::message value) { hash_topics.push_back(std::move(value.address.topic)); }, use_awaitable);
 
 		auto separate = isolated.publisher("metrics").value();
@@ -242,7 +247,7 @@ void typed_executor()
 		RIWO_TEST_CHECK(participant.get_executor() == strand);
 		co_await participant.close(use_awaitable);
 		co_await std::move(pending);
-		auto registration = moved.subscribe("typed", [](rb::message) {}, use_awaitable);
+		auto registration = moved.subscribe(std::string_view{"typed"}, [](rb::message) {}, use_awaitable);
 		const auto other_strand = asio::make_strand(io);
 		participant_t owner(other_strand, "previous");
 		co_await owner.open(use_awaitable);
@@ -291,34 +296,41 @@ void direct_endpoints()
 {
 	asio::io_context io;
 	asio::io_context callbacks;
-	rb::domain domain(io, "plant");
+	rb::domain domain(io, 'p');
 	rb::publisher pub;
 	RIWO_TEST_CHECK(pub.open(domain, "status").error() == asio::error::not_connected);
 
 	auto test = [&]() -> asio::awaitable<void> {
 		co_await domain.open(use_awaitable);
 		std::string received;
+		std::string received_domain;
 		rb::subscription sub;
-		auto opening = sub.open(domain, "status", {.executor = callbacks.get_executor()},
+		std::string topic = "status";
+		auto opening = sub.open(domain, std::string_view{topic}, {.executor = callbacks.get_executor()},
 			[&](rb::message value) -> riwo::awaitable<void> {
 				co_await asio::post(use_awaitable);
 				received = value.text();
+				received_domain = std::move(value.address.domain);
 			}, use_awaitable);
+		topic.front() = 'x';
 		auto not_started = co_await sub.wait_registered(riwo::as_expected(use_awaitable));
 		RIWO_TEST_CHECK(not_started.error() == asio::error::operation_aborted);
 		co_await std::move(opening);
-		pub.open(domain, "status", {.delivery = rb::reliability::reliable}).value();
+		RIWO_TEST_CHECK(pub.open(domain, {}).error() == rb::errc::invalid_topic);
+		pub.open(domain, std::string_view{"status"}, {.delivery = rb::reliability::reliable}).value();
 		RIWO_TEST_CHECK(pub.open(domain, "status").error() == asio::error::already_open);
 		auto already_open = co_await sub.open(domain, "status", [](rb::message) {}, riwo::as_expected(use_awaitable));
 		RIWO_TEST_CHECK(already_open.error() == asio::error::already_open);
 		(void)co_await pub.publish("ready", use_awaitable);
 		callbacks.poll();
 		RIWO_TEST_CHECK_EQ(received, "ready");
+		RIWO_TEST_CHECK_EQ(received_domain, "p");
 		co_await pub.close(use_awaitable);
-		pub.open(domain, "status").value();
+		pub.open(domain, 's', {.delivery = rb::reliability::reliable}).value();
 		co_await sub.close(use_awaitable);
-		sub.open(domain, "status", [](rb::message) {}, riwo::detached);
+		sub.open(domain, "s", [](rb::message) {}, riwo::detached);
 		co_await sub.wait_registered(use_awaitable);
+		(void)co_await pub.publish("reopened", use_awaitable);
 		co_await domain.close(use_awaitable);
 		RIWO_TEST_CHECK(pub.open(domain, "status").error() == asio::error::operation_aborted);
 	};
@@ -357,7 +369,7 @@ void endpoint_lifetime()
 		co_await rejected.close(use_awaitable);
 		co_await rejected.close(use_awaitable);
 
-		rb::domain domain(io, "plant");
+		rb::domain domain(io);
 		co_await domain.open(use_awaitable);
 		pub.open(domain, "status").value();
 		co_await sub.open(domain, "status", [](rb::message) {}, use_awaitable);

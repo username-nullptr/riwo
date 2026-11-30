@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include <riwo/bus/domain.h>
+#include <riwo/bus/message_handler.h>
 #include <riwo/bus/backend/local.h>
 #include <riwo/core/cxx/exception.h>
 
@@ -28,7 +29,7 @@ default_configuration &defaults()
 
 } //namespace
 
-result<void> set_default_backend(backend_factory factory)
+sys_expected<void> set_default_backend(backend_factory factory)
 {
 	if( not factory )
 		return sys_unexpected(make_error_code(errc::invalid_configuration));
@@ -59,7 +60,7 @@ std::string default_domain()
 namespace detail
 {
 
-result<std::shared_ptr<domain_state>> make_domain_state(strand executor, std::string_view name, domain_options options)
+sys_expected<std::shared_ptr<domain_state>> make_domain_state(strand executor, std::string_view name, domain_options options)
 {
 	if( not executor.get_inner_executor() or not valid_domain(name) )
 		return sys_unexpected(make_error_code(errc::invalid_configuration));
@@ -77,7 +78,7 @@ const strand &get_strand(const domain_state &state) noexcept
 	return state.serial;
 }
 
-result<void> set_domain_backend(domain_state &state, std::unique_ptr<backend> value)
+sys_expected<void> set_domain_backend(domain_state &state, std::unique_ptr<backend> value)
 {
 	return state.set_backend(std::move(value));
 }
@@ -92,13 +93,12 @@ void request_close(domain_state &state, completion<> done)
 	state.request_close(std::move(done));
 }
 
-result<publisher_ptr> make_domain_publisher(domain_state &state, std::string topic, publisher_options options)
+sys_expected<publisher_ptr> make_domain_publisher(domain_state &state, std::string topic, publisher_options options)
 {
 	return state.make_publisher(std::move(topic), options);
 }
 
-subscription_ptr subscribe_domain(domain_state &state, std::string topic, subscribe_options options,
-	subscription_handler handler)
+subscription_ptr subscribe_domain(domain_state &state, std::string topic, subscribe_options options, message_handler handler)
 {
 	return state.subscribe(std::move(topic), std::move(options), std::move(handler));
 }

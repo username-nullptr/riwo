@@ -4,9 +4,9 @@
 #ifndef RIWO_BUS_DETAIL_COMPLETION_H
 #define RIWO_BUS_DETAIL_COMPLETION_H
 
-#include <riwo/bus/error.h>
 #include <riwo/core/async_expected.h>
 #include <riwo/core/operation/error_code_adapter.h>
+#include <riwo/core/sys_expected.h>
 #include <future>
 
 namespace riwo::bus::detail
@@ -14,16 +14,16 @@ namespace riwo::bus::detail
 
 using strand = asio::strand<asio::any_io_executor>;
 
-template<typename... Values>
+template <typename... Values>
 using completion = asio::any_completion_handler<void(error_code, Values...)>;
 
-template<typename State>
+template <typename State>
 strand serial_executor(const std::shared_ptr<State> &state)
 {
 	return state ? get_strand(*state) : strand(asio::system_executor{});
 }
 
-template<typename Exec>
+template <typename Exec>
 Exec handle_executor(const std::shared_ptr<const Exec> &executor) noexcept
 {
 	if( executor )
@@ -34,7 +34,7 @@ Exec handle_executor(const std::shared_ptr<const Exec> &executor) noexcept
 		std::terminate();
 }
 
-template<typename... Values, typename Token, typename Start>
+template <typename... Values, typename Token, typename Start>
 auto perform(const strand &executor, Token &&token, Start start)
 {
 	const auto track_work = []<typename Executor>(const Executor &target) {
@@ -73,11 +73,11 @@ auto perform(const strand &executor, Token &&token, Start start)
 		else if constexpr( riwo::concepts::as_expected_p<Token> )
 		{
 			if( error )
-				return result<value_type>(sys_unexpected(error));
+				return sys_expected<value_type>(sys_unexpected(error));
 			if constexpr( sizeof...(Values) == 0 )
-				return result<void>{};
+				return sys_expected<void>{};
 			else
-				return result<value_type>(std::get<1>(std::move(values)));
+				return sys_expected<value_type>(std::get<1>(std::move(values)));
 		}
 		else
 		{
@@ -119,7 +119,7 @@ auto perform(const strand &executor, Token &&token, Start start)
 	}
 }
 
-template<typename State, typename Token>
+template <typename State, typename Token>
 auto close_handle(const std::shared_ptr<State> &state, Token &&token)
 {
 	return perform<>(serial_executor(state), std::forward<Token>(token), [state](auto done, auto) {

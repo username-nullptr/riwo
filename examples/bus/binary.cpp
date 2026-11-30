@@ -2,13 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include <riwo/bus.h>
-
-#include <algorithm>
-#include <array>
-#include <chrono>
-#include <iomanip>
 #include <iostream>
-#include <stdexcept>
 
 namespace
 {

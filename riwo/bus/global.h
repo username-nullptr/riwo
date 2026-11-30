@@ -15,5 +15,9 @@
 # define RIWO_BUS_API RIWO_DECL_IMPORT
 #endif
 
+namespace riwo::bus {
+namespace core_concepts = concepts;
+} //namespace concepts
+
 
 #endif //RIWO_BUS_GLOBAL_H

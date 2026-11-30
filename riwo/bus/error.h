@@ -5,13 +5,9 @@
 #define RIWO_BUS_ERROR_H
 
 #include <riwo/bus/global.h>
-#include <riwo/core/sys_expected.h>
 
 namespace riwo::bus
 {
-
-template<typename T>
-using result = sys_expected<T>;
 
 enum class errc
 {
@@ -35,9 +31,9 @@ enum class errc
 
 #if RIWO_USING_BOOST_ASIO
 template<> struct boost::system::is_error_code_enum<riwo::bus::errc> : std::true_type {};
-#else
+#else //RIWO_USING_BOOST_ASIO
 template<> struct std::is_error_code_enum<riwo::bus::errc> : std::true_type {};
-#endif
+#endif //RIWO_USING_BOOST_ASIO
 
 
 #endif //RIWO_BUS_ERROR_H

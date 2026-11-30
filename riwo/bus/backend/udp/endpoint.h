@@ -34,7 +34,7 @@ private:
 	error_code m_close_error;
 };
 
-result<std::unique_ptr<writer>> open_writer(asio::any_io_executor, const config &, backend_diagnostic);
+sys_expected<std::unique_ptr<writer>> open_writer(asio::any_io_executor, const config &, backend_diagnostic);
 
 class receiver;
 error_code subscribe(std::shared_ptr<receiver> &, const config &, const backend_context &, std::string);

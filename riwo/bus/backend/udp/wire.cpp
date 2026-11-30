@@ -21,7 +21,7 @@ constexpr std::array signature{std::byte{'R'}, std::byte{'B'}, std::byte{'U'}, s
 constexpr std::size_t index_offset = signature.size() + message_id{}.size() + sizeof(std::uint32_t);
 constexpr std::size_t group_offset = index_offset + sizeof(std::uint32_t);
 
-template<typename T>
+template <typename T>
 void write_number(std::byte *&out, T value)
 {
 	auto ordered = riwo::hton(value);
@@ -29,7 +29,7 @@ void write_number(std::byte *&out, T value)
 	out += sizeof(T);
 }
 
-template<typename T>
+template <typename T>
 T read_number(const std::byte *&in)
 {
 	T value{};
