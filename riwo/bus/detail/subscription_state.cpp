@@ -7,7 +7,7 @@
 namespace riwo::bus::detail
 {
 
-void subscription_state::wait_registered(asio::cancellation_slot slot, completion<> done)
+void subscription_state::wait_registered(asio::cancellation_slot slot, completion_t<> done)
 {
 	auto op = make_request(std::move(done), endpoint.serial, slot);
 	asio::post(endpoint.serial, [self = shared_from_this(), op = std::move(op)] {
@@ -20,19 +20,19 @@ void subscription_state::wait_registered(asio::cancellation_slot slot, completio
 	});
 }
 
-void subscription_state::when_registered(completion<> done)
+void subscription_state::when_registered(completion_t<> done)
 {
 	if( registration_error )
 		std::move(done)(*registration_error);
 	else
-		registration_waiters.push_back(std::move(done));
+		m_registration_waiters.push_back(std::move(done));
 }
 
 void subscription_state::finish_registration(error_code error)
 {
 	registration_cancel.slot().clear();
 	registration_error = error;
-	for(auto &waiter : std::exchange(registration_waiters, {}))
+	for(auto &waiter : std::exchange(m_registration_waiters, {}))
 		std::move(waiter)(error);
 }
 

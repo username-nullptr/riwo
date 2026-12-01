@@ -15,7 +15,7 @@ struct address
 	std::string domain {};
 	std::string topic {};
 
-	auto operator<=>(const address &) const = default;
+	auto operator<=>(const address &other) const = default;
 };
 
 using message_id = std::array<std::byte,16>;
@@ -34,9 +34,9 @@ class RIWO_BUS_API message
 {
 public:
 	message() = default;
-	message(bus::address, message_id, std::string);
-	message(bus::address, message_id, std::vector<std::byte>);
-	message(bus::address, message_id, std::span<const std::byte>);
+	message(bus::address source, message_id identity, std::string data);
+	message(bus::address source, message_id identity, std::vector<std::byte> data);
+	message(bus::address source, message_id identity, std::span<const std::byte> data);
 
 	// Views stay valid while a message sharing the backing storage lives.
 	[[nodiscard]] std::span<const std::byte> bytes() const noexcept;

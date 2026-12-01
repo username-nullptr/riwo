@@ -34,8 +34,8 @@ constexpr int32_t wildcard_match_rank
 template <concepts::any_text_p Str, concepts::text_p<strtls::get_char_t<Str>> StrArg>
 int32_t wildcard_match(const Str &rule, const StrArg &str)
 {
-	auto rule_view = strtls::to_view(rule);
-	auto str_view = strtls::to_view(str);
+	auto rule_view = strtls::as_view(rule);
+	auto str_view = strtls::as_view(str);
 
 	size_t rule_len = rule_view.size();
 	size_t str_len = str_view.size();

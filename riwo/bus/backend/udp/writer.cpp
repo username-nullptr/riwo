@@ -12,15 +12,16 @@ using clock = std::chrono::steady_clock;
 
 struct send_operation
 {
-	send_operation(asio::any_io_executor, message, const config &, publish_options, send_handler);
+	send_operation(asio::any_io_executor executor, message outgoing, const config &config_value,
+		publish_options options, send_handler callback);
 
-	void cancel(error_code);
+	void cancel(error_code error);
 
 	asio::steady_timer timer;
 	message value;
 	const std::size_t stride;
 	std::vector<std::byte> header;
-	std::optional<clock::time_point> deadline;
+	optional<clock::time_point> deadline;
 	send_handler done;
 	asio::cancellation_signal signal;
 	error_code cancel_error;

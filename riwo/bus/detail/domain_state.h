@@ -6,7 +6,6 @@
 
 #include <riwo/bus/backend/interface.h>
 #include <riwo/bus/detail/completion.h>
-
 #include <map>
 #include <set>
 
@@ -17,7 +16,7 @@ namespace detail
 {
 
 struct queue_group;
-struct queue_state;
+class queue_state;
 
 struct publisher_state;
 struct subscription_state;
@@ -26,80 +25,132 @@ template <typename...Values> struct request;
 
 class RIWO_DECL_HIDDEN domain_state final : public std::enable_shared_from_this<domain_state>
 {
-public:
-	domain_state(strand, std::string_view, domain_options, backend_factory);
+	using queue_group_ptr = std::shared_ptr<queue_group>;
+	using queue_state_ptr = std::shared_ptr<queue_state>;
 
-	sys_expected<void> set_backend(std::unique_ptr<backend>);
-	void open(asio::cancellation_slot, completion<>);
-	sys_expected<std::shared_ptr<publisher_state>> make_publisher(std::string, publisher_options);
-	std::shared_ptr<subscription_state> subscribe(std::string, subscribe_options, message_handler);
-	void request_close(completion<>);
+	using publisher_state_ptr = std::shared_ptr<publisher_state>;
+	using subscription_state_ptr = std::shared_ptr<subscription_state>;
 
-	void publish(const std::shared_ptr<publisher_state> &, message, publish_options,
-		asio::cancellation_slot, completion<publish_receipt>);
-	static void request_close(std::shared_ptr<domain_state>, const std::shared_ptr<publisher_state> &, completion<>);
-	static void request_close(std::shared_ptr<domain_state>, const std::shared_ptr<subscription_state> &, completion<>);
-
-	const strand serial;
-
-private:
-	using topic_operation = asio::any_completion_handler<void()>;
+	using topic_operation_t = asio::any_completion_handler<void()>;
 
 	struct topic_state
 	{
-		std::set<std::shared_ptr<queue_state>> subscribers;
-		std::deque<topic_operation> waiting;
-		bool busy = false;
+		std::set<queue_state_ptr> subscribers {};
+		std::deque<topic_operation_t> waiting {};
 		bool registered = false;
+		bool busy = false;
 	};
 
-	error_code open_status() const;
-	void send(const std::shared_ptr<publisher_state> &, message, publish_options,
-		const std::shared_ptr<request<publish_receipt>> &);
-	error_code prepare_publish(message &, const std::string &, const publish_options &);
-	void open_on_strand(completion<>);
-	void finish_start(error_code, capabilities = {});
-	void subscribe_on_strand(const std::shared_ptr<subscription_state> &);
-	void queue_topic(const std::string &, topic_operation);
-	void finish_topic(const std::string &);
-	void register_subscription(const std::shared_ptr<subscription_state> &);
-	void finish_registration(const std::shared_ptr<subscription_state> &, error_code);
-	void remove_registration(const std::string &, completion<>);
-	sys_expected<void> deliver(message, reliability, publish_options);
-	backend_diagnostic reporter();
-	message_id next_id();
+public:
+	using ptr_t = std::shared_ptr<domain_state>;
+
+	domain_state(strand_t exec, std::string_view dom,
+		domain_options options, backend_factory create
+	);
+	const strand_t serial {};
+
+public:
+	void open(asio::cancellation_slot slot, completion_t<> done);
+	void request_close(completion_t<> done);
+
+	static void request_close(ptr_t owner,
+		const publisher_state_ptr &publisher, completion_t<> done
+	);
+	static void request_close(ptr_t owner,
+		const subscription_state_ptr &subscriber, completion_t<> done
+	);
+
+public:
+	void publish(const publisher_state_ptr &publisher, message value,
+		publish_options options, asio::cancellation_slot slot, completion_t<publish_receipt> done
+	);
+	[[nodiscard]] sys_expected<publisher_state_ptr> make_publisher (
+		std::string topic, publisher_options options
+	);
+	[[nodiscard]] subscription_state_ptr subscribe (
+		std::string topic, subscribe_options options, message_handler handler
+	);
+	[[nodiscard]] sys_expected<void> set_backend(std::unique_ptr<backend> value);
+
+private:
+	[[nodiscard]] error_code open_status() const;
+	void open_on_strand(completion_t<> done);
+
+	void begin_close(completion_t<> done);
+	void remember_error(error_code error);
+
 	template <typename State>
-	static void request_endpoint_close(std::shared_ptr<domain_state>, const std::shared_ptr<State> &, completion<>);
-	void close_endpoint(const std::shared_ptr<publisher_state> &);
-	void close_endpoint(const std::shared_ptr<subscription_state> &);
-	void finish_publisher_close(const std::shared_ptr<publisher_state> &);
-	void begin_close(completion<>);
-	void remember_error(error_code);
+	static void request_endpoint_close(ptr_t owner,
+		const std::shared_ptr<State> &state, completion_t<> done
+	);
+
+	void close_endpoint(const publisher_state_ptr &publisher);
+	void close_endpoint(const subscription_state_ptr &subscriber);
+
+	void finish_publisher_close(const publisher_state_ptr &publisher);
 	void finish_close();
 
-	const std::string name;
-	const std::shared_ptr<queue_group> queues;
-	const std::function<void(diagnostic_event)> diagnostic;
-	backend_factory factory;
-	std::unique_ptr<backend> implementation;
-	capabilities supported;
-	std::set<std::shared_ptr<publisher_state>> publishers;
-	std::set<std::shared_ptr<subscription_state>> subscriptions;
-	error_code close_error;
+private:
+	void send(const publisher_state_ptr &publisher, message value,
+		publish_options options, const std::shared_ptr<request<publish_receipt>> &op
+	);
+	[[nodiscard]] error_code prepare_publish(message &value,
+		const std::string &topic, const publish_options &options
+	);
+
+	void register_subscription(const subscription_state_ptr &subscriber);
+	void remove_registration(const std::string &topic, completion_t<> done);
+
+	void subscribe_on_strand(const subscription_state_ptr &subscriber);
+	void queue_topic(const std::string &topic, topic_operation_t action);
+
+private:
+	void finish_start(error_code error, capabilities value = {});
+	void finish_topic(const std::string &topic);
+	void finish_registration(const subscription_state_ptr &subscriber, error_code error);
+
+private:
+	[[nodiscard]] sys_expected<void> deliver(message value,
+		reliability delivery, publish_options options
+	);
+	[[nodiscard]] backend_diagnostic reporter();
+	[[nodiscard]] message_id next_id();
+
+private:
+	const std::string m_name {};
+	const queue_group_ptr m_queues {};
+
+	const std::function<void(diagnostic_event)> m_diagnostic {};
+	backend_factory m_factory;
+
+	std::unique_ptr<backend> m_backend {};
+	capabilities m_supported;
+
+	std::set<publisher_state_ptr> m_publishers {};
+	std::set<subscription_state_ptr> m_subscriptions {};
+
 	// Guards configuration, the published startup result, and synchronous publisher binding.
-	std::mutex config_mutex;
-	bool frozen = false;
-	bool starting = false;
-	std::optional<error_code> start_error;
-	std::vector<completion<>> start_waiters;
-	std::map<std::string, topic_state, std::less<>> topics;
-	std::array<std::byte, 8> id_prefix{};
-	std::uint64_t sequence = 0;
-	std::vector<completion<>> close_waiters;
-	bool closing = false;
-	bool backend_closed = true;
-	bool closed = false;
+	std::mutex m_config_mutex;
+	error_code m_close_error {};
+
+	bool m_frozen = false;
+	bool m_starting = false;
+
+	optional<error_code> m_start_error {};
+	std::vector<completion_t<>> m_start_waiters {};
+
+	std::map<std::string, topic_state, std::less<>> m_topics {};
+	std::array<std::byte,8> m_id_prefix {};
+
+	std::uint64_t m_sequence = 0;
+	std::vector<completion_t<>> m_close_waiters {};
+
+	bool m_closing = false;
+	bool m_backend_closed = true;
+	bool m_closed = false;
 };
+
+using domain_state_ptr = domain_state::ptr_t;
 
 }} //namespace riwo::bus::detail
 

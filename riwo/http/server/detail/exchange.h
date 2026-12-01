@@ -315,14 +315,14 @@ template <core_concepts::exec Exec>
 optional<value> basic_server_exchange<Exec>::path_parameter
 (core_concepts::text_p<char> auto &&name) const
 {
-	return path_parameters().find_first(strtls::to_view(name));
+	return path_parameters().find_first(strtls::as_view(name));
 }
 
 template <core_concepts::exec Exec>
 optional<value> basic_server_exchange<Exec>::query_parameter
 (core_concepts::text_p<char> auto &&name) const
 {
-	return query_parameters().find_first(strtls::to_view(name));
+	return query_parameters().find_first(strtls::as_view(name));
 }
 
 template <core_concepts::exec Exec>

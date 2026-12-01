@@ -13,7 +13,7 @@ namespace riwo::bus
 {
 
 template <riwo::concepts::exec Exec = asio::any_io_executor>
-class basic_participant
+class RIWO_BUS_TAPI basic_participant
 {
 	RIWO_DISABLE_COPY(basic_participant)
 
@@ -40,20 +40,23 @@ public:
 	explicit basic_participant(domain_options options = {})
 		requires riwo::concepts::match_sched<io_executor_t, executor_t>;
 
-	basic_participant(basic_participant &&) noexcept;
-	basic_participant &operator=(basic_participant &&) noexcept;
 	~basic_participant();
+	basic_participant(basic_participant &&other) noexcept;
+	basic_participant &operator=(basic_participant &&other) noexcept;
 
-	[[nodiscard]] sys_expected<void> set_backend(std::unique_ptr<backend> value);
-	[[nodiscard]] executor_t get_executor() const noexcept;
-
-	// Borrow the domain to construct endpoints that share this participant's backend and lifetime.
-	[[nodiscard]] const domain_t &get_domain() const noexcept;
-
+public:
 	template <riwo::concepts::tf_opt_token<error_code> Token = use_sync_t>
 	auto open(Token &&token = {});
 
-	[[nodiscard]] sys_expected<publisher_t> publisher(std::string topic, publisher_options options = {});
+	template <riwo::concepts::opt_token<error_code> Token = use_sync_t>
+	auto close(Token &&token = {});
+
+	// Stop accepting operations now and schedule cancellation and cleanup.
+	void shutdown();
+
+public:
+	[[nodiscard]] sys_expected<publisher_t>
+	publisher(std::string topic, publisher_options options = {});
 
 	// A detached token returns the handle immediately. Other tokens receive it after registration.
 	// Omitting the topic or passing "*" or "#" subscribes to the entire domain.
@@ -67,18 +70,23 @@ public:
 		riwo::concepts::tf_opt_token<Token, error_code, subscription_t>;
 
 	template <typename Token = detached_t>
-	auto subscribe(core_concepts::text_p<char> auto &&topic, message_handler handler, Token &&token = {}) requires
+	auto subscribe(core_concepts::text_p<char> auto &&topic,
+		message_handler handler, Token &&token = {}
+	) requires
 		riwo::concepts::tf_opt_token<Token, error_code, subscription_t>;
 
 	template <typename Token = detached_t>
-	auto subscribe(core_concepts::text_p<char> auto &&topic, subscribe_options options, message_handler handler, Token &&token = {}) requires
+	auto subscribe(core_concepts::text_p<char> auto &&topic,
+		subscribe_options options, message_handler handler, Token &&token = {}
+	) requires
 		riwo::concepts::tf_opt_token<Token, error_code, subscription_t>;
 
-	template <riwo::concepts::opt_token<error_code> Token = use_sync_t>
-	auto close(Token &&token = {});
+public:
+	[[nodiscard]] sys_expected<void> set_backend(std::unique_ptr<backend> value);
 
-	// Stop accepting operations now and schedule cancellation and cleanup.
-	void shutdown();
+	// Borrow the domain to construct endpoints that share this participant's backend and lifetime.
+	[[nodiscard]] const domain_t &domain() const noexcept;
+	[[nodiscard]] executor_t get_executor() const noexcept;
 
 private:
 	class impl;

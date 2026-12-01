@@ -253,7 +253,7 @@ public:
 	template <riwo::concepts::any_string_p Str>
 	void set(std::string_view topic, Str &&str)
 	{
-		auto view = strtls::to_view(std::forward<Str>(str));
+		auto view = strtls::as_view(std::forward<Str>(str));
 		set(topic, view.data(), view.size());
 	}
 

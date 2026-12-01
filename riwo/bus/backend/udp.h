@@ -5,6 +5,7 @@
 #define RIWO_BUS_BACKEND_UDP_H
 
 #include <riwo/bus/backend/interface.h>
+#include <riwo/core/optional.h>
 
 namespace riwo::bus::udp
 {
@@ -13,7 +14,7 @@ struct config
 {
 	asio::ip::address_v4 multicast_group{0xefff4753U}; // 239.255.71.83
 	std::uint16_t port = 57183;
-	std::optional<asio::ip::address_v4> interface;
+	optional<asio::ip::address_v4> interface;
 	bool multicast_loopback = true;
 	unsigned multicast_hops = 1;
 
@@ -30,7 +31,7 @@ struct config
 	std::size_t receive_byte_burst = 16 * 1024 * 1024;
 };
 
-[[nodiscard]] RIWO_BUS_API std::unique_ptr<backend> make_backend(config = {});
+[[nodiscard]] RIWO_BUS_API std::unique_ptr<backend> make_backend(config options = {});
 
 } //namespace riwo::bus::udp
 

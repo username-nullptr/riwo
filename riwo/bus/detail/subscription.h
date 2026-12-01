@@ -6,42 +6,52 @@
 
 #include <riwo/bus/detail/completion.h>
 
-namespace riwo::bus::detail
+namespace riwo::bus { namespace detail
 {
 
-RIWO_BUS_API const strand &get_strand(const subscription_state &) noexcept;
-RIWO_BUS_API bool is_closed(const subscription_state &) noexcept;
-RIWO_BUS_API std::size_t dropped_messages(const subscription_state &) noexcept;
-RIWO_BUS_API void wait_subscription_registration(subscription_state &, asio::cancellation_slot, completion<>);
-RIWO_BUS_API void request_close(const std::weak_ptr<domain_state> &, const subscription_ptr &, completion<>);
+[[nodiscard]] RIWO_BUS_API const strand_t &get_strand(const subscription_state &state) noexcept;
+[[nodiscard]] RIWO_BUS_API bool is_closed(const subscription_state &state) noexcept;
 
-} //namespace riwo::bus::detail
+[[nodiscard]] RIWO_BUS_API
+size_t dropped_messages(const subscription_state &state) noexcept;
 
-namespace riwo::bus
-{
+RIWO_BUS_API void wait_subscription_registration (
+	subscription_state &state, asio::cancellation_slot slot, completion_t<> done
+);
+RIWO_BUS_API void request_close (
+	const std::weak_ptr<domain_state> &owner,
+	const subscription_state_ptr &subscriber, completion_t<> done
+);
+
+} //namespace detail
 
 template <core_concepts::exec Exec>
-class basic_subscription<Exec>::impl
+class RIWO_BUS_TAPI basic_subscription<Exec>::impl
 {
+	RIWO_DISABLE_COPY(impl)
+
 public:
 	impl() = default;
 	impl(impl &&other) noexcept :
-		exec(other.exec), owner(std::move(other.owner)), state(std::move(other.state)),
-		detached(std::exchange(other.detached, false)) {}
+		m_owner(std::move(other.m_owner)), m_exec(other.m_exec),
+		m_state(std::move(other.m_state)),
+		m_detached(std::exchange(other.m_detached, false)) {}
 
 	impl &operator=(impl &&other) noexcept
 	{
-		exec = other.exec;
-		owner = std::move(other.owner);
-		state = std::move(other.state);
-		detached = std::exchange(other.detached, false);
+		m_exec = other.m_exec;
+		m_owner = std::move(other.m_owner);
+		m_state = std::move(other.m_state);
+		m_detached = std::exchange(other.m_detached, false);
 		return *this;
 	}
 
-	std::shared_ptr<const executor_t> exec;
-	std::weak_ptr<detail::domain_state> owner;
-	detail::subscription_ptr state;
-	bool detached = false;
+public:
+	std::weak_ptr<detail::domain_state> m_owner {};
+	std::shared_ptr<const executor_t> m_exec {};
+
+	detail::subscription_state_ptr m_state {};
+	bool m_detached = false;
 };
 
 template <core_concepts::exec Exec>
@@ -54,7 +64,7 @@ basic_subscription<Exec>::basic_subscription() :
 template <core_concepts::exec Exec>
 basic_subscription<Exec>::~basic_subscription()
 {
-	if( not m_impl->detached )
+	if( not m_impl->m_detached )
 		cancel();
 }
 
@@ -62,14 +72,15 @@ template <core_concepts::exec Exec>
 basic_subscription<Exec>::basic_subscription(basic_subscription &&other) noexcept :
 	m_impl(std::make_unique<impl>(std::move(*other.m_impl)))
 {
+
 }
 
 template <core_concepts::exec Exec>
-auto basic_subscription<Exec>::operator=(basic_subscription &&other) noexcept -> basic_subscription &
+basic_subscription<Exec> &basic_subscription<Exec>::operator=(basic_subscription &&other) noexcept
 {
 	if( this != &other )
 	{
-		if( not m_impl->detached )
+		if( not m_impl->m_detached )
 			cancel();
 		*m_impl = std::move(*other.m_impl);
 	}
@@ -78,8 +89,8 @@ auto basic_subscription<Exec>::operator=(basic_subscription &&other) noexcept ->
 
 template <core_concepts::exec Exec>
 template <core_concepts::tf_opt_token<error_code> Token>
-auto basic_subscription<Exec>::open(const domain_t &domain, core_concepts::text_p<char> auto &&topic,
-	message_handler handler, Token &&token)
+auto basic_subscription<Exec>::open
+(const domain_t &domain, core_concepts::text_p<char> auto &&topic, message_handler handler, Token &&token)
 {
 	return open(domain, std::forward<decltype(topic)>(topic), subscribe_options{},
 		std::move(handler), std::forward<Token>(token));
@@ -90,57 +101,61 @@ template <core_concepts::tf_opt_token<error_code> Token>
 auto basic_subscription<Exec>::open(const domain_t &domain, core_concepts::text_p<char> auto &&topic,
 	subscribe_options options, message_handler handler, Token &&token)
 {
-	auto binding = domain.get_endpoint_binding();
+	auto binding = domain.endpoint_binding();
 	auto executor = binding.serial_executor();
 
-	return detail::perform<>(executor, std::forward<Token>(token),
-		[this, binding = std::move(binding),
-			topic = detail::make_topic_string(std::forward<decltype(topic)>(topic)),
-			options = std::move(options), handler = std::move(handler)](auto done, auto slot) mutable
-		{
-			if( m_impl->state and not detail::is_closed(*m_impl->state) )
-				return std::move(done)(asio::error::already_open);
-			auto state = binding.subscribe(std::move(topic), std::move(options), std::move(handler));
-			if( not state )
-				return std::move(done)(asio::error::operation_aborted);
+	return detail::perform<>(executor, std::forward<Token>(token), [
+		this, binding = std::move(binding),
+		topic = strtls::as_string(std::forward<decltype(topic)>(topic)),
+		options = std::move(options), handler = std::move(handler)
+	](auto done, auto slot) mutable
+	{
+		if( m_impl->m_state and not detail::is_closed(*m_impl->m_state) )
+			return std::move(done)(asio::error::already_open);
 
-			m_impl->exec = binding.executor();
-			m_impl->owner = binding.owner();
-			m_impl->state = state;
-			m_impl->detached = false;
-			detail::wait_subscription_registration(*state, slot, std::move(done));
-		});
+		auto state = binding.subscribe(std::move(topic), std::move(options), std::move(handler));
+		if( not state )
+			return std::move(done)(asio::error::operation_aborted);
+
+		m_impl->m_exec = binding.executor();
+		m_impl->m_owner = binding.owner();
+		m_impl->m_state = state;
+		m_impl->m_detached = false;
+		detail::wait_subscription_registration(*state, slot, std::move(done));
+	});
 }
 
 template <core_concepts::exec Exec>
 template <core_concepts::opt_token<error_code> Token>
 auto basic_subscription<Exec>::close(Token &&token)
 {
-	return detail::close_handle(m_impl->state, m_impl->owner, std::forward<Token>(token));
+	return detail::close_handle(m_impl->m_state, m_impl->m_owner, std::forward<Token>(token));
 }
 
 template <core_concepts::exec Exec>
 void basic_subscription<Exec>::cancel() noexcept
 {
-	if( m_impl->state )
-		detail::request_close(m_impl->owner, m_impl->state, {});
+	if( m_impl->m_state )
+		detail::request_close(m_impl->m_owner, m_impl->m_state, {});
 }
 
 template <core_concepts::exec Exec>
 void basic_subscription<Exec>::detach() noexcept
 {
-	if( m_impl->state )
-		m_impl->detached = true;
+	if( m_impl->m_state )
+		m_impl->m_detached = true;
 }
 
 template <core_concepts::exec Exec>
 template <core_concepts::dis_detached_tf_opt_token<error_code> Token>
 auto basic_subscription<Exec>::wait_registered(Token &&token)
 {
-	auto state = m_impl->state;
+	auto state = m_impl->m_state;
 	auto executor = detail::serial_executor(state);
+
 	return detail::perform<>(executor, std::forward<Token>(token),
-		[state = std::move(state)](auto done, auto slot) {
+		[state = std::move(state)](auto done, auto slot)
+		{
 			if( state )
 				detail::wait_subscription_registration(*state, slot, std::move(done));
 			else
@@ -149,15 +164,15 @@ auto basic_subscription<Exec>::wait_registered(Token &&token)
 }
 
 template <core_concepts::exec Exec>
-std::size_t basic_subscription<Exec>::dropped_messages() const noexcept
+size_t basic_subscription<Exec>::dropped_messages() const noexcept
 {
-	return m_impl->state ? detail::dropped_messages(*m_impl->state) : 0;
+	return m_impl->m_state ? detail::dropped_messages(*m_impl->m_state) : 0;
 }
 
 template <core_concepts::exec Exec>
 auto basic_subscription<Exec>::get_executor() const noexcept -> executor_t
 {
-	return detail::handle_executor(m_impl->exec);
+	return detail::handle_executor(m_impl->m_exec);
 }
 
 } //namespace riwo::bus

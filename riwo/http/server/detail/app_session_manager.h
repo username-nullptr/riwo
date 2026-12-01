@@ -12,7 +12,7 @@ app_session_ptr app_session_manager::get(core_concepts::string_p<char> auto &&id
 	if constexpr( std::same_as<std::remove_cvref_t<decltype(id)>,char> )
 		return get_impl(std::string(1,id));
 	else
-		return get_impl(strtls::to_string(std::forward<decltype(id)>(id)));
+		return get_impl(strtls::as_string(std::forward<decltype(id)>(id)));
 }
 
 app_session_ptr app_session_manager::get_or_make(core_concepts::string_p<char> auto &&id)
@@ -31,7 +31,7 @@ bool app_session_manager::erase(core_concepts::string_p<char> auto &&id) noexcep
 		if constexpr( std::same_as<std::remove_cvref_t<decltype(id)>,char> )
 			return erase_impl(std::string(1,id));
 		else
-			return erase_impl(strtls::to_string(std::forward<decltype(id)>(id)));
+			return erase_impl(strtls::as_string(std::forward<decltype(id)>(id)));
 	}
 	catch(...) {}
 	return false;

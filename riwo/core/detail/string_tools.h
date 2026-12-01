@@ -46,11 +46,11 @@ template <concepts::character CharT>
 		if constexpr( std::is_same_v<str_t, std::basic_string<CharT>> )
 			return text;
 		else
-			return to_string(text);
+			return as_string(text);
 	}
 	else
 	{
-		decltype(auto) view = to_view(std::forward<Text>(text));
+		decltype(auto) view = as_view(std::forward<Text>(text));
 		std::basic_string<CharT> res(view.size(), '\0');
 
 		for(size_t i=0; i<view.size(); i++)
@@ -207,7 +207,7 @@ std::basic_string<CharT> to_string(concepts::floating_p auto &&value) noexcept
 	return oss.str();
 }
 
-constexpr decltype(auto) to_string(concepts::any_text_p auto &&text) noexcept
+constexpr decltype(auto) as_string(concepts::any_text_p auto &&text) noexcept
 {
 	using Text = decltype(text);
 	using text_t = std::remove_cvref_t<Text>;
@@ -221,7 +221,7 @@ constexpr decltype(auto) to_string(concepts::any_text_p auto &&text) noexcept
 		return std::basic_string<char_t>(std::forward<Text>(text));
 }
 
-constexpr decltype(auto) to_view(concepts::any_text_p auto &&text) noexcept
+constexpr decltype(auto) as_view(concepts::any_text_p auto &&text) noexcept
 {
 	using Text = decltype(text);
 	using text_t = std::remove_cvref_t<Text>;
@@ -710,8 +710,8 @@ constexpr auto to_upper(concepts::any_text_p auto &&text)
 template <concepts::any_text_p Left, concepts::text_p<get_char_t<Left>> Right>
 constexpr bool ascii_equal(const Left &left, const Right &right, bool cs) noexcept
 {
-	const auto left_view = to_view(left);
-	const auto right_view = to_view(right);
+	const auto left_view = as_view(left);
+	const auto right_view = as_view(right);
 
 	if( left_view.size() != right_view.size() )
 		return false;
@@ -735,8 +735,8 @@ auto replace(Str &&str, concepts::text_p<get_char_t<Str>> auto &&find,
 {
 	std::basic_string<get_char_t<Str>> result(std::forward<Str>(str));
 	detail::replace(result,
-		to_view(std::forward<decltype(find)>(find)),
-		to_view(std::forward<decltype(repl)>(repl)),
+		as_view(std::forward<decltype(find)>(find)),
+		as_view(std::forward<decltype(repl)>(repl)),
 		step
 	);
 	return result;
@@ -748,8 +748,8 @@ auto replace(size_t &count, Str &&str, concepts::text_p<get_char_t<Str>> auto &&
 {
 	std::basic_string<get_char_t<Str>> result(std::forward<Str>(str));
 	count = detail::replace(result,
-		to_view(std::forward<decltype(find)>(find)),
-		to_view(std::forward<decltype(repl)>(repl)),
+		as_view(std::forward<decltype(find)>(find)),
+		as_view(std::forward<decltype(repl)>(repl)),
 		step
 	);
 	return result;
@@ -764,7 +764,7 @@ auto trimmed(const concepts::any_text_p auto &text)
 		return trimmed(std::basic_string_view(&text,1));
 	else
 	{
-		decltype(auto) view = to_view(text);
+		decltype(auto) view = as_view(text);
 		std::basic_string<char_t> result;
 
 		size_t left = 0;
@@ -828,7 +828,7 @@ auto file_name(const concepts::any_text_p auto &file_name)
 		return str_t(&file_name,1);
 	else
 	{
-		decltype(auto) view = to_view(file_name);
+		decltype(auto) view = as_view(file_name);
 		auto pos = detail::find_separator(view);
 
 		if( pos == str_view_t::npos )
@@ -851,7 +851,7 @@ auto file_path(const concepts::any_text_p auto &file_name)
 		return strtls::file_path(str_view_t(&file_name,1));
 	else
 	{
-		decltype(auto) view = to_view(file_name);
+		decltype(auto) view = as_view(file_name);
 		auto pos = detail::find_separator(view);
 
 		if( pos == str_view_t::npos )

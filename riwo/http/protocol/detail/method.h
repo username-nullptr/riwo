@@ -9,12 +9,12 @@ namespace riwo::http
 
 method::method(core_concepts::string_p<char> auto &&token)
 {
-	initialize(strtls::to_string(std::forward<decltype(token)>(token)));
+	initialize(strtls::as_string(std::forward<decltype(token)>(token)));
 }
 
 method::method(core_concepts::string_p<char> auto &&token, method_properties properties)
 {
-	initialize(strtls::to_string(std::forward<decltype(token)>(token)), properties);
+	initialize(strtls::as_string(std::forward<decltype(token)>(token)), properties);
 }
 
 } //namespace riwo::http

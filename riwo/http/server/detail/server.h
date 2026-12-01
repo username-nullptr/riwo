@@ -717,7 +717,7 @@ auto basic_server<Exec,ServiceExec>::on_request
 	concepts::middleware_list<service_executor_t,Middleware...>
 {
 	m_impl->register_route (
-		strtls::to_string(std::forward<decltype(path)>(path)),
+		strtls::as_string(std::forward<decltype(path)>(path)),
 		std::vector<method>{method(Methods)...},
 		request_handler_t(std::forward<Func>(func)),
 		std::vector<middleware_ptr> {
@@ -736,7 +736,7 @@ auto basic_server<Exec,ServiceExec>::on_request(method request_method,
 	concepts::middleware_list<service_executor_t,Middleware...>
 {
 	m_impl->register_route (
-		strtls::to_string(std::forward<decltype(path)>(path)),
+		strtls::as_string(std::forward<decltype(path)>(path)),
 		std::vector{std::move(request_method)},
 		request_handler_t(std::forward<Func>(func)),
 		std::vector<middleware_ptr> {
@@ -815,7 +815,7 @@ auto basic_server<Exec,ServiceExec>::unbound_request
 	auto current = m_impl->load_routes();
 
 	auto updated = std::make_shared<typename impl::route_table>(*current);
-	auto path_view = strtls::to_view(path);
+	auto path_view = strtls::as_view(path);
 
 	std::erase_if(updated->routes,
 	[path_view](const typename impl::route &value) {

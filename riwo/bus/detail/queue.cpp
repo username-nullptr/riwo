@@ -15,30 +15,30 @@ queue_state::queue_state(std::shared_ptr<queue_group> owner, asio::any_io_execut
 
 bool queue_state::accepting() const noexcept
 {
-	return not stopped and not group->stopping.load();
+	return not m_stopped and not group->stopping.load();
 }
 
 bool queue_state::has_space(std::size_t size) const noexcept
 {
-	return pending.size() < limits.queue_messages and size <= limits.queue_bytes - bytes;
+	return m_pending.size() < limits.queue_messages and size <= limits.queue_bytes - m_bytes;
 }
 
 void queue_state::schedule()
 {
-	if( not scheduled and not running )
+	if( not m_scheduled and not m_running )
 	{
 		asio::post(executor, [weak = weak_from_this()] {
 			if( auto self = weak.lock() )
 				self->drain();
 		});
-		scheduled = true;
+		m_scheduled = true;
 	}
 }
 
 void queue_state::commit(items &prepared, std::size_t size)
 {
-	pending.splice(pending.end(), prepared);
-	bytes += size;
+	m_pending.splice(m_pending.end(), prepared);
+	m_bytes += size;
 }
 
 void queue_state::enqueue(const std::shared_ptr<const message> &value)
@@ -63,18 +63,18 @@ void queue_state::enqueue(const std::shared_ptr<const message> &value)
 void queue_state::stop()
 {
 	std::lock_guard lock(group->mutex);
-	stopped = true;
-	pending.clear();
-	bytes = 0;
+	m_stopped = true;
+	m_pending.clear();
+	m_bytes = 0;
 }
 
 void queue_state::on_idle(std::function<void()> callback)
 {
 	{
 		std::lock_guard lock(group->mutex);
-		if( running )
+		if( m_running )
 		{
-			idle = std::move(callback);
+			m_idle = std::move(callback);
 			return;
 		}
 	}
@@ -86,13 +86,13 @@ void queue_state::drain()
 	std::shared_ptr<const message> value;
 	{
 		std::lock_guard lock(group->mutex);
-		scheduled = false;
-		if( not accepting() or pending.empty() )
+		m_scheduled = false;
+		if( not accepting() or m_pending.empty() )
 			return;
-		running = true;
-		value = std::move(pending.front());
-		pending.pop_front();
-		bytes -= value->bytes().size();
+		m_running = true;
+		value = std::move(m_pending.front());
+		m_pending.pop_front();
+		m_bytes -= value->bytes().size();
 	}
 
 	std::exception_ptr error;
@@ -118,9 +118,9 @@ void queue_state::finish_callback(const message &value, const std::exception_ptr
 	std::function<void()> notify;
 	{
 		std::lock_guard lock(group->mutex);
-		running = false;
-		notify = std::move(idle);
-		if( accepting() and not pending.empty() )
+		m_running = false;
+		notify = std::move(m_idle);
+		if( accepting() and not m_pending.empty() )
 			schedule();
 	}
 	if( notify )

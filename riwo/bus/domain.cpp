@@ -2,23 +2,21 @@
 // SPDX-License-Identifier: MIT
 
 #include <riwo/bus/domain.h>
-#include <riwo/bus/message_handler.h>
 #include <riwo/bus/backend/local.h>
-#include <riwo/core/cxx/exception.h>
-
-#include "detail/address.h"
+//
 #include "detail/domain_state.h"
+#include "detail/address.h"
 
-namespace riwo::bus
-{
-namespace
+namespace riwo::bus { namespace
 {
 
 struct default_configuration
 {
 	std::mutex mutex;
 	std::string domain_name = "default";
-	std::shared_ptr<const backend_factory> factory = std::make_shared<const backend_factory>(local::make_backend);
+
+	std::shared_ptr<const backend_factory> factory =
+		std::make_shared<const backend_factory>(local::make_backend);
 };
 
 default_configuration &defaults()
@@ -29,25 +27,51 @@ default_configuration &defaults()
 
 } //namespace
 
+namespace detail
+{
+
+sys_expected<domain_state_ptr> make_domain_state(strand_t exec, std::string_view dom, domain_options options)
+{
+	if( not exec.get_inner_executor() or not valid_domain(dom) )
+		return sys_unexpected(make_error_code(errc::invalid_configuration));
+
+	std::shared_ptr<const backend_factory> factory;
+	{
+		auto &configuration = defaults();
+		std::lock_guard lock(configuration.mutex);
+		factory = configuration.factory;
+	}
+	return std::make_shared<domain_state>(std::move(exec), dom, std::move(options), *factory);
+}
+
+} //namespace detail
+
 sys_expected<void> set_default_backend(backend_factory factory)
 {
 	if( not factory )
 		return sys_unexpected(make_error_code(errc::invalid_configuration));
+
 	auto value = std::make_shared<const backend_factory>(std::move(factory));
 	auto &configuration = defaults();
+
 	std::lock_guard lock(configuration.mutex);
 	configuration.factory.swap(value);
 	return {};
 }
 
-void set_default_domain(std::string_view name)
+void set_default_domain(std::string_view dom)
 {
-	if( not detail::valid_domain(name) )
+	if( not detail::valid_domain(dom) )
 		invalid_argument::loc_throw("Invalid default bus domain name");
 
 	auto &configuration = defaults();
 	std::lock_guard lock(configuration.mutex);
-	configuration.domain_name.assign(name);
+	configuration.domain_name.assign(dom);
+}
+
+void set_default_domain(char dom)
+{
+	set_default_domain(std::string_view(&dom,1));
 }
 
 std::string default_domain()
@@ -57,51 +81,4 @@ std::string default_domain()
 	return configuration.domain_name;
 }
 
-namespace detail
-{
-
-sys_expected<std::shared_ptr<domain_state>> make_domain_state(strand executor, std::string_view name, domain_options options)
-{
-	if( not executor.get_inner_executor() or not valid_domain(name) )
-		return sys_unexpected(make_error_code(errc::invalid_configuration));
-	std::shared_ptr<const backend_factory> factory;
-	{
-		auto &configuration = defaults();
-		std::lock_guard lock(configuration.mutex);
-		factory = configuration.factory;
-	}
-	return std::make_shared<domain_state>(std::move(executor), name, std::move(options), *factory);
-}
-
-const strand &get_strand(const domain_state &state) noexcept
-{
-	return state.serial;
-}
-
-sys_expected<void> set_domain_backend(domain_state &state, std::unique_ptr<backend> value)
-{
-	return state.set_backend(std::move(value));
-}
-
-void open_domain(domain_state &state, asio::cancellation_slot slot, completion<> done)
-{
-	state.open(slot, std::move(done));
-}
-
-void request_close(domain_state &state, completion<> done)
-{
-	state.request_close(std::move(done));
-}
-
-sys_expected<publisher_ptr> make_domain_publisher(domain_state &state, std::string topic, publisher_options options)
-{
-	return state.make_publisher(std::move(topic), options);
-}
-
-subscription_ptr subscribe_domain(domain_state &state, std::string topic, subscribe_options options, message_handler handler)
-{
-	return state.subscribe(std::move(topic), std::move(options), std::move(handler));
-}
-
-} //namespace detail
 } //namespace riwo::bus

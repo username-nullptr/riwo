@@ -13,7 +13,7 @@ basic_string_container<CharT,Container,Args...>::string_t
 basic_string_container<CharT,Container,Args...>::join(const Text &splits) const
 {
 	string_t result;
-	auto view = strtls::to_view(splits);
+	auto view = strtls::as_view(splits);
 
 	size_t length = 0;
 	for(const auto &str : *this)
@@ -48,7 +48,7 @@ auto basic_string_container<CharT,Container,Args...>::
 join(size_t index, size_t length, const Text &splits) const -> string_t
 {
 	string_t result;
-	auto view = strtls::to_view(splits);
+	auto view = strtls::as_view(splits);
 
 	auto end = index + length;
 	if( end > this->size() )
@@ -96,7 +96,7 @@ auto basic_string_container<CharT,Container,Args...>::join(Iter begin, Iter end,
 	-> string_t requires is_container_iter_v<Iter>
 {
 	string_t result;
-	auto view = strtls::to_view(splits);
+	auto view = strtls::as_view(splits);
 
 	size_t length = 0;
 	size_t count = 0;
@@ -135,12 +135,12 @@ basic_string_container<CharT,Container,Args...>::from_string
 (concepts::string_p<char_t> auto &&str, const Text &splits, bool ignore_empty)
 {
 	basic_string_container result;
-	const auto delimiter = strtls::to_view(splits);
+	const auto delimiter = strtls::as_view(splits);
 
 	if( delimiter.empty() )
 		return result;
 
-	const auto input = strtls::to_view(str);
+	const auto input = strtls::as_view(str);
 	if constexpr( requires { result.reserve(size_t{}); } )
 		result.reserve(input.size() / delimiter.size() + 1);
 

@@ -5,31 +5,35 @@
 #define RIWO_BUS_DETAIL_SUBSCRIPTION_STATE_H
 
 #include "endpoint_state.h"
+#include <riwo/core/optional.h>
 
 namespace riwo::bus::detail
 {
 
-struct queue_state;
+class queue_state;
 
 struct RIWO_DECL_HIDDEN subscription_state : std::enable_shared_from_this<subscription_state>
 {
-	subscription_state(strand serial, std::string topic, std::shared_ptr<queue_state> inbox) :
+	subscription_state(strand_t serial, std::string topic, std::shared_ptr<queue_state> inbox) :
 		endpoint(std::move(serial), std::move(topic)), queue(std::move(inbox)) {}
 
-	void wait_registered(asio::cancellation_slot, completion<>);
-	void finish_registration(error_code);
+	void wait_registered(asio::cancellation_slot slot, completion_t<> done);
+	void finish_registration(error_code error);
 
 	endpoint_state endpoint;
 	const std::shared_ptr<queue_state> queue;
 	asio::cancellation_signal registration_cancel;
-	std::optional<error_code> registration_error;
+	optional<error_code> registration_error;
 
 private:
-	void when_registered(completion<>);
+	void when_registered(completion_t<> done);
 
-	std::vector<completion<>> registration_waiters;
+	std::vector<completion_t<>> m_registration_waiters;
 };
 
+using subscription_state_ptr = std::shared_ptr<subscription_state>;
+
 } //namespace riwo::bus::detail
+
 
 #endif //RIWO_BUS_DETAIL_SUBSCRIPTION_STATE_H

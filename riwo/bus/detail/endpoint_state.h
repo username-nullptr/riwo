@@ -12,17 +12,17 @@ namespace riwo::bus::detail
 
 struct RIWO_DECL_HIDDEN endpoint_state
 {
-	endpoint_state(strand, std::string);
-	bool begin_close(completion<>);
-	void finish(error_code);
+	endpoint_state(strand_t executor, std::string name);
+	bool begin_close(completion_t<> done);
+	void finish(error_code error);
 
-	const strand serial;
+	const strand_t serial;
 	const std::string topic;
 	std::atomic_bool closing{false};
 	bool close_started = false;
 	std::atomic_bool finished{false};
 	error_code close_error;
-	std::vector<completion<>> waiters;
+	std::vector<completion_t<>> waiters;
 };
 
 } //namespace riwo::bus::detail

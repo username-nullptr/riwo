@@ -24,13 +24,13 @@ bool reassembly_table::assembly::expired(clock::time_point now, std::chrono::mil
 	return std::chrono::duration_cast<std::chrono::milliseconds>(now - created) >= timeout;
 }
 
-sys_expected<std::optional<message>> reassembly_table::accept(const asio::ip::udp::endpoint &sender,
+sys_expected<optional<message>> reassembly_table::accept(const asio::ip::udp::endpoint &sender,
 	address address, const fragment &part, clock::time_point now)
 {
 	if( part.count == 1 )
 	{
 		message value{std::move(address), part.id, part.payload};
-		return std::optional<message>{std::move(value)};
+		return optional<message>{std::move(value)};
 	}
 
 	const auto identity = std::make_pair(sender, part.id);
@@ -57,16 +57,16 @@ sys_expected<std::optional<message>> reassembly_table::accept(const asio::ip::ud
 		joined.stride != part.stride or joined.data.size() != part.total )
 		return sys_unexpected(make_error_code(errc::invalid_message));
 	if( std::exchange(joined.seen[part.index], 1) )
-		return std::optional<message>{};
+		return optional<message>{};
 
 	std::ranges::copy(part.payload, joined.data.data() + part.index * part.stride);
 	if( --joined.remaining != 0 )
-		return std::optional<message>{};
+		return optional<message>{};
 
 	m_bytes -= joined.size();
 	message value{std::move(joined.address), part.id, std::move(joined.data)};
 	m_entries.erase(found);
-	return std::optional<message>{std::move(value)};
+	return optional<message>{std::move(value)};
 }
 
 void reassembly_table::expire(clock::time_point now)

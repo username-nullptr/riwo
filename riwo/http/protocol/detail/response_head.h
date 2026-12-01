@@ -56,7 +56,7 @@ response_head &response_head::set_cookie
 (core_concepts::text_p<char> auto &&name, riwo::value value)
 {
 	return set_cookie ({
-		.name = strtls::to_string(std::forward<decltype(name)>(name)),
+		.name = strtls::as_string(std::forward<decltype(name)>(name)),
 		.value = std::move(value)
 	});
 }

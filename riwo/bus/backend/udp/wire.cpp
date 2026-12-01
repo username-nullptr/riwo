@@ -78,7 +78,7 @@ bool belongs_to_another_group(std::span<const std::byte> bytes, asio::ip::addres
 	return read_number<std::uint32_t>(position) != group.to_uint();
 }
 
-std::optional<fragment> parse(std::span<const std::byte> bytes, const config &options)
+optional<fragment> parse(std::span<const std::byte> bytes, const config &options)
 {
 	if( bytes.size() < header_bytes or bytes.size() > options.datagram_bytes or
 		not std::ranges::equal(signature, bytes.first(signature.size())) )

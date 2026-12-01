@@ -8,12 +8,12 @@ namespace riwo::bus
 
 backend::~backend() = default;
 
-void backend::async_subscribe(std::string, status_handler done)
+void backend::async_subscribe([[maybe_unused]] std::string topic, status_handler done)
 {
 	std::move(done)(error_code{});
 }
 
-void backend::async_unsubscribe(std::string, status_handler done)
+void backend::async_unsubscribe([[maybe_unused]] std::string topic, status_handler done)
 {
 	std::move(done)(error_code{});
 }

@@ -5,6 +5,7 @@
 #define RIWO_BUS_BACKEND_INTERFACE_H
 
 #include <riwo/bus/options.h>
+#include <riwo/core/optional.h>
 #include <riwo/core/sys_expected.h>
 
 namespace riwo::bus
@@ -13,21 +14,21 @@ namespace riwo::bus
 struct capabilities
 {
 	bool reliable_delivery = false;
-	std::optional<std::size_t> max_payload_bytes;
+	optional<std::size_t> max_payload_bytes;
 	bool wildcard_subscriptions = false;
 };
 
-using status_handler = asio::any_completion_handler<void(error_code)>;
-using start_handler = asio::any_completion_handler<void(error_code, capabilities)>;
-using send_handler = asio::any_completion_handler<void(error_code, acknowledgement)>;
+using status_handler = asio::any_completion_handler<void(error_code error)>;
+using start_handler = asio::any_completion_handler<void(error_code error, capabilities supported)>;
+using send_handler = asio::any_completion_handler<void(error_code error, acknowledgement confirmed)>;
 using backend_diagnostic = std::function<void(
-	error_code, std::optional<address>, std::optional<message_id>)>;
+	error_code error, optional<address> address, optional<message_id> id)>;
 
 struct backend_context
 {
 	asio::any_io_executor executor;
 	std::string domain_name;
-	std::function<sys_expected<void>(message, reliability, publish_options)> deliver;
+	std::function<sys_expected<void>(message value, reliability delivery, publish_options options)> deliver;
 	backend_diagnostic report;
 };
 
@@ -37,13 +38,13 @@ class RIWO_BUS_API backend
 {
 public:
 	virtual ~backend();
-	virtual void async_start(backend_context, start_handler) = 0;
-	virtual void async_publish(message, reliability, publish_options, send_handler) = 0;
-	virtual void async_close(status_handler) = 0;
+	virtual void async_start(backend_context context, start_handler done) = 0;
+	virtual void async_publish(message value, reliability delivery, publish_options options, send_handler done) = 0;
+	virtual void async_close(status_handler done) = 0;
 
 	// Backends with wildcard_subscriptions receive "*" or "#" for domain-wide registrations.
-	virtual void async_subscribe(std::string topic, status_handler);
-	virtual void async_unsubscribe(std::string topic, status_handler);
+	virtual void async_subscribe(std::string topic, status_handler done);
+	virtual void async_unsubscribe(std::string topic, status_handler done);
 };
 
 } //namespace riwo::bus

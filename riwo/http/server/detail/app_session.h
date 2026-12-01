@@ -10,7 +10,7 @@ namespace riwo::http
 app_session &app_session::set_attribute(core_concepts::text_p<char> auto &&key, std::any value)
 {
 	set_attribute_impl (
-		strtls::to_string(std::forward<decltype(key)>(key)), std::move(value)
+		strtls::as_string(std::forward<decltype(key)>(key)), std::move(value)
 	);
 	return *this;
 }
@@ -18,7 +18,7 @@ app_session &app_session::set_attribute(core_concepts::text_p<char> auto &&key, 
 app_session &app_session::erase_attribute(core_concepts::text_p<char> auto &&key) noexcept
 {
 	erase_attribute_impl (
-		strtls::to_string(std::forward<decltype(key)>(key))
+		strtls::as_string(std::forward<decltype(key)>(key))
 	);
 	return *this;
 }
@@ -38,7 +38,7 @@ optional<Value> app_session::attribute_as(core_concepts::text_p<char> auto &&key
 optional<std::any> app_session::attribute(core_concepts::text_p<char> auto &&key) const
 {
 	return attribute_impl (
-		strtls::to_string(std::forward<decltype(key)>(key))
+		strtls::as_string(std::forward<decltype(key)>(key))
 	);
 }
 

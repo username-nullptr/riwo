@@ -5,6 +5,7 @@
 #define RIWO_BUS_BACKEND_UDP_REASSEMBLY_H
 
 #include "wire.h"
+#include <riwo/core/optional.h>
 #include <map>
 
 namespace riwo::bus::udp::detail
@@ -13,11 +14,11 @@ namespace riwo::bus::udp::detail
 class reassembly_table
 {
 public:
-	explicit reassembly_table(const config &);
+	explicit reassembly_table(const config &options);
 
-	sys_expected<std::optional<message>> accept(const asio::ip::udp::endpoint &, address, const fragment &,
-		std::chrono::steady_clock::time_point);
-	void expire(std::chrono::steady_clock::time_point);
+	sys_expected<optional<message>> accept(const asio::ip::udp::endpoint &sender, address address,
+		const fragment &part, std::chrono::steady_clock::time_point now);
+	void expire(std::chrono::steady_clock::time_point now);
 	[[nodiscard]] bool empty() const noexcept;
 	void clear();
 
@@ -25,7 +26,7 @@ private:
 	struct assembly
 	{
 		[[nodiscard]] std::size_t size() const noexcept;
-		[[nodiscard]] bool expired(std::chrono::steady_clock::time_point, std::chrono::milliseconds) const;
+		[[nodiscard]] bool expired(std::chrono::steady_clock::time_point now, std::chrono::milliseconds timeout) const;
 
 		bus::address address;
 		std::string schema;

@@ -5,23 +5,19 @@
 #define RIWO_BUS_PUBLISHER_H
 
 #include <riwo/bus/domain.h>
-#include <riwo/core/cxx/string_concepts.h>
-#include <riwo/core/operation/token_concepts.h>
 
-namespace riwo::bus
-{
-
-namespace concepts
+namespace riwo::bus { namespace concepts
 {
 
 template <typename Payload>
-concept publish_payload = riwo::concepts::any_string_p<Payload> or
+concept publish_payload =
+	riwo::concepts::any_string_p<Payload> or
 	std::convertible_to<Payload, std::span<const std::byte>>;
 
 } //namespace concepts
 
 template <riwo::concepts::exec Exec = asio::any_io_executor>
-class basic_publisher
+class RIWO_BUS_TAPI basic_publisher
 {
 	RIWO_DISABLE_COPY(basic_publisher)
 
@@ -33,14 +29,22 @@ public:
 	basic_publisher();
 	~basic_publisher();
 
-	basic_publisher(basic_publisher &&) noexcept;
-	basic_publisher &operator=(basic_publisher &&) noexcept;
+	basic_publisher(basic_publisher &&other) noexcept;
+	basic_publisher &operator=(basic_publisher &&other) noexcept;
 
 public:
 	template <core_concepts::text_p<char> Topic = std::string>
-	[[nodiscard]] sys_expected<void> open(const domain_t &, Topic &&topic, publisher_options = {});
-	[[nodiscard]] executor_t get_executor() const noexcept;
+	[[nodiscard]] sys_expected<void> open (
+		const domain_t &owner, Topic &&topic, publisher_options options = {}
+	);
 
+	template <riwo::concepts::opt_token<error_code> Token = use_sync_t>
+	auto close(Token &&token = {});
+
+	// Stop accepting publishes now and schedule cancellation of pending sends.
+	void shutdown();
+
+public:
 	// Owns the payload before returning, including when the token defers initiation.
 	template <concepts::publish_payload Payload,
 		riwo::concepts::tf_opt_token<error_code, publish_receipt> Token = use_sync_t>
@@ -50,15 +54,10 @@ public:
 		riwo::concepts::tf_opt_token<error_code, publish_receipt> Token = use_sync_t>
 	auto publish(Payload &&payload, publish_options options, Token &&token = {});
 
-	template <riwo::concepts::opt_token<error_code> Token = use_sync_t>
-	auto close(Token &&token = {});
-
-	// Stop accepting publishes now and schedule cancellation of pending sends.
-	void shutdown();
+	[[nodiscard]] executor_t get_executor() const noexcept;
 
 private:
 	class impl;
-
 	std::unique_ptr<impl> m_impl;
 };
 

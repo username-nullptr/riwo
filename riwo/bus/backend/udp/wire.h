@@ -5,6 +5,7 @@
 #define RIWO_BUS_BACKEND_UDP_WIRE_H
 
 #include <riwo/bus/backend/udp.h>
+#include <riwo/core/optional.h>
 
 namespace riwo::bus::udp::detail
 {
@@ -25,11 +26,11 @@ struct fragment
 	std::size_t count = 0;
 };
 
-std::size_t metadata_size(const address &);
-std::vector<std::byte> make_header(const message &, std::size_t stride, asio::ip::address_v4 group);
+std::size_t metadata_size(const address &address);
+std::vector<std::byte> make_header(const message &value, std::size_t stride, asio::ip::address_v4 group);
 void write_fragment_index(std::span<std::byte> header, std::uint32_t index);
-bool belongs_to_another_group(std::span<const std::byte>, asio::ip::address_v4 group);
-std::optional<fragment> parse(std::span<const std::byte>, const config &);
+bool belongs_to_another_group(std::span<const std::byte> bytes, asio::ip::address_v4 group);
+optional<fragment> parse(std::span<const std::byte> bytes, const config &options);
 
 } //namespace riwo::bus::udp::detail
 

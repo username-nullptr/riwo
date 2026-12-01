@@ -25,14 +25,16 @@ enum class errc
 };
 
 [[nodiscard]] RIWO_BUS_API const error_category_t &error_category() noexcept;
-[[nodiscard]] RIWO_BUS_API error_code make_error_code(errc) noexcept;
+[[nodiscard]] RIWO_BUS_API error_code make_error_code(errc code) noexcept;
 
 } //namespace riwo::bus
 
+template <>
+struct std::is_error_code_enum<riwo::bus::errc> : std::true_type {};
+
 #if RIWO_USING_BOOST_ASIO
-template<> struct boost::system::is_error_code_enum<riwo::bus::errc> : std::true_type {};
-#else //RIWO_USING_BOOST_ASIO
-template<> struct std::is_error_code_enum<riwo::bus::errc> : std::true_type {};
+template <>
+struct boost::system::is_error_code_enum<riwo::bus::errc> : std::true_type {};
 #endif //RIWO_USING_BOOST_ASIO
 
 

@@ -18,7 +18,7 @@ template <typename Derived>
 auto const_parameters<Derived>::parameter
 (const concepts::text_p<char> auto &key) const noexcept -> optional<value_t>
 {
-	auto it = parameters().find(strtls::to_string(key));
+	auto it = parameters().find(strtls::as_string(key));
 	if( it == parameters().end() )
 		return nullopt;
 	return it->second;
@@ -28,7 +28,7 @@ template <typename Derived>
 bool const_parameters<Derived>::contains_parameter
 (const concepts::text_p<char> auto &key, const value_t &expected_value) const noexcept
 {
-	auto it = parameters().find(strtls::to_string(key));
+	auto it = parameters().find(strtls::as_string(key));
 	if( it != parameters().end() )
 		return it->second == expected_value;
 	return false;
@@ -38,7 +38,7 @@ template <typename Derived>
 bool const_parameters<Derived>::contains_parameter
 (const concepts::text_p<char> auto &key) const noexcept
 {
-	auto it = parameters().find(strtls::to_string(key));
+	auto it = parameters().find(strtls::as_string(key));
 	return it != parameters().end();
 }
 
@@ -67,7 +67,7 @@ template <concepts::text_p<char> T>
 auto mutable_parameters<Derived>::set_parameter
 (T &&key, typename base_t::value_t parameter_value) noexcept -> base_t::derived_t &
 {
-	parameters()[strtls::to_string(std::forward<T>(key))] = std::move(parameter_value);
+	parameters()[strtls::as_string(std::forward<T>(key))] = std::move(parameter_value);
 	return static_cast<base_t::derived_t&>(*this);
 }
 
@@ -75,7 +75,7 @@ template <typename Derived>
 template <concepts::text_p<char> T>
 auto mutable_parameters<Derived>::unset_parameter(const T &key) noexcept -> base_t::derived_t&
 {
-	auto it = parameters().find(strtls::to_string(key));
+	auto it = parameters().find(strtls::as_string(key));
 	if( it != parameters().end() )
 		parameters().erase(it);
 	return static_cast<base_t::derived_t&>(*this);

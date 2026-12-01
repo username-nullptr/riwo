@@ -130,7 +130,7 @@ asio::awaitable<void> subscription_registration(asio::io_context &io)
 	std::size_t deliveries = 0;
 	probe->defer_registration = true;
 	{
-		auto sub = domain.subscribe("detached", [&](rb::message) { ++deliveries; });
+		auto sub = domain.subscribe("detached", [&]([[maybe_unused]] rb::message incoming) { ++deliveries; });
 		error_code error;
 		co_await sub.wait_registered(riwo::redirect_time(redirect_error(use_awaitable, error), 1ms));
 		RIWO_TEST_CHECK(error == asio::error::timed_out);
@@ -147,7 +147,7 @@ asio::awaitable<void> subscription_registration(asio::io_context &io)
 
 	probe->defer_registration = false;
 	{
-		auto scoped = domain.subscribe("detached", [&](rb::message) { ++deliveries; });
+		auto scoped = domain.subscribe("detached", [&]([[maybe_unused]] rb::message incoming) { ++deliveries; });
 		co_await scoped.wait_registered(use_awaitable);
 	}
 	auto pub = domain.publisher("detached").value();
@@ -155,9 +155,9 @@ asio::awaitable<void> subscription_registration(asio::io_context &io)
 	RIWO_TEST_CHECK_EQ(deliveries, std::size_t{1});
 	RIWO_TEST_CHECK_EQ(probe->subscriptions.size(), std::size_t{1});
 
-	auto star = co_await domain.subscribe("*", [](rb::message) {}, use_awaitable);
-	auto implicit = domain.subscribe([](rb::message) {});
-	auto hash = co_await domain.subscribe("#", [](rb::message) {}, use_awaitable);
+	auto star = co_await domain.subscribe("*", []([[maybe_unused]] rb::message incoming) {}, use_awaitable);
+	auto implicit = domain.subscribe([]([[maybe_unused]] rb::message incoming) {});
+	auto hash = co_await domain.subscribe("#", []([[maybe_unused]] rb::message incoming) {}, use_awaitable);
 	co_await implicit.wait_registered(use_awaitable);
 	RIWO_TEST_CHECK((probe->subscriptions == std::vector<std::string>{"detached", "*", "#"}));
 	co_await star.close(use_awaitable);
@@ -167,7 +167,7 @@ asio::awaitable<void> subscription_registration(asio::io_context &io)
 	RIWO_TEST_CHECK((probe->unsubscriptions == std::vector<std::string>{"#", "*"}));
 
 	probe->defer_registration = true;
-	auto pending = domain.subscribe("cancelled", [](rb::message) {});
+	auto pending = domain.subscribe("cancelled", []([[maybe_unused]] rb::message incoming) {});
 	error_code error;
 	co_await pending.wait_registered(riwo::redirect_time(redirect_error(use_awaitable, error), 1ms));
 	RIWO_TEST_CHECK(error == asio::error::timed_out);
@@ -176,17 +176,17 @@ asio::awaitable<void> subscription_registration(asio::io_context &io)
 	RIWO_TEST_CHECK(error == asio::error::operation_aborted);
 	RIWO_TEST_CHECK_EQ(probe->registration_cancellations, std::size_t{1});
 
-	auto timed_out = co_await domain.subscribe("timed", [](rb::message) {},
+	auto timed_out = co_await domain.subscribe("timed", []([[maybe_unused]] rb::message incoming) {},
 		riwo::redirect_time(redirect_error(use_awaitable, error), 1ms));
 	RIWO_TEST_CHECK(error == asio::error::timed_out and not timed_out.get_executor());
 	probe->defer_registration = false;
-	auto retried = co_await domain.subscribe("timed", [](rb::message) {},
+	auto retried = co_await domain.subscribe("timed", []([[maybe_unused]] rb::message incoming) {},
 		riwo::redirect_time(use_awaitable, 500ms));
 	RIWO_TEST_CHECK_EQ(probe->registration_cancellations, std::size_t{2});
 	co_await retried.close(use_awaitable);
 	probe->defer_registration = true;
 
-	auto closing = domain.subscribe("closing", [](rb::message) {});
+	auto closing = domain.subscribe("closing", []([[maybe_unused]] rb::message incoming) {});
 	co_await closing.wait_registered(riwo::redirect_time(redirect_error(use_awaitable, error), 1ms));
 	RIWO_TEST_CHECK(error == asio::error::timed_out);
 	co_await domain.close(use_awaitable);
@@ -202,12 +202,12 @@ asio::awaitable<void> extension_delivery(asio::io_context &io)
 	domain.set_backend(std::make_unique<probe_backend>(probe)).value();
 	co_await domain.open(use_awaitable);
 
-	auto unsupported = co_await domain.subscribe([](rb::message) {}, riwo::as_expected(use_awaitable));
+	auto unsupported = co_await domain.subscribe([]([[maybe_unused]] rb::message incoming) {}, riwo::as_expected(use_awaitable));
 	RIWO_TEST_CHECK(unsupported.error() == make_system_error_code(std::errc::operation_not_supported));
 	auto pub = domain.publisher("extension").value();
 	std::size_t deliveries = 0;
-	auto sub = domain.subscribe("extension", [&](rb::message) { ++deliveries; });
-	auto other = domain.subscribe("extension", [](rb::message) {});
+	auto sub = domain.subscribe("extension", [&]([[maybe_unused]] rb::message incoming) { ++deliveries; });
+	auto other = domain.subscribe("extension", []([[maybe_unused]] rb::message incoming) {});
 	co_await sub.wait_registered(use_awaitable);
 	co_await other.wait_registered(use_awaitable);
 	RIWO_TEST_CHECK_EQ(probe->subscriptions.size(), std::size_t{1});

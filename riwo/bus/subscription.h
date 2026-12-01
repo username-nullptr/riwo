@@ -13,7 +13,9 @@ namespace riwo::bus
 template <core_concepts::exec Exec = asio::any_io_executor>
 class basic_subscription
 {
-	RIWO_DISABLE_COPY(basic_subscription)
+	explicit basic_subscription(const basic_subscription &other) = delete;
+	void operator=(const basic_subscription &other) = delete;
+	void operator=(const basic_subscription &other) volatile = delete;
 
 public:
 	using executor_type = Exec;
@@ -24,8 +26,8 @@ public:
 	basic_subscription();
 	~basic_subscription();
 
-	basic_subscription(basic_subscription &&) noexcept;
-	basic_subscription &operator=(basic_subscription &&) noexcept;
+	basic_subscription(basic_subscription &&other) noexcept;
+	basic_subscription &operator=(basic_subscription &&other) noexcept;
 
 public:
 	template <core_concepts::tf_opt_token<error_code> Token = detached_t>
@@ -47,7 +49,7 @@ public:
 	template <core_concepts::dis_detached_tf_opt_token<error_code> Token = use_sync_t>
 	auto wait_registered(Token &&token = {});
 
-	[[nodiscard]] std::size_t dropped_messages() const noexcept;
+	[[nodiscard]] size_t dropped_messages() const noexcept;
 	[[nodiscard]] executor_t get_executor() const noexcept;
 
 private:

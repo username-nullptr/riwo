@@ -29,7 +29,7 @@ struct operation
 template <typename... Values>
 struct request : operation
 {
-	explicit request(completion<Values...> handler) : done(std::move(handler)) {}
+	explicit request(completion_t<Values...> handler) : done(std::move(handler)) {}
 
 	void finish(error_code error, Values... values)
 	{
@@ -39,10 +39,10 @@ struct request : operation
 			std::exchange(done, {})(error, std::move(values)...);
 	}
 
-	completion<Values...> done;
+	completion_t<Values...> done;
 };
 
-inline void connect_cancel(const std::shared_ptr<operation> &op, const strand &serial, asio::cancellation_slot slot)
+inline void connect_cancel(const std::shared_ptr<operation> &op, const strand_t &serial, asio::cancellation_slot slot)
 {
 	if( slot.is_connected() )
 		slot.assign([weak = std::weak_ptr(op), serial](asio::cancellation_type type) {
@@ -55,7 +55,7 @@ inline void connect_cancel(const std::shared_ptr<operation> &op, const strand &s
 }
 
 template <typename... Values>
-auto make_request(completion<Values...> done, const strand &serial, asio::cancellation_slot slot)
+auto make_request(completion_t<Values...> done, const strand_t &serial, asio::cancellation_slot slot)
 {
 	auto op = std::make_shared<request<Values...>>(std::move(done));
 	op->cancel_wait = [weak = std::weak_ptr(op)] {

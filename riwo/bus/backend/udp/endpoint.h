@@ -15,14 +15,14 @@ struct send_operation;
 class writer
 {
 public:
-	writer(asio::any_io_executor, const config &, backend_diagnostic);
+	writer(asio::any_io_executor executor, const config &options, backend_diagnostic report);
 	error_code open();
-	void async_publish(message, publish_options, send_handler);
-	void async_close(status_handler);
+	void async_publish(message value, publish_options options, send_handler done);
+	void async_close(status_handler done);
 
 private:
-	void send(const std::shared_ptr<send_operation> &);
-	void finish(const std::shared_ptr<send_operation> &, error_code);
+	void send(const std::shared_ptr<send_operation> &operation);
+	void finish(const std::shared_ptr<send_operation> &operation, error_code error);
 	void finish_close();
 
 	asio::ip::udp::socket m_socket;
@@ -34,12 +34,14 @@ private:
 	error_code m_close_error;
 };
 
-sys_expected<std::unique_ptr<writer>> open_writer(asio::any_io_executor, const config &, backend_diagnostic);
+sys_expected<std::unique_ptr<writer>> open_writer(asio::any_io_executor executor, const config &options,
+	backend_diagnostic report);
 
 class receiver;
-error_code subscribe(std::shared_ptr<receiver> &, const config &, const backend_context &, std::string);
-void unsubscribe(receiver &, const std::string &);
-void close(receiver &, status_handler);
+error_code subscribe(std::shared_ptr<receiver> &state, const config &options,
+	const backend_context &context, std::string topic);
+void unsubscribe(receiver &state, const std::string &topic);
+void close(receiver &state, status_handler done);
 
 } //namespace riwo::bus::udp::detail
 

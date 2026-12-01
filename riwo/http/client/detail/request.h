@@ -31,14 +31,14 @@ public:
 request &request::set_connect_protocol(core_concepts::text_p<char> auto &&protocol)
 {
 	return set_connect_protocol_impl (
-		strtls::to_string(std::forward<decltype(protocol)>(protocol))
+		strtls::as_string(std::forward<decltype(protocol)>(protocol))
 	);
 }
 
 request &request::set_upgrade_protocol(core_concepts::text_p<char> auto &&protocol)
 {
 	return set_upgrade_protocol_impl (
-		strtls::to_string(std::forward<decltype(protocol)>(protocol))
+		strtls::as_string(std::forward<decltype(protocol)>(protocol))
 	);
 }
 

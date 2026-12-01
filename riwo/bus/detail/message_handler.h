@@ -8,7 +8,8 @@ namespace riwo::bus
 {
 
 template <typename Handler>
-message_handler::message_handler(Handler &&handler) requires is_handler_v<Handler>
+message_handler::message_handler(Handler &&handler)
+	requires is_handler_v<Handler>
 {
 	using return_t = std::invoke_result_t<std::decay_t<Handler>&, message>;
 	if constexpr( is_awaitable_v<return_t> )

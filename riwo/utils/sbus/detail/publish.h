@@ -10,7 +10,7 @@ namespace riwo::utils::sbus { namespace detail
 template <concepts::interface Interface, riwo::concepts::any_string_p Str>
 void publish(std::string_view topic, Str &&str)
 {
-	auto view = strtls::to_view(std::forward<Str>(str));
+	auto view = strtls::as_view(std::forward<Str>(str));
 	Interface::publish(topic, view.data(), view.size());
 }
 

@@ -10,7 +10,7 @@ namespace riwo::http
 multipart_form::multipart_form(core_concepts::text_p<char> auto &&boundary)
 {
 	initialize_boundary (
-		strtls::to_string(std::forward<decltype(boundary)>(boundary))
+		strtls::as_string(std::forward<decltype(boundary)>(boundary))
 	);
 }
 
@@ -18,8 +18,8 @@ multipart_form &multipart_form::add_field
 (core_concepts::text_p<char> auto &&name, core_concepts::text_p<char> auto &&value)
 {
 	add_field_impl (
-		strtls::to_string(std::forward<decltype(name)>(name)),
-		strtls::to_string(std::forward<decltype(value)>(value))
+		strtls::as_string(std::forward<decltype(name)>(name)),
+		strtls::as_string(std::forward<decltype(value)>(value))
 	);
 	return *this;
 }
@@ -41,10 +41,10 @@ multipart_form &multipart_form::add_file
 	core_concepts::text_p<char> auto &&data, core_concepts::text_p<char> auto &&content_type)
 {
 	add_file_impl (
-		strtls::to_string(std::forward<decltype(name)>(name)),
-		strtls::to_string(std::forward<decltype(filename)>(filename)),
-		strtls::to_string(std::forward<decltype(data)>(data)),
-		strtls::to_string(std::forward<decltype(content_type)>(content_type))
+		strtls::as_string(std::forward<decltype(name)>(name)),
+		strtls::as_string(std::forward<decltype(filename)>(filename)),
+		strtls::as_string(std::forward<decltype(data)>(data)),
+		strtls::as_string(std::forward<decltype(content_type)>(content_type))
 	);
 	return *this;
 }

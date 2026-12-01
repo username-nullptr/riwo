@@ -82,12 +82,12 @@ auto to_percent_encoding(const Str &str, StrArg &&exclude, StrArg &&include, cha
 	using char_t = strtls::get_char_t<Str>;
 	std::basic_string<char_t> result {};
 
-	decltype(auto) str_view = strtls::to_view(str);
+	decltype(auto) str_view = strtls::as_view(str);
 	if( str_view.empty() )
 		return result;
 
-	decltype(auto) exclude_view = strtls::to_view(exclude);
-	decltype(auto) include_view = strtls::to_view(include);
+	decltype(auto) exclude_view = strtls::as_view(exclude);
+	decltype(auto) include_view = strtls::as_view(include);
 
 	const auto contains = [](std::basic_string_view<char_t> view, char_t c) {
 		return not view.empty() and view.find(c) != std::basic_string_view<char_t>::npos;

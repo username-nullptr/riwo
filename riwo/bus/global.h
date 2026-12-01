@@ -15,6 +15,9 @@
 # define RIWO_BUS_API RIWO_DECL_IMPORT
 #endif
 
+#define RIWO_BUS_VAPI  RIWO_CORE_VAPI
+#define RIWO_BUS_TAPI  RIWO_CORE_TAPI
+
 namespace riwo::bus {
 namespace core_concepts = concepts;
 } //namespace concepts

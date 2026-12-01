@@ -6,12 +6,12 @@
 namespace riwo::bus::detail
 {
 
-endpoint_state::endpoint_state(strand executor, std::string name) :
+endpoint_state::endpoint_state(strand_t executor, std::string name) :
 	serial(std::move(executor)), topic(std::move(name))
 {
 }
 
-bool endpoint_state::begin_close(completion<> done)
+bool endpoint_state::begin_close(completion_t<> done)
 {
 	if( finished )
 	{

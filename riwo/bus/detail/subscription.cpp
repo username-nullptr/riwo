@@ -2,15 +2,14 @@
 // SPDX-License-Identifier: MIT
 
 #include <riwo/bus/subscription.h>
-
-#include "detail/domain_state.h"
-#include "detail/queue.h"
-#include "detail/subscription_state.h"
+#include "subscription_state.h"
+#include "domain_state.h"
+#include "queue.h"
 
 namespace riwo::bus::detail
 {
 
-const strand &get_strand(const subscription_state &state) noexcept
+const strand_t &get_strand(const subscription_state &state) noexcept
 {
 	return state.endpoint.serial;
 }
@@ -25,12 +24,14 @@ std::size_t dropped_messages(const subscription_state &state) noexcept
 	return state.queue->dropped.load();
 }
 
-void wait_subscription_registration(subscription_state &state, asio::cancellation_slot slot, completion<> done)
+void wait_subscription_registration
+(subscription_state &state, asio::cancellation_slot slot, completion_t<> done)
 {
 	state.wait_registered(slot, std::move(done));
 }
 
-void request_close(const std::weak_ptr<domain_state> &owner, const subscription_ptr &subscriber, completion<> done)
+void request_close
+(const std::weak_ptr<domain_state> &owner, const subscription_state_ptr &subscriber, completion_t<> done)
 {
 	domain_state::request_close(owner.lock(), subscriber, std::move(done));
 }

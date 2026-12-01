@@ -19,22 +19,24 @@ struct queue_group
 	std::atomic_bool stopping{false};
 };
 
-struct queue_state : std::enable_shared_from_this<queue_state>
+class RIWO_DECL_HIDDEN queue_state : public std::enable_shared_from_this<queue_state>
 {
+public:
 	using items = std::list<std::shared_ptr<const message>>;
+	using ptr_t = std::shared_ptr<queue_state>;
 
-	queue_state(std::shared_ptr<queue_group>, asio::any_io_executor, subscribe_options, message_handler,
-		backend_diagnostic);
+	queue_state(std::shared_ptr<queue_group> owner, asio::any_io_executor callback_executor,
+		subscribe_options options, message_handler callback, backend_diagnostic report);
 
-	void enqueue(const std::shared_ptr<const message> &);
+	void enqueue(const std::shared_ptr<const message> &value);
 	void stop();
-	void on_idle(std::function<void()>);
+	void on_idle(std::function<void()> callback);
 
 	// These operations are guarded by the common queue-group lock.
 	[[nodiscard]] bool accepting() const noexcept;
 	[[nodiscard]] bool has_space(std::size_t size) const noexcept;
 	void schedule();
-	void commit(items &, std::size_t);
+	void commit(items &prepared, std::size_t size);
 
 	const std::shared_ptr<queue_group> group;
 	const asio::any_io_executor executor;
@@ -45,16 +47,19 @@ struct queue_state : std::enable_shared_from_this<queue_state>
 
 private:
 	void drain();
-	void finish_callback(const message &, const std::exception_ptr &);
+	void finish_callback(const message &value, const std::exception_ptr &error);
 
-	items pending;
-	std::size_t bytes = 0;
-	bool scheduled = false;
-	bool running = false;
-	bool stopped = false;
-	std::function<void()> idle;
+	items m_pending;
+	std::size_t m_bytes = 0;
+	bool m_scheduled = false;
+	bool m_running = false;
+	bool m_stopped = false;
+	std::function<void()> m_idle;
 };
 
+using queue_state_ptr = queue_state::ptr_t;
+
 } //namespace riwo::bus::detail
+
 
 #endif //RIWO_BUS_DETAIL_QUEUE_H

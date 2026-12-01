@@ -68,11 +68,11 @@ template <concepts::character CharT = char>
 	concepts::floating_p auto &&value
 ) noexcept;
 
-[[nodiscard]] constexpr decltype(auto) to_string (
+[[nodiscard]] constexpr decltype(auto) as_string (
 	concepts::any_text_p auto &&text
 ) noexcept;
 
-[[nodiscard]] constexpr decltype(auto) to_view (
+[[nodiscard]] constexpr decltype(auto) as_view (
 	concepts::any_text_p auto &&text
 ) noexcept;
 

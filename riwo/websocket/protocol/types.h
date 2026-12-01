@@ -166,5 +166,10 @@ close_code close_code_for(protocol_errc value) noexcept;
 template <>
 struct std::is_error_code_enum<riwo::websocket::protocol_errc> : true_type {};
 
+#if RIWO_USING_BOOST_ASIO
+template <>
+struct boost::system::is_error_code_enum<riwo::websocket::protocol_errc> : std::true_type {};
+#endif //RIWO_USING_BOOST_ASIO
+
 
 #endif //RIWO_WEBSOCKET_PROTOCOL_TYPES_H

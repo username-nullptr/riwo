@@ -45,8 +45,8 @@ asio::awaitable<void> udp_roundtrip(asio::io_context &io)
 	};
 	auto all = co_await receive.subscribe("*", on_all, use_awaitable);
 	auto sub = receive.subscribe("data", [&](rb::message value) { received.push_back(std::move(value)); });
-	auto wrong_domain = lab.subscribe("#", [&](rb::message) { ++leaked; });
-	auto wrong_group = different_group.subscribe([&](rb::message) { ++leaked; });
+	auto wrong_domain = lab.subscribe("#", [&]([[maybe_unused]] rb::message incoming) { ++leaked; });
+	auto wrong_group = different_group.subscribe([&]([[maybe_unused]] rb::message incoming) { ++leaked; });
 	co_await sub.wait_registered(use_awaitable);
 	co_await wrong_domain.wait_registered(use_awaitable);
 	co_await wrong_group.wait_registered(use_awaitable);

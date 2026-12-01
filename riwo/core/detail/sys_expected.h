@@ -30,7 +30,7 @@ void sys_expected_loc_throw
 (const sys_expected<Value> &expected, concepts::text_p<char> auto &&msg, std::source_location loc)
 {
 	if( not expected )
-		system_error::loc_throw(expected.error(), strtls::to_view(msg), std::move(loc));
+		system_error::loc_throw(expected.error(), strtls::as_view(msg), std::move(loc));
 }
 
 inline io_expected make_io_expected(size_t sum)

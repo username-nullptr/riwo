@@ -43,5 +43,10 @@ error_code make_error_code(errc value) noexcept;
 template <>
 struct std::is_error_code_enum<riwo::websocket::errc> : true_type {};
 
+#if RIWO_USING_BOOST_ASIO
+template <>
+struct boost::system::is_error_code_enum<riwo::websocket::errc> : std::true_type {};
+#endif //RIWO_USING_BOOST_ASIO
+
 
 #endif //RIWO_WEBSOCKET_ERROR_H

@@ -23,7 +23,7 @@ void configuration()
 	auto configured = [&]() -> asio::awaitable<void> {
 		rb::participant original(io);
 		RIWO_TEST_CHECK(original.publisher("status").error() == asio::error::not_connected);
-		auto unopened = original.subscribe("status", [](rb::message) {});
+		auto unopened = original.subscribe("status", []([[maybe_unused]] rb::message incoming) {});
 		auto unopened_registration = co_await unopened.wait_registered(riwo::as_expected(use_awaitable));
 		RIWO_TEST_CHECK(unopened_registration.error() == asio::error::not_connected);
 		rb::set_default_backend([] { return std::unique_ptr<rb::backend>{}; }).value();
@@ -116,8 +116,8 @@ asio::awaitable<void> local_delivery(asio::io_context &io, asio::io_context &cal
 	limits.queue_messages = 3;
 	auto b = domain.subscribe("metrics", limits, [&](rb::message value) { second.push_back(std::move(value)); });
 	std::size_t cross_domain = 0;
-	auto c = plant.subscribe("metrics", limits, [&](rb::message) { ++cross_domain; });
-	auto d = other_domain.subscribe("metrics", limits, [&](rb::message) { ++cross_domain; });
+	auto c = plant.subscribe("metrics", limits, [&]([[maybe_unused]] rb::message incoming) { ++cross_domain; });
+	auto d = other_domain.subscribe("metrics", limits, [&]([[maybe_unused]] rb::message incoming) { ++cross_domain; });
 	co_await a.wait_registered(use_awaitable);
 	co_await b.wait_registered(use_awaitable);
 	co_await c.wait_registered(use_awaitable);
@@ -182,7 +182,7 @@ void wildcard_subscription()
 		co_await isolated.open(use_awaitable);
 		RIWO_TEST_CHECK(domain.publisher("*").error() == rb::errc::invalid_topic);
 		RIWO_TEST_CHECK(domain.publisher("#").error() == rb::errc::invalid_topic);
-		auto empty = domain.subscribe(std::string_view{}, [](rb::message) {});
+		auto empty = domain.subscribe(std::string_view{}, []([[maybe_unused]] rb::message incoming) {});
 		auto invalid = co_await empty.wait_registered(riwo::as_expected(use_awaitable));
 		RIWO_TEST_CHECK(invalid.error() == rb::errc::invalid_topic);
 
@@ -190,7 +190,7 @@ void wildcard_subscription()
 		std::size_t exact_count = 0;
 		std::vector<std::string> star_topics;
 		std::vector<std::string> hash_topics;
-		auto exact = co_await domain.subscribe("metrics", options, [&](rb::message) { ++exact_count; }, use_awaitable);
+		auto exact = co_await domain.subscribe("metrics", options, [&]([[maybe_unused]] rb::message incoming) { ++exact_count; }, use_awaitable);
 		auto star = co_await domain.subscribe(options,
 			[&](rb::message value) { star_topics.push_back(std::move(value.address.topic)); }, use_awaitable);
 		auto hash = co_await domain.subscribe('#', options,
@@ -247,7 +247,7 @@ void typed_executor()
 		RIWO_TEST_CHECK(participant.get_executor() == strand);
 		co_await participant.close(use_awaitable);
 		co_await std::move(pending);
-		auto registration = moved.subscribe(std::string_view{"typed"}, [](rb::message) {}, use_awaitable);
+		auto registration = moved.subscribe(std::string_view{"typed"}, []([[maybe_unused]] rb::message incoming) {}, use_awaitable);
 		const auto other_strand = asio::make_strand(io);
 		participant_t owner(other_strand, "previous");
 		co_await owner.open(use_awaitable);
@@ -258,14 +258,14 @@ void typed_executor()
 		RIWO_TEST_CHECK(replaced.error() == asio::error::operation_aborted);
 		auto sub = co_await std::move(registration);
 		participant_t::publisher_t pub;
-		RIWO_TEST_CHECK(pub.open(moved.get_domain(), "typed").error() == asio::error::operation_aborted);
+		RIWO_TEST_CHECK(pub.open(moved.domain(), "typed").error() == asio::error::operation_aborted);
 		participant_t::subscription_t unopened;
-		auto failed = co_await unopened.open(moved.get_domain(), "typed", [](rb::message) {},
+		auto failed = co_await unopened.open(moved.domain(), "typed", []([[maybe_unused]] rb::message incoming) {},
 			riwo::as_expected(use_awaitable));
 		RIWO_TEST_CHECK(failed.error() == asio::error::operation_aborted);
-		auto blocked_registration = owner.subscribe("typed", [](rb::message) {}, riwo::as_expected(riwo::use_sync));
+		auto blocked_registration = owner.subscribe("typed", []([[maybe_unused]] rb::message incoming) {}, riwo::as_expected(riwo::use_sync));
 		RIWO_TEST_CHECK(blocked_registration.error() == make_system_error_code(std::errc::operation_would_block));
-		pub.open(owner.get_domain(), "typed", {.delivery = rb::reliability::reliable}).value();
+		pub.open(owner.domain(), "typed", {.delivery = rb::reliability::reliable}).value();
 		static_assert(std::same_as<decltype(sub), participant_t::subscription_t>);
 		static_assert(std::same_as<decltype(pub), participant_t::publisher_t>);
 		RIWO_TEST_CHECK(sub.get_executor() == strand and pub.get_executor() == strand);
@@ -274,8 +274,8 @@ void typed_executor()
 		auto moved_pub = std::move(pub);
 		auto moved_sub = std::move(sub);
 		RIWO_TEST_CHECK(sub.get_executor() == strand and pub.get_executor() == strand);
-		pub.open(owner.get_domain(), "replacement").value();
-		co_await sub.open(owner.get_domain(), "replacement", [](rb::message) {}, use_awaitable);
+		pub.open(owner.domain(), "replacement").value();
+		co_await sub.open(owner.domain(), "replacement", []([[maybe_unused]] rb::message incoming) {}, use_awaitable);
 		pub = std::move(moved_pub);
 		sub = std::move(moved_sub);
 		RIWO_TEST_CHECK(moved_sub.get_executor() == strand and moved_pub.get_executor() == strand);
@@ -319,7 +319,7 @@ void direct_endpoints()
 		RIWO_TEST_CHECK(pub.open(domain, {}).error() == rb::errc::invalid_topic);
 		pub.open(domain, std::string_view{"status"}, {.delivery = rb::reliability::reliable}).value();
 		RIWO_TEST_CHECK(pub.open(domain, "status").error() == asio::error::already_open);
-		auto already_open = co_await sub.open(domain, "status", [](rb::message) {}, riwo::as_expected(use_awaitable));
+		auto already_open = co_await sub.open(domain, "status", []([[maybe_unused]] rb::message incoming) {}, riwo::as_expected(use_awaitable));
 		RIWO_TEST_CHECK(already_open.error() == asio::error::already_open);
 		(void)co_await pub.publish("ready", use_awaitable);
 		callbacks.poll();
@@ -328,7 +328,7 @@ void direct_endpoints()
 		co_await pub.close(use_awaitable);
 		pub.open(domain, 's', {.delivery = rb::reliability::reliable}).value();
 		co_await sub.close(use_awaitable);
-		sub.open(domain, "s", [](rb::message) {}, riwo::detached);
+		sub.open(domain, "s", []([[maybe_unused]] rb::message incoming) {}, riwo::detached);
 		co_await sub.wait_registered(use_awaitable);
 		(void)co_await pub.publish("reopened", use_awaitable);
 		co_await domain.close(use_awaitable);
@@ -347,11 +347,11 @@ void endpoint_lifetime()
 	auto bind = [&]() -> asio::awaitable<void> {
 		auto lifetime = std::make_shared<int>();
 		domain_lifetime = lifetime;
-		rb::domain domain(io, "plant", {[lifetime](rb::diagnostic_event) { (void)lifetime; }});
+		rb::domain domain(io, "plant", {[lifetime]([[maybe_unused]] rb::diagnostic_event event) { (void)lifetime; }});
 		co_await domain.open(use_awaitable);
 		pub.open(domain, "status").value();
-		co_await sub.open(domain, "status", [](rb::message) {}, use_awaitable);
-		auto invalid = co_await rejected.open(domain, "", [](rb::message) {}, riwo::as_expected(use_awaitable));
+		co_await sub.open(domain, "status", []([[maybe_unused]] rb::message incoming) {}, use_awaitable);
+		auto invalid = co_await rejected.open(domain, "", []([[maybe_unused]] rb::message incoming) {}, riwo::as_expected(use_awaitable));
 		RIWO_TEST_CHECK(invalid.error() == rb::errc::invalid_topic);
 	};
 	run(io, bind());
@@ -372,8 +372,8 @@ void endpoint_lifetime()
 		rb::domain domain(io);
 		co_await domain.open(use_awaitable);
 		pub.open(domain, "status").value();
-		co_await sub.open(domain, "status", [](rb::message) {}, use_awaitable);
-		co_await rejected.open(domain, "status", [](rb::message) {}, use_awaitable);
+		co_await sub.open(domain, "status", []([[maybe_unused]] rb::message incoming) {}, use_awaitable);
+		co_await rejected.open(domain, "status", []([[maybe_unused]] rb::message incoming) {}, use_awaitable);
 		co_await domain.close(use_awaitable);
 	};
 	run(io, rebind());
@@ -505,7 +505,7 @@ asio::awaitable<void> cancel_active_callback(asio::io_context &io)
 	co_await domain.open(use_awaitable);
 	rb::subscribe_options options;
 	options.executor = callbacks.get_executor();
-	auto sub = domain.subscribe("topic", options, [entered, callback_released, count](rb::message) {
+	auto sub = domain.subscribe("topic", options, [entered, callback_released, count]([[maybe_unused]] rb::message incoming) {
 		if( count->fetch_add(1) == 0 )
 		{
 			entered->set_value();
@@ -518,7 +518,7 @@ asio::awaitable<void> cancel_active_callback(asio::io_context &io)
 	const auto started = callback_started.wait_for(2s);
 	bool cancelled = false;
 	sub.cancel();
-	sub.close([&](error_code) { cancelled = true; });
+	sub.close([&]([[maybe_unused]] error_code close_error) { cancelled = true; });
 	(void)co_await pub.publish(std::span<const std::byte>{}, {}, use_awaitable);
 	const auto completed_early = cancelled;
 	release.set_value();

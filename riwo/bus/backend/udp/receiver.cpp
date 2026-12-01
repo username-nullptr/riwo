@@ -57,17 +57,17 @@ void token_bucket::consume(std::size_t amount)
 class receiver : public std::enable_shared_from_this<receiver>
 {
 public:
-	receiver(const config &, backend_context);
+	receiver(const config &options, backend_context context);
 	error_code open();
-	error_code add(std::string);
-	void remove(const std::string &);
-	void close(status_handler);
+	error_code add(std::string topic);
+	void remove(const std::string &topic);
+	void close(status_handler done);
 
 private:
 	void read();
 	void finish_close();
 
-	void report(error_code error, std::optional<address> address = {}, std::optional<message_id> id = {});
+	void report(error_code error, optional<address> address = {}, optional<message_id> id = {});
 
 	bool accept(std::size_t size, clock::time_point now);
 
@@ -200,7 +200,7 @@ void receiver::finish_close()
 		std::exchange(m_closed, {})(m_close_error);
 }
 
-void receiver::report(error_code error, std::optional<address> address, std::optional<message_id> id)
+void receiver::report(error_code error, optional<address> address, optional<message_id> id)
 {
 	if( m_context.report )
 		m_context.report(error, std::move(address), id);

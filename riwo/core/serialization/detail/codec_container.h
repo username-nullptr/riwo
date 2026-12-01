@@ -32,7 +32,7 @@ struct streamer<T>
 	static auto encode(const T &v)
 	{
 		std::vector<std::byte> buf;
-		auto view = strtls::to_view(v);
+		auto view = strtls::as_view(v);
 		auto size = view.size() * sizeof(char_t);
 		buf.resize(8 + size);
 

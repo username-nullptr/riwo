@@ -45,7 +45,7 @@ auto receipt = co_await pub.publish("ready", riwo::use_awaitable);
 
 ### 直接管理域和端点
 
-`participant` 持有一个 `domain`。需要独立管理端点时，可以通过 `participant.get_domain()` 借用该域，也可以自行构造和打开 `domain`。`publisher` 和 `subscription` 均可先构造为空句柄，再通过各自的 `open(domain, topic, ...)` 绑定到已打开的域。发布者的 `open` 直接返回 `sys_expected<void>`，订阅的 `open` 通过 token 交付注册结果。对仍打开的端点再次调用 `open` 返回 `asio::error::already_open`。端点完成关闭后可绑定到处于打开状态的域。
+`participant` 持有一个 `domain`。需要独立管理端点时，可以通过 `participant.domain()` 借用该域，也可以自行构造和打开 `domain`。`publisher` 和 `subscription` 均可先构造为空句柄，再通过各自的 `open(domain, topic, ...)` 绑定到已打开的域。发布者的 `open` 直接返回 `sys_expected<void>`，订阅的 `open` 通过 token 交付注册结果。对仍打开的端点再次调用 `open` 返回 `asio::error::already_open`。端点完成关闭后可绑定到处于打开状态的域。
 
 默认别名 `participant`、`domain`、`publisher` 和 `subscription` 使用 `asio::any_io_executor`，其有效句柄的 `get_executor()` 返回类型擦除后的域 strand。需要具体 executor 类型时，使用 `basic_participant<Exec>` 或 `basic_domain<Exec>`，对应端点也使用同一个 `Exec`。具体类型的 `get_executor()` 返回构造域时选定的执行器。域的后端操作仍使用域 strand。[Participant 接口](participant.h) · [域接口](domain.h) · [发布者接口](publisher.h) · [订阅接口](subscription.h)
 
@@ -140,6 +140,10 @@ auto receipt = co_await pub.publish("ready", riwo::use_awaitable);
 同一订阅键的首个订阅触发后端注册，后续订阅共享该注册。最后一个订阅撤销时注销，域整体关闭时由后端统一清理。`"*"` 和 `"#"` 是两个独立跟踪的键。如果后端声明支持全域订阅，就会收到这两个参数的原值。任一全域注册有效时，将当前域收到的消息各交付一次。精确注册与全域注册的重叠由域负责分派。
 
 后端通过 `backend_context::deliver(message, delivery, options)` 交付接收消息。域校验域名、具体 Topic 和载荷长度，再匹配并提交到订阅队列。`local` 直接使用 `deliver` 执行发布，UDP 在报文重组完成后以 `best_effort` 调用它。自定义后端只有在能兑现全部匹配订阅队列的接纳语义时才声明 `reliable_delivery`。调用 `backend_context::report` 可向应用报告协议诊断。[后端接口](backend/interface.h) · [扩展用例](../../test/functional/bus/extension.cpp)
+
+## 编码规范
+
+函数声明、定义和回调签名中的每个参数都必须有名字，lambda 参数同样适用。函数体有意不使用的参数用 `[[maybe_unused]]` 标注。
 
 ## 迁移与验证
 

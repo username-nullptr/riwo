@@ -19,7 +19,7 @@ using riwo::use_awaitable;
 using asio::redirect_error;
 using namespace std::chrono_literals;
 
-void run(asio::io_context &, asio::awaitable<void>);
+void run(asio::io_context &io, asio::awaitable<void> test);
 void configuration();
 void default_domain_name();
 void local_backend();
