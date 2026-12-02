@@ -22,12 +22,12 @@
 #if RIWO_CONSUME_WEBSOCKET
 # include <riwo/websocket.h>
 #endif
-#if RIWO_CONSUME_BUS
-# include <riwo/bus/options.h>
-# include <riwo/bus.h>
-# include <riwo/bus/backend/interface.h>
-# include <riwo/bus/backend/local.h>
-# include <riwo/bus/backend/udp.h>
+#if RIWO_CONSUME_MSGBUS
+# include <riwo/msgbus/options.h>
+# include <riwo/msgbus.h>
+# include <riwo/msgbus/backend/interface.h>
+# include <riwo/msgbus/backend/local.h>
+# include <riwo/msgbus/backend/udp.h>
 #endif
 #if RIWO_CONSUME_UTILS
 # include <riwo/utils.h>
@@ -81,11 +81,11 @@ int main()
 		return 5;
 #endif
 
-#if RIWO_CONSUME_BUS
-	static_assert(RIWO_BUS_SUPPORT);
+#if RIWO_CONSUME_MSGBUS
+	static_assert(RIWO_MSGBUS_SUPPORT);
 	asio::io_context io;
-	riwo::bus::participant participant(io);
-	if( not participant.set_backend(riwo::bus::local::make_backend()) )
+	riwo::msgbus::participant participant(io);
+	if( not participant.set_backend(riwo::msgbus::local::make_backend()) )
 		return 9;
 	bool opened = false;
 	bool closed = false;

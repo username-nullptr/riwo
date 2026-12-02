@@ -83,12 +83,12 @@ if (RIWO_BUILD_WEBSOCKET)
 	add_riwo_test(websocket.client-server websocket/client_server.cpp riwo.websocket)
 endif ()
 
-if (RIWO_BUILD_BUS)
-	add_riwo_test(bus bus/main.cpp riwo.bus)
-	target_sources(riwo.test.bus PRIVATE
-		bus/extension.cpp
-		bus/local.cpp
-		bus/udp.cpp
+if (RIWO_BUILD_MSGBUS)
+	add_riwo_test(msgbus msgbus/main.cpp riwo.msgbus)
+	target_sources(riwo.test.msgbus PRIVATE
+		msgbus/extension.cpp
+		msgbus/local.cpp
+		msgbus/udp.cpp
 	)
 endif ()
 

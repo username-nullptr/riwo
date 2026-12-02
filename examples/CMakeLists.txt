@@ -96,11 +96,11 @@ if (RIWO_BUILD_CRYPTO)
 	riwo_add_example(crypto algorithms LIBRARIES riwo.crypto)
 endif ()
 
-# Bus
-if (RIWO_BUILD_BUS)
-	riwo_add_example(bus local   LIBRARIES riwo.bus)
-	riwo_add_example(bus backends LIBRARIES riwo.bus)
-	riwo_add_example(bus binary LIBRARIES riwo.bus)
+# Msgbus
+if (RIWO_BUILD_MSGBUS)
+	riwo_add_example(msgbus local   LIBRARIES riwo.msgbus)
+	riwo_add_example(msgbus backends LIBRARIES riwo.msgbus)
+	riwo_add_example(msgbus binary LIBRARIES riwo.msgbus)
 endif ()
 
 # HTTP
@@ -156,9 +156,9 @@ if (RIWO_BUILD_UTILITIES)
 endif ()
 
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES
-	bus/local.cpp
-	bus/backends.cpp
-	bus/binary.cpp
+	msgbus/local.cpp
+	msgbus/backends.cpp
+	msgbus/binary.cpp
 	core/algorithms.cpp
 	crypto/algorithms.cpp
 	core/executable_paths.cpp

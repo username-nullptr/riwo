@@ -10,7 +10,7 @@ Enable examples and every module you want to inspect:
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
-  -DRIWO_BUILD_BUS=ON \
+  -DRIWO_BUILD_MSGBUS=ON \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
@@ -89,22 +89,22 @@ Requires `RIWO_BUILD_CORO=ON` (the default).
 
 These programs are self-contained and take no arguments.
 
-## Bus
+## Msgbus
 
-Requires `RIWO_BUILD_BUS=ON`.
+Requires `RIWO_BUILD_MSGBUS=ON`.
 
 | Program | Demonstrates | Arguments / default |
 | --- | --- | --- |
-| [`local`](bus/local.cpp) | Synchronous text publish/subscribe and reliable queue acknowledgement | None |
-| [`backends`](bus/backends.cpp) | Awaitable participant startup and subscription readiness, a default backend factory, and a per-domain override | `[local\|udp]`, default `local` |
-| [`binary`](bus/binary.cpp) | Move a byte vector into publish and read the received bytes | None |
+| [`local`](msgbus/local.cpp) | Synchronous text publish/subscribe and reliable queue acknowledgement | None |
+| [`backends`](msgbus/backends.cpp) | Awaitable participant startup and subscription readiness, a default backend factory, and a per-domain override | `[local\|udp]`, default `local` |
+| [`binary`](msgbus/binary.cpp) | Move a byte vector into publish and read the received bytes | None |
 
 ```sh
-cmake --build build --target riwo.example.bus.local riwo.example.bus.backends riwo.example.bus.binary
-./build/output/examples/bus/local
-./build/output/examples/bus/backends local
-./build/output/examples/bus/backends udp
-./build/output/examples/bus/binary
+cmake --build build --target riwo.example.msgbus.local riwo.example.msgbus.backends riwo.example.msgbus.binary
+./build/output/examples/msgbus/local
+./build/output/examples/msgbus/backends local
+./build/output/examples/msgbus/backends udp
+./build/output/examples/msgbus/binary
 ```
 
 For Windows shared builds, add `<build>/output/bin` to `PATH` before running

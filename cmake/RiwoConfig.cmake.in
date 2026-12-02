@@ -20,7 +20,7 @@ set(Riwo_system_FOUND @RIWO_BUILD_SYSTEM@)
 set(Riwo_crypto_FOUND @RIWO_BUILD_CRYPTO@)
 set(Riwo_coro_FOUND @RIWO_BUILD_CORO@)
 set(Riwo_websocket_FOUND @RIWO_BUILD_WEBSOCKET@)
-set(Riwo_bus_FOUND @RIWO_BUILD_BUS@)
+set(Riwo_msgbus_FOUND @RIWO_BUILD_MSGBUS@)
 set(Riwo_utils_FOUND @RIWO_BUILD_UTILITIES@)
 
 set(_riwo_missing_components)
@@ -259,7 +259,7 @@ endif ()
 include("${CMAKE_CURRENT_LIST_DIR}/RiwoTargets.cmake")
 
 # Preserve the source-tree target names for consumers that already use them.
-foreach(_riwo_component core system crypto coro http websocket bus utils)
+foreach(_riwo_component core system crypto coro http websocket msgbus utils)
 	if (TARGET Riwo::${_riwo_component} AND NOT TARGET riwo.${_riwo_component})
 		add_library(riwo.${_riwo_component} INTERFACE IMPORTED)
 		set_property(TARGET riwo.${_riwo_component} PROPERTY

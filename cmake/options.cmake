@@ -112,13 +112,13 @@ if (RIWO_BUILD_WEBSOCKET)
 	endif ()
 endif ()
 
-option(RIWO_BUILD_BUS
-	"-- ${PRO_NAME}: Build module <Bus>." OFF
+option(RIWO_BUILD_MSGBUS
+	"-- ${PRO_NAME}: Build module <Msgbus>." OFF
 )
-set(RIWO_BUS_SUPPORT ${RIWO_BUILD_BUS})
+set(RIWO_MSGBUS_SUPPORT ${RIWO_BUILD_MSGBUS})
 
-if (RIWO_BUILD_BUS)
-	message(STATUS "${PRO_NAME}: Build module <Bus>.")
+if (RIWO_BUILD_MSGBUS)
+	message(STATUS "${PRO_NAME}: Build module <Msgbus>.")
 endif ()
 
 option(RIWO_BUILD_UTILITIES
