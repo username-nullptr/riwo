@@ -1,42 +1,46 @@
 // SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
 // SPDX-License-Identifier: MIT
 
-#include <riwo/msgbus.h>
+#include "local/modules.h"
+#include <riwo/core/jthread.h>
 #include <iostream>
-
-namespace rb = riwo::msgbus;
 
 int main()
 try {
 	asio::io_context io;
-	asio::io_context callbacks;
 	auto work = asio::make_work_guard(io);
-	std::jthread runner([&](std::stop_token stop) {
-		std::stop_callback shutdown(stop, [&] { io.stop(); });
+
+	riwo::jthread runner([&](const riwo::stop_token &stop)
+	{
+		riwo::stop_callback shutdown(stop, [&] { io.stop(); });
 		io.run();
 	});
+	asio::thread_pool workers(3);
 
-	rb::participant participant(io);
-	participant.open();
-	rb::message received;
-	rb::subscribe_options options;
-	options.executor = callbacks.get_executor();
-	auto subscriber = participant.subscribe("status", options, [&](rb::message value) {
-		received = std::move(value);
-		std::cout << received.address.domain << '/' << received.address.topic << ": " << received.text() << '\n';
-	}, riwo::use_sync);
-	auto publisher = participant.publisher("status", {.delivery = rb::reliability::reliable}).value();
-	const auto receipt = publisher.publish("ready");
-	if( receipt.confirmed != rb::acknowledgement::subscribers_enqueued )
-		throw std::runtime_error("Expected a subscription queue acknowledgement");
-	std::cout << "Message enqueued for all matching subscribers\n";
+	workshop::rb::participant bus(io, "workshop");
+	bus.open();
 
-	callbacks.poll();
-	participant.close(riwo::as_expected(riwo::use_sync)).value();
-	if( received.id != receipt.id or received.text() != "ready" )
-		throw std::runtime_error("Expected the status message");
+	auto fan = workshop::start_fan(bus, workers.get_executor());
+	auto dashboard = workshop::start_dashboard(bus, workers.get_executor());
+	auto audit = workshop::start_audit(bus, workers.get_executor());
+
+	auto controller = std::async(std::launch::async,
+		workshop::run_operator, std::ref(bus), workers.get_executor()
+	);
+	controller.get();
+
+	if( dashboard.done.wait_for(workshop::timeout) != std::future_status::ready or
+		audit.done.wait_for(workshop::timeout) != std::future_status::ready )
+		throw std::runtime_error("Timed out waiting for dashboard and audit tasks");
+
+	dashboard.done.get();
+	audit.done.get();
+
+	bus.close();
 	return 0;
-} catch (const std::exception &error) {
+}
+catch (const std::exception &error)
+{
 	std::cerr << "Local msgbus example failed: " << error.what() << '\n';
 	return 1;
 }

@@ -96,13 +96,6 @@ if (RIWO_BUILD_CRYPTO)
 	riwo_add_example(crypto algorithms LIBRARIES riwo.crypto)
 endif ()
 
-# Msgbus
-if (RIWO_BUILD_MSGBUS)
-	riwo_add_example(msgbus local   LIBRARIES riwo.msgbus)
-	riwo_add_example(msgbus backends LIBRARIES riwo.msgbus)
-	riwo_add_example(msgbus binary LIBRARIES riwo.msgbus)
-endif ()
-
 # HTTP
 if (RIWO_BUILD_HTTP)
 	foreach(name client client_sync client_awaitable client_cookies client_file
@@ -134,6 +127,27 @@ if (RIWO_BUILD_WEBSOCKET)
 	)
 endif ()
 
+# Msgbus
+set(msgbus_local_sources
+	msgbus/local.cpp
+	msgbus/local/modules.h
+	msgbus/local/operator.cpp
+	msgbus/local/fan.cpp
+	msgbus/local/dashboard.cpp
+	msgbus/local/audit.cpp
+)
+set(msgbus_backends_sources
+	msgbus/backends.cpp
+	msgbus/backends/modules.h
+	msgbus/backends/sensor.cpp
+	msgbus/backends/gateway.cpp
+	msgbus/backends/panel.cpp
+)
+if (RIWO_BUILD_MSGBUS)
+	riwo_add_example(msgbus local    SOURCES ${msgbus_local_sources}    LIBRARIES riwo.msgbus)
+	riwo_add_example(msgbus backends SOURCES ${msgbus_backends_sources} LIBRARIES riwo.msgbus)
+endif ()
+
 # Application utilities
 if (RIWO_BUILD_UTILITIES)
 	riwo_add_example(utils logger             LIBRARIES riwo.utils)
@@ -156,9 +170,8 @@ if (RIWO_BUILD_UTILITIES)
 endif ()
 
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES
-	msgbus/local.cpp
-	msgbus/backends.cpp
-	msgbus/binary.cpp
+	${msgbus_local_sources}
+	${msgbus_backends_sources}
 	core/algorithms.cpp
 	crypto/algorithms.cpp
 	core/executable_paths.cpp

@@ -91,30 +91,42 @@ These programs are self-contained and take no arguments.
 
 ## Msgbus
 
-Requires `RIWO_BUILD_MSGBUS=ON`.
+Configure with `RIWO_BUILD_MSGBUS=ON` and `RIWO_BUILD_EXAMPLES=ON`.
 
 | Program | Demonstrates | Arguments / default |
 | --- | --- | --- |
-| [`local`](msgbus/local.cpp) | Synchronous text publish/subscribe and reliable queue acknowledgement | None |
-| [`backends`](msgbus/backends.cpp) | Awaitable participant startup and subscription readiness, a default backend factory, and a per-domain override | `[local\|udp]`, default `local` |
-| [`binary`](msgbus/binary.cpp) | Move a byte vector into publish and read the received bytes | None |
+| [`local`](msgbus/local.cpp) | Fan commands, state updates, and an audit subscriber on a shared local bus | None |
+| [`backends`](msgbus/backends.cpp) | Binary telemetry and a gateway that publishes alarm transitions into a separate local domain | `[local\|udp]`, default `local` |
 
 ```sh
-cmake --build build --target riwo.example.msgbus.local riwo.example.msgbus.backends riwo.example.msgbus.binary
+cmake --build build --target riwo.example.msgbus.local riwo.example.msgbus.backends
 ./build/output/examples/msgbus/local
 ./build/output/examples/msgbus/backends local
 ./build/output/examples/msgbus/backends udp
-./build/output/examples/msgbus/binary
 ```
 
 For Windows shared builds, add `<build>/output/bin` to `PATH` before running
 the examples from the build tree.
 
-In `local`, a separate thread drives the domain executor while the caller
-uses synchronous operations. The receipt confirms queue acceptance before
-the example runs the subscription callback. In `backends`, the telemetry
-domain uses the configured default and the control domain selects local
-explicitly. UDP mode requires IPv4 multicast loopback.
+The `local` entry point starts a bus thread, a callback worker pool, and an
+operator task. The [operator](msgbus/local/operator.cpp) sends a `fan/command`
+and waits for the corresponding `fan/state` before issuing the next command.
+The [fan](msgbus/local/fan.cpp) toggles and publishes its new state. The
+[dashboard](msgbus/local/dashboard.cpp) and [audit](msgbus/local/audit.cpp)
+run as separate subscribers on the worker pool. The dashboard displays every
+state and the wildcard audit subscriber logs both topics. The run completes
+after all three rounds and both observers finish.
+
+The `backends` entry point starts the [sensor](msgbus/backends/sensor.cpp) and
+[panel](msgbus/backends/panel.cpp) as concurrent coroutine tasks after the
+subscriptions are ready. The sensor periodically publishes one-byte readings to
+`telemetry/sensor/temperature`. Each reading schedules the
+[gateway](msgbus/backends/gateway.cpp) handler, which publishes `raised` or
+`cleared` to `control/alarm/state` on a threshold crossing. The panel waits for
+both transitions. In `local` mode the sensor and gateway share a participant.
+In `udp` mode they use separate participants on the same multicast group and
+port. The control domain selects the local backend in both modes. UDP mode
+requires IPv4 multicast loopback.
 
 ## HTTP
 

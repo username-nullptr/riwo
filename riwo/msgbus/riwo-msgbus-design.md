@@ -29,7 +29,7 @@ auto pub = bus.publisher("sensor/status", {.delivery = rb::reliability::reliable
 auto receipt = co_await pub.publish("ready", riwo::use_awaitable);
 ```
 
-保持 `sub` 存活直至业务接收结束。如果需要等待回调处理这条消息，由回调通知应用，然后再关闭域。完整的同步和协程用法见 [文本示例](../../examples/msgbus/local.cpp)和[二进制示例](../../examples/msgbus/binary.cpp)。
+保持 `sub` 存活直至业务接收结束。如果需要等待回调处理这条消息，由回调通知应用，然后再关闭域。[本地示例](../../examples/msgbus/local.cpp)演示操作、设备、仪表盘和审计任务如何通过总线协作。[后端示例](../../examples/msgbus/backends.cpp)演示传感器、网关和告警面板如何用协程跨域协作。
 
 ### 选择后端
 
@@ -254,8 +254,9 @@ flowchart TD
 ├── examples/
 │   └── msgbus/
 │       ├── backends.cpp
-│       ├── binary.cpp
-│       └── local.cpp
+│       ├── backends/           # 传感器、网关、告警面板
+│       ├── local.cpp
+│       └── local/              # 操作端、风扇、仪表盘、审计
 └── test/
     └── functional/
         └── msgbus/
