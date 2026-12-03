@@ -65,8 +65,8 @@ public:
 	void publish(const publisher_state_ptr &publisher, message value,
 		publish_options options, asio::cancellation_slot slot, completion_t<publish_receipt> done
 	);
-	[[nodiscard]] sys_expected<publisher_state_ptr> make_publisher (
-		std::string topic, publisher_options options
+	[[nodiscard]] error_code make_publisher (
+		std::string topic, publisher_options options, publisher_state_ptr &result
 	);
 	[[nodiscard]] subscription_state_ptr subscribe (
 		std::string topic, subscribe_options options, message_handler handler

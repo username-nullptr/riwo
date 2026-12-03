@@ -87,25 +87,27 @@ void domain_state::publish(const publisher_state_ptr &publisher, message value,
 	});
 }
 
-sys_expected<publisher_state_ptr>
-domain_state::make_publisher(std::string topic, publisher_options options)
+error_code domain_state::make_publisher
+(std::string topic, publisher_options options, publisher_state_ptr &result)
 {
 	std::lock_guard lock(m_config_mutex);
 	if( auto error = open_status() )
-		return sys_unexpected(error);
+		return error;
 
 	if( not valid_topic(topic) )
-		return sys_unexpected(make_error_code(errc::invalid_topic));
+		return make_error_code(errc::invalid_topic);
 
 	if( options.delivery != reliability::best_effort and options.delivery != reliability::reliable )
-		return sys_unexpected(make_error_code(errc::invalid_configuration));
+		return make_error_code(errc::invalid_configuration);
 
 	if( options.delivery == reliability::reliable and not m_supported.reliable_delivery )
-		return sys_unexpected(make_error_code(errc::qos_not_supported));
+		return make_error_code(errc::qos_not_supported);
 
 	auto publisher = std::make_shared<publisher_state>(serial, std::move(topic), options.delivery);
 	m_publishers.emplace(publisher);
-	return publisher;
+
+	result = std::move(publisher);
+	return {};
 }
 
 subscription_state_ptr domain_state::subscribe

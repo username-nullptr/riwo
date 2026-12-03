@@ -29,7 +29,11 @@ void request_close(domain_state &state, completion_t<> done)
 
 sys_expected<publisher_state_ptr> make_domain_publisher(domain_state &state, std::string topic, publisher_options options)
 {
-	return state.make_publisher(std::move(topic), options);
+	// Wrap the result while publisher_state is still an opaque type.
+	publisher_state_ptr publisher;
+	if( auto error = state.make_publisher(std::move(topic), options, publisher) )
+		return sys_unexpected(error);
+	return publisher;
 }
 
 subscription_state_ptr subscribe_domain(domain_state &state, std::string topic, subscribe_options options, message_handler handler)

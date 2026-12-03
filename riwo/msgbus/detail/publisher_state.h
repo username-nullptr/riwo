@@ -11,7 +11,7 @@
 namespace riwo::msgbus::detail
 {
 
-struct RIWO_MSGBUS_API publisher_state
+struct RIWO_DECL_HIDDEN publisher_state
 {
 	publisher_state(strand_t serial, std::string topic, reliability mode) :
 		endpoint(std::move(serial), std::move(topic)), delivery(mode) {}

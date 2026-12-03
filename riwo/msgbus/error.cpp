@@ -54,7 +54,7 @@ public:
 
 const error_category_t &error_category() noexcept
 {
-	static constexpr msgbus_category category;
+	static const msgbus_category category;
 	return category;
 }
 
