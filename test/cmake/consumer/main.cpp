@@ -83,21 +83,34 @@ int main()
 
 #if RIWO_CONSUME_MSGBUS
 	static_assert(RIWO_MSGBUS_SUPPORT);
+	namespace rb = riwo::msgbus;
 	asio::io_context io;
-	riwo::msgbus::participant participant(io);
-	if( not participant.set_backend(riwo::msgbus::local::make_backend()) )
-		return 9;
-	bool opened = false;
-	bool closed = false;
-	participant.open([&](riwo::error_code error) {
-		opened = not error;
-		if( opened )
-			participant.close([&](riwo::error_code close_error) { closed = not close_error; });
-	});
+	asio::io_context callbacks;
+	rb::message received;
+	auto exchange = [&]() -> riwo::awaitable<bool> {
+		rb::participant local(io, "installed");
+		local.set_backend(rb::local::make_backend()).value();
+		co_await local.open(riwo::use_awaitable);
+		auto sub = co_await local.subscribe("status", {.executor = callbacks.get_executor()},
+			[&](rb::message incoming) { received = std::move(incoming); }, riwo::use_awaitable);
+		auto pub = local.publisher("status", {.delivery = rb::reliability::reliable}).value();
+		const auto receipt = co_await pub.publish(std::string_view{"a\0b", 3}, riwo::use_awaitable);
+		callbacks.poll();
+		co_await local.close(riwo::use_awaitable);
+
+		rb::domain udp(io, "installed");
+		udp.set_backend(rb::udp::make_backend()).value();
+		co_await udp.open(riwo::use_awaitable);
+		rb::publisher unsupported;
+		const auto reliable = unsupported.open(udp, "status", {.delivery = rb::reliability::reliable});
+		co_await udp.close(riwo::use_awaitable);
+		co_return receipt.confirmed == rb::acknowledgement::subscribers_enqueued and
+			received.id == receipt.id and received.address == rb::address{"installed", "status"} and
+			received.text() == std::string_view{"a\0b", 3} and reliable.error() == rb::errc::qos_not_supported;
+	};
+	auto exchanged = asio::co_spawn(io, exchange(), riwo::use_future);
 	io.run();
-	if( not opened )
-		return 8;
-	if( not closed )
+	if( not exchanged.get() )
 		return 10;
 #endif
 

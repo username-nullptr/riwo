@@ -117,6 +117,20 @@ behavior rather than by implementation source file.
 - `interop/websocket_interop.py`: independent implementation compatibility when a
   local backend is available.
 
+## Msgbus
+
+- `msgbus/main.cpp` checks the public header boundary and registers the functional cases.
+- `msgbus/local.cpp` covers configuration, address validation, domain isolation,
+  exact and domain-wide routing, payload ownership, queue limits and delivery
+  guarantees, executor types, endpoint lifetime, and callback cancellation.
+- `msgbus/operations.cpp` covers synchronous, callback, future and deferred
+  completion, associated executors, and domain shutdown with in-flight delivery.
+- `msgbus/extension.cpp` covers shared backend startup, registration and
+  cancellation, backend capabilities, inbound validation, and diagnostics.
+- `msgbus/udp.cpp` covers configuration and metadata limits, multicast isolation,
+  send backpressure, receive rate limiting, fragmentation, legacy RBU/1
+  compatibility, and reassembly budget recovery.
+
 ## Utilities
 
 - `utils/modules.cpp`: umbrella/module compile and initialization surface.

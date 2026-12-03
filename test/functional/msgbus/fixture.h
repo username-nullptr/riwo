@@ -21,8 +21,10 @@ using namespace std::chrono_literals;
 
 void run(asio::io_context &io, asio::awaitable<void> test);
 void configuration();
+void address_validation();
 void default_domain_name();
 void local_backend();
+void queue_limits();
 void wildcard_subscription();
 void typed_executor();
 void direct_endpoints();
@@ -30,8 +32,14 @@ void endpoint_lifetime();
 void text_delivery();
 void coroutine_subscription();
 void cancellation();
+void completion_tokens();
+void domain_shutdown();
 void extension();
+void backend_startup();
 void udp_backend();
+void udp_configuration();
+void udp_wire_compatibility();
+void udp_receive_limits();
 
 } //namespace riwo::test::msgbus
 

@@ -29,11 +29,20 @@ message::message(msgbus::address source, message_id identity, std::string data) 
 }
 
 message::message(msgbus::address source, message_id identity, std::span<const std::byte> data) :
-	message(std::move(source), identity, data.empty() ?
-		std::vector<std::byte>{} : std::vector(data.begin(), data.end())
-	)
+	address(std::move(source)), id(identity), m_size(data.size())
 {
-
+	if( not data.empty() )
+	{
+#if defined(__cpp_lib_smart_ptr_for_overwrite) && __cpp_lib_smart_ptr_for_overwrite >= 202002L
+		auto owner = std::make_shared_for_overwrite<std::byte[]>(data.size());
+		std::ranges::copy(data, owner.get());
+		const auto *begin = owner.get();
+#else //202002
+		auto owner = std::make_shared<const std::vector<std::byte>>(data.begin(), data.end());
+		const auto *begin = owner->data();
+#endif //202002
+		m_data = std::shared_ptr<const std::byte>(std::move(owner), begin);
+	}
 }
 
 std::span<const std::byte> message::bytes() const noexcept

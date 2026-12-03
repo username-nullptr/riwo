@@ -167,13 +167,25 @@ add_riwo_configure_case(system-disabled SUCCESS
 		"RIWO_BUILD_CORO=OFF"
 	COMPONENTS core
 )
+set(riwo_msgbus_test_options
+	"RIWO_BUILD_CORO=OFF"
+	"RIWO_BUILD_CRYPTO=OFF"
+	"RIWO_BUILD_SYSTEM=OFF"
+)
 add_riwo_configure_case(msgbus-with-core-only SUCCESS
-	OPTIONS
-		"RIWO_BUILD_MSGBUS=ON"
-		"RIWO_BUILD_CORO=OFF"
-		"RIWO_BUILD_CRYPTO=OFF"
-		"RIWO_BUILD_SYSTEM=OFF"
+	OPTIONS ${riwo_msgbus_test_options} "RIWO_BUILD_MSGBUS=ON"
 	COMPONENTS core msgbus
+)
+add_riwo_package_probe_case(msgbus-enabled FOUND
+	COMPONENT msgbus
+	OPTIONS ${riwo_msgbus_test_options} "RIWO_BUILD_MSGBUS=ON"
+	COMPONENTS core msgbus
+)
+add_riwo_package_probe_case(msgbus-disabled
+	COMPONENT msgbus
+	ERROR "Required Riwo components are unavailable: msgbus"
+	OPTIONS ${riwo_msgbus_test_options} "RIWO_BUILD_MSGBUS=OFF"
+	COMPONENTS core
 )
 add_riwo_configure_case(crypto-disabled SUCCESS
 	OPTIONS

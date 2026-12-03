@@ -28,8 +28,10 @@ int main(int argc, const char *const argv[])
 	using namespace riwo::test::msgbus;
 	return riwo::test::run(argc, argv, {
 		{"domain and backend configuration", configuration},
+		{"domain, topic and subscription option boundaries", address_validation},
 		{"default domain name", default_domain_name},
 		{"local QoS and domain isolation", local_backend},
+		{"local queue byte limits and best-effort fanout", queue_limits},
 		{"domain-wide subscriptions and local QoS", wildcard_subscription},
 		{"typed participant and endpoint executors", typed_executor},
 		{"endpoints opened directly on a domain", direct_endpoints},
@@ -37,7 +39,13 @@ int main(int argc, const char *const argv[])
 		{"local text and raw interoperability", text_delivery},
 		{"coroutine subscription handlers", coroutine_subscription},
 		{"cancellation waits for callbacks", cancellation},
+		{"synchronous, future and deferred completion tokens", completion_tokens},
+		{"domain shutdown drains active callbacks", domain_shutdown},
 		{"backend extension and publish cancellation", extension},
-		{"UDP multicast and reassembly", udp_backend}
+		{"concurrent backend startup and close", backend_startup},
+		{"UDP configuration and metadata limits", udp_configuration},
+		{"UDP multicast, send queue and reassembly", udp_backend},
+		{"UDP legacy fragments and receiver recovery", udp_wire_compatibility},
+		{"UDP receive byte rate limit", udp_receive_limits}
 	});
 }

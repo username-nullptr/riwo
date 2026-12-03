@@ -88,6 +88,7 @@ if (RIWO_BUILD_MSGBUS)
 	target_sources(riwo.test.msgbus PRIVATE
 		msgbus/extension.cpp
 		msgbus/local.cpp
+		msgbus/operations.cpp
 		msgbus/udp.cpp
 	)
 endif ()

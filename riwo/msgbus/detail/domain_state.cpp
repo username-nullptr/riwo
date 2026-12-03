@@ -605,7 +605,10 @@ sys_expected<void> domain_state::deliver(message value, reliability delivery, pu
 	if( m_queues->stopping.load() )
 		return sys_unexpected(error_code(asio::error::operation_aborted));
 
-	std::vector<queue_state*> matching;
+	std::array<queue_state*,8> inline_matches {};
+	std::vector<queue_state*> overflow {};
+	size_t inline_count = 0;
+
 	for(auto &found : candidates)
 	{
 		if( found == m_topics.end() )
@@ -619,25 +622,35 @@ sys_expected<void> domain_state::deliver(message value, reliability delivery, pu
 			if( not queue->has_space(size) )
 				return sys_unexpected(make_error_code(errc::queue_full));
 
-			matching.emplace_back(queue.get());
+			if( inline_count < inline_matches.size() )
+				inline_matches[inline_count++] = queue.get();
+			else
+				overflow.push_back(queue.get());
 		}
 	}
-	if( matching.empty() )
+	if( inline_count == 0 )
 		return sys_unexpected(make_error_code(errc::no_subscribers));
 
+	const auto matching = std::span(inline_matches).first(inline_count);
 	auto shared = std::make_shared<const message>(std::move(value));
-	std::vector<queue_state::items_t> prepared(matching.size());
 
-	for(size_t i=0; i<matching.size(); i++)
-	{
-		prepared[i].emplace_back(shared);
-		matching[i]->schedule();
-	}
+	// Prepare every node and schedule the drains before committing to any queue.
+	queue_state::items_t prepared(matching.size() + overflow.size(), shared);
+
+	for(auto *queue : matching)
+		queue->schedule();
+
+	for(auto *queue : overflow)
+		queue->schedule();
+
 	if( expired() )
 		return sys_unexpected(error_code(asio::error::timed_out));
 
-	for(size_t i=0; i<matching.size(); ++i)
-		matching[i]->commit(prepared[i], size);
+	for(auto *queue : matching)
+		queue->commit_one(prepared, size);
+
+	for(auto *queue : overflow)
+		queue->commit_one(prepared, size);
 	return {};
 }
 

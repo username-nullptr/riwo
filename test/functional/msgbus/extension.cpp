@@ -13,12 +13,14 @@ namespace
 struct probe_state
 {
 	std::function<void()> publish_started;
+	rb::start_handler_t pending_start;
 	rb::status_handler_t pending_registration;
 	std::vector<std::string> subscriptions;
 	std::vector<std::string> unsubscriptions;
 	std::size_t starts = 0;
 	std::size_t registration_cancellations = 0;
 	std::size_t backend_closes = 0;
+	bool defer_start = false;
 	bool defer_registration = false;
 	bool wildcard_subscriptions = false;
 };
@@ -33,13 +35,18 @@ public:
 		++m_probe->starts;
 		m_context = std::move(context);
 		m_timer.emplace(m_context.exec);
+		if( m_probe->defer_start )
+		{
+			m_probe->pending_start = std::move(done);
+			return;
+		}
 		std::move(done)(error_code{}, rb::capabilities{
 			.max_payload_bytes = 4, .wildcard_subscriptions = m_probe->wildcard_subscriptions});
 	}
 
 	void async_subscribe(const std::string &topic, rb::status_handler_t done) override
 	{
-		m_probe->subscriptions.push_back(std::move(topic));
+		m_probe->subscriptions.push_back(topic);
 		if( not m_probe->defer_registration )
 		{
 			std::move(done)(error_code{});
@@ -58,7 +65,7 @@ public:
 
 	void async_unsubscribe(const std::string &topic, rb::status_handler_t done) override
 	{
-		m_probe->unsubscriptions.push_back(std::move(topic));
+		m_probe->unsubscriptions.push_back(topic);
 		std::move(done)(error_code{});
 	}
 
@@ -91,6 +98,8 @@ public:
 	void async_close(rb::status_handler_t done) override
 	{
 		++m_probe->backend_closes;
+		if( m_probe->pending_start )
+			std::exchange(m_probe->pending_start, {})(asio::error::operation_aborted, rb::capabilities{});
 		if( m_probe->pending_registration )
 			std::exchange(m_probe->pending_registration, {})(asio::error::operation_aborted);
 		if( m_pending )
@@ -212,6 +221,8 @@ asio::awaitable<void> extension_delivery(asio::io_context &io)
 	co_await other.wait_registered(use_awaitable);
 	RIWO_TEST_CHECK_EQ(probe->subscriptions.size(), std::size_t{1});
 	(void)co_await pub.publish("ok", use_awaitable);
+	auto oversized = co_await pub.publish("large", riwo::as_expected(use_awaitable));
+	RIWO_TEST_CHECK(oversized.error() == rb::errc::message_too_large);
 	auto invalid = co_await pub.publish("bad", riwo::as_expected(use_awaitable));
 	RIWO_TEST_CHECK(invalid.error() == rb::errc::invalid_message);
 
@@ -222,6 +233,10 @@ asio::awaitable<void> extension_delivery(asio::io_context &io)
 	error_code error;
 	(void)co_await pub.publish("", asio::bind_cancellation_slot(signal.slot(), redirect_error(use_awaitable, error)));
 	RIWO_TEST_CHECK(error == asio::error::operation_aborted);
+
+	probe->publish_started = [] {};
+	(void)co_await pub.publish("", riwo::redirect_time(redirect_error(use_awaitable, error), 10ms));
+	RIWO_TEST_CHECK(error == asio::error::timed_out);
 
 	probe->publish_started = [&] { pub.shutdown(); };
 	(void)co_await pub.publish("", redirect_error(use_awaitable, error));
@@ -243,6 +258,66 @@ asio::awaitable<void> extension_delivery(asio::io_context &io)
 	RIWO_TEST_CHECK_EQ(deliveries, std::size_t{1});
 	RIWO_TEST_CHECK_EQ(diagnostics.size(), std::size_t{1});
 	RIWO_TEST_CHECK(diagnostics.front().error == rb::errc::invalid_message);
+	RIWO_TEST_CHECK(diagnostics.front().address == (rb::address{"unrelated", "extension"}));
+	RIWO_TEST_CHECK(diagnostics.front().id.has_value());
+}
+
+void start_with_waiters(error_code start_error, bool shutdown_during_start)
+{
+	asio::io_context io;
+	std::vector<error_code> starts;
+	std::vector<error_code> closes;
+	auto probe = std::make_shared<probe_state>();
+	probe->defer_start = true;
+	asio::cancellation_signal cancel;
+	rb::participant domain(io, "plant");
+	domain.set_backend(std::make_unique<probe_backend>(probe)).value();
+	const auto started = [&](error_code error) { starts.push_back(error); };
+	const auto closed = [&](error_code error) { closes.push_back(error); };
+	domain.open(started);
+	domain.open(started);
+	domain.open(asio::bind_cancellation_slot(cancel.slot(), started));
+	io.poll();
+	RIWO_TEST_CHECK_EQ(probe->starts, std::size_t{1});
+	RIWO_TEST_CHECK(probe->pending_start and starts.empty());
+	RIWO_TEST_CHECK(domain.publisher("status").error() == asio::error::not_connected);
+	RIWO_TEST_CHECK(domain.set_backend(std::make_unique<probe_backend>(probe)).error()
+		== rb::errc::invalid_configuration);
+
+	cancel.emit(asio::cancellation_type::terminal);
+	io.poll();
+	RIWO_TEST_CHECK((starts == std::vector<error_code>{asio::error::operation_aborted}));
+	RIWO_TEST_CHECK(probe->pending_start);
+	if( shutdown_during_start )
+	{
+		domain.shutdown();
+		domain.close(closed);
+		domain.close(closed);
+	}
+	else
+	{
+		asio::post(domain.get_executor(), [probe, start_error] {
+			std::exchange(probe->pending_start, {})(start_error, rb::capabilities{});
+		});
+	}
+	io.run();
+	const auto expected = shutdown_during_start ? error_code(asio::error::operation_aborted) : start_error;
+	RIWO_TEST_CHECK((starts == std::vector<error_code>{asio::error::operation_aborted, expected, expected}));
+	RIWO_TEST_CHECK(not probe->pending_start);
+
+	domain.open(started);
+	io.restart();
+	io.run();
+	RIWO_TEST_CHECK_EQ(starts.size(), std::size_t{4});
+	RIWO_TEST_CHECK(starts.back() == expected);
+	domain.close(closed);
+	io.restart();
+	io.run();
+	RIWO_TEST_CHECK_EQ(closes.size(), shutdown_during_start ? std::size_t{3} : std::size_t{1});
+	for(const auto &error : closes)
+		RIWO_TEST_CHECK(not error);
+	RIWO_TEST_CHECK_EQ(probe->starts, std::size_t{1});
+	RIWO_TEST_CHECK_EQ(probe->backend_closes, std::size_t{1});
 }
 
 } //namespace
@@ -253,6 +328,13 @@ void extension()
 	run(io, extension_delivery(io));
 	io.restart();
 	run(io, subscription_registration(io));
+}
+
+void backend_startup()
+{
+	start_with_waiters({}, false);
+	start_with_waiters(rb::make_error_code(rb::errc::backend_unavailable), false);
+	start_with_waiters({}, true);
 }
 
 } //namespace riwo::test::msgbus

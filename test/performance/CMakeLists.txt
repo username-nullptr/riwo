@@ -21,6 +21,10 @@ if (RIWO_BUILD_WEBSOCKET)
 	add_riwo_performance_test(websocket websocket.cpp riwo.websocket)
 endif ()
 
+if (RIWO_BUILD_MSGBUS)
+	add_riwo_performance_test(msgbus msgbus.cpp riwo.msgbus)
+endif ()
+
 if (RIWO_BUILD_UTILITIES)
 	add_riwo_performance_test(logger logger.cpp riwo.utils)
 	add_riwo_performance_test(signal-slot signal_slot.cpp riwo.utils)

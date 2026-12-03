@@ -49,6 +49,8 @@ owns each public behavior.
 - every Core/Coroutines/HTTP/WebSocket/Utilities enablement combination;
 - rejection of invalid module, provider, sanitizer, fuzz, and numeric options;
 - generated package component availability;
+- Msgbus configuration with only Core, and package discovery with Msgbus
+  enabled or disabled;
 - dependency restoration for only the requested installed components;
 - installation followed by an independent `find_package(Riwo)` consumer build
   and execution against both `Riwo::` and compatibility targets.
@@ -62,6 +64,8 @@ ctest --test-dir build-cmake-test -L cmake --output-on-failure
 
 The install-consumer test uses an isolated prefix below the build tree and does
 not modify a system installation.
+When Msgbus is enabled, the consumer publishes and receives a local message
+and opens the UDP backend through the installed API.
 
 ## Interoperability checks
 
@@ -89,6 +93,7 @@ ctest --test-dir build-test -L interop --output-on-failure
 ```sh
 cmake -S . -B build-stress -DBUILD_TESTING=ON \
   -DRIWO_BUILD_STRESS_TESTS=ON \
+  -DRIWO_BUILD_MSGBUS=ON \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
@@ -105,6 +110,10 @@ Core queues/locks and fallback joining threads, coroutine synchronization,
 repeated HTTP/WebSocket and WebSocket connections, HTTP HTTP/1 pool
 concurrency and HTTP/2 multiplexing with a stalled consumer, utility
 lifecycle/fanout, and optional UDP soft-bus pressure.
+
+With `RIWO_BUILD_MSGBUS=ON`, `riwo.stress.msgbus` checks concurrent reliable
+fanout, message identity and per-publisher ordering, bounded queue drops during
+endpoint churn, and recovery of a UDP subscription after a fragmented burst.
 
 ## Fuzz profile
 
@@ -200,6 +209,7 @@ build-gnu-fuzz/output/fuzz/riwo.fuzz.core.public-api \
 ```sh
 cmake -S . -B build-perf -DBUILD_TESTING=ON \
   -DRIWO_BUILD_PERFORMANCE_TESTS=ON \
+  -DRIWO_BUILD_MSGBUS=ON \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_HTTP_ZLIB_SUPPORT=ON \
@@ -224,6 +234,10 @@ It reports HTTP throughput relative to legacy HTTP as both a ratio and a
 percentage change. The suite enforces correctness but has no fixed performance
 threshold. Compare results only across the same host, compiler, build type,
 feature set, and scale.
+
+With `RIWO_BUILD_MSGBUS=ON`, `riwo.performance.msgbus` reports median timings
+for local publish and subscriber fanout, subscription lifecycles, and UDP
+send-to-receive timing with both single-datagram and fragmented payloads.
 
 ## Sanitizer profiles
 

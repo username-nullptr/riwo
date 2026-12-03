@@ -38,7 +38,7 @@ public:
 	[[nodiscard]] bool has_space(size_t size) const noexcept;
 
 	void schedule();
-	void commit(items_t &prepared, size_t size);
+	void commit_one(items_t &prepared, size_t size) noexcept;
 
 public:
 	const asio::any_io_executor exec {};

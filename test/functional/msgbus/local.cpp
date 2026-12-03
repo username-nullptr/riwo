@@ -11,6 +11,70 @@
 namespace riwo::test::msgbus
 {
 
+void address_validation()
+{
+	asio::io_context io;
+	const std::array invalid_domains{
+		std::string{}, std::string(129, 'a'), std::string{"Upper"}, std::string{"a/b"},
+		std::string{"a b"}, std::string{"a\0b", 3}, std::string{"\xff"}
+	};
+	for(const auto &name : invalid_domains) {
+		try {
+			rb::participant invalid(io, name);
+			RIWO_TEST_CHECK(false);
+		}
+		catch(const riwo::system_error &error) {
+			RIWO_TEST_CHECK(error.code() == rb::errc::invalid_configuration);
+		}
+	}
+
+	const std::string domain_name = "plant-0._" + std::string(119, 'a');
+	const std::string longest_topic = "Sensor/Raw-0._/" + std::string(1009, 'a');
+	rb::participant domain(io, domain_name);
+	RIWO_TEST_CHECK(domain.set_backend({}).error() == rb::errc::invalid_configuration);
+	auto test = [&]() -> asio::awaitable<void> {
+		co_await domain.open(use_awaitable);
+		const auto ignore = []([[maybe_unused]] rb::message incoming) {};
+		const std::array invalid_topics{
+			std::string{}, std::string(1025, 'a'), std::string{"/first"}, std::string{"last/"},
+			std::string{"two//parts"}, std::string{"a/#"}, std::string{"a/*"},
+			std::string{"a b"}, std::string{"a\0b", 3}, std::string{"\xff"}
+		};
+		for(const auto &topic : invalid_topics) {
+			RIWO_TEST_CHECK(domain.publisher(topic).error() == rb::errc::invalid_topic);
+			auto result = co_await domain.subscribe(topic, ignore, riwo::as_expected(use_awaitable));
+			RIWO_TEST_CHECK(result.error() == rb::errc::invalid_topic);
+		}
+		const std::array invalid_options{
+			rb::subscribe_options{.executor = asio::any_io_executor{}},
+			rb::subscribe_options{.queue_messages = 0},
+			rb::subscribe_options{.queue_bytes = 0}
+		};
+		for(const auto &options : invalid_options) {
+			auto result = co_await domain.subscribe(longest_topic, options, ignore, riwo::as_expected(use_awaitable));
+			RIWO_TEST_CHECK(result.error() == rb::errc::invalid_configuration);
+		}
+		RIWO_TEST_CHECK(domain.publisher(longest_topic, {.delivery = static_cast<rb::reliability>(2)}).error()
+			== rb::errc::invalid_configuration);
+
+		asio::io_context callbacks;
+		std::vector<rb::address> received;
+		auto sub = co_await domain.subscribe(longest_topic, {.executor = callbacks.get_executor()},
+			[&](rb::message value) { received.push_back(std::move(value.address)); }, use_awaitable);
+		auto pub = domain.publisher(longest_topic, {.delivery = rb::reliability::reliable}).value();
+		auto different_case = longest_topic;
+		different_case.front() = 's';
+		auto other = domain.publisher(different_case, {.delivery = rb::reliability::reliable}).value();
+		auto unmatched = co_await other.publish("", riwo::as_expected(use_awaitable));
+		RIWO_TEST_CHECK(unmatched.error() == rb::errc::no_subscribers);
+		(void)co_await pub.publish("", use_awaitable);
+		callbacks.poll();
+		RIWO_TEST_CHECK((received == std::vector<rb::address>{{domain_name, longest_topic}}));
+		co_await domain.close(use_awaitable);
+	};
+	run(io, test());
+}
+
 void configuration()
 {
 	asio::io_context io;
@@ -169,6 +233,74 @@ void local_backend()
 	asio::io_context io;
 	asio::io_context callbacks;
 	run(io, local_delivery(io, callbacks));
+}
+
+void queue_limits()
+{
+	asio::io_context io;
+	asio::io_context callbacks;
+	std::vector<rb::diagnostic_event> diagnostics;
+	auto test = [&]() -> asio::awaitable<void> {
+		std::vector<rb::message> small_queue;
+		std::vector<rb::message> large_queue;
+		std::array<std::vector<rb::message_id>,8> other_queues;
+		rb::participant domain(io, "plant", {[&](rb::diagnostic_event event) { diagnostics.push_back(std::move(event)); }});
+		co_await domain.open(use_awaitable);
+		auto best = domain.publisher("status").value();
+		const auto unmatched = co_await best.publish("no subscribers", use_awaitable);
+		RIWO_TEST_CHECK(unmatched.confirmed == rb::acknowledgement::backend_accepted);
+
+		auto small = co_await domain.subscribe("#",
+			{.executor = callbacks.get_executor(), .queue_messages = 2, .queue_bytes = 3},
+			[&](rb::message value) { small_queue.push_back(std::move(value)); }, use_awaitable);
+		auto large = co_await domain.subscribe("status", {.executor = callbacks.get_executor()},
+			[&](rb::message value) { large_queue.push_back(std::move(value)); }, use_awaitable);
+		// Put the constrained wildcard after enough exact matches to exercise the overflow path.
+		std::vector<rb::subscription> other_subscribers;
+		other_subscribers.reserve(other_queues.size());
+		for(auto &queue : other_queues)
+		{
+			other_subscribers.push_back(co_await domain.subscribe("status", {.executor = callbacks.get_executor()},
+				[&queue](const rb::message &value) { queue.push_back(value.id); }, use_awaitable));
+		}
+		auto reliable = domain.publisher("status", {.delivery = rb::reliability::reliable}).value();
+		const auto full = co_await reliable.publish("123", use_awaitable);
+		auto rejected_bytes = co_await reliable.publish("x", riwo::as_expected(use_awaitable));
+		RIWO_TEST_CHECK(rejected_bytes.error() == rb::errc::queue_full);
+		RIWO_TEST_CHECK_EQ(small.dropped_messages(), std::size_t{0});
+		const auto dropped = co_await best.publish("x", use_awaitable);
+		RIWO_TEST_CHECK(dropped.confirmed == rb::acknowledgement::backend_accepted);
+		const auto empty = co_await reliable.publish("", use_awaitable);
+		auto rejected_count = co_await reliable.publish("", riwo::as_expected(use_awaitable));
+		RIWO_TEST_CHECK(rejected_count.error() == rb::errc::queue_full);
+		RIWO_TEST_CHECK_EQ(small.dropped_messages(), std::size_t{1});
+		RIWO_TEST_CHECK_EQ(large.dropped_messages(), std::size_t{0});
+		RIWO_TEST_CHECK(small_queue.empty() and large_queue.empty());
+
+		callbacks.poll();
+		RIWO_TEST_CHECK_EQ(small_queue.size(), std::size_t{2});
+		RIWO_TEST_CHECK_EQ(large_queue.size(), std::size_t{3});
+		RIWO_TEST_CHECK(small_queue[0].id == full.id and large_queue[0].id == full.id);
+		RIWO_TEST_CHECK(large_queue[1].id == dropped.id);
+		RIWO_TEST_CHECK(small_queue[1].id == empty.id and large_queue[2].id == empty.id);
+		RIWO_TEST_CHECK(small_queue[1].bytes().empty());
+
+		const auto recovered = co_await reliable.publish("456", use_awaitable);
+		callbacks.restart();
+		callbacks.poll();
+		RIWO_TEST_CHECK_EQ(small_queue.size(), std::size_t{3});
+		RIWO_TEST_CHECK_EQ(large_queue.size(), std::size_t{4});
+		RIWO_TEST_CHECK_EQ(small_queue.back().text(), "456");
+		const std::vector expected{full.id, dropped.id, empty.id, recovered.id};
+		for(const auto &queue : other_queues)
+			RIWO_TEST_CHECK(queue == expected);
+		co_await domain.close(use_awaitable);
+		RIWO_TEST_CHECK_EQ(diagnostics.size(), std::size_t{1});
+		RIWO_TEST_CHECK(diagnostics[0].error == rb::errc::queue_full);
+		RIWO_TEST_CHECK(diagnostics[0].address == (rb::address{"plant", "status"}));
+		RIWO_TEST_CHECK(diagnostics[0].id == dropped.id);
+	};
+	run(io, test());
 }
 
 void wildcard_subscription()

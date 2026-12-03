@@ -39,7 +39,7 @@ void queue_state::enqueue(const std::shared_ptr<const message> &value)
 		{
 			items_t prepared {value};
 			schedule();
-			commit(prepared, size);
+			commit_one(prepared, size);
 			return ;
 		}
 		++dropped;
@@ -81,9 +81,9 @@ void queue_state::schedule()
 	}
 }
 
-void queue_state::commit(items_t &prepared, size_t size)
+void queue_state::commit_one(items_t &prepared, size_t size) noexcept
 {
-	m_pending.splice(m_pending.end(), prepared);
+	m_pending.splice(m_pending.end(), prepared, prepared.begin());
 	m_bytes += size;
 }
 

@@ -20,6 +20,10 @@ if (RIWO_BUILD_WEBSOCKET)
 	add_riwo_stress_test(websocket websocket.cpp riwo.websocket)
 endif ()
 
+if (RIWO_BUILD_MSGBUS)
+	add_riwo_stress_test(msgbus msgbus.cpp riwo.msgbus)
+endif ()
+
 if (RIWO_BUILD_UTILITIES)
 	add_riwo_stress_test(utils utils.cpp riwo.utils)
 	if (RIWO_BUILD_UTILITIES_SBUS_UDP)
