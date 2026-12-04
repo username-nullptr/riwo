@@ -96,6 +96,19 @@ int main()
 		auto pub = local.publisher("status", {.delivery = rb::reliability::reliable}).value();
 		const auto receipt = co_await pub.publish(std::string_view{"a\0b", 3}, riwo::use_awaitable);
 		callbacks.poll();
+		const rb::address status{"installed", "status"};
+		const bool reliable_delivered = receipt.confirmed == rb::acknowledgement::subscribers_enqueued and
+			received.id == receipt.id and received.address == status and received.text() == std::string_view{"a\0b", 3};
+		co_await sub.close(riwo::use_awaitable);
+
+		rb::set_domain(local);
+		auto simple_sub = co_await rb::subscribe(status, {.executor = callbacks.get_executor()},
+			[&](rb::message incoming) { received = std::move(incoming); }, riwo::use_awaitable);
+		const auto simple_receipt = co_await rb::publish(status, "simple", riwo::use_awaitable);
+		callbacks.restart();
+		callbacks.poll();
+		co_await simple_sub.close(riwo::use_awaitable);
+		rb::unset_domain(status.domain);
 		co_await local.close(riwo::use_awaitable);
 
 		rb::domain udp(io, "installed");
@@ -104,9 +117,9 @@ int main()
 		rb::publisher unsupported;
 		const auto reliable = unsupported.open(udp, "status", {.delivery = rb::reliability::reliable});
 		co_await udp.close(riwo::use_awaitable);
-		co_return receipt.confirmed == rb::acknowledgement::subscribers_enqueued and
-			received.id == receipt.id and received.address == rb::address{"installed", "status"} and
-			received.text() == std::string_view{"a\0b", 3} and reliable.error() == rb::errc::qos_not_supported;
+		co_return reliable_delivered and simple_receipt.confirmed == rb::acknowledgement::backend_accepted and
+			received.id == simple_receipt.id and received.address == status and received.text() == "simple" and
+			not reliable and reliable.error() == rb::errc::qos_not_supported;
 	};
 	auto exchanged = asio::co_spawn(io, exchange(), riwo::use_future);
 	io.run();

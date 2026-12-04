@@ -7,7 +7,6 @@
 #include <riwo/msgbus/domain.h>
 #include <riwo/msgbus/publisher.h>
 #include <riwo/msgbus/subscription.h>
-#include <memory>
 
 namespace riwo::msgbus
 {
@@ -66,21 +65,21 @@ public:
 	// Omitting the topic or passing "*" or "#" subscribes to the entire domain.
 	// Message handlers can return riwo::awaitable<T> to suspend between receiving and completing a message.
 	template <typename Token = detached_t>
-	auto subscribe(message_handler handler, Token &&token = {}) requires
+	[[nodiscard]] auto subscribe(message_handler handler, Token &&token = {}) requires
 		riwo::concepts::tf_opt_token<Token, error_code, subscription_t>;
 
 	template <std::same_as<subscribe_options> Options, typename Token = detached_t>
-	auto subscribe(Options options, message_handler handler, Token &&token = {}) requires
+	[[nodiscard]] auto subscribe(Options options, message_handler handler, Token &&token = {}) requires
 		riwo::concepts::tf_opt_token<Token, error_code, subscription_t>;
 
 	template <typename Token = detached_t>
-	auto subscribe(core_concepts::text_p<char> auto &&topic,
+	[[nodiscard]] auto subscribe(core_concepts::text_p<char> auto &&topic,
 		message_handler handler, Token &&token = {}
 	) requires
 		riwo::concepts::tf_opt_token<Token, error_code, subscription_t>;
 
 	template <typename Token = detached_t>
-	auto subscribe(core_concepts::text_p<char> auto &&topic,
+	[[nodiscard]] auto subscribe(core_concepts::text_p<char> auto &&topic,
 		subscribe_options options, message_handler handler, Token &&token = {}
 	) requires
 		riwo::concepts::tf_opt_token<Token, error_code, subscription_t>;

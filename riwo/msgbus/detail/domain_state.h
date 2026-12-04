@@ -49,6 +49,7 @@ public:
 		domain_options options, backend_factory create
 	);
 	const strand_t serial {};
+	[[nodiscard]] const std::string &name() const noexcept { return m_name; }
 
 public:
 	void open(asio::cancellation_slot slot, completion_t<> done);

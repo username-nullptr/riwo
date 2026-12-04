@@ -5,6 +5,7 @@
 #define RIWO_MSGBUS_DETAIL_SUBSCRIPTION_H
 
 #include <riwo/msgbus/detail/completion.h>
+#include <riwo/core/string_tools.h>
 
 namespace riwo::msgbus { namespace detail
 {
@@ -22,6 +23,37 @@ RIWO_MSGBUS_API void request_close (
 	const std::weak_ptr<domain_state> &owner,
 	const subscription_state_ptr &subscriber, completion_t<> done
 );
+
+struct subscription_access
+{
+	template <typename Subscription, typename Token>
+	[[nodiscard]] static auto subscribe(auto binding, std::string topic,
+		subscribe_options options, message_handler handler, Token &&token)
+	{
+		if constexpr( is_detached_v<token_unbound_t<Token>> )
+		{
+			Subscription handle;
+			handle.open_bound(std::move(binding), std::move(topic), std::move(options),
+				std::move(handler), std::forward<Token>(token));
+			return handle;
+		}
+		else
+		{
+			auto executor = binding.serial_executor();
+			auto handle = std::make_unique<Subscription>();
+			auto opening = handle->open_bound(std::move(binding), std::move(topic),
+				std::move(options), std::move(handler), deferred);
+			return perform<Subscription>(executor, std::forward<Token>(token),
+				[handle = std::move(handle), opening = std::move(opening)](auto done, auto slot) mutable
+				{
+					std::move(opening)(asio::bind_cancellation_slot(slot,
+					[handle = std::move(handle), done = std::move(done)](error_code error) mutable {
+						std::move(done)(error, error ? Subscription{} : std::move(*handle));
+					}));
+				});
+		}
+	}
+};
 
 } //namespace detail
 
@@ -101,12 +133,19 @@ template <core_concepts::tf_opt_token<error_code> Token>
 auto basic_subscription<Exec>::open(const domain_t &dom, core_concepts::text_p<char> auto &&topic,
 	subscribe_options options, message_handler handler, Token &&token)
 {
-	auto binding = dom.endpoint_binding();
+	return open_bound(dom.endpoint_binding(), strtls::as_string(std::forward<decltype(topic)>(topic)),
+		std::move(options), std::move(handler), std::forward<Token>(token));
+}
+
+template <core_concepts::exec Exec>
+template <core_concepts::tf_opt_token<error_code> Token>
+auto basic_subscription<Exec>::open_bound(auto binding, std::string topic,
+	subscribe_options options, message_handler handler, Token &&token)
+{
 	auto executor = binding.serial_executor();
 
 	return detail::perform<>(executor, std::forward<Token>(token), [
-		this, binding = std::move(binding),
-		topic = strtls::as_string(std::forward<decltype(topic)>(topic)),
+		this, binding = std::move(binding), topic = std::move(topic),
 		options = std::move(options), handler = std::move(handler)
 	](auto done, auto slot) mutable
 	{

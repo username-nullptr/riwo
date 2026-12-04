@@ -146,35 +146,9 @@ auto basic_participant<Exec>::subscribe
 (core_concepts::text_p<char> auto &&topic, subscribe_options options, message_handler handler, Token &&token)
 	requires riwo::concepts::tf_opt_token<Token, error_code, subscription_t>
 {
-	using Topic = decltype(topic);
-	const auto &owner = m_impl->m_domain;
-
-	if constexpr( is_detached_v<token_unbound_t<Token>> )
-	{
-		subscription_t handle;
-		handle.open(owner, std::forward<Topic>(topic),
-			std::move(options), std::move(handler), std::forward<Token>(token)
-		);
-		return handle;
-	}
-	else
-	{
-		auto executor = owner.endpoint_binding().serial_executor();
-		auto handle = std::make_unique<subscription_t>();
-
-		auto opening = handle->open(owner,
-			std::forward<Topic>(topic), std::move(options), std::move(handler),
-			deferred
-		);
-		return detail::perform<subscription_t>(executor, std::forward<Token>(token),
-			[handle = std::move(handle), opening = std::move(opening)](auto done, auto slot) mutable
-			{
-				std::move(opening)(asio::bind_cancellation_slot(slot,
-				[handle = std::move(handle), done = std::move(done)](error_code error) mutable {
-					std::move(done)(error, error ? subscription_t{} : std::move(*handle));
-				}));
-			});
-	}
+	return detail::subscription_access::subscribe<subscription_t>(m_impl->m_domain.endpoint_binding(),
+		strtls::as_string(std::forward<decltype(topic)>(topic)), std::move(options),
+		std::move(handler), std::forward<Token>(token));
 }
 
 template <riwo::concepts::exec Exec>

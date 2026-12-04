@@ -144,6 +144,7 @@ set(msgbus_backends_sources
 	msgbus/backends/panel.cpp
 )
 if (RIWO_BUILD_MSGBUS)
+	riwo_add_example(msgbus simple LIBRARIES riwo.msgbus)
 	riwo_add_example(msgbus local    SOURCES ${msgbus_local_sources}    LIBRARIES riwo.msgbus)
 	riwo_add_example(msgbus backends SOURCES ${msgbus_backends_sources} LIBRARIES riwo.msgbus)
 endif ()
@@ -170,6 +171,7 @@ if (RIWO_BUILD_UTILITIES)
 endif ()
 
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES
+	msgbus/simple.cpp
 	${msgbus_local_sources}
 	${msgbus_backends_sources}
 	core/algorithms.cpp

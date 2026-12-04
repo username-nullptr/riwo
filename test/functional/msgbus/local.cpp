@@ -157,6 +157,80 @@ void default_domain_name()
 	run(io, test());
 }
 
+void simple_interface()
+{
+	asio::io_context io;
+	asio::io_context callbacks;
+	rb::domain default_bus(io);
+	rb::participant named(io, "simple-named");
+	rb::participant replacement(io, "simple-named");
+	const rb::address default_address{.topic = "status"};
+	const rb::address named_address{.domain = "simple-named", .topic = "status"};
+	const rb::subscribe_options options{.executor = callbacks.get_executor()};
+	std::vector<rb::message> default_messages;
+	std::vector<rb::message> original_messages;
+	std::vector<rb::message> replacement_messages;
+
+	auto test = [&]() -> asio::awaitable<void> {
+		co_await default_bus.open(use_awaitable);
+		co_await named.open(use_awaitable);
+		co_await replacement.open(use_awaitable);
+		rb::set_domain(default_bus);
+		rb::set_domain(named);
+
+		auto all = rb::subscribe(options,
+			[&](rb::message value) { default_messages.push_back(std::move(value)); });
+		co_await all.wait_registered(use_awaitable);
+		auto original = co_await rb::subscribe(named_address, options,
+			[&](rb::message value) { original_messages.push_back(std::move(value)); }, use_awaitable);
+		auto current = co_await replacement.subscribe("status", options,
+			[&](rb::message value) { replacement_messages.push_back(std::move(value)); }, use_awaitable);
+
+		const auto sent = co_await rb::publish(default_address, "default", use_awaitable);
+		rb::publisher direct;
+		direct.open(default_bus, "other").value();
+		(void)co_await direct.publish("direct", use_awaitable);
+
+		std::string original_payload = "original";
+		auto pending = rb::publish(named_address, std::string_view(original_payload), riwo::deferred);
+		original_payload.front() = 'X';
+		rb::set_domain(replacement);
+		rb::unset_domain(named.domain());
+		(void)co_await std::move(pending)(use_awaitable);
+		(void)co_await rb::publish(named_address, "replacement", rb::publish_options{}, use_awaitable);
+
+		const auto initial_default = rb::default_domain();
+		rb::set_default_domain(named_address.domain);
+		auto new_default = rb::publish(default_address, "new default", riwo::deferred);
+		rb::set_default_domain(initial_default);
+		(void)co_await std::move(new_default)(use_awaitable);
+
+		callbacks.poll();
+		RIWO_TEST_CHECK_EQ(default_messages.size(), 2U);
+		RIWO_TEST_CHECK_EQ(default_messages.front().address.domain, initial_default);
+		RIWO_TEST_CHECK(default_messages.front().id == sent.id);
+		RIWO_TEST_CHECK_EQ(default_messages.back().text(), "direct");
+		RIWO_TEST_CHECK_EQ(original_messages.size(), 1U);
+		RIWO_TEST_CHECK_EQ(original_messages.front().text(), "original");
+		RIWO_TEST_CHECK_EQ(replacement_messages.size(), 2U);
+		RIWO_TEST_CHECK_EQ(replacement_messages.front().text(), "replacement");
+		RIWO_TEST_CHECK_EQ(replacement_messages.back().text(), "new default");
+
+		rb::unset_domain(named_address.domain);
+		rb::unset_domain(std::string_view{});
+		auto missing = co_await rb::publish(default_address, "missing", riwo::as_expected(use_awaitable));
+		RIWO_TEST_CHECK(missing.error() == asio::error::operation_aborted);
+		auto unsubscribed = rb::subscribe(named_address, [](rb::message) {});
+		auto registration = co_await unsubscribed.wait_registered(riwo::as_expected(use_awaitable));
+		RIWO_TEST_CHECK(registration.error() == asio::error::operation_aborted);
+
+		co_await default_bus.close(use_awaitable);
+		co_await named.close(use_awaitable);
+		co_await replacement.close(use_awaitable);
+	};
+	run(io, test());
+}
+
 asio::awaitable<void> local_delivery(asio::io_context &io, asio::io_context &callbacks)
 {
 	std::vector<rb::diagnostic_event> diagnostics;

@@ -10,6 +10,8 @@
 namespace riwo::msgbus
 {
 
+namespace detail { struct subscription_access; }
+
 template <core_concepts::exec Exec = asio::any_io_executor>
 class basic_subscription
 {
@@ -53,6 +55,12 @@ public:
 	[[nodiscard]] executor_t get_executor() const noexcept;
 
 private:
+	friend struct detail::subscription_access;
+
+	template <core_concepts::tf_opt_token<error_code> Token>
+	auto open_bound(auto binding, std::string topic, subscribe_options options,
+		message_handler handler, Token &&token);
+
 	class impl;
 	std::unique_ptr<impl> m_impl;
 };

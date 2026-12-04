@@ -95,11 +95,13 @@ Configure with `RIWO_BUILD_MSGBUS=ON` and `RIWO_BUILD_EXAMPLES=ON`.
 
 | Program | Demonstrates | Arguments / default |
 | --- | --- | --- |
+| [`simple`](msgbus/simple.cpp) | Register existing bus objects and publish and subscribe through the default and named domains | None |
 | [`local`](msgbus/local.cpp) | Fan commands, state updates, and an audit subscriber on a shared local bus | None |
 | [`backends`](msgbus/backends.cpp) | Binary telemetry and a gateway that publishes alarm transitions into a separate local domain | `[local\|udp]`, default `local` |
 
 ```sh
-cmake --build build --target riwo.example.msgbus.local riwo.example.msgbus.backends
+cmake --build build --target riwo.example.msgbus.simple riwo.example.msgbus.local riwo.example.msgbus.backends
+./build/output/examples/msgbus/simple
 ./build/output/examples/msgbus/local
 ./build/output/examples/msgbus/backends local
 ./build/output/examples/msgbus/backends udp
@@ -107,6 +109,12 @@ cmake --build build --target riwo.example.msgbus.local riwo.example.msgbus.backe
 
 For Windows shared builds, add `<build>/output/bin` to `PATH` before running
 the examples from the build tree.
+
+The `simple` entry point registers a `domain` and a named `participant` with
+`set_domain`. A subscription without an address listens to every topic in the
+default domain. Publishing to `device/status` with an empty address domain
+uses that default domain, and an explicit `control` domain selects the named
+participant. The program prints both deliveries and calls `unset_domain`.
 
 The `local` entry point starts a bus thread, a callback worker pool, and an
 operator task. The [operator](msgbus/local/operator.cpp) sends a `fan/command`
