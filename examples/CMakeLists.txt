@@ -143,10 +143,18 @@ set(msgbus_backends_sources
 	msgbus/backends/gateway.cpp
 	msgbus/backends/panel.cpp
 )
+set(msgbus_topic_state_sources
+	msgbus/topic_state.cpp
+	msgbus/topic_state/modules.h
+	msgbus/topic_state/device.cpp
+	msgbus/topic_state/panel.cpp
+	msgbus/topic_state/operator.cpp
+)
 if (RIWO_BUILD_MSGBUS)
 	riwo_add_example(msgbus simple LIBRARIES riwo.msgbus)
 	riwo_add_example(msgbus local    SOURCES ${msgbus_local_sources}    LIBRARIES riwo.msgbus)
 	riwo_add_example(msgbus backends SOURCES ${msgbus_backends_sources} LIBRARIES riwo.msgbus)
+	riwo_add_example(msgbus topic_state SOURCES ${msgbus_topic_state_sources} LIBRARIES riwo.msgbus)
 endif ()
 
 # Application utilities
@@ -174,6 +182,7 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES
 	msgbus/simple.cpp
 	${msgbus_local_sources}
 	${msgbus_backends_sources}
+	${msgbus_topic_state_sources}
 	core/algorithms.cpp
 	crypto/algorithms.cpp
 	core/executable_paths.cpp

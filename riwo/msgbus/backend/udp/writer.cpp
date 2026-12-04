@@ -88,13 +88,16 @@ void writer::async_publish(message value, publish_options options, send_handler_
 	if( operation->deadline )
 	{
 		operation->timer.expires_at(*operation->deadline);
-		operation->timer.async_wait([weak = std::weak_ptr(operation)](error_code error) {
+		operation->timer.async_wait([this, weak = std::weak_ptr(operation)](error_code error) {
 			if( not error )
 			{
 				if( auto pending = weak.lock() )
 					pending->cancel(asio::error::timed_out);
 			}
+			--m_pending_timers;
+			finish_close();
 		});
+		++m_pending_timers;
 	}
 	send(operation);
 }
@@ -151,7 +154,7 @@ void writer::finish(const std::shared_ptr<send_operation> &operation, error_code
 
 void writer::finish_close()
 {
-	if( m_active.empty() and m_closed )
+	if( m_active.empty() and not m_pending_timers and m_closed )
 		std::exchange(m_closed, {})(m_close_error);
 }
 

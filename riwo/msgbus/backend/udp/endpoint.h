@@ -34,6 +34,7 @@ private:
 	const config m_options {};
 	const backend_diagnostic_t m_report {};
 	std::set<send_operation_ptr> m_active {};
+	size_t m_pending_timers = 0;
 
 	status_handler_t m_closed {};
 	error_code m_close_error {};

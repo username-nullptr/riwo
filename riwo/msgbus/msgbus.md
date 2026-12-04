@@ -1,8 +1,57 @@
-# Riwo Msgbus 模块设计
+# Riwo Msgbus 设计总览
 
 Riwo Msgbus 按域和 Topic 收发字节消息。应用通过 `riwo::msgbus::participant` 打开域、创建发布者和注册订阅。每个域独占一个后端，域内的端点共享该后端。内置的 `local` 后端用于同一域对象内的通信，UDP 后端用于 IPv4 多播。载荷格式由收发双方约定。
 
 应用从 `<riwo/msgbus.h>` 引入公开 API，构建时启用 `RIWO_BUILD_MSGBUS`，通过 CMake 目标 `Riwo::msgbus` 链接。[公开入口](../msgbus.h) · [Msgbus 示例](../../examples/README.md#msgbus)
+
+本文是 Msgbus 的总体设计和应用接入入口。域状态、队列及后端见 [Core 实现](msgbus.core.md)，配置提交、同步协议及持久化见 [Topic 状态实现](msgbus.state.md)。
+
+```mermaid
+flowchart TD
+    App["应用"] --> Header["riwo/msgbus.h"]
+    Header --> Participant["participant"]
+    Header --> State["topic_state::replica<br/>topic_state::authority"]
+    Participant -->|创建| Endpoints["publisher / subscription"]
+    State -->|复用| Endpoints
+    State -- 持久化配置或待确认请求 ---> Store["topic_state::store"]
+    Participant -->|持有| Domain["domain"]
+    Endpoints -->|绑定| Domain
+```
+
+## Topic 状态同步
+
+### 数据归属与部署
+
+状态层用于设备参数、应用配置等需要跨端读取当前值的数据。每组数据用 `(domain, topic)` 标识，由一个业务归属端决定提交顺序并保存权威版本。状态副本 `topic_state::replica` 管理本地草稿和权威快照，权威端 `topic_state::authority` 接收写入、持久化配置，并报告设备应用进度。状态层的公开接口也可以通过 [`<riwo/msgbus/topic_state.h>`](topic_state.h) 引入。
+
+数据 A 和 B 可以分别由端 A 和端 B 管理。拥有写权限的副本可以编辑任一组数据，提交发送到该组数据的归属端。设备控制进程、网关或共享配置服务都可以承担该角色。必须一起校验或应用的参数放在同一个 Topic，由一次提交更新整组值。
+
+当前部署采用固定归属和显式换代。权威端正常重启沿用原归属代次。迁移归属或从旧备份恢复时，先隔离旧权威端，再配置较高的新代次。状态协议面向可信局域网部署。跨不受信网络时，宿主须提供发送方身份验证和报文完整性。 [归属换代与存储](msgbus.state.md#73-存储接入与换代)
+
+### 本地编辑与提交结果
+
+| 接口 | 应用可依赖的行为 |
+| --- | --- |
+| `open()`、`close()` | 打开完成表示通信端点已就绪，首份快照通过刷新或观察取得。关闭结束等待，可能已经发出的提交留待恢复。 |
+| `set()`、`get()`、`rollback()` | 写入立即成为本地可见值。撤销丢弃未提交的草稿，回到在途提交的值或最近的权威值。 |
+| `commit()`、`resolve_commit()` | 提交当前草稿的固定版本，或者核对上一笔在途请求的结果。网络等待期间可以继续编辑下一份草稿。 |
+| `snapshot()`、`refresh()` | 查询最近观察到的权威快照与本地同步状态，或主动向权威端请求快照。 |
+| `rebase()` | 用户确认差异后，以最新权威版本重新建立草稿基准。 |
+| `changed()`、`wait_changed()`、`watch_snapshot()` | 观察可见值变化或完整视图。即使值相同，提交进度、设备应用和连接状态仍可触发快照通知。 |
+
+提交使用首次编辑时看到的配置版本。若 A、B 都基于 `41` 编辑，先通过校验的一方提交为 `42`，另一方收到 `conflict` 并保留草稿。若 B 在看到 `42` 后开始编辑，且提交时权威版本仍为 `42`，B 可以提交为 `43`。远端更新到达时，已有草稿保留原基准，应用可以提示用户查看差异。
+
+- `committed` 表示配置和本次操作结果已在权威端持久化，返回该次提交的版本。
+- `conflict` 表示基准版本过期，可用返回的最新快照进行核对。`rejected` 表示该次写入已被明确拒绝。
+- `unknown` 表示请求可能已经生效，例如权威端写入成功但回复丢失。用 `resolve_commit()` 恢复原请求的结果。同一请求的重试只推进一次配置版本。
+
+传输回执和状态提交各有自己的完成条件。`backend_accepted` 或 `subscribers_enqueued` 表示消息到达传输路径的相应阶段。应用以权威端的 `topic_state::commit_result` 确认状态提交。要撤回已确认的配置，读取当前版本后提交期望恢复的值。 [发布确认与队列](#发布确认与队列) · [副本接口](topic_state/replica.h)
+
+### 多端同步与设备执行
+
+副本在启动和重连时订阅更新并请求当前快照。后续通过推送缩短传播延迟，并用周期性核对补齐丢失的更新。超过核对时限时，界面可保留最近快照并标为未验证，用户仍可编辑本地草稿。
+
+权威快照分别表示已提交的期望配置和设备报告的实际值。`wait_applied(version)` 等待设备确认应用指定版本。依赖该配置的操作由执行端使用 `execute(version, command)` 核验归属代次、已提交版本和已应用版本，再启动操作。如果面板只看到 `41`，而设备的权威配置已到 `42`，基于 `41` 的操作会被拒绝，调用方可刷新后再决定。 [权威端接口](topic_state/authority.h) · [设备执行实现](msgbus.state.md#6-设备应用与执行门槛)
 
 ## 应用接入
 
@@ -12,7 +61,7 @@ Riwo Msgbus 按域和 Topic 收发字节消息。应用通过 `riwo::msgbus::par
 - 省略名称时使用当前的进程默认域名，初始为 `default`。`default_domain()` 返回名称的副本。`set_default_domain(name)` 影响此后省略名称的构造，非法名称会抛出 `riwo::invalid_argument`。
 - `open(token)` 启动后端。初始化尚未完成时，打开端点会报告 `asio::error::not_connected`。同一域的多个 `open` 调用共享一次初始化及其结果。启动失败或域关闭后，可以构造新域重新打开。
 
-以下片段在默认配置下通过 `local` 发布状态。协程先确认订阅注册成功，再发布消息。`receipt.id` 与收到的消息 ID 对应，`receipt.confirmed` 此时为 `subscribers_enqueued`。
+以下片段在默认配置下通过 `local` 发布一条状态消息。协程先确认订阅注册成功，再发布消息。`receipt.id` 与收到的消息 ID 对应，`receipt.confirmed` 此时为 `subscribers_enqueued`。
 
 ```cpp
 #include <riwo/msgbus.h>
@@ -50,6 +99,43 @@ auto receipt = co_await pub.publish("ready", riwo::use_awaitable);
 默认别名 `participant`、`domain`、`publisher` 和 `subscription` 使用 `asio::any_io_executor`，其有效句柄的 `get_executor()` 返回类型擦除后的域 strand。需要具体 executor 类型时，使用 `basic_participant<Exec>` 或 `basic_domain<Exec>`，对应端点也使用同一个 `Exec`。具体类型的 `get_executor()` 返回构造域时选定的执行器。域的后端操作仍使用域 strand。[Participant 接口](participant.h) · [域接口](domain.h) · [发布者接口](publisher.h) · [订阅接口](subscription.h)
 
 移动会把运行状态及其关闭责任交给目标对象。源对象保留原来的执行器，发布者和订阅可以重新绑定，域可以接收新的移动赋值。发起前已取得域状态的延迟操作仍使用原来的状态。
+
+### 按名称使用已注册的域
+
+应用可用 `set_domain(bus)` 注册已有的 `participant` 或 `domain`，然后通过自由函数 `publish(address, ...)` 和 `subscribe(address, ...)` 操作该域。域仍由调用方持有、打开和关闭。省略地址的域名时使用 `default_domain()`。`subscribe` 省略整个地址时订阅默认域的全部 Topic。`unset_domain` 移除注册。[简化接口](simple.h) · [简化接口示例](../../examples/msgbus/simple.cpp)
+
+### 编辑并提交 Topic 配置
+
+`topic_state::authority` 和 `topic_state::replica` 默认使用 `asio::any_io_executor`。使用具体执行器时，`topic_state::basic_authority<Exec>` 和 `topic_state::basic_replica<Exec>` 通过 `open()` 绑定同类型的 `basic_domain<Exec>`。绑定后，`get_executor()` 返回域提供的执行器，状态操作在域 strand 上执行。
+
+设备侧和面板各自使用已打开的域。跨进程使用 UDP 时，两侧使用相同的域名和多播配置。每个副本为同一 Topic 使用独立的 `replica_id` 和存储路径，并在重启后继续使用同一身份和路径。
+
+```cpp
+#include <riwo/msgbus.h>
+
+namespace ts = riwo::msgbus::topic_state;
+const ts::binding config {"pump/config", "pump", 1};
+
+// 在设备控制进程的协程中执行。
+ts::authority owner;
+ts::authority_options owner_options;
+owner_options.store = ts::make_file_store("pump-authority.state").value();
+owner_options.initial_value = {std::byte{10}};
+co_await owner.open(device_bus.domain(), config, std::move(owner_options), riwo::use_awaitable);
+
+// 在面板进程的协程中执行。
+ts::replica panel;
+ts::replica_options panel_options;
+panel_options.replica_id = "panel-a";
+panel_options.store = ts::make_file_store("pump-panel-a.state").value();
+co_await panel.open(panel_bus.domain(), config, std::move(panel_options), riwo::use_awaitable);
+(void)co_await panel.refresh(riwo::use_awaitable);
+const ts::value edited {std::byte{11}};
+panel.set(edited).value();
+const auto result = co_await panel.commit(riwo::use_awaitable);
+```
+
+设备侧通过 `apply` 回调应用并核实配置，或由宿主在异步驱动完成后调用 `report()`。面板取得 `committed` 后可根据业务需要等待 `wait_applied()`，并通过 `riwo::redirect_time` 指定等待时限。 [存储接口](topic_state/store.h) · [共享状态类型](topic_state/types.h) · [状态同步功能测试](../../test/functional/msgbus/topic_state.cpp)
 
 ## 地址与载荷
 
@@ -126,143 +212,16 @@ auto receipt = co_await pub.publish("ready", riwo::use_awaitable);
 
 `domain_options::on_diagnostic` 可接收后端错误、队列丢弃和消息回调异常等诊断。诊断在域 strand 上调度，事件可携带逻辑地址和消息 ID。
 
-## 自定义后端契约
+## 扩展后端
 
-实现 `<riwo/msgbus/backend/interface.h>` 中的 `backend`，即可通过工厂或 `set_backend` 接入。域在 `backend_context::executor` 指定的串行 executor 上发起操作。后端须在该 executor 上交付收到的消息和操作完成通知，每次操作完成一次。
-
-| 接口 | 后端职责 |
-| --- | --- |
-| `async_start(context, done)` | 保存执行器、域名和接收入口，返回启动状态及 `capabilities`。能力包含 `reliable_delivery`、`max_payload_bytes` 和 `wildcard_subscriptions`。 |
-| `async_publish(message, delivery, options, done)` | 按要求的确认级别和截止时间处理发送，处理关联取消槽的取消请求，返回错误码和确认级别。域用发送前分配的 ID 生成回执。 |
-| `async_subscribe(topic, done)` / `async_unsubscribe(topic, done)` | 按需实现协议注册与注销。默认实现直接完成并报告成功。注册的完成处理器提供取消槽。 |
-| `async_close(done)` | 取消并收尾在途协议操作，包括尚未完成的启动，释放整个域的协议资源。完成后后端可以销毁。 |
-
-同一订阅键的首个订阅触发后端注册，后续订阅共享该注册。最后一个订阅撤销时注销，域整体关闭时由后端统一清理。`"*"` 和 `"#"` 是两个独立跟踪的键。如果后端声明支持全域订阅，就会收到这两个参数的原值。任一全域注册有效时，将当前域收到的消息各交付一次。精确注册与全域注册的重叠由域负责分派。
-
-后端通过 `backend_context::deliver(message, delivery, options)` 交付接收消息。域校验域名、具体 Topic 和载荷长度，再匹配并提交到订阅队列。`local` 直接使用 `deliver` 执行发布，UDP 在报文重组完成后以 `best_effort` 调用它。自定义后端只有在能兑现全部匹配订阅队列的接纳语义时才声明 `reliable_delivery`。调用 `backend_context::report` 可向应用报告协议诊断。[后端接口](backend/interface.h) · [扩展用例](../../test/functional/msgbus/extension.cpp)
-
-## 编码规范
-
-函数声明、定义和回调签名中的每个参数都必须有名字，lambda 参数同样适用。函数体有意不使用的参数用 `[[maybe_unused]]` 标注。
+实现 `<riwo/msgbus/backend/interface.h>` 中的 `backend` 后，可通过默认工厂或 `set_backend` 接入。每个后端对应一个域，通过统一的 `deliver` 入口接收消息，并在启动时声明可靠投递、载荷上限和全域订阅能力。[后端契约](msgbus.core.md#自定义后端契约)
 
 ## 迁移与验证
 
 - 原先通过 `domain.publisher()` 或 `domain.subscribe()` 创建端点的代码改用 `participant`。需要继续独立管理域时，可用端点的 `open(domain, ...)`。订阅的 `reply(token)` 改为 `wait_registered(token)`，也可直接把 token 传给 `participant.subscribe`。
 - 原先的总线 fallback 对应进程默认后端工厂，域 fallback 对应显式后端对象。原先为不同 Topic 配置不同后端的用法可按通信范围拆为多个域。可靠性通过发布者选项指定。
 - 使用 `topic_spec<T>`、`typed_publisher<T>`、`message_codec<T>` 或 `schema_id` 的调用方，可沿用应用的编码逻辑并直接发布字节。原先的 `backend_writer`、`backend_reader` 和每订阅 `delivery_sink` 可改为后端内部资源和域统一的 `deliver` 入口。
-- UDP 保留 RBU/1 报文布局。发送时把旧 schema 字段的长度写为零，接收时校验字段边界及分片间一致性，随后交付载荷。旧版原始字节和文本节点可按相同的传输配置互通。依赖旧 schema 匹配的节点需协调升级并对齐应用载荷格式。[报文实现](backend/udp/wire.cpp) · [重组实现](backend/udp/reassembly.cpp)
+- UDP 保留 RBU/1 报文布局。旧版原始字节和文本节点可按相同的传输配置互通。依赖旧 schema 匹配的节点需协调升级并对齐应用载荷格式。[UDP 报文与重组](msgbus.core.md#udp-报文与重组)
 - 旧版 Utilities SBUS 仍通过原有入口使用。[Utilities SBUS](../utils/sbus.h)
 
 功能测试覆盖域配置与隔离、全域订阅、端点直接打开、载荷所有权、发布确认、取消与关闭、自定义后端及 UDP 多播重组。[Msgbus 功能测试](../../test/functional/msgbus/main.cpp)
-
-## 模块依赖关系图
-
-箭头从使用方指向其依赖。在 CMake 中，`Riwo::msgbus` 直接链接 `Riwo::core`，使用其执行器、完成 token、错误传播和字节序转换。
-
-### 公开 API
-
-```mermaid
-flowchart TD
-    App["应用"] --> Header["riwo/msgbus.h"]
-    Header --> Participant["participant"]
-    Participant -->|创建| Endpoints["publisher / subscription"]
-    Participant -->|持有| Domain["domain"]
-    Endpoints -->|绑定| Domain
-```
-
-### 域状态与订阅队列
-
-`domain_state` 持有后端和已绑定的端点，协调发布、注册、退订和关闭。端点句柄保存自己的状态以及域的弱引用。端点状态只保存本地操作、队列和完成结果。每个 Topic 的投递索引直接引用订阅队列。
-
-```mermaid
-flowchart TD
-    Domain["domain"] --> State["detail::domain_state"]
-    Endpoints["publisher / subscription"] -->|操作| State
-    Endpoints -->|保存| Records["publisher_state / subscription_state"]
-    State -->|投递索引| Queue["订阅队列"]
-    State -->|管理| Records
-    Records -->|订阅状态持有| Queue
-```
-
-### 后端接口与实现
-
-```mermaid
-flowchart TD
-    Domain["domain"] -->|默认工厂| Local["local"]
-    Local -->|实现| Backend["backend 接口"]
-    State["detail::domain_state"] -->|持有| Backend
-    Udp["UDP"] -->|实现| Backend
-```
-
-## 目录与文件结构
-
-以下路径相对于仓库根目录。`riwo/msgbus/` 包含模块源码，示例和功能测试分别位于 `examples/` 和 `test/functional/`。
-
-```text
-.
-├── riwo/
-│   ├── msgbus.h                    # 公开聚合头
-│   └── msgbus/
-│       ├── CMakeLists.txt       # 构建与安装
-│       ├── riwo-msgbus-design.md
-│       ├── participant.h        # 应用接入与端点创建
-│       ├── domain.h
-│       ├── domain.cpp           # 进程默认配置与域入口
-│       ├── publisher.h
-│       ├── publisher.cpp
-│       ├── subscription.h
-│       ├── subscription.cpp
-│       ├── options.h            # 域、发布与订阅选项
-│       ├── message.h
-│       ├── message.cpp          # 消息与载荷所有权
-│       ├── error.h
-│       ├── error.cpp
-│       ├── global.h
-│       ├── simple.h
-│       ├── detail/              # 模板实现、状态与操作调度
-│       │   ├── address.h
-│       │   ├── address.cpp
-│       │   ├── completion.h
-│       │   ├── domain.h
-│       │   ├── domain_state.h
-│       │   ├── domain_state.cpp
-│       │   ├── endpoint_state.h
-│       │   ├── endpoint_state.cpp
-│       │   ├── publisher.h
-│       │   ├── publisher_state.h
-│       │   ├── queue.h
-│       │   ├── queue.cpp
-│       │   ├── request.h
-│       │   ├── subscription.h
-│       │   ├── subscription_state.h
-│       │   └── subscription_state.cpp
-│       └── backend/
-│           ├── interface.h      # 后端扩展接口
-│           ├── interface.cpp
-│           ├── local.h
-│           ├── local.cpp        # 进程内投递
-│           ├── udp.h
-│           ├── udp.cpp          # UDP 配置与后端生命周期
-│           └── udp/             # 多播收发、报文与重组
-│               ├── endpoint.h
-│               ├── receiver.cpp
-│               ├── reassembly.h
-│               ├── reassembly.cpp
-│               ├── wire.h
-│               ├── wire.cpp
-│               └── writer.cpp
-├── examples/
-│   └── msgbus/
-│       ├── backends.cpp
-│       ├── backends/           # 传感器、网关、告警面板
-│       ├── local.cpp
-│       └── local/              # 操作端、风扇、仪表盘、审计
-└── test/
-    └── functional/
-        └── msgbus/
-            ├── extension.cpp
-            ├── fixture.h
-            ├── local.cpp
-            ├── main.cpp
-            └── udp.cpp
-```

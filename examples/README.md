@@ -98,13 +98,15 @@ Configure with `RIWO_BUILD_MSGBUS=ON` and `RIWO_BUILD_EXAMPLES=ON`.
 | [`simple`](msgbus/simple.cpp) | Register existing bus objects and publish and subscribe through the default and named domains | None |
 | [`local`](msgbus/local.cpp) | Fan commands, state updates, and an audit subscriber on a shared local bus | None |
 | [`backends`](msgbus/backends.cpp) | Binary telemetry and a gateway that publishes alarm transitions into a separate local domain | `[local\|udp]`, default `local` |
+| [`topic_state`](msgbus/topic_state.cpp) | Shared fan configuration, replica updates, edit conflicts, and late joins | `[local\|device\|panel <id>]`, default `local` |
 
 ```sh
-cmake --build build --target riwo.example.msgbus.simple riwo.example.msgbus.local riwo.example.msgbus.backends
+cmake --build build --target riwo.example.msgbus.simple riwo.example.msgbus.local riwo.example.msgbus.backends riwo.example.msgbus.topic_state
 ./build/output/examples/msgbus/simple
 ./build/output/examples/msgbus/local
 ./build/output/examples/msgbus/backends local
 ./build/output/examples/msgbus/backends udp
+./build/output/examples/msgbus/topic_state
 ```
 
 For Windows shared builds, add `<build>/output/bin` to `PATH` before running
@@ -135,6 +137,32 @@ both transitions. In `local` mode the sensor and gateway share a participant.
 In `udp` mode they use separate participants on the same multicast group and
 port. The control domain selects the local backend in both modes. UDP mode
 requires IPv4 multicast loopback.
+
+The `topic_state` entry point starts the bus and selects the role.
+The [device](msgbus/topic_state/device.cpp) owns `fan/speed` and reports the
+applied speed. Each [panel](msgbus/topic_state/panel.cpp) opens an independent
+replica for the same topic. The local [operator](msgbus/topic_state/operator.cpp)
+reuses those modules and starts both panels at 30%. Panel A commits 45% and
+panel B receives the applied speed while retaining its 60% draft. Panel B's
+first commit conflicts. It rebases the draft and commits 60%, which panel A
+receives and a newly opened panel reads on its first refresh.
+
+To see the same synchronization over UDP, start these commands in separate
+terminals, starting the device first:
+
+```sh
+./build/output/examples/msgbus/topic_state device
+./build/output/examples/msgbus/topic_state panel panel-a
+./build/output/examples/msgbus/topic_state panel panel-b
+```
+
+Enter `set 45` in panel A and `set 60` in panel B to stage two drafts. Enter
+`commit` in panel A. Panel B displays the new confirmed and applied speed while
+keeping its draft. Enter `commit` in panel B to see the conflict, then enter
+`rebase` and `commit` to publish 60% back to panel A. Open another panel with a
+unique ID to read 60% on startup. Use `quit` to close each panel and Enter to
+stop the device. The roles use in-memory stores and the default UDP multicast
+settings, which require working IPv4 multicast between endpoints.
 
 ## HTTP
 

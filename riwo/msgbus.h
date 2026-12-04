@@ -4,6 +4,7 @@
 #ifndef RIWO_MSGBUS_H
 #define RIWO_MSGBUS_H
 
+#include <riwo/msgbus/topic_state.h>
 #include <riwo/msgbus/simple.h>
 
 #endif //RIWO_MSGBUS_H

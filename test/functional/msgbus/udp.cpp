@@ -73,7 +73,8 @@ asio::awaitable<void> udp_roundtrip(asio::io_context &io, std::vector<rb::messag
 
 	{
 		auto publisher = transmit.publisher("send/limit").value();
-		auto first = publisher.publish(std::string(4096, 'x'), riwo::as_expected(riwo::use_future));
+		auto first = publisher.publish(std::string(4096, 'x'),
+			{.deadline = std::chrono::steady_clock::now() + 2s}, riwo::as_expected(riwo::use_future));
 		auto second = publisher.publish("overflow", riwo::as_expected(riwo::use_future));
 		co_await wait_until(io, [&] {
 			return first.wait_for(0ms) == std::future_status::ready and

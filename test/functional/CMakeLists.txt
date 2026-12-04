@@ -90,6 +90,7 @@ if (RIWO_BUILD_MSGBUS)
 		msgbus/local.cpp
 		msgbus/operations.cpp
 		msgbus/simple.cpp
+		msgbus/topic_state.cpp
 		msgbus/udp.cpp
 	)
 endif ()

@@ -21,7 +21,17 @@ enum class errc
 	invalid_message,
 	callback_failed,
 	rate_limited,
-	reassembly_limit
+	reassembly_limit,
+	state_no_draft,
+	state_needs_rebase,
+	state_commit_in_progress,
+	state_no_pending_commit,
+	state_generation_mismatch,
+	state_superseded,
+	state_apply_failed,
+	state_version_unavailable,
+	state_storage_failed,
+	state_protocol_error
 };
 
 [[nodiscard]] RIWO_MSGBUS_API const error_category_t &error_category() noexcept;
