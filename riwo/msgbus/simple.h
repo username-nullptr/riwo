@@ -32,25 +32,25 @@ RIWO_MSGBUS_TAPI auto publish(const address &addr,
 // Omitting the address subscribes to all topics of default_domain().
 template <typename Token = detached_t>
 [[nodiscard]] RIWO_MSGBUS_TAPI auto subscribe (
-	message_handler handler, Token &&token = {}
+	message_handler_t handler, Token &&token = {}
 ) requires
 	riwo::concepts::tf_opt_token<Token, error_code, subscription>;
 
 template <std::same_as<subscribe_options> Options, typename Token = detached_t>
 [[nodiscard]] RIWO_MSGBUS_TAPI auto subscribe (
-	Options options, message_handler handler, Token &&token = {}
+	Options options, message_handler_t handler, Token &&token = {}
 ) requires
 	riwo::concepts::tf_opt_token<Token, error_code, subscription>;
 
 template <typename Token = detached_t>
 [[nodiscard]] RIWO_MSGBUS_TAPI auto subscribe (
-	const address &addr, message_handler handler, Token &&token = {}
+	const address &addr, message_handler_t handler, Token &&token = {}
 ) requires
 	riwo::concepts::tf_opt_token<Token, error_code, subscription>;
 
 template <typename Token = detached_t>
 [[nodiscard]] RIWO_MSGBUS_TAPI auto subscribe(const address &addr,
-	subscribe_options options, message_handler handler, Token &&token = {}
+	subscribe_options options, message_handler_t handler, Token &&token = {}
 ) requires
 	riwo::concepts::tf_opt_token<Token, error_code, subscription>;
 

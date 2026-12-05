@@ -5,7 +5,7 @@
 #define RIWO_MSGBUS_DETAIL_QUEUE_H
 
 #include <riwo/msgbus/backend/interface.h>
-#include <riwo/msgbus/message_handler.h>
+#include <riwo/msgbus/callback_handler.h>
 #include <list>
 
 namespace riwo::msgbus::detail
@@ -21,11 +21,12 @@ using queue_group_ptr = std::shared_ptr<queue_group>;
 class RIWO_DECL_HIDDEN queue_state : public std::enable_shared_from_this<queue_state>
 {
 public:
+	using message_handler_t = callback_handler<message>;
 	using items_t = std::list<std::shared_ptr<const message>>;
 	using ptr_t = std::shared_ptr<queue_state>;
 
 	queue_state(queue_group_ptr owner, asio::any_io_executor callback_exec,
-		subscribe_options options, message_handler callback, backend_diagnostic_t report
+		subscribe_options options, message_handler_t callback, backend_diagnostic_t report
 	);
 
 public:
@@ -45,7 +46,7 @@ public:
 	const queue_group_ptr group {};
 
 	const subscribe_options limits {};
-	const message_handler handler {};
+	const message_handler_t handler {};
 
 	const backend_diagnostic_t diagnostic {};
 	std::atomic_size_t dropped {0};

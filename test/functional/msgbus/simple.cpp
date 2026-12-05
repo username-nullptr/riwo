@@ -67,24 +67,27 @@ void simple_deferred_subscription()
 		auto selection = status;
 		auto pending = rb::subscribe(selection, {.executor = callbacks.get_executor()},
 			[&](rb::message value) { received.push_back(std::move(value)); }, riwo::deferred);
+		auto sending = rb::publish(status, "original", riwo::deferred);
 		selection.topic = "other";
+		auto moved = std::move(original);
+		rb::participant owner(io, "simple-move-target");
+		owner = std::move(moved);
 		rb::set_domain(replacement);
 
 		auto sub = co_await std::move(pending)(use_awaitable);
 		(void)co_await rb::publish(status, "replacement", use_awaitable);
-		auto other = original.publisher(selection.topic).value();
+		auto other = owner.publisher(selection.topic).value();
 		(void)co_await other.publish("other topic", use_awaitable);
-		auto publisher = original.publisher(status.topic).value();
-		const auto sent = co_await publisher.publish("original", use_awaitable);
+		const auto sent = co_await std::move(sending)(use_awaitable);
 
 		callbacks.poll();
 		RIWO_TEST_CHECK_EQ(received.size(), std::size_t{1});
-		RIWO_TEST_CHECK(received.front().address == status);
+		RIWO_TEST_CHECK(received.front().source == status);
 		RIWO_TEST_CHECK(received.front().id == sent.id);
 		RIWO_TEST_CHECK_EQ(received.front().text(), "original");
 		co_await sub.close(use_awaitable);
 		rb::unset_domain(replacement.domain());
-		co_await original.close(use_awaitable);
+		co_await owner.close(use_awaitable);
 		co_await replacement.close(use_awaitable);
 	};
 	run(io, test());

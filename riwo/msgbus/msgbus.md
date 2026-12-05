@@ -33,11 +33,14 @@ flowchart TD
 | 接口 | 应用可依赖的行为 |
 | --- | --- |
 | `open()`、`close()` | 打开完成表示通信端点已就绪，首份快照通过刷新或观察取得。关闭结束等待，可能已经发出的提交留待恢复。 |
-| `set()`、`get()`、`rollback()` | 写入立即成为本地可见值。撤销丢弃未提交的草稿，回到在途提交的值或最近的权威值。 |
+| `set()`、`get()`、`rollback()` | 写入立即成为本地可见值。`get()` 返回 `optional<msgbus::payload>`。撤销丢弃未提交的草稿，回到在途提交的值或最近的权威值。 |
 | `commit()`、`resolve_commit()` | 提交当前草稿的固定版本，或者核对上一笔在途请求的结果。网络等待期间可以继续编辑下一份草稿。 |
 | `snapshot()`、`refresh()` | 查询最近观察到的权威快照与本地同步状态，或主动向权威端请求快照。 |
 | `rebase()` | 用户确认差异后，以最新权威版本重新建立草稿基准。 |
-| `changed()`、`wait_changed()`、`watch_snapshot()` | 观察可见值变化或完整视图。即使值相同，提交进度、设备应用和连接状态仍可触发快照通知。 |
+| `on_changed()`、`wait_changed()` | 观察可见值变化。`on_changed()` 回调收到旧值和新值，可用 `unbind_changed()` 解绑。 |
+| `on_snapshot()` | 先收到当前视图，之后在完整视图变化时收到通知，包括提交进度、设备应用和连接状态变化。可用 `unbind_snapshot()` 解绑。 |
+
+`on_changed()` 和 `on_snapshot()` 支持普通回调和返回 `riwo::awaitable<T>` 的协程回调。每类通知各自在域 strand 按顺序交付，等待当前回调完成后再交付下一条。协程返回值会被丢弃，异常会触发 `callback_failed` 诊断。关闭副本时会丢弃待交付的通知，并等待已开始的回调完成。
 
 提交使用首次编辑时看到的配置版本。若 A、B 都基于 `41` 编辑，先通过校验的一方提交为 `42`，另一方收到 `conflict` 并保留草稿。若 B 在看到 `42` 后开始编辑，且提交时权威版本仍为 `42`，B 可以提交为 `43`。远端更新到达时，已有草稿保留原基准，应用可以提示用户查看差异。
 
@@ -106,7 +109,7 @@ auto receipt = co_await pub.publish("ready", riwo::use_awaitable);
 
 ### 编辑并提交 Topic 配置
 
-`topic_state::authority` 和 `topic_state::replica` 默认使用 `asio::any_io_executor`。使用具体执行器时，`topic_state::basic_authority<Exec>` 和 `topic_state::basic_replica<Exec>` 通过 `open()` 绑定同类型的 `basic_domain<Exec>`。绑定后，`get_executor()` 返回域提供的执行器，状态操作在域 strand 上执行。
+`topic_state::authority` 和 `topic_state::replica` 默认使用 `asio::any_io_executor`。使用具体执行器时，`topic_state::basic_authority<Exec>` 和 `topic_state::basic_replica<Exec>` 通过 `open()` 绑定同类型的 `basic_domain<Exec>`。绑定后，`get_executor()` 返回域提供的执行器，状态操作在域 strand 上执行。`on_changed()` 和 `on_snapshot()` 各保留一个回调，重复注册会覆盖同类回调。
 
 设备侧和面板各自使用已打开的域。跨进程使用 UDP 时，两侧使用相同的域名和多播配置。每个副本为同一 Topic 使用独立的 `replica_id` 和存储路径，并在重启后继续使用同一身份和路径。
 
@@ -120,7 +123,8 @@ const ts::binding config {"pump/config", "pump", 1};
 ts::authority owner;
 ts::authority_options owner_options;
 owner_options.store = ts::make_file_store("pump-authority.state").value();
-owner_options.initial_value = {std::byte{10}};
+const std::array initial {std::byte{10}};
+owner_options.initial_value = ts::value_t(initial);
 co_await owner.open(device_bus.domain(), config, std::move(owner_options), riwo::use_awaitable);
 
 // 在面板进程的协程中执行。
@@ -130,10 +134,12 @@ panel_options.replica_id = "panel-a";
 panel_options.store = ts::make_file_store("pump-panel-a.state").value();
 co_await panel.open(panel_bus.domain(), config, std::move(panel_options), riwo::use_awaitable);
 (void)co_await panel.refresh(riwo::use_awaitable);
-const ts::value edited {std::byte{11}};
+const std::array edited {std::byte{11}};
 panel.set(edited).value();
 const auto result = co_await panel.commit(riwo::use_awaitable);
 ```
+
+`msgbus::payload` 提供 `bytes()` 和 `text()` 两种视图。应用可对文本配置使用 `text()` 读取原始字符，或对二进制配置使用 `bytes()` 解码。`message` 通过 `payload()` 提供同一类型，复制数据对象时共享底层存储。 [数据接口](payload.h) · [消息接口](message.h)
 
 设备侧通过 `apply` 回调应用并核实配置，或由宿主在异步驱动完成后调用 `report()`。面板取得 `committed` 后可根据业务需要等待 `wait_applied()`，并通过 `riwo::redirect_time` 指定等待时限。 [存储接口](topic_state/store.h) · [共享状态类型](topic_state/types.h) · [状态同步功能测试](../../test/functional/msgbus/topic_state.cpp)
 

@@ -5,20 +5,30 @@
 #define RIWO_MSGBUS_DETAIL_SIMPLE_H
 
 #include <riwo/msgbus/detail/address.h>
+#include <optional>
 
 namespace riwo::msgbus { namespace detail
 {
 
-using simple_domain_binding_t =
-	decltype(std::declval<const domain &>().endpoint_binding());
-
-[[nodiscard]] RIWO_MSGBUS_API simple_domain_binding_t find_simple_domain(std::string_view name);
+[[nodiscard]] RIWO_MSGBUS_API domain_state_ptr find_simple_domain(std::string_view name);
 RIWO_MSGBUS_API void remove_simple_domain(std::string_view name);
 
-RIWO_MSGBUS_API void start_simple_publish(const simple_domain_binding_t &binding,
-	std::string topic, message value, publish_options options, asio::cancellation_slot slot,
-	completion_t<publish_receipt> done
-);
+template <concepts::publish_payload Payload>
+[[nodiscard]] auto own_publish_payload(Payload &&value)
+{
+	if constexpr( std::same_as<Payload, std::vector<std::byte>> or std::same_as<Payload, std::string> )
+		return std::forward<Payload>(value);
+	else
+	{
+		const auto bytes = publish_bytes(std::forward<Payload>(value));
+		if( bytes.empty() )
+			return std::vector<std::byte>{};
+		return std::vector<std::byte>(bytes.begin(), bytes.end());
+	}
+}
+
+[[nodiscard]] RIWO_MSGBUS_API sys_expected<void>
+open_simple_publisher(const domain_state_ptr &state, publisher &sender, std::string topic);
 
 } //namespace detail
 
@@ -39,22 +49,35 @@ template <riwo::concepts::tf_opt_token<error_code, publish_receipt> Token>
 auto publish
 (const address &addr, concepts::publish_payload auto &&payload, publish_options options, Token &&token)
 {
-	auto binding = detail::find_simple_domain(addr.domain);
-	auto executor = binding.serial_executor();
+	auto state = detail::find_simple_domain(addr.domain);
+	auto executor = detail::serial_executor(state);
 
 	return detail::perform<publish_receipt>(executor, std::forward<Token>(token), [
-		binding = std::move(binding), topic = addr.topic, options,
-		value = detail::make_publish_message(std::forward<decltype(payload)>(payload))
+		state = std::move(state), topic = addr.topic, options,
+		value = detail::own_publish_payload(std::forward<decltype(payload)>(payload))
 	](auto done, auto slot) mutable
 	{
-		detail::start_simple_publish(binding,
-			std::move(topic), std::move(value), options, slot, std::move(done)
-		);
+		auto sender = std::make_unique<publisher>();
+		if( auto opened = detail::open_simple_publisher(state, *sender, std::move(topic)); not opened )
+			return std::move(done)(opened.error(), publish_receipt{});
+
+		auto sending = sender->publish(std::move(value), options, deferred);
+		auto allocator = asio::get_associated_allocator(done);
+
+		std::move(sending)(asio::bind_allocator(allocator,
+			asio::bind_cancellation_slot(slot,
+			[sender = std::move(sender), done = std::move(done)]
+			(error_code error, publish_receipt receipt) mutable
+			{
+				sender.reset();
+				std::move(done)(error, receipt);
+			})
+		));
 	});
 }
 
 template <typename Token>
-auto subscribe(message_handler handler, Token &&token)
+auto subscribe(message_handler_t handler, Token &&token)
 	requires riwo::concepts::tf_opt_token<Token, error_code, subscription>
 {
 	return subscribe(subscribe_options{},
@@ -63,7 +86,7 @@ auto subscribe(message_handler handler, Token &&token)
 }
 
 template <std::same_as<subscribe_options> Options, typename Token>
-auto subscribe(Options options, message_handler handler, Token &&token)
+auto subscribe(Options options, message_handler_t handler, Token &&token)
 	requires riwo::concepts::tf_opt_token<Token, error_code, subscription>
 {
 	return subscribe(address{.topic = detail::all_topics_star},
@@ -72,7 +95,7 @@ auto subscribe(Options options, message_handler handler, Token &&token)
 }
 
 template <typename Token>
-auto subscribe(const address &addr, message_handler handler, Token &&token)
+auto subscribe(const address &addr, message_handler_t handler, Token &&token)
 	requires riwo::concepts::tf_opt_token<Token, error_code, subscription>
 {
 	return subscribe(addr, subscribe_options{},
@@ -81,12 +104,25 @@ auto subscribe(const address &addr, message_handler handler, Token &&token)
 }
 
 template <typename Token>
-auto subscribe(const address &addr, subscribe_options options, message_handler handler, Token &&token)
+auto subscribe(const address &addr, subscribe_options options, message_handler_t handler, Token &&token)
 	requires riwo::concepts::tf_opt_token<Token, error_code, subscription>
 {
-	return detail::subscription_access::subscribe<subscription>(
-		detail::find_simple_domain(addr.domain), addr.topic, std::move(options),
-		std::move(handler), std::forward<Token>(token)
+	auto state = detail::find_simple_domain(addr.domain);
+	return detail::make_subscription<subscription>(
+		detail::serial_executor(state), std::forward<Token>(token), [&](subscription &handle)
+		{
+			using opening_t = decltype(handle.open(std::declval<const domain &>(),
+				addr.topic, std::move(options), handler, deferred));
+
+			detail::locked_domain reference(state);
+			if( const auto *owner = reference.get() )
+			{
+				return std::optional(handle.open(*owner, addr.topic,
+					std::move(options), handler, deferred)
+				);
+			}
+			return std::optional<opening_t>{};
+		}
 	);
 }
 

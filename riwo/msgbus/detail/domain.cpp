@@ -7,6 +7,11 @@
 namespace riwo::msgbus::detail
 {
 
+domain_reference &get_domain_reference(domain_state &state) noexcept
+{
+	return state.simple_reference;
+}
+
 const strand_t &get_strand(const domain_state &state) noexcept
 {
 	return state.serial;
@@ -27,7 +32,8 @@ void request_close(domain_state &state, completion_t<> done)
 	state.request_close(std::move(done));
 }
 
-sys_expected<publisher_state_ptr> make_domain_publisher(domain_state &state, std::string topic, publisher_options options)
+sys_expected<publisher_state_ptr>
+make_domain_publisher(domain_state &state, std::string topic, publisher_options options)
 {
 	// Wrap the result while publisher_state is still an opaque type.
 	publisher_state_ptr publisher;
@@ -36,7 +42,8 @@ sys_expected<publisher_state_ptr> make_domain_publisher(domain_state &state, std
 	return publisher;
 }
 
-subscription_state_ptr subscribe_domain(domain_state &state, std::string topic, subscribe_options options, message_handler handler)
+subscription_state_ptr subscribe_domain
+(domain_state &state, std::string topic, subscribe_options options, message_handler_t handler)
 {
 	return state.subscribe(std::move(topic), std::move(options), std::move(handler));
 }

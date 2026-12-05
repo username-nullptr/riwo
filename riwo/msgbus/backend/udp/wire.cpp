@@ -45,7 +45,7 @@ size_t metadata_size(const address &address)
 
 std::vector<std::byte> make_header(const message &value, size_t stride, const asio::ip::address_v4 &group)
 {
-	std::vector<std::byte> header(metadata_size(value.address));
+	std::vector<std::byte> header(metadata_size(value.source));
 
 	auto *out = std::ranges::copy(signature, header.data()).out;
 	out = std::ranges::copy(value.id, out).out;
@@ -56,12 +56,12 @@ std::vector<std::byte> make_header(const message &value, size_t stride, const as
 	write_number(out, group.to_uint());
 	write_number(out, static_cast<uint16_t>(stride));
 
-	write_number(out, static_cast<uint16_t>(value.address.domain.size()));
-	write_number(out, static_cast<uint16_t>(value.address.topic.size()));
+	write_number(out, static_cast<uint16_t>(value.source.domain.size()));
+	write_number(out, static_cast<uint16_t>(value.source.topic.size()));
 
 	write_number(out, uint16_t{0}); // Keep the RBU/1 schema length field for wire compatibility.
 
-	for(std::string_view text : {value.address.domain, value.address.topic})
+	for(std::string_view text : {value.source.domain, value.source.topic})
 	{
 		std::memcpy(out, text.data(), text.size());
 		out += text.size();

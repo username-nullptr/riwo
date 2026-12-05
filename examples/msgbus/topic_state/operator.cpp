@@ -34,8 +34,8 @@ void run_local_demo(rb::participant &bus)
 	print_snapshot("panel-b", b.refresh().confirmed.value());
 
 	// Both panels edit the same confirmed revision before either commits.
-	a.set(encode_speed(45)).value();
-	b.set(encode_speed(60)).value();
+	a.set(encode_speed(45).bytes()).value();
+	b.set(encode_speed(60).bytes()).value();
 
 	const auto first = a.commit();
 	if( first.status != ts::commit_status::committed )
@@ -52,7 +52,7 @@ void run_local_demo(rb::participant &bus)
 	std::osyncstream(std::cout) << "[panel-b] conflict, kept 60% draft\n";
 
 	// This scripted operator chooses to keep 60% after reviewing the new revision.
-	b.rebase(encode_speed(60), conflict.snapshot.value().version()).value();
+	b.rebase(encode_speed(60).bytes(), conflict.snapshot.value().version()).value();
 
 	const auto second = b.commit();
 	if( second.status != ts::commit_status::committed )

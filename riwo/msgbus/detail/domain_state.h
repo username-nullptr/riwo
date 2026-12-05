@@ -6,14 +6,11 @@
 
 #include <riwo/msgbus/backend/interface.h>
 #include <riwo/msgbus/detail/completion.h>
-#include <stdint.h>
+#include <riwo/msgbus/domain.h>
 #include <map>
 #include <set>
 
-namespace riwo::msgbus {
-class message_handler;
-
-namespace detail
+namespace riwo::msgbus::detail
 {
 
 struct queue_group;
@@ -49,6 +46,7 @@ public:
 		domain_options options, backend_factory create
 	);
 	const strand_t serial {};
+	domain_reference simple_reference {};
 	[[nodiscard]] const std::string &name() const noexcept { return m_name; }
 
 public:
@@ -70,7 +68,7 @@ public:
 		std::string topic, publisher_options options, publisher_state_ptr &result
 	);
 	[[nodiscard]] subscription_state_ptr subscribe (
-		std::string topic, subscribe_options options, message_handler handler
+		std::string topic, subscribe_options options, message_handler_t handler
 	);
 	[[nodiscard]] sys_expected<void> set_backend(std::unique_ptr<backend> value);
 
@@ -153,7 +151,7 @@ private:
 
 using domain_state_ptr = domain_state::ptr_t;
 
-}} //namespace riwo::msgbus::detail
+} //namespace riwo::msgbus::detail
 
 
 #endif //RIWO_MSGBUS_DETAIL_DOMAIN_STATE_H

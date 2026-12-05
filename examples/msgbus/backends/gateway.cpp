@@ -22,7 +22,7 @@ riwo::awaitable<rb::subscription> gateway::subscribe(rb::participant &telemetry,
 		auto temperature = std::to_integer<int>(bytes.front());
 		received->push_back(temperature);
 
-		std::cout << "[gateway] " << sample.address.domain << '/' << sample.address.topic
+		std::cout << "[gateway] " << sample.source.domain << '/' << sample.source.topic
 			<< " = " << temperature << " C\n";
 
 		constexpr int alarm_threshold = 30;

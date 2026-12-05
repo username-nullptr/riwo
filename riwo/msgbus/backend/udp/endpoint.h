@@ -16,7 +16,7 @@ using send_operation_ptr = std::shared_ptr<send_operation>;
 class RIWO_DECL_HIDDEN writer
 {
 public:
-	writer(asio::any_io_executor executor, const config &options, backend_diagnostic_t report);
+	writer(const asio::any_io_executor &exec, const config &options, backend_diagnostic_t report);
 	[[nodiscard]] error_code open();
 
 	void async_publish(message value, publish_options options, send_handler_t done);
@@ -33,6 +33,7 @@ private:
 
 	const config m_options {};
 	const backend_diagnostic_t m_report {};
+
 	std::set<send_operation_ptr> m_active {};
 	size_t m_pending_timers = 0;
 
@@ -43,7 +44,7 @@ private:
 using writer_ptr = std::unique_ptr<writer>;
 
 [[nodiscard]] RIWO_DECL_HIDDEN sys_expected<writer_ptr> open_writer (
-	asio::any_io_executor exec, const config &options, backend_diagnostic_t report
+	const asio::any_io_executor &exec, const config &options, backend_diagnostic_t report
 );
 
 class receiver;

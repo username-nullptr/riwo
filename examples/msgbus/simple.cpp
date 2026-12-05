@@ -33,7 +33,7 @@ namespace rb = riwo::msgbus;
 	};
 	const auto print = [](const rb::message &value)
 	{
-		std::cout << value.address.domain << '/' << value.address.topic
+		std::cout << value.source.domain << '/' << value.source.topic
 			<< " = " << value.text() << '\n';
 	};
 	// Wait for registration before publishing. Omitting the address selects all default-domain topics.

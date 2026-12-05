@@ -10,28 +10,34 @@
 namespace riwo::msgbus::topic_state::detail
 {
 
-inline constexpr size_t id_limit = 128;
-inline constexpr size_t reason_limit = 1024;
-inline constexpr size_t wire_value_limit = 1024 * 1024;
+constexpr size_t id_limit_v = 128;
+constexpr size_t reason_limit_v = 1024;
+constexpr size_t wire_value_limit_v = 1024 * 1024;
 
-enum class message_kind : uint8_t { get = 1, snapshot, commit, result, changed };
+enum class message_kind : uint8_t {
+	get = 1, snapshot, commit, result, changed
+};
 
 struct edit_request
 {
 	uint64_t sequence = 0;
 	uint64_t base = 0;
-	topic_state::value value {};
-	bool operator==(const edit_request &) const = default;
+	value_t value {};
+
+	bool operator==(const edit_request&) const = default;
 };
 
 struct packet
 {
 	message_kind kind {};
 	topic_state::binding binding {};
+
 	std::string replica_id {};
 	std::array<uint64_t, 2> query {};
+
 	edit_request edit {};
 	commit_result result {};
+
 	optional<topic_state::snapshot> snapshot {};
 };
 
@@ -39,6 +45,7 @@ struct receipt
 {
 	edit_request edit {};
 	commit_status status {};
+
 	uint64_t revision = 0;
 	std::string reason {};
 };
@@ -56,21 +63,27 @@ struct replica_record
 	optional<commit_result> last_result {};
 };
 
-[[nodiscard]] bool valid_id(std::string_view id);
-[[nodiscard]] bool valid_binding(const binding &binding, const transport_options &options);
-[[nodiscard]] bool valid_snapshot(const snapshot &snapshot);
-[[nodiscard]] std::string request_route(const transport_options &options, std::string_view authority);
-[[nodiscard]] std::string reply_route(const transport_options &options, std::string_view replica_id);
-[[nodiscard]] std::string update_route(const transport_options &options, const binding &binding);
+[[nodiscard]] RIWO_DECL_HIDDEN bool valid_id(std::string_view id);
+[[nodiscard]] RIWO_DECL_HIDDEN bool valid_binding(const binding &binding, const transport_options &options);
+[[nodiscard]] RIWO_DECL_HIDDEN bool valid_snapshot(const snapshot &snapshot);
 
-[[nodiscard]] value encode(const packet &packet);
-[[nodiscard]] optional<packet> decode_packet(const message &wire, size_t value_limit);
-[[nodiscard]] value encode(const authority_record &record);
-[[nodiscard]] optional<authority_record> decode_authority(std::span<const std::byte> wire,
+[[nodiscard]] RIWO_DECL_HIDDEN std::string request_route(const transport_options &options, std::string_view authority);
+[[nodiscard]] RIWO_DECL_HIDDEN std::string reply_route(const transport_options &options, std::string_view replica_id);
+[[nodiscard]] RIWO_DECL_HIDDEN std::string update_route(const transport_options &options, const binding &binding);
+
+[[nodiscard]] RIWO_DECL_HIDDEN std::vector<std::byte> encode(const packet &packet);
+
+[[nodiscard]] RIWO_DECL_HIDDEN optional<packet> decode_packet(const message &wire, size_t value_limit);
+
+[[nodiscard]] RIWO_DECL_HIDDEN std::vector<std::byte> encode(const authority_record &record);
+
+[[nodiscard]] RIWO_DECL_HIDDEN optional<authority_record> decode_authority(std::span<const std::byte> wire,
 	const snapshot &expected, size_t value_limit, size_t replica_limit);
-[[nodiscard]] value encode(const replica_record &record, std::string_view domain,
+
+[[nodiscard]] RIWO_DECL_HIDDEN std::vector<std::byte> encode(const replica_record &record, std::string_view domain,
 	const binding &binding, std::string_view replica_id);
-[[nodiscard]] optional<replica_record> decode_replica(std::span<const std::byte> wire,
+
+[[nodiscard]] RIWO_DECL_HIDDEN optional<replica_record> decode_replica(std::span<const std::byte> wire,
 	std::string_view domain, const binding &binding, std::string_view replica_id, size_t value_limit);
 
 } //namespace riwo::msgbus::topic_state::detail

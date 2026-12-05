@@ -13,6 +13,7 @@ namespace
 struct probe_state
 {
 	std::function<void()> publish_started;
+	std::function<void()> registration_started;
 	rb::start_handler_t pending_start;
 	rb::status_handler_t pending_registration;
 	std::vector<std::string> subscriptions;
@@ -61,6 +62,8 @@ public:
 			}
 		});
 		m_probe->pending_registration = std::move(done);
+		if( auto started = std::exchange(m_probe->registration_started, {}) )
+			started();
 	}
 
 	void async_unsubscribe(const std::string &topic, rb::status_handler_t done) override
@@ -75,7 +78,7 @@ public:
 		if( not m_probe->publish_started )
 		{
 			if( value.text() == "bad" )
-				value.address.domain = "unrelated";
+				value.source.domain = "unrelated";
 			auto delivered = m_context.deliver(std::move(value), delivery, options);
 			std::move(done)(delivered ? error_code{} : delivered.error(), rb::acknowledgement::backend_accepted);
 			return;
@@ -203,6 +206,40 @@ asio::awaitable<void> subscription_registration(asio::io_context &io)
 	RIWO_TEST_CHECK(error == asio::error::operation_aborted);
 }
 
+asio::awaitable<void> cancel_topic_state_open(asio::io_context &io)
+{
+	namespace ts = rb::topic_state;
+	auto probe = std::make_shared<probe_state>();
+	rb::participant domain(io);
+	domain.set_backend(std::make_unique<probe_backend>(probe)).value();
+	co_await domain.open(use_awaitable);
+
+	const ts::binding binding {"config", "device", 1};
+	const auto check = [&](auto &endpoint, auto options) -> asio::awaitable<void>
+	{
+		const auto previous_cancellations = probe->registration_cancellations;
+		asio::cancellation_signal cancel;
+		probe->defer_registration = true;
+		probe->registration_started = [&] {
+			probe->defer_registration = false;
+			asio::post(io, [&cancel] { cancel.emit(asio::cancellation_type::terminal); });
+		};
+		error_code error;
+		co_await endpoint.open(domain.domain(), binding, options,
+			asio::bind_cancellation_slot(cancel.slot(), redirect_error(use_awaitable, error)));
+		RIWO_TEST_CHECK(error == asio::error::operation_aborted);
+		RIWO_TEST_CHECK_EQ(probe->registration_cancellations, previous_cancellations + 1);
+		RIWO_TEST_CHECK(not probe->pending_registration);
+		co_await endpoint.open(domain.domain(), binding, std::move(options), use_awaitable);
+		co_await endpoint.close(use_awaitable);
+	};
+
+	ts::authority authority;
+	co_await check(authority, ts::authority_options{.store = ts::make_memory_store()});
+	ts::replica replica;
+	co_await check(replica, ts::replica_options{.replica_id = "panel", .store = ts::make_memory_store()});
+}
+
 asio::awaitable<void> extension_delivery(asio::io_context &io)
 {
 	auto probe = std::make_shared<probe_state>();
@@ -232,6 +269,12 @@ asio::awaitable<void> extension_delivery(asio::io_context &io)
 	};
 	error_code error;
 	(void)co_await pub.publish("", asio::bind_cancellation_slot(signal.slot(), redirect_error(use_awaitable, error)));
+	RIWO_TEST_CHECK(error == asio::error::operation_aborted);
+
+	rb::set_domain(domain);
+	(void)co_await rb::publish(rb::address{"default", "extension"}, "",
+		asio::bind_cancellation_slot(signal.slot(), redirect_error(use_awaitable, error)));
+	rb::unset_domain(domain.domain());
 	RIWO_TEST_CHECK(error == asio::error::operation_aborted);
 
 	probe->publish_started = [] {};
@@ -335,6 +378,12 @@ void backend_startup()
 	start_with_waiters({}, false);
 	start_with_waiters(rb::make_error_code(rb::errc::backend_unavailable), false);
 	start_with_waiters({}, true);
+}
+
+void topic_state_open_cancellation()
+{
+	asio::io_context io;
+	run(io, cancel_topic_state_open(io));
 }
 
 } //namespace riwo::test::msgbus

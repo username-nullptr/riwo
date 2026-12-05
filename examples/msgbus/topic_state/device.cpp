@@ -27,7 +27,7 @@ ts::authority open_fan(rb::participant &bus)
 			<< " applied " << std::to_integer<unsigned>(requested.front()) << '%' << std::endl;
 
 		return ts::apply_report {ts::apply_status::applied,
-			ts::value(requested.begin(), requested.end()), {}};
+			ts::value_t(requested), {}};
 	};
 	ts::authority owner;
 	owner.open(bus.domain(), fan, std::move(options));

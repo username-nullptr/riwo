@@ -6,55 +6,43 @@
 namespace riwo::msgbus
 {
 
-message::message(msgbus::address source, message_id identity, std::vector<std::byte> data) :
-	address(std::move(source)), id(identity), m_size(data.size())
+message::message(address sour, message_id identity, std::vector<std::byte> data) :
+	message(std::move(sour), identity, msgbus::payload(std::move(data)))
 {
-	if( not data.empty() )
-	{
-		auto owner = std::make_shared<const std::vector<std::byte>>(std::move(data));
-		const auto *begin = owner->data();
-		m_data = std::shared_ptr<const std::byte>(std::move(owner), begin);
-	}
+
 }
 
-message::message(msgbus::address source, message_id identity, std::string data) :
-	address(std::move(source)), id(identity), m_size(data.size())
+message::message(address sour, message_id identity, std::string data) :
+	message(std::move(sour), identity, msgbus::payload(std::move(data)))
 {
-	if( not data.empty() )
-	{
-		auto owner = std::make_shared<const std::string>(std::move(data));
-		const auto *begin = std::as_bytes(std::span(*owner)).data();
-		m_data = std::shared_ptr<const std::byte>(std::move(owner), begin);
-	}
+
 }
 
-message::message(msgbus::address source, message_id identity, std::span<const std::byte> data) :
-	address(std::move(source)), id(identity), m_size(data.size())
+message::message(address sour, message_id identity, std::span<const std::byte> data) :
+	message(std::move(sour), identity, msgbus::payload(data))
 {
-	if( not data.empty() )
-	{
-#if defined(__cpp_lib_smart_ptr_for_overwrite) && __cpp_lib_smart_ptr_for_overwrite >= 202002L
-		auto owner = std::make_shared_for_overwrite<std::byte[]>(data.size());
-		std::ranges::copy(data, owner.get());
-		const auto *begin = owner.get();
-#else //202002
-		auto owner = std::make_shared<const std::vector<std::byte>>(data.begin(), data.end());
-		const auto *begin = owner->data();
-#endif //202002
-		m_data = std::shared_ptr<const std::byte>(std::move(owner), begin);
-	}
+
+}
+
+message::message(address sour, message_id identity, msgbus::payload data) :
+	source(std::move(sour)), id(identity), m_payload(std::move(data))
+{
+
 }
 
 std::span<const std::byte> message::bytes() const noexcept
 {
-	return m_data ? std::span(m_data.get(), m_size) : std::span<const std::byte>{};
+	return m_payload.bytes();
 }
 
 std::string_view message::text() const noexcept
 {
-	return m_data ?
-		std::string_view(reinterpret_cast<const char *>(m_data.get()), m_size) :
-		std::string_view {};
+	return m_payload.text();
+}
+
+const payload &message::payload() const noexcept
+{
+	return m_payload;
 }
 
 } //namespace riwo::msgbus

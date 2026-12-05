@@ -5,7 +5,6 @@
 #define RIWO_MSGBUS_DETAIL_DOMAIN_H
 
 #include <riwo/msgbus/detail/completion.h>
-#include <riwo/msgbus/message_handler.h>
 #include <riwo/msgbus/error.h>
 
 namespace riwo::msgbus { namespace detail
@@ -18,6 +17,52 @@ struct subscription_state;
 using domain_state_ptr = std::shared_ptr<domain_state>;
 using publisher_state_ptr = std::shared_ptr<publisher_state>;
 using subscription_state_ptr = std::shared_ptr<subscription_state>;
+
+struct domain_reference
+{
+	std::mutex mutex;
+	const domain *owner = nullptr;
+};
+
+[[nodiscard]] RIWO_MSGBUS_API domain_reference &get_domain_reference(domain_state &state) noexcept;
+
+// Keep the registered handle stable while a simple operation calls its endpoint API.
+class locked_domain
+{
+public:
+	explicit locked_domain(domain_state_ptr state) :
+		m_state(std::move(state)),
+		m_reference(m_state ? &get_domain_reference(*m_state) : nullptr),
+		m_lock(m_reference ? std::unique_lock(m_reference->mutex) : std::unique_lock<std::mutex>{}) {}
+
+	[[nodiscard]] const domain *get() const noexcept {
+		return m_reference ? m_reference->owner : nullptr;
+	}
+
+	void set(const domain *owner) noexcept
+	{
+		if( m_reference )
+			m_reference->owner = owner;
+	}
+
+private:
+	domain_state_ptr m_state;
+	domain_reference *m_reference;
+	std::unique_lock<std::mutex> m_lock;
+};
+
+template <typename Domain, typename Rebind>
+void rebind_simple_domain(const domain_state_ptr &state, const Domain *owner, Rebind rebind)
+{
+	if constexpr( std::same_as<Domain, domain> )
+	{
+		locked_domain reference(state);
+		rebind();
+		reference.set(owner);
+	}
+	else
+		rebind();
+}
 
 [[nodiscard]] RIWO_MSGBUS_API sys_expected<domain_state_ptr>
 make_domain_state(strand_t exec, std::string_view dom, domain_options options);
@@ -35,7 +80,7 @@ RIWO_MSGBUS_API void request_close(domain_state &state, completion_t<> done);
 make_domain_publisher(domain_state &state, std::string topic, publisher_options options);
 
 [[nodiscard]] RIWO_MSGBUS_API subscription_state_ptr subscribe_domain
-(domain_state &state, std::string topic, subscribe_options options, message_handler handler);
+(domain_state &state, std::string topic, subscribe_options options, message_handler_t handler);
 
 template <typename State, typename Token>
 [[nodiscard]] RIWO_MSGBUS_TAPI auto close_handle
@@ -92,22 +137,28 @@ template <core_concepts::exec Exec>
 class RIWO_MSGBUS_TAPI basic_domain<Exec>::endpoint_binding_t
 {
 public:
-	endpoint_binding_t(std::shared_ptr<const executor_t> exec, detail::domain_state_ptr state) noexcept :
+	endpoint_binding_t
+	(std::shared_ptr<const executor_t> exec, detail::domain_state_ptr state) noexcept :
 		m_exec(std::move(exec)), m_state(std::move(state)) {}
 
 public:
-	[[nodiscard]] sys_expected<detail::publisher_state_ptr> make_publisher(std::string topic, publisher_options options) const
+	[[nodiscard]] sys_expected<detail::publisher_state_ptr>
+	make_publisher(std::string topic, publisher_options options) const
 	{
 		if( not m_state )
 			return sys_unexpected(error_code(asio::error::operation_aborted));
 		return detail::make_domain_publisher(*m_state, std::move(topic), options);
 	}
 
-	[[nodiscard]] detail::subscription_state_ptr subscribe(std::string topic, subscribe_options options, message_handler handler) const
+	[[nodiscard]] detail::subscription_state_ptr
+	subscribe(std::string topic, subscribe_options options, message_handler_t handler) const
 	{
 		if( not m_state )
 			return {};
-		return detail::subscribe_domain(*m_state, std::move(topic), std::move(options), std::move(handler));
+
+		return detail::subscribe_domain(*m_state,
+			std::move(topic), std::move(options), std::move(handler)
+		);
 	}
 
 public:
@@ -148,6 +199,7 @@ basic_domain<Exec>::basic_domain
 		executor = detail::get_strand(**state);
 
 	m_impl = std::make_unique<impl>(std::move(executor), std::move(*state));
+	detail::rebind_simple_domain(m_impl->m_state, this, [] {});
 }
 
 template <core_concepts::exec Exec>
@@ -178,14 +230,16 @@ basic_domain<Exec>::basic_domain(domain_options options)
 template <core_concepts::exec Exec>
 basic_domain<Exec>::~basic_domain()
 {
+	detail::rebind_simple_domain(m_impl->m_state, static_cast<const basic_domain *>(nullptr), [] {});
 	shutdown();
 }
 
 template <core_concepts::exec Exec>
-basic_domain<Exec>::basic_domain(basic_domain &&other) noexcept :
-	m_impl(std::make_unique<impl>(std::move(*other.m_impl)))
+basic_domain<Exec>::basic_domain(basic_domain &&other) noexcept
 {
-
+	detail::rebind_simple_domain(other.m_impl->m_state, this, [&] {
+		m_impl = std::make_unique<impl>(std::move(*other.m_impl));
+	});
 }
 
 template <core_concepts::exec Exec>
@@ -193,8 +247,11 @@ basic_domain<Exec> &basic_domain<Exec>::operator=(basic_domain &&other) noexcept
 {
 	if( this != &other )
 	{
+		detail::rebind_simple_domain(m_impl->m_state, static_cast<const basic_domain *>(nullptr), [] {});
 		shutdown();
-		*m_impl = std::move(*other.m_impl);
+		detail::rebind_simple_domain(other.m_impl->m_state, this, [&] {
+			*m_impl = std::move(*other.m_impl);
+		});
 	}
 	return *this;
 }

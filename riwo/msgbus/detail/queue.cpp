@@ -7,7 +7,7 @@ namespace riwo::msgbus::detail
 {
 
 queue_state::queue_state(queue_group_ptr owner, asio::any_io_executor callback_exec,
-	subscribe_options options, message_handler callback, backend_diagnostic_t report) :
+	subscribe_options options, message_handler_t callback, backend_diagnostic_t report) :
 	exec(std::move(callback_exec)), group(std::move(owner)), limits(std::move(options)),
 	handler(std::move(callback)), diagnostic(std::move(report))
 {
@@ -45,7 +45,7 @@ void queue_state::enqueue(const std::shared_ptr<const message> &value)
 		++dropped;
 	}
 	diagnostic(make_error_code(errc::queue_full),
-		value->address, value->id
+		value->source, value->id
 	);
 }
 
@@ -124,7 +124,7 @@ void queue_state::drain()
 void queue_state::finish_callback(const message &value, const std::exception_ptr &error)
 {
 	if( error )
-		diagnostic(make_error_code(errc::callback_failed), value.address, value.id);
+		diagnostic(make_error_code(errc::callback_failed), value.source, value.id);
 
 	std::function<void()> notify {};
 	{

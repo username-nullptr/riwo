@@ -5,45 +5,60 @@
 #define RIWO_MSGBUS_TOPIC_STATE_DETAIL_REPLICA_H
 
 #include <riwo/msgbus/detail/completion.h>
-#include <atomic>
 
-namespace riwo::msgbus::topic_state
-{
-
-namespace detail
+namespace riwo::msgbus::topic_state { namespace detail
 {
 
 class replica_state;
 using replica_state_ptr = std::shared_ptr<replica_state>;
 
-[[nodiscard]] RIWO_MSGBUS_API const msgbus::detail::strand_t &get_strand(const replica_state &state) noexcept;
-[[nodiscard]] RIWO_MSGBUS_API bool is_closed(const replica_state &state) noexcept;
+[[nodiscard]] RIWO_MSGBUS_API
+const msgbus::detail::strand_t &get_strand(const replica_state &state) noexcept;
 
 [[nodiscard]] RIWO_MSGBUS_API replica_state_ptr make_replica_state
 (const msgbus::detail::domain_state_ptr &owner, binding binding, replica_options options);
 
 RIWO_MSGBUS_API void open_replica(const replica_state_ptr &state,
-	asio::cancellation_slot cancel, msgbus::detail::completion_t<> done);
-RIWO_MSGBUS_API void close_replica(const replica_state_ptr &state, msgbus::detail::completion_t<> done);
-[[nodiscard]] RIWO_MSGBUS_API sys_expected<void> set_replica(const replica_state_ptr &state,
-	std::span<const std::byte> value, optional<version> expected = {});
-[[nodiscard]] RIWO_MSGBUS_API view replica_snapshot(const replica_state_ptr &state);
-[[nodiscard]] RIWO_MSGBUS_API sys_expected<void> rollback_replica(const replica_state_ptr &state);
-[[nodiscard]] RIWO_MSGBUS_API replica::observer_id watch_replica(const replica_state_ptr &state,
-	replica::value_handler value, replica::snapshot_handler snapshot);
-RIWO_MSGBUS_API void unwatch_replica(const replica_state_ptr &state, replica::observer_id id);
-RIWO_MSGBUS_API void commit_replica(replica_state_ptr state, bool retry, asio::cancellation_slot cancel,
-	msgbus::detail::completion_t<commit_result> done);
-RIWO_MSGBUS_API void refresh_replica(replica_state_ptr state, asio::cancellation_slot cancel,
-	msgbus::detail::completion_t<view> done);
-RIWO_MSGBUS_API void wait_replica(replica_state_ptr state, optional<version> version, asio::cancellation_slot cancel,
-	msgbus::detail::completion_t<view> done);
+	asio::cancellation_slot cancel, msgbus::detail::completion_t<> done
+);
+RIWO_MSGBUS_API void close_replica
+(const replica_state_ptr &state, msgbus::detail::completion_t<> done);
+
+[[nodiscard]] RIWO_MSGBUS_API
+bool is_closed(const replica_state &state) noexcept;
+
+[[nodiscard]] RIWO_MSGBUS_API sys_expected<void> set_replica
+(const replica_state_ptr &state, std::span<const std::byte> value, optional<version> expected = {});
+
+[[nodiscard]] RIWO_MSGBUS_API
+view replica_snapshot(const replica_state_ptr &state);
+
+[[nodiscard]] RIWO_MSGBUS_API
+sys_expected<void> rollback_replica(const replica_state_ptr &state);
+
+RIWO_MSGBUS_API void bind_replica_changed
+(const replica_state_ptr &state, replica::value_handler_t handler);
+
+RIWO_MSGBUS_API void bind_replica_snapshot
+(const replica_state_ptr &state, replica::snapshot_handler_t handler);
+
+RIWO_MSGBUS_API void commit_replica(replica_state_ptr state, bool retry,
+	asio::cancellation_slot cancel, msgbus::detail::completion_t<commit_result> done
+);
+RIWO_MSGBUS_API void refresh_replica(replica_state_ptr state,
+	asio::cancellation_slot cancel, msgbus::detail::completion_t<view> done
+);
+RIWO_MSGBUS_API void wait_replica(replica_state_ptr state, optional<version> version,
+	asio::cancellation_slot cancel, msgbus::detail::completion_t<view> done
+);
 
 } //namespace detail
 
 template <core_concepts::exec Exec>
 class RIWO_MSGBUS_TAPI basic_replica<Exec>::impl
 {
+	RIWO_DISABLE_COPY_MOVE(impl)
+
 	struct endpoint
 	{
 		std::shared_ptr<const executor_t> executor;
@@ -51,8 +66,8 @@ class RIWO_MSGBUS_TAPI basic_replica<Exec>::impl
 	};
 
 public:
-	~impl()
-	{
+	impl() = default;
+	~impl() {
 		detail::close_replica(state(), {});
 	}
 
@@ -68,17 +83,18 @@ public:
 		return msgbus::detail::handle_executor(current ? current->executor : nullptr);
 	}
 
-	void open(const msgbus::detail::domain_state_ptr &owner, std::shared_ptr<const executor_t> executor,
-		binding binding, replica_options options, asio::cancellation_slot cancel, msgbus::detail::completion_t<> done)
+	void open(const msgbus::detail::domain_state_ptr &owner,
+		std::shared_ptr<const executor_t> executor, binding binding, replica_options options,
+		asio::cancellation_slot cancel, msgbus::detail::completion_t<> done)
 	{
 		if( not owner )
 			return std::move(done)(asio::error::not_connected);
 
 		const auto next = std::make_shared<const endpoint>(std::move(executor),
-			detail::make_replica_state(owner, std::move(binding), std::move(options)));
+			detail::make_replica_state(owner, std::move(binding), std::move(options))
+		);
 		auto previous = m_endpoint.load();
-		do
-		{
+		do {
 			if( previous and not detail::is_closed(*previous->state) )
 				return std::move(done)(asio::error::already_open);
 		}
@@ -117,27 +133,33 @@ basic_replica<Exec> &basic_replica<Exec>::operator=(basic_replica &&other) noexc
 }
 
 template <core_concepts::exec Exec>
-auto basic_replica<Exec>::get_executor() const noexcept -> executor_t
+template <typename Token>
+auto basic_replica<Exec>::open(const domain_t &dom, binding binding, replica_options options, Token &&token)
 {
-	return m_impl->get_executor();
+	auto bound = dom.endpoint_binding();
+	auto serial = bound.serial_executor();
+
+	return msgbus::detail::perform<>(serial, std::forward<Token>(token), [
+		weak = std::weak_ptr<impl>(m_impl), bound = std::move(bound),
+		binding = std::move(binding), options = std::move(options)
+	](auto done, auto cancel) mutable
+	{
+		if( auto target = weak.lock() )
+		{
+			target->open(bound.owner().lock(), bound.executor(),
+				std::move(binding), std::move(options), cancel, std::move(done)
+			);
+		}
+		else
+			std::move(done)(asio::error::operation_aborted);
+	});
 }
 
 template <core_concepts::exec Exec>
 template <typename Token>
-auto basic_replica<Exec>::open(const domain_t &owner, binding binding, replica_options options, Token &&token)
+auto basic_replica<Exec>::open(const domain_t &dom, binding binding, Token &&token)
 {
-	auto bound = owner.endpoint_binding();
-	auto serial = bound.serial_executor();
-	return msgbus::detail::perform<>(serial, std::forward<Token>(token),
-		[weak = std::weak_ptr<impl>(m_impl), bound = std::move(bound),
-			binding = std::move(binding), options = std::move(options)]
-		(auto done, auto cancel) mutable {
-			if( auto target = weak.lock() )
-				target->open(bound.owner().lock(), bound.executor(),
-					std::move(binding), std::move(options), cancel, std::move(done));
-			else
-				std::move(done)(asio::error::operation_aborted);
-		});
+	return open(dom, binding, {}, std::forward<Token>(token));
 }
 
 template <core_concepts::exec Exec>
@@ -146,8 +168,11 @@ auto basic_replica<Exec>::close(Token &&token)
 {
 	auto state = m_impl->state();
 	auto serial = msgbus::detail::serial_executor(state);
+
 	return msgbus::detail::perform<>(serial, std::forward<Token>(token),
-		[state = std::move(state)](auto done, auto) { detail::close_replica(state, std::move(done)); });
+		[state = std::move(state)](auto done, auto) {
+			detail::close_replica(state, std::move(done));
+		});
 }
 
 template <core_concepts::exec Exec>
@@ -157,7 +182,7 @@ sys_expected<void> basic_replica<Exec>::set(std::span<const std::byte> value)
 }
 
 template <core_concepts::exec Exec>
-optional<value> basic_replica<Exec>::get() const
+optional<value_t> basic_replica<Exec>::get() const
 {
 	return snapshot().value;
 }
@@ -175,35 +200,12 @@ sys_expected<void> basic_replica<Exec>::rollback()
 }
 
 template <core_concepts::exec Exec>
-sys_expected<void> basic_replica<Exec>::rebase(std::span<const std::byte> value, version expected)
-{
-	return detail::set_replica(m_impl->state(), value, expected);
-}
-
-template <core_concepts::exec Exec>
-auto basic_replica<Exec>::changed(value_handler handler) -> observer_id
-{
-	return detail::watch_replica(m_impl->state(), std::move(handler), {});
-}
-
-template <core_concepts::exec Exec>
-auto basic_replica<Exec>::watch_snapshot(snapshot_handler handler) -> observer_id
-{
-	return detail::watch_replica(m_impl->state(), {}, std::move(handler));
-}
-
-template <core_concepts::exec Exec>
-void basic_replica<Exec>::unwatch(observer_id id)
-{
-	detail::unwatch_replica(m_impl->state(), id);
-}
-
-template <core_concepts::exec Exec>
 template <typename Token>
 auto basic_replica<Exec>::commit(Token &&token)
 {
 	auto state = m_impl->state();
 	auto serial = msgbus::detail::serial_executor(state);
+
 	return msgbus::detail::perform<commit_result>(serial, std::forward<Token>(token),
 		[state = std::move(state)](auto done, auto cancel) {
 			detail::commit_replica(state, false, cancel, std::move(done));
@@ -216,6 +218,7 @@ auto basic_replica<Exec>::resolve_commit(Token &&token)
 {
 	auto state = m_impl->state();
 	auto serial = msgbus::detail::serial_executor(state);
+
 	return msgbus::detail::perform<commit_result>(serial, std::forward<Token>(token),
 		[state = std::move(state)](auto done, auto cancel) {
 			detail::commit_replica(state, true, cancel, std::move(done));
@@ -228,10 +231,29 @@ auto basic_replica<Exec>::refresh(Token &&token)
 {
 	auto state = m_impl->state();
 	auto serial = msgbus::detail::serial_executor(state);
+
 	return msgbus::detail::perform<view>(serial, std::forward<Token>(token),
 		[state = std::move(state)](auto done, auto cancel) {
 			detail::refresh_replica(state, cancel, std::move(done));
 		});
+}
+
+template <core_concepts::exec Exec>
+sys_expected<void> basic_replica<Exec>::rebase(std::span<const std::byte> value, version expected)
+{
+	return detail::set_replica(m_impl->state(), value, expected);
+}
+
+template <core_concepts::exec Exec>
+void basic_replica<Exec>::on_changed(value_handler_t handler)
+{
+	detail::bind_replica_changed(m_impl->state(), std::move(handler));
+}
+
+template <core_concepts::exec Exec>
+void basic_replica<Exec>::on_snapshot(snapshot_handler_t handler)
+{
+	detail::bind_replica_snapshot(m_impl->state(), std::move(handler));
 }
 
 template <core_concepts::exec Exec>
@@ -240,6 +262,7 @@ auto basic_replica<Exec>::wait_applied(version version, Token &&token)
 {
 	auto state = m_impl->state();
 	auto serial = msgbus::detail::serial_executor(state);
+
 	return msgbus::detail::perform<view>(serial, std::forward<Token>(token),
 		[state = std::move(state), version](auto done, auto cancel) {
 			detail::wait_replica(state, version, cancel, std::move(done));
@@ -252,12 +275,32 @@ auto basic_replica<Exec>::wait_changed(Token &&token)
 {
 	auto state = m_impl->state();
 	auto serial = msgbus::detail::serial_executor(state);
+
 	return msgbus::detail::perform<view>(serial, std::forward<Token>(token),
 		[state = std::move(state)](auto done, auto cancel) {
 			detail::wait_replica(state, {}, cancel, std::move(done));
 		});
 }
 
+template <core_concepts::exec Exec>
+void basic_replica<Exec>::unbind_changed()
+{
+	on_changed({});
+}
+
+template <core_concepts::exec Exec>
+void basic_replica<Exec>::unbind_snapshot()
+{
+	on_snapshot({});
+}
+
+template <core_concepts::exec Exec>
+auto basic_replica<Exec>::get_executor() const noexcept -> executor_t
+{
+	return m_impl->get_executor();
+}
+
 } //namespace riwo::msgbus::topic_state
+
 
 #endif //RIWO_MSGBUS_TOPIC_STATE_DETAIL_REPLICA_H

@@ -16,8 +16,8 @@ observer start_audit(rb::participant &bus, asio::any_io_executor worker)
 		rb::subscribe_options{.executor = worker},
 		[done, logged = size_t{0}](const rb::message &event) mutable
 		{
-			std::osyncstream(std::cout) << "[audit] " << event.address.domain << '/'
-				<< event.address.topic << " = " << event.text() << '\n';
+			std::osyncstream(std::cout) << "[audit] " << event.source.domain << '/'
+				<< event.source.topic << " = " << event.text() << '\n';
 
 			if( ++logged == 2 * states.size() )
 				done->set_value();

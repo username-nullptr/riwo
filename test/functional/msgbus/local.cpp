@@ -60,7 +60,7 @@ void address_validation()
 		asio::io_context callbacks;
 		std::vector<rb::address> received;
 		auto sub = co_await domain.subscribe(longest_topic, {.executor = callbacks.get_executor()},
-			[&](rb::message value) { received.push_back(std::move(value.address)); }, use_awaitable);
+			[&](rb::message value) { received.push_back(std::move(value.source)); }, use_awaitable);
 		auto pub = domain.publisher(longest_topic, {.delivery = rb::reliability::reliable}).value();
 		auto different_case = longest_topic;
 		different_case.front() = 's';
@@ -139,7 +139,7 @@ void default_domain_name()
 		std::string received;
 		co_await domain.open(use_awaitable);
 		auto sub = domain.subscribe("status", {.executor = callbacks.get_executor()},
-			[&](rb::message value) { received = std::move(value.address.domain); });
+			[&](rb::message value) { received = std::move(value.source.domain); });
 		co_await sub.wait_registered(use_awaitable);
 		auto pub = domain.publisher("status").value();
 		(void)co_await pub.publish("ready", use_awaitable);
@@ -207,7 +207,7 @@ void simple_interface()
 
 		callbacks.poll();
 		RIWO_TEST_CHECK_EQ(default_messages.size(), 2U);
-		RIWO_TEST_CHECK_EQ(default_messages.front().address.domain, initial_default);
+		RIWO_TEST_CHECK_EQ(default_messages.front().source.domain, initial_default);
 		RIWO_TEST_CHECK(default_messages.front().id == sent.id);
 		RIWO_TEST_CHECK_EQ(default_messages.back().text(), "direct");
 		RIWO_TEST_CHECK_EQ(original_messages.size(), 1U);
@@ -398,9 +398,9 @@ void wildcard_subscription()
 		std::vector<std::string> hash_topics;
 		auto exact = co_await domain.subscribe("metrics", options, [&]([[maybe_unused]] rb::message incoming) { ++exact_count; }, use_awaitable);
 		auto star = co_await domain.subscribe(options,
-			[&](rb::message value) { star_topics.push_back(std::move(value.address.topic)); }, use_awaitable);
+			[&](rb::message value) { star_topics.push_back(std::move(value.source.topic)); }, use_awaitable);
 		auto hash = co_await domain.subscribe('#', options,
-			[&](rb::message value) { hash_topics.push_back(std::move(value.address.topic)); }, use_awaitable);
+			[&](rb::message value) { hash_topics.push_back(std::move(value.source.topic)); }, use_awaitable);
 
 		auto separate = isolated.publisher("metrics").value();
 		(void)co_await separate.publish("isolated", use_awaitable);
@@ -516,7 +516,7 @@ void direct_endpoints()
 			[&](rb::message value) -> riwo::awaitable<void> {
 				co_await asio::post(use_awaitable);
 				received = value.text();
-				received_domain = std::move(value.address.domain);
+				received_domain = std::move(value.source.domain);
 			}, use_awaitable);
 		topic.front() = 'x';
 		auto not_started = co_await sub.wait_registered(riwo::as_expected(use_awaitable));
@@ -623,7 +623,7 @@ void text_delivery()
 		RIWO_TEST_CHECK_EQ(received[3].text(), original);
 		RIWO_TEST_CHECK(received[0].id == receipt.id and received[1].id == raw.id);
 		for(const auto &value : received) {
-			RIWO_TEST_CHECK(value.address == (rb::address{"default", "text"}));
+			RIWO_TEST_CHECK(value.source == (rb::address{"default", "text"}));
 			RIWO_TEST_CHECK(value.text().data() == reinterpret_cast<const char *>(value.bytes().data()));
 		}
 		RIWO_TEST_CHECK(std::ranges::equal(received[0].bytes(), std::as_bytes(std::span(original))));

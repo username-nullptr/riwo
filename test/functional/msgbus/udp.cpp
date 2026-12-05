@@ -89,7 +89,7 @@ asio::awaitable<void> udp_roundtrip(asio::io_context &io, std::vector<rb::messag
 	auto unsupported = transmit.publisher("reliable", {.delivery = rb::reliability::reliable});
 	RIWO_TEST_CHECK(unsupported.error() == rb::errc::qos_not_supported);
 	const auto on_all = [&](rb::message value) {
-		received_all.push_back(std::move(value.address));
+		received_all.push_back(std::move(value.source));
 	};
 	auto all = co_await receive.subscribe("*", on_all, use_awaitable);
 	auto sub = receive.subscribe("data", [&](rb::message value) { received.push_back(std::move(value)); });
@@ -128,7 +128,7 @@ asio::awaitable<void> udp_roundtrip(asio::io_context &io, std::vector<rb::messag
 	RIWO_TEST_CHECK(received.front().id != received.back().id);
 	const auto bytes = std::as_bytes(std::span(text));
 	for(const auto &value : received) {
-		RIWO_TEST_CHECK(value.address == (rb::address{"plant", "data"}));
+		RIWO_TEST_CHECK(value.source == (rb::address{"plant", "data"}));
 		if( value.id == empty.id )
 		{
 			RIWO_TEST_CHECK(value.bytes().empty() and value.text().empty());

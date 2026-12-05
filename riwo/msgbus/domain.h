@@ -6,10 +6,14 @@
 
 #include <riwo/core/sys_expected.h>
 #include <riwo/core/execution.h>
+
+#include <riwo/msgbus/callback_handler.h>
 #include <riwo/msgbus/options.h>
 
 namespace riwo::msgbus
 {
+
+using message_handler_t = callback_handler<message>;
 
 // Owns the backend and the lifetime of all endpoints bound to it.
 template <core_concepts::exec Exec = asio::any_io_executor>

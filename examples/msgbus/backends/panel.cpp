@@ -23,7 +23,7 @@ riwo::awaitable<rb::subscription> panel::subscribe(rb::participant &control)
 {
 	co_return co_await control.subscribe(alarm_topic, [this](const rb::message &event)
 	{
-		std::cout << "[panel] " << event.address.domain << '/' << event.address.topic
+		std::cout << "[panel] " << event.source.domain << '/' << event.source.topic
 			<< " = " << event.text() << '\n';
 
 		m_displayed.emplace_back(event.text());

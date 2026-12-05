@@ -111,7 +111,7 @@ error_code domain_state::make_publisher
 }
 
 subscription_state_ptr domain_state::subscribe
-(std::string topic, subscribe_options options, message_handler handler)
+(std::string topic, subscribe_options options, message_handler_t handler)
 {
 	auto executor = options.executor.value_or(asio::any_io_executor(serial));
 	auto queue = std::make_shared<queue_state>(m_queues,
@@ -391,7 +391,7 @@ error_code domain_state::prepare_publish
 		return asio::error::timed_out;
 
 	value.id = next_id();
-	value.address = {.domain = m_name, .topic = topic};
+	value.source = {.domain = m_name, .topic = topic};
 	return {};
 }
 
@@ -563,17 +563,17 @@ sys_expected<void> domain_state::deliver(message value, reliability delivery, pu
 	if( m_queues->stopping.load() )
 		return sys_unexpected(error_code(asio::error::operation_aborted));
 
-	if( value.address.domain != m_name or not valid_topic(value.address.topic) )
+	if( value.source.domain != m_name or not valid_topic(value.source.topic) )
 	{
 		const auto error = make_error_code(errc::invalid_message);
-		reporter()(error, std::move(value.address), value.id);
+		reporter()(error, std::move(value.source), value.id);
 		return sys_unexpected(error);
 	}
 	const auto size = value.bytes().size();
 	if( m_supported.max_payload_bytes and size > *m_supported.max_payload_bytes )
 	{
 		const auto error = make_error_code(errc::message_too_large);
-		reporter()(error, std::move(value.address), value.id);
+		reporter()(error, std::move(value.source), value.id);
 		return sys_unexpected(error);
 	}
 	const auto expired = [&]{
@@ -583,7 +583,7 @@ sys_expected<void> domain_state::deliver(message value, reliability delivery, pu
 		return sys_unexpected(error_code(asio::error::timed_out));
 
 	const std::array candidates {
-		m_topics.find(value.address.topic),
+		m_topics.find(value.source.topic),
 		m_topics.find(all_topics_star),
 		m_topics.find(all_topics_sharp)
 	};

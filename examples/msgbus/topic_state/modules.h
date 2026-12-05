@@ -19,8 +19,9 @@ const ts::binding fan {
 	"fan/speed", "fan", 1
 };
 
-[[nodiscard]] inline ts::value encode_speed(unsigned percent) {
-	return {static_cast<std::byte>(percent)};
+[[nodiscard]] inline ts::value_t encode_speed(unsigned percent) {
+	const std::array bytes {static_cast<std::byte>(percent)};
+	return ts::value_t(bytes);
 }
 
 [[nodiscard]] ts::authority open_fan(rb::participant &bus);

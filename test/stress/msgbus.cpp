@@ -36,7 +36,7 @@ struct delivery_log
 	{
 		std::lock_guard lock(mutex);
 		message_position position {};
-		if( incoming.address.domain != "stress" or incoming.address.topic != "data" or
+		if( incoming.source.domain != "stress" or incoming.source.topic != "data" or
 			incoming.bytes().size() != sizeof(position) )
 		{
 			invalid = true;

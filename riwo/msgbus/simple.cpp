@@ -7,18 +7,14 @@
 namespace riwo::msgbus { namespace
 {
 
-struct registered_domain
-{
-	std::weak_ptr<detail::domain_state> state {};
-	std::weak_ptr<const domain::executor_t> exec {};
-};
-
-using domain_registry = std::map<std::string, registered_domain, std::less<>>;
+using domain_registry_t = std::map <
+	std::string, std::weak_ptr<detail::domain_state>, std::less<>
+>;
 
 struct domain_registrations
 {
 	std::mutex mutex;
-	domain_registry domains {};
+	domain_registry_t domains {};
 
 	auto find(std::string_view name)
 	{
@@ -39,18 +35,18 @@ domain_registrations &registrations()
 namespace detail
 {
 
-simple_domain_binding_t find_simple_domain(std::string_view name)
+domain_state_ptr find_simple_domain(std::string_view name)
 {
-	registered_domain selected;
+	domain_state_ptr state {};
 	{
 		auto &registry = registrations();
 		std::lock_guard lock(registry.mutex);
 
 		if( const auto pos = registry.find(name); pos != registry.domains.end() )
-			selected = pos->second;
+			state = pos->second.lock();
 	}
-	auto executor = selected.exec.lock();
-	return {executor, executor ? selected.state.lock() : nullptr};
+	locked_domain reference(state);
+	return reference.get() ? state : nullptr;
 }
 
 void remove_simple_domain(std::string_view name)
@@ -62,39 +58,25 @@ void remove_simple_domain(std::string_view name)
 		registry.domains.erase(pos);
 }
 
-void start_simple_publish(const simple_domain_binding_t &binding, std::string topic, message value,
-	publish_options options, asio::cancellation_slot slot, completion_t<publish_receipt> done)
+sys_expected<void> open_simple_publisher(const domain_state_ptr &state, publisher &sender, std::string topic)
 {
-	auto result = binding.make_publisher(std::move(topic), {});
-	if( not result )
-		return std::move(done)(result.error(), publish_receipt{});
-
-	const auto owner = binding.owner();
-	const auto &publisher = *result;
-	auto allocator = asio::get_associated_allocator(done);
-
-	start_publish(owner, publisher, std::move(value), options, slot,
-		asio::bind_allocator(allocator, [owner, publisher, done = std::move(done)]
-		(error_code error, publish_receipt receipt) mutable
-		{
-			request_close(owner, publisher, {});
-			std::move(done)(error, receipt);
-		})
-	);
+	locked_domain reference(state);
+	if( const auto *owner = reference.get() )
+		return sender.open(*owner, std::move(topic));
+	return sys_unexpected(error_code(asio::error::operation_aborted));
 }
 
 } //namespace detail
 
 void set_domain(const domain &dom)
 {
-	auto binding = dom.endpoint_binding();
-	if( auto state = binding.owner().lock() )
+	if( auto state = dom.endpoint_binding().owner().lock() )
 	{
 		auto &[mutex, domains] = registrations();
 		std::lock_guard lock(mutex);
 
-		std::erase_if(domains, [](const auto &entry) { return entry.second.state.expired(); });
-		domains.insert_or_assign(state->name(), registered_domain{state, binding.executor()});
+		std::erase_if(domains, [](const auto &entry) { return entry.second.expired(); });
+		domains.insert_or_assign(state->name(), state);
 	}
 }
 
@@ -112,7 +94,7 @@ void unset_domain(const domain &dom)
 
 		if( const auto pos = domains.find(state->name());
 			pos != domains.end() and
-			not pos->second.state.owner_before(state) and not state.owner_before(pos->second.state) )
+			not pos->second.owner_before(state) and not state.owner_before(pos->second) )
 			domains.erase(pos);
 	}
 }

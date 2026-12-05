@@ -21,7 +21,7 @@ flowchart TD
 
 域 strand 串行推进后端启动、发送、订阅注册和关闭。`m_config_mutex` 保护启动配置、启动结果与同步发布者绑定。域内订阅队列共享一个 `queue_group`，其互斥锁保护队列容量、停止标志和取消息的过程。消息回调可能在另一 executor 上执行，调用前释放队列锁。[域状态](detail/domain_state.h) · [端点状态](detail/endpoint_state.h) · [队列状态](detail/queue.h)
 
-简化接口在进程内用域名索引域状态和执行器的弱引用。`set_domain` 替换同名登记，`unset_domain(domain)` 仅移除指向该域对象的登记。自由函数 `publish` 为单次发送绑定临时 `best_effort` 发布者，在发送完成后请求关闭该发布者。自由函数 `subscribe` 与 `participant.subscribe` 共用端点注册路径。[名称注册](simple.cpp) · [简化接口实现](detail/simple.h)
+简化接口在进程内用域名索引域状态的弱引用。`set_domain` 替换同名登记，`unset_domain(domain)` 仅移除指向同一域状态的登记。域移动时会更新状态中指向域句柄的引用。自由函数 `publish` 用临时 `publisher` 发送一次，完成后销毁发布者。自由函数 `subscribe` 与 `participant.subscribe` 都构造并打开 `subscription` 句柄。[名称注册](simple.cpp) · [简化接口实现](detail/simple.h)
 
 ## 域启动、操作完成与取消
 
@@ -53,7 +53,7 @@ flowchart TD
 | `best_effort` | 逐个尝试入队，跳过已经停止的队列。队列容量不足时递增该队列的丢弃计数并发出 `queue_full` 诊断。 |
 | `reliable` | 持有共享队列锁，检查所有仍接收消息的匹配队列。缺少接收者时返回 `no_subscribers`，任何队列容量不足时返回 `queue_full`。准备全部链表节点并安排取消息任务后，再检查一次截止时间。通过后使用 `splice` 将预先分配的节点逐个转移到队列，在同一临界区完成整批提交。 |
 
-`queue_state` 同时限制待处理消息数和载荷字节数。每个订阅从自己的队列按先进先出顺序取消息，取出时即更新容量。`message_handler` 统一接收普通回调与协程回调，协程包装层持有消息直到协程完成。`m_running` 保证同一订阅至多运行一个回调。回调完成后才调度下一条，抛出的异常通过 `callback_failed` 报告。[队列实现](detail/queue.cpp) · [回调适配](detail/message_handler.h)
+`queue_state` 同时限制待处理消息数和载荷字节数。每个订阅从自己的队列按先进先出顺序取消息，取出时即更新容量。`message_handler` 统一接收普通回调与协程回调，协程包装层持有消息直到协程完成。`m_running` 保证同一订阅至多运行一个回调。回调完成后才调度下一条，抛出的异常通过 `callback_failed` 报告。[队列实现](detail/queue.cpp) · [回调适配](detail/callback_handler.h)
 
 ## 关闭与诊断
 
@@ -101,7 +101,3 @@ RBU/1 每个分片以 40 字节固定头开始，依次包含签名及版本（4
 | [`backend/`](backend/) | 后端契约、`local` 和 UDP 后端入口。 |
 | [`backend/udp/`](backend/udp/) | 多播收发、报文编解码与重组。 |
 | [示例](../../examples/msgbus/)与[功能测试](../../test/functional/msgbus/) | 演示应用接入，覆盖本地投递、简化接口、异步操作、后端扩展与 UDP。 |
-
-## 编码规范
-
-函数声明、定义和回调签名中的每个参数都必须有名字，lambda 参数同样适用。函数体有意不使用的参数用 `[[maybe_unused]]` 标注。

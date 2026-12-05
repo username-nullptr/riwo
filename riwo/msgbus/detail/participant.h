@@ -5,9 +5,6 @@
 #define RIWO_MSGBUS_DETAIL_PARTICIPANT_H
 
 #include <riwo/msgbus/detail/address.h>
-#include <riwo/msgbus/detail/completion.h>
-#include <riwo/core/string_tools.h>
-#include <utility>
 
 namespace riwo::msgbus
 {
@@ -111,7 +108,7 @@ auto basic_participant<Exec>::publisher
 
 template <riwo::concepts::exec Exec>
 template <typename Token>
-auto basic_participant<Exec>::subscribe(message_handler handler, Token &&token)
+auto basic_participant<Exec>::subscribe(message_handler_t handler, Token &&token)
 	requires riwo::concepts::tf_opt_token<Token, error_code, subscription_t>
 {
 	return subscribe(detail::all_topics_star,
@@ -121,7 +118,7 @@ auto basic_participant<Exec>::subscribe(message_handler handler, Token &&token)
 
 template <riwo::concepts::exec Exec>
 template <std::same_as<subscribe_options> Options, typename Token>
-auto basic_participant<Exec>::subscribe(Options options, message_handler handler, Token &&token)
+auto basic_participant<Exec>::subscribe(Options options, message_handler_t handler, Token &&token)
 	requires riwo::concepts::tf_opt_token<Token, error_code, subscription_t>
 {
 	return subscribe(detail::all_topics_star,
@@ -132,7 +129,7 @@ auto basic_participant<Exec>::subscribe(Options options, message_handler handler
 template <riwo::concepts::exec Exec>
 template <typename Token>
 auto basic_participant<Exec>::subscribe
-(core_concepts::text_p<char> auto &&topic, message_handler handler, Token &&token)
+(core_concepts::text_p<char> auto &&topic, message_handler_t handler, Token &&token)
 	requires riwo::concepts::tf_opt_token<Token, error_code, subscription_t>
 {
 	return subscribe(std::forward<decltype(topic)>(topic),
@@ -143,12 +140,15 @@ auto basic_participant<Exec>::subscribe
 template <riwo::concepts::exec Exec>
 template <typename Token>
 auto basic_participant<Exec>::subscribe
-(core_concepts::text_p<char> auto &&topic, subscribe_options options, message_handler handler, Token &&token)
+(core_concepts::text_p<char> auto &&topic, subscribe_options options, message_handler_t handler, Token &&token)
 	requires riwo::concepts::tf_opt_token<Token, error_code, subscription_t>
 {
-	return detail::subscription_access::subscribe<subscription_t>(m_impl->m_domain.endpoint_binding(),
-		strtls::as_string(std::forward<decltype(topic)>(topic)), std::move(options),
-		std::move(handler), std::forward<Token>(token));
+	const auto &owner = m_impl->m_domain;
+	return detail::make_subscription<subscription_t>(owner.endpoint_binding().serial_executor(),
+		std::forward<Token>(token), [&](subscription_t &handle) {
+			return std::optional(handle.open(owner, std::forward<decltype(topic)>(topic),
+				std::move(options), std::move(handler), deferred));
+		});
 }
 
 template <riwo::concepts::exec Exec>

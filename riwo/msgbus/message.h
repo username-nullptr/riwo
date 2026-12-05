@@ -4,8 +4,7 @@
 #ifndef RIWO_MSGBUS_MESSAGE_H
 #define RIWO_MSGBUS_MESSAGE_H
 
-#include <riwo/msgbus/global.h>
-#include <span>
+#include <riwo/msgbus/payload.h>
 
 namespace riwo::msgbus
 {
@@ -34,20 +33,22 @@ class RIWO_MSGBUS_API message
 {
 public:
 	message() = default;
-	message(msgbus::address source, message_id identity, std::string data);
-	message(msgbus::address source, message_id identity, std::vector<std::byte> data);
-	message(msgbus::address source, message_id identity, std::span<const std::byte> data);
+	message(address sour, message_id identity, std::string data);
+	message(address sour, message_id identity, std::vector<std::byte> data);
+	message(address sour, message_id identity, std::span<const std::byte> data);
+	message(address sour, message_id identity, payload data);
 
-	// Views stay valid while a message sharing the backing storage lives.
+	// Views stay valid while an owner of the backing storage lives.
 	[[nodiscard]] std::span<const std::byte> bytes() const noexcept;
 	[[nodiscard]] std::string_view text() const noexcept;
 
-	msgbus::address address {};
+	[[nodiscard]] const msgbus::payload &payload() const noexcept;
+
+	address source {};
 	message_id id {};
 
 private:
-	std::shared_ptr<const std::byte> m_data;
-	size_t m_size = 0;
+	msgbus::payload m_payload {};
 };
 
 } //namespace riwo::msgbus

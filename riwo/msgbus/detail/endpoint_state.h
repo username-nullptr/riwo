@@ -11,11 +11,6 @@ namespace riwo::msgbus::detail
 
 struct RIWO_DECL_HIDDEN endpoint_state
 {
-	endpoint_state(strand_t exec, std::string name);
-
-	bool begin_close(completion_t<> done);
-	void finish(error_code error);
-
 	const strand_t serial {};
 	const std::string topic {};
 
@@ -26,6 +21,11 @@ struct RIWO_DECL_HIDDEN endpoint_state
 	error_code close_error {};
 
 	std::vector<completion_t<>> waiters {};
+
+	endpoint_state(strand_t exec, std::string name);
+
+	bool begin_close(completion_t<> done);
+	void finish(error_code error);
 };
 
 } //namespace riwo::msgbus::detail

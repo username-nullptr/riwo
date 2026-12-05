@@ -23,13 +23,10 @@ RIWO_MSGBUS_API void request_close(const std::weak_ptr<domain_state> &owner,
 );
 
 template <concepts::publish_payload Payload>
-[[nodiscard]] RIWO_MSGBUS_TAPI message make_publish_message(Payload &&value)
+[[nodiscard]] RIWO_MSGBUS_TAPI std::span<const std::byte> publish_bytes(Payload &&value)
 {
 	using value_t = std::remove_cvref_t<Payload>;
-	if constexpr( std::same_as<Payload, std::vector<std::byte>> or std::same_as<Payload, std::string> )
-		return {{}, {}, std::forward<Payload>(value)};
-
-	else if constexpr( riwo::concepts::any_string_p<Payload> )
+	if constexpr( riwo::concepts::any_string_p<Payload> )
 	{
 		using char_t = strtls::get_char_t<Payload>;
 		const auto text = [&]() -> std::basic_string_view<char_t>
@@ -53,10 +50,19 @@ template <concepts::publish_payload Payload>
 				return strtls::as_view(value);
 			}
 		}();
-		return {{}, {}, std::as_bytes(std::span(text))};
+		return std::as_bytes(std::span(text));
 	}
 	else
-		return {{}, {}, std::span<const std::byte>(std::forward<Payload>(value))};
+		return std::span<const std::byte>(std::forward<Payload>(value));
+}
+
+template <concepts::publish_payload Payload>
+[[nodiscard]] RIWO_MSGBUS_TAPI message make_publish_message(Payload &&value)
+{
+	if constexpr( std::same_as<Payload, std::vector<std::byte>> or std::same_as<Payload, std::string> )
+		return {{}, {}, std::forward<Payload>(value)};
+	else
+		return {{}, {}, publish_bytes(std::forward<Payload>(value))};
 }
 
 } //namespace detail

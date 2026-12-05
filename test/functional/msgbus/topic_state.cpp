@@ -13,8 +13,9 @@ namespace
 
 namespace ts = rb::topic_state;
 
-ts::value value_of(unsigned char value) {
-	return {static_cast<std::byte>(value)};
+ts::value_t value_of(unsigned char value) {
+	const std::array bytes {static_cast<std::byte>(value)};
+	return ts::value_t(bytes);
 }
 
 ts::replica_options make_replica_options(std::string id, std::shared_ptr<ts::store> store)
@@ -35,8 +36,8 @@ std::shared_ptr<ts::store> file_record(const std::filesystem::path &path)
 asio::awaitable<void> eventually(asio::io_context &io, auto predicate)
 {
 	asio::steady_timer timer(io);
-	const auto deadline = ts::clock::now() + 2s;
-	while( not predicate() and ts::clock::now() < deadline )
+	const auto deadline = ts::clock_t::now() + 2s;
+	while( not predicate() and ts::clock_t::now() < deadline )
 	{
 		timer.expires_after(2ms);
 		co_await timer.async_wait(use_awaitable);
@@ -49,7 +50,7 @@ class gated_store final : public ts::store
 public:
 	explicit gated_store(std::shared_ptr<ts::store> storage) : m_storage(std::move(storage)) {}
 
-	sys_expected<optional<ts::value>> load() override { return m_storage->load(); }
+	sys_expected<optional<record_type>> load() override { return m_storage->load(); }
 
 	sys_expected<void> replace(std::span<const std::byte> record) override
 	{
@@ -107,7 +108,7 @@ asio::awaitable<void> storage_io_case(asio::io_context &io, const std::filesyste
 	auto writer = bus.publisher("heartbeat").value();
 
 	replica_store->block_next = true;
-	panel.set(value_of(20)).value();
+	panel.set(value_of(20).bytes()).value();
 	auto commit = panel.commit(riwo::use_future);
 	co_await eventually(io, [&] { return replica_store->writing.load(); });
 	(void)co_await writer.publish("writing replica", use_awaitable);
@@ -170,11 +171,12 @@ asio::awaitable<void> edit_case(asio::io_context &io)
 	fan_options.store = ts::make_memory_store();
 	fan_options.apply = [](ts::version, std::span<const std::byte> value)
 	{
-		return ts::apply_report {ts::apply_status::applied, ts::value(value.begin(), value.end()), {}};
+		return ts::apply_report {ts::apply_status::applied, ts::value_t(value), {}};
 	};
 	co_await fan_owner.open(bus.domain(), fan, fan_options, use_awaitable);
 
 	replica_t a, b, independent, viewer;
+	RIWO_TEST_CHECK(not a.get());
 	auto ao = make_replica_options("a", ts::make_memory_store());
 	auto bo = make_replica_options("b", ts::make_memory_store());
 	co_await a.open(bus.domain(), pump, ao, use_awaitable);
@@ -187,22 +189,48 @@ asio::awaitable<void> edit_case(asio::io_context &io)
 	RIWO_TEST_CHECK(start == from_b);
 	const auto fan_head = (co_await independent.refresh(use_awaitable)).confirmed;
 	RIWO_TEST_CHECK(fan_head and fan_head->desired.empty());
-	RIWO_TEST_CHECK(independent.get().has_value());
+	const auto empty = independent.get();
+	RIWO_TEST_CHECK(empty and empty->bytes().empty() and empty->text().empty());
 	(void)co_await independent.wait_applied(fan_head->version(), riwo::redirect_time(use_awaitable, 1s));
 	(void)co_await viewer.refresh(use_awaitable);
 
 	std::vector<ts::view> views;
-	const auto observer = a.watch_snapshot([&views](ts::view view) { views.push_back(std::move(view)); });
+	std::vector<optional<ts::value_t>> values;
+	size_t replaced_snapshots = 0;
+	size_t replaced_changes = 0;
+	a.on_snapshot([&](ts::view) { ++replaced_snapshots; });
+	a.on_changed([&](auto, auto) { ++replaced_changes; });
 	const auto change = a.wait_changed(riwo::use_future);
-	a.set(value_of(5)).value();
-	RIWO_TEST_CHECK(a.get() == value_of(5));
-	co_await eventually(io, [&] { return change.wait_for(0ms) == std::future_status::ready; });
+	std::array draft_bytes {std::byte{'x'}, std::byte{0}, std::byte{'y'}};
+	a.set(draft_bytes).value();
+	const auto initial_view = a.snapshot();
+	a.on_snapshot([&](ts::view view) { views.push_back(std::move(view)); });
+	a.on_changed([&](auto, auto current) { values.push_back(std::move(current)); });
+	const auto draft = a.get();
+	RIWO_TEST_CHECK(draft == rb::payload(std::string("x\0y", 3)));
+	const rb::message message({}, {}, *draft);
+	RIWO_TEST_CHECK(message.payload().bytes().data() == draft->bytes().data());
+	co_await eventually(io, [&] { return change.wait_for(0ms) == std::future_status::ready and not views.empty(); });
+	RIWO_TEST_CHECK(views.front() == initial_view);
+	RIWO_TEST_CHECK(replaced_snapshots == 0 and replaced_changes == 0);
+	RIWO_TEST_CHECK(values.empty());
 	a.rollback().value();
 	RIWO_TEST_CHECK(a.get() == value_of(10));
+	draft_bytes.front() = std::byte{'z'};
+	RIWO_TEST_CHECK_EQ(draft->text(), (std::string_view{"x\0y", 3}));
+	RIWO_TEST_CHECK_EQ(message.text(), draft->text());
 
-	a.set(value_of(11)).value();
-	b.set(value_of(12)).value();
-	independent.set(value_of(5)).value();
+	co_await eventually(io, [&] { return not values.empty() and views.back().value == value_of(10); });
+	RIWO_TEST_CHECK(values.front() == value_of(10));
+	const auto snapshot_count = views.size();
+	a.set(value_of(11).bytes()).value();
+	a.unbind_snapshot();
+	co_await eventually(io, [&] { return values.size() == 2; });
+	RIWO_TEST_CHECK(values.back() == value_of(11));
+	RIWO_TEST_CHECK_EQ(views.size(), snapshot_count);
+	a.unbind_changed();
+	b.set(value_of(12).bytes()).value();
+	independent.set(value_of(5).bytes()).value();
 	const auto accepted = co_await a.commit(use_awaitable);
 	RIWO_TEST_CHECK(accepted.status == ts::commit_status::committed);
 	RIWO_TEST_CHECK_EQ(accepted.version.revision, start.revision + 1);
@@ -216,13 +244,13 @@ asio::awaitable<void> edit_case(asio::io_context &io)
 	RIWO_TEST_CHECK(conflict.status == ts::commit_status::conflict);
 	RIWO_TEST_CHECK(b.get() == value_of(12));
 	const auto base = conflict.snapshot->version();
-	b.rebase(value_of(12), base).value();
+	b.rebase(value_of(12).bytes(), base).value();
 	const auto applied_target = co_await b.commit(use_awaitable);
 	RIWO_TEST_CHECK(applied_target.status == ts::commit_status::committed);
 	RIWO_TEST_CHECK_EQ(applied_target.version.revision, accepted.version.revision + 1);
 
 	(void)co_await viewer.refresh(use_awaitable);
-	viewer.set(value_of(13)).value();
+	viewer.set(value_of(13).bytes()).value();
 	const auto rejected = co_await viewer.commit(use_awaitable);
 	RIWO_TEST_CHECK(rejected.status == ts::commit_status::rejected);
 	RIWO_TEST_CHECK(viewer.snapshot().has_draft);
@@ -252,8 +280,6 @@ asio::awaitable<void> edit_case(asio::io_context &io)
 	co_await pump_owner.execute(applied_target.version, command, use_awaitable);
 	RIWO_TEST_CHECK_EQ(commands, 1);
 	RIWO_TEST_CHECK(ran_on_strand);
-	RIWO_TEST_CHECK(not views.empty());
-	a.unwatch(observer);
 	co_await viewer.close(use_awaitable);
 	co_await independent.close(use_awaitable);
 	co_await b.close(use_awaitable);
@@ -295,10 +321,10 @@ asio::awaitable<void> move_case(asio::io_context &io)
 	RIWO_TEST_CHECK(replica.get_executor() == bus.get_executor());
 	const auto before = co_await replica.refresh(use_awaitable);
 	RIWO_TEST_CHECK(before.value == value_of(10));
-	replica.set(value_of(11)).value();
+	replica.set(value_of(11).bytes()).value();
 
-	auto last_value = std::make_shared<optional<ts::value>>();
-	const auto observer = replica.changed([last_value](auto, auto current) { *last_value = std::move(current); });
+	auto last_value = std::make_shared<optional<ts::value_t>>();
+	replica.on_changed([last_value](auto, auto current) { *last_value = std::move(current); });
 	auto changed = replica.wait_changed(riwo::use_future);
 
 	auto old_replica_store = ts::make_memory_store();
@@ -328,17 +354,120 @@ asio::awaitable<void> move_case(asio::io_context &io)
 	RIWO_TEST_CHECK(replica_error == asio::error::operation_aborted);
 	co_await eventually(io, [&] { return old_authority_record.expired() and old_replica_record.expired(); });
 
-	replica_target.set(value_of(12)).value();
+	replica_target.set(value_of(12).bytes()).value();
 	co_await eventually(io, [&] { return changed.wait_for(0ms) == std::future_status::ready; });
 	RIWO_TEST_CHECK(changed.get().value == value_of(12));
 	RIWO_TEST_CHECK(*last_value == value_of(12));
-	replica_target.unwatch(observer);
 	const auto write = co_await replica_target.commit(use_awaitable);
 	RIWO_TEST_CHECK(write.status == ts::commit_status::committed);
 	RIWO_TEST_CHECK(write.snapshot->desired == value_of(12));
+	auto unbound_change = replica_target.wait_changed(riwo::use_future);
+	replica_target.set(value_of(13).bytes()).value();
+	replica_target.unbind_changed();
+	co_await eventually(io, [&] { return unbound_change.wait_for(0ms) == std::future_status::ready; });
+	RIWO_TEST_CHECK(unbound_change.get().value == value_of(13));
+	RIWO_TEST_CHECK(*last_value == value_of(12));
 
 	co_await replica_target.close(use_awaitable);
 	co_await authority_target.close(use_awaitable);
+	co_await bus.close(use_awaitable);
+}
+
+asio::awaitable<void> callback_case(asio::io_context &io)
+{
+	struct observations
+	{
+		explicit observations(asio::io_context &io) : changed_gate(io), snapshot_gate(io) {}
+
+		asio::steady_timer changed_gate;
+		asio::steady_timer snapshot_gate;
+		std::vector<ts::value_t> changes;
+		std::vector<ts::value_t> snapshots;
+		std::vector<ts::value_t> replacement_snapshots;
+		std::vector<error_code> diagnostics;
+		optional<std::pair<ts::value_t, ts::value_t>> suspended_change;
+		bool snapshot_waiting = false;
+		bool replacement_waiting = false;
+		bool on_strand = false;
+	};
+	auto observed = std::make_shared<observations>(io);
+	auto strand = asio::make_strand(io);
+	rb::basic_participant<decltype(strand)> bus(strand, "plant");
+	bus.set_backend(rb::local::make_backend()).value();
+	co_await bus.open(use_awaitable);
+	const ts::binding pump {"pump/config", "pump", 11};
+	ts::basic_authority<decltype(strand)> owner;
+	co_await owner.open(bus.domain(), pump,
+		{.store = ts::make_memory_store(), .initial_value = value_of(10)}, use_awaitable);
+	ts::basic_replica<decltype(strand)> replica;
+	auto options = make_replica_options("panel", ts::make_memory_store());
+	options.poll_interval = options.verification_window = 10s;
+	options.transport.on_diagnostic = [observed](error_code error) { observed->diagnostics.push_back(error); };
+	co_await replica.open(bus.domain(), pump, std::move(options), use_awaitable);
+	(void)co_await replica.refresh(use_awaitable);
+
+	replica.on_changed([observed, strand](const auto &previous, const auto &current) -> riwo::awaitable<int>
+	{
+		observed->changes.push_back(current.value());
+		if( current == value_of(11) )
+		{
+			observed->changed_gate.expires_after(3s);
+			error_code error;
+			co_await observed->changed_gate.async_wait(redirect_error(use_awaitable, error));
+			observed->on_strand = strand.running_in_this_thread();
+			observed->suspended_change.emplace(previous.value(), current.value());
+			throw std::runtime_error("value callback failed after suspension");
+		}
+		co_return 0;
+	});
+	replica.on_snapshot([observed](const ts::view &view) -> riwo::awaitable<void>
+	{
+		if( view.value == value_of(13) )
+		{
+			observed->snapshot_waiting = true;
+			observed->snapshot_gate.expires_after(3s);
+			error_code error;
+			co_await observed->snapshot_gate.async_wait(redirect_error(use_awaitable, error));
+		}
+		observed->snapshots.push_back(view.value.value());
+	});
+	replica.set(value_of(11).bytes()).value();
+	replica.set(value_of(12).bytes()).value();
+	co_await eventually(io, [&] { return observed->snapshots.size() >= 3; });
+	RIWO_TEST_CHECK(observed->snapshots == (std::vector{value_of(10), value_of(11), value_of(12)}));
+	RIWO_TEST_CHECK(observed->changes == (std::vector{value_of(11)}));
+	observed->changed_gate.cancel();
+	co_await eventually(io, [&] { return observed->changes.size() >= 2; });
+	RIWO_TEST_CHECK(observed->changes == (std::vector{value_of(11), value_of(12)}));
+	RIWO_TEST_CHECK(observed->on_strand and observed->suspended_change == (std::pair{value_of(10), value_of(11)}));
+	RIWO_TEST_CHECK(observed->diagnostics == (std::vector<error_code>{rb::errc::callback_failed}));
+
+	replica.set(value_of(13).bytes()).value();
+	co_await eventually(io, [&] { return observed->snapshot_waiting; });
+	replica.set(value_of(14).bytes()).value();
+	co_await eventually(io, [&] { return observed->changes.back() == value_of(14); });
+	replica.on_snapshot([observed](ts::view view) -> riwo::awaitable<void>
+	{
+		observed->replacement_waiting = true;
+		observed->snapshot_gate.expires_after(3s);
+		error_code error;
+		co_await observed->snapshot_gate.async_wait(redirect_error(use_awaitable, error));
+		observed->replacement_snapshots.push_back(view.value.value());
+	});
+	observed->snapshot_gate.cancel();
+	co_await eventually(io, [&] { return observed->replacement_waiting; });
+	RIWO_TEST_CHECK(observed->snapshots == (std::vector{value_of(10), value_of(11), value_of(12), value_of(13)}));
+
+	replica.set(value_of(15).bytes()).value();
+	co_await eventually(io, [&] { return observed->changes.back() == value_of(15); });
+	auto closing = replica.close(riwo::use_future);
+	co_await eventually(io, [&] { return not replica.set(value_of(15).bytes()); });
+	RIWO_TEST_CHECK(closing.wait_for(0ms) == std::future_status::timeout);
+	observed->snapshot_gate.cancel();
+	co_await eventually(io, [&] { return closing.wait_for(0ms) == std::future_status::ready; });
+	closing.get();
+	RIWO_TEST_CHECK(observed->replacement_snapshots == (std::vector{value_of(14)}));
+	co_await owner.close(use_awaitable);
 	co_await bus.close(use_awaitable);
 }
 
@@ -373,8 +502,8 @@ public:
 		// The V1 envelope uses a four-byte format tag before the kind byte.
 		if( bytes.size() > 4 and bytes[4] == std::byte{3} )
 			++m_fault.commits;
-		const bool update = value.address.topic.starts_with("state/update/");
-		const bool commit_result = value.address.topic.starts_with("state/reply/") and
+		const bool update = value.source.topic.starts_with("state/update/");
+		const bool commit_result = value.source.topic.starts_with("state/reply/") and
 			bytes.size() > 4 and bytes[4] == std::byte{4};
 		if( update and std::exchange(m_fault.hold_update, false) )
 			m_fault.held = std::move(value);
@@ -418,10 +547,10 @@ asio::awaitable<void> recovery_case(asio::io_context &io, const std::filesystem:
 	(void)co_await peer.refresh(use_awaitable);
 	fault.drop_commit_result = true;
 	fault.drop_update = true;
-	sender.set(value_of(21)).value();
+	sender.set(value_of(21).bytes()).value();
 	auto pending = sender.commit(riwo::use_future);
 	co_await eventually(io, [&] { return fault.commits > 0; });
-	sender.set(value_of(22)).value();
+	sender.set(value_of(22).bytes()).value();
 	co_await eventually(io, [&] { return pending.wait_for(0ms) == std::future_status::ready; });
 	const auto timed = pending.get();
 	RIWO_TEST_CHECK(timed.status == ts::commit_status::unknown);
@@ -457,10 +586,10 @@ asio::awaitable<void> recovery_case(asio::io_context &io, const std::filesystem:
 	fault.drop_update = false;
 	fault.hold_update = true;
 	fault.drop_commit_result = true;
-	sender.set(value_of(30)).value();
+	sender.set(value_of(30).bytes()).value();
 	auto next = sender.commit(riwo::use_future);
 	co_await eventually(io, [&] { return fault.held.has_value(); });
-	sender.set(value_of(31)).value();
+	sender.set(value_of(31).bytes()).value();
 	fault.drop_commit_result = false;
 	co_await eventually(io, [&] { return next.wait_for(0ms) == std::future_status::ready; });
 	const auto after_edit = next.get();
@@ -475,7 +604,7 @@ asio::awaitable<void> recovery_case(asio::io_context &io, const std::filesystem:
 	asio::cancellation_signal cancel_commit;
 	fault.drop_commit_result = true;
 	const auto previous_sends = fault.commits;
-	sender.set(value_of(32)).value();
+	sender.set(value_of(32).bytes()).value();
 	auto interrupted = sender.commit(asio::bind_cancellation_slot(cancel_commit.slot(), riwo::use_future));
 	co_await eventually(io, [&] { return fault.commits > previous_sends and peer.get() == value_of(32); });
 	cancel_commit.emit(asio::cancellation_type::terminal);
@@ -536,8 +665,8 @@ asio::awaitable<void> udp_state_case(asio::io_context &io)
 	co_await replica.open(client_bus.domain(), binding, config, use_awaitable);
 	auto snapshot = co_await replica.refresh(use_awaitable);
 	RIWO_TEST_CHECK(snapshot.value == value_of(3));
-	const ts::value payload(1024, std::byte{0x77});
-	replica.set(payload).value();
+	const ts::value_t payload(std::vector(1024, std::byte{0x77}));
+	replica.set(payload.bytes()).value();
 	const auto result = co_await replica.commit(use_awaitable);
 	RIWO_TEST_CHECK(result.status == ts::commit_status::committed);
 	RIWO_TEST_CHECK(result.snapshot->desired == payload);
@@ -562,6 +691,12 @@ void topic_state_moves()
 {
 	asio::io_context io;
 	run(io, move_case(io));
+}
+
+void topic_state_callbacks()
+{
+	asio::io_context io;
+	run(io, callback_case(io));
 }
 
 void topic_state_recovery()

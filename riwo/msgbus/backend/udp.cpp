@@ -84,7 +84,7 @@ public:
 			std::move(done)(make_error_code(errc::qos_not_supported), confirmed);
 			return ;
 		}
-		if( detail::metadata_size(value.address) >= m_options.datagram_bytes or
+		if( detail::metadata_size(value.source) >= m_options.datagram_bytes or
 			value.bytes().size() > m_options.max_payload_bytes )
 		{
 			std::move(done)(make_error_code(errc::message_too_large), confirmed);
@@ -95,7 +95,7 @@ public:
 			auto writer = detail::open_writer(m_context.exec, m_options, m_context.report);
 			if( not writer  )
 			{
-				m_context.report(writer.error(), value.address, value.id);
+				m_context.report(writer.error(), value.source, value.id);
 				std::move(done)(make_error_code(errc::backend_unavailable), confirmed);
 				return ;
 			}
