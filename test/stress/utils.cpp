@@ -3,7 +3,6 @@
 
 #include "test.h"
 
-#include <riwo/utils/sbus.h>
 #include <riwo/utils/signal_slot.h>
 
 namespace
@@ -32,34 +31,6 @@ void low_load_utility_lifecycle_repetition()
 		signal(size_t {1});
 	}
 	RIWO_TEST_CHECK_EQ(signal_received, signal_rounds);
-
-	const size_t bus_rounds = 64 * RIWO_STRESS_SCALE;
-	std::atomic_size_t bus_received {0};
-	for(size_t round = 0; round < bus_rounds; ++round)
-	{
-		const auto topic = std::format(
-			"riwo.test.stress.lifecycle.{}", round);
-		auto interface =
-			std::make_shared<riwo::utils::sbus::local_interface>();
-		interface->subscribe(topic, [&](const void *data, size_t size)
-		{
-			if(data != nullptr and size == sizeof(size_t))
-				bus_received.fetch_add(1, std::memory_order_release);
-		});
-		riwo::utils::sbus::publish<riwo::utils::sbus::local_interface>(
-			topic, round
-		);
-		const auto expected = round + 1;
-		for(size_t retry = 0;
-			retry < 2'000 and bus_received.load(std::memory_order_acquire) != expected;
-			++retry)
-		{
-			std::this_thread::sleep_for(std::chrono::milliseconds(1));
-		}
-		RIWO_TEST_CHECK_EQ(
-			bus_received.load(std::memory_order_acquire), expected);
-		interface->cancel();
-	}
 }
 
 void concurrent_signal_pressure()
@@ -115,50 +86,6 @@ void concurrent_signal_pressure()
 	signal_count = nullptr;
 }
 
-void message_bus_fanout_pressure()
-{
-	constexpr std::string_view topic = "riwo.test.stress.sbus";
-	constexpr size_t subscriber_count = 8;
-	const size_t publish_count = 5'000 * RIWO_STRESS_SCALE;
-	auto interface = std::make_shared<riwo::utils::sbus::local_interface>();
-	std::atomic_size_t received {0};
-	for(size_t index = 0; index < subscriber_count; ++index)
-	{
-		interface->subscribe(topic, [&](const void *data, size_t size)
-		{
-			if(size == sizeof(uint64_t) and data != nullptr)
-				received.fetch_add(1, std::memory_order_release);
-		});
-	}
-	constexpr size_t batch_size = 64;
-	for(size_t batch_begin = 0; batch_begin < publish_count;
-		batch_begin += batch_size)
-	{
-		const auto batch_end = std::min(publish_count, batch_begin + batch_size);
-		std::array<std::thread,4> publishers;
-		for(size_t publisher = 0; publisher < publishers.size(); ++publisher)
-		{
-			publishers[publisher] = std::thread([&, publisher, batch_begin, batch_end]
-			{
-				for(size_t index = batch_begin + publisher; index < batch_end;
-				index += publishers.size())
-				{
-					const uint64_t value = index;
-					riwo::utils::sbus::publish<
-						riwo::utils::sbus::local_interface>(topic, value);
-				}
-			});
-		}
-		for(auto &thread : publishers)
-			thread.join();
-		const auto expected = batch_end * subscriber_count;
-		for(size_t retry = 0; retry < 2'000 and received.load() != expected; ++retry)
-			std::this_thread::sleep_for(std::chrono::milliseconds(1));
-		RIWO_TEST_CHECK_EQ(received.load(), expected);
-	}
-	interface->cancel();
-}
-
 } //namespace
 
 int main(int argc, const char *const argv[])
@@ -167,6 +94,5 @@ int main(int argc, const char *const argv[])
 		{"low-load utility lifecycle repetition",
 			low_load_utility_lifecycle_repetition},
 		{"concurrent signal pressure", concurrent_signal_pressure},
-		{"message bus fanout pressure", message_bus_fanout_pressure},
 	});
 }

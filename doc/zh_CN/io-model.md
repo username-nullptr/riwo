@@ -95,7 +95,7 @@ asio::co_spawn(strand, [&]() -> riwo::awaitable<void>
 | WebSocket stream | 最多一个读族操作；一个读和一个写可以重叠；消息写入使用有界队列 |
 | Process | 最多一个 stdin 写、一个 stdout 读和一个 stderr 读 |
 | INI/settings 文件 I/O | 文件任务可以在工作 executor 上运行；可变对象状态仍需串行化 |
-| Signal/软总线交付 | 交付可以排队，但 view、引用和 callback 捕获仍需保持有效 |
+| Signal 交付 | 交付可以排队，但 view、引用和 callback 捕获仍需保持有效 |
 
 内部队列只表示某个已记录的操作会排队，不表示可以任意并发访问所属对象。
 

@@ -340,13 +340,6 @@ add_riwo_configure_case(external-asio-prefers-explicit-header-prefix SUCCESS
 	OPTIONS ${riwo_asio_explicit_prefix_options}
 	COMPONENTS core system coro
 )
-add_riwo_configure_case(utils-udp-default-without-udp
-	ERROR "Unsupported Utilities.SoftBus interface: udp"
-	OPTIONS
-		"RIWO_BUILD_UTILITIES=ON"
-		"RIWO_BUILD_UTILITIES_SBUS_UDP=OFF"
-		"RIWO_UTILS_SBUS_DEFAULT_INTERFACE=udp"
-)
 add_riwo_configure_case(stress-without-testing
 	ERROR "Stress and performance tests require BUILD_TESTING=ON"
 	OPTIONS "RIWO_BUILD_STRESS_TESTS=ON"

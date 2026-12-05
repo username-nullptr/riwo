@@ -4,7 +4,6 @@
 #ifndef RIWO_UTILS_GLOBAL_H
 #define RIWO_UTILS_GLOBAL_H
 
-#include <riwo/utils/cxx/configs.h>
 #include <riwo/core/global.h>
 
 #if RIWO_BUILD_STATIC

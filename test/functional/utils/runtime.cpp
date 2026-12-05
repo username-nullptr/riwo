@@ -4,7 +4,6 @@
 #include "test.h"
 
 #include <riwo/utils/logger.h>
-#include <riwo/utils/sbus.h>
 #include <riwo/utils/settings.h>
 
 #include <fstream>
@@ -14,13 +13,6 @@ namespace
 {
 
 using namespace std::chrono_literals;
-
-bool wait_for(const std::atomic_bool &state)
-{
-	for(int retry = 0; retry < 200 and not state; ++retry)
-		std::this_thread::sleep_for(1ms);
-	return state;
-}
 
 template <typename T>
 T wait_for(std::future<T> &future)
@@ -249,60 +241,6 @@ void settings_error_token_lifetime_stress()
 	settings.loaded.disconnect();
 }
 
-void local_message_bus()
-{
-	constexpr std::string_view topic = "riwo.test.counter";
-	asio::thread_pool pool(1);
-	std::atomic_bool received = false;
-	std::atomic_int received_value = 0;
-	riwo::utils::sbus::local_subscriber subscriber(pool);
-	const auto sid = subscriber.subscribe(topic, [&](int value)
-	{
-		received_value = value;
-		received = true;
-	});
-	riwo::utils::sbus::publish<riwo::utils::sbus::local_interface>(topic, 42);
-	RIWO_TEST_CHECK(wait_for(received));
-	RIWO_TEST_CHECK_EQ(received_value.load(), 42);
-
-	std::atomic_bool changed = false;
-	std::atomic_size_t current_size = 0;
-	std::atomic_size_t previous_size = 0;
-	std::atomic_int decoded_current = 0;
-	std::atomic_bool decoded = false;
-	riwo::utils::sbus::local_cache cache(pool);
-	cache.changed(topic).connect([&](std::vector<std::byte> current,
-		std::vector<std::byte> previous) -> riwo::awaitable<void>
-	{
-		current_size = current.size();
-		previous_size = previous.size();
-		changed = true;
-		co_return;
-	});
-	cache.changed(topic).connect([&](int current, int) {
-		decoded_current = current;
-		decoded = true;
-	});
-	cache.set(topic, 7);
-	RIWO_TEST_CHECK_EQ(cache.get<int>(topic).value_or(0), 7);
-	RIWO_TEST_CHECK(wait_for(changed));
-	RIWO_TEST_CHECK(wait_for(decoded));
-	RIWO_TEST_CHECK_EQ(decoded_current.load(), 7);
-	RIWO_TEST_CHECK_EQ(current_size.load(), sizeof(int));
-	RIWO_TEST_CHECK(previous_size == 0 or previous_size == sizeof(int));
-
-	received = false;
-	subscriber.cancel_sid(sid);
-	riwo::utils::sbus::publish<riwo::utils::sbus::local_interface>(topic, 99);
-	std::this_thread::sleep_for(5ms);
-	RIWO_TEST_CHECK(not received);
-	cache.changed(topic).disconnect();
-	// The cache subscriber synchronously dispatches through the pool.
-	cache.subscriber().cancel();
-	pool.stop();
-	pool.join();
-}
-
 void logger_configuration()
 {
 	using logger = riwo::utils::logger;
@@ -362,7 +300,6 @@ int main(int argc, const char *const argv[])
 		{"settings persistence and signals", settings_persistence_and_signals},
 		{"settings IO tokens", settings_io_tokens},
 		{"settings error-token lifetime stress", settings_error_token_lifetime_stress},
-		{"local message bus", local_message_bus},
 		{"logger configuration", logger_configuration},
 		{"logger file flush", logger_file_flush},
 	});

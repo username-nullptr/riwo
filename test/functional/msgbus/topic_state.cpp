@@ -653,13 +653,15 @@ asio::awaitable<void> recovery_case(asio::io_context &io, const std::filesystem:
 	co_await authority.close(use_awaitable);
 
 	bool allow_sender = false;
+	auto restarted_store = std::make_shared<gated_store>(file_record(authority_path));
 	ts::authority_options restart_options;
-	restart_options.store = file_record(authority_path);
+	restart_options.store = restarted_store;
 	restart_options.can_write = [&allow_sender](std::string_view) { return allow_sender; };
 	co_await authority.open(bus.domain(), binding, std::move(restart_options), use_awaitable);
 	fault.drop_commit_result = false;
-	co_await sender.open(bus.domain(), binding,
-		make_replica_options("sender", file_record(client_path)), use_awaitable);
+	auto restarted_options = make_replica_options("sender", file_record(client_path));
+	restarted_options.request_timeout = 2s;
+	co_await sender.open(bus.domain(), binding, std::move(restarted_options), use_awaitable);
 	const auto settled = co_await sender.resolve_commit(use_awaitable);
 	RIWO_TEST_CHECK(settled.status == ts::commit_status::committed);
 	RIWO_TEST_CHECK_EQ(settled.operation, timed.operation);
@@ -684,8 +686,16 @@ asio::awaitable<void> recovery_case(asio::io_context &io, const std::filesystem:
 	RIWO_TEST_CHECK(after_edit.status == ts::commit_status::committed);
 	RIWO_TEST_CHECK(sender.get() == value_of(31));
 	RIWO_TEST_CHECK(sender.snapshot().draft_base == after_edit.version);
-	const auto latest = co_await sender.commit(use_awaitable);
-	RIWO_TEST_CHECK(latest.status == ts::commit_status::committed);
+
+	// A durable write can outlast the short timeout used to simulate lost replies.
+	restarted_store->block_next = true;
+	auto latest = sender.commit(riwo::use_future);
+	co_await eventually(io, [&] { return restarted_store->writing.load(); });
+	asio::steady_timer storage_delay(io, 250ms);
+	co_await storage_delay.async_wait(use_awaitable);
+	restarted_store->release();
+	co_await eventually(io, [&] { return latest.wait_for(0ms) == std::future_status::ready; });
+	RIWO_TEST_CHECK_EQ(static_cast<unsigned>(latest.get().status), static_cast<unsigned>(ts::commit_status::committed));
 	co_await eventually(io, [&] { return not fault.held and peer.get() == value_of(31); });
 	RIWO_TEST_CHECK_EQ(peer.snapshot().confirmed->config_revision, first_write.revision + 2);
 
@@ -700,6 +710,7 @@ asio::awaitable<void> recovery_case(asio::io_context &io, const std::filesystem:
 	const auto unknown = interrupted.get();
 	RIWO_TEST_CHECK(unknown.status == ts::commit_status::unknown);
 	co_await authority.close(use_awaitable);
+	restarted_store.reset();
 
 	auto migrated_binding = binding;
 	++migrated_binding.generation;

@@ -324,10 +324,10 @@ void session::run_next()
 	m_running = true;
 
 	asio::co_spawn(serial, std::move(work),
-	[self = shared_from_this(), done = std::move(done)](std::exception_ptr error) mutable
+	[self = shared_from_this(), completion = std::move(done)](std::exception_ptr error) mutable
 	{
-		if( done )
-			std::move(done)(error);
+		if( completion )
+			std::move(completion)(error);
 
 		else if( error )
 			self->diagnose(exception_error(error));

@@ -6,27 +6,26 @@
 
 #include <riwo/msgbus/detail/address.h>
 
-namespace riwo::msgbus
-{
-
-namespace detail
+namespace riwo::msgbus { namespace detail
 {
 
 template <typename Handle, typename Domain, typename Options, typename Token>
-[[nodiscard]] auto make_topic_state(const Domain &owner, topic_state::binding binding,
-	Options options, Token &&token)
+[[nodiscard]] RIWO_MSGBUS_TAPI auto make_topic_state
+(const Domain &owner, topic_state::binding binding, Options options, Token &&token)
 {
 	auto handle = std::make_unique<Handle>();
 	auto opening = handle->open(owner, std::move(binding), std::move(options), deferred);
+
 	return perform<Handle>(owner.endpoint_binding().serial_executor(), std::forward<Token>(token),
-		[handle = std::move(handle), opening = std::move(opening)](auto done, auto slot) mutable
-		{
-			auto allocator = asio::get_associated_allocator(done);
-			std::move(opening)(asio::bind_allocator(allocator, asio::bind_cancellation_slot(slot,
-				[handle = std::move(handle), done = std::move(done)](error_code error) mutable {
-					std::move(done)(error, error ? Handle{} : std::move(*handle));
-				})));
-		});
+	[handle = std::move(handle), opening = std::move(opening)](auto done, auto slot) mutable
+	{
+		auto allocator = asio::get_associated_allocator(done);
+		std::move(opening)(asio::bind_allocator(allocator, asio::bind_cancellation_slot(slot,
+			[handle = std::move(handle), done = std::move(done)](error_code error) mutable {
+				std::move(done)(error, error ? Handle{} : std::move(*handle));
+			})
+		));
+	});
 }
 
 } //namespace detail

@@ -9,7 +9,6 @@ Language: English | [简体中文](../zh_CN/utilities.md)
 | Installed target | `Riwo::utils` |
 | Umbrella header | `<riwo/utils.h>` |
 | Depends on | Coroutines, System, and spdlog |
-| Optional capability | UDP soft bus with `RIWO_BUILD_UTILITIES_SBUS_UDP` |
 
 Utilities contains application-level facilities that do not belong to the
 protocol stack.
@@ -23,10 +22,9 @@ protocol stack.
 | Signals | `<riwo/utils/signal_slot.h>` | Synchronous, asynchronous, and backpressure delivery |
 | Observers | `<riwo/utils/observer.h>` | ID-addressed callbacks dispatched by executor |
 | Modules | `<riwo/utils/modules.h>` | Dependency-ordered application initialization |
-| Soft bus | `<riwo/utils/sbus.h>` | Typed publish/subscribe and cached topic state |
 
-The umbrella header includes logger, settings, modules, and soft bus. Include
-signal/slot or observer directly when using those facilities. Process
+The umbrella header includes logger, settings, and modules. Include signal/slot
+or observer directly when using those facilities. Process
 management belongs to [System](system.md).
 
 ## Logging and settings
@@ -58,36 +56,11 @@ objects captured by slots remain the caller's responsibility.
 on destruction. `utils::modules` registers named initializers, orders them by
 declared dependencies, and supports synchronous or asynchronous initialization.
 
-## Soft bus
-
-The soft bus separates typed publish/subscribe/cache APIs from transport:
-
-| Transport | Types | Availability |
-| --- | --- | --- |
-| In-process | `local_interface`, `local_subscriber`, `local_cache` | Always within Utilities |
-| UDP multicast | `udp_interface`, `udp_subscriber`, `udp_cache` | `RIWO_BUILD_UTILITIES_SBUS_UDP=ON` |
-| Custom | `basic_subscriber<Interface>`, `cache<Subscriber>`, `publish<Interface>()` | User implementation |
-
-`RIWO_UTILS_SBUS_DEFAULT_INTERFACE` selects `local` (default) or `udp` for
-unqualified APIs. Name the concrete transport in code when behavior must not
-change with the build configuration.
-
-`cache::wait_changed()` waits for the next change after initiation. It is
-edge-triggered and does not replay an earlier change. Use `changed()` for a
-persistent subscription. `cache::cancel()` cancels current waits without
-disconnecting persistent subscriptions or preventing later waits.
-
-The UDP transport is versioned, fragmented, rate-limited, and bounded in source
-tracking, reassembly, and callback delivery. It supports process, LAN, and
-routed multicast scopes. Delivery is best effort: overload protection may drop
-traffic, and the transport does not provide authentication, encryption, or
-reliable replay. Configure network policy and ACLs outside Riwo.
-
 `utils::thread_pool()` returns the module's shared Asio thread pool. Prefer an
 application-owned executor when isolation or deterministic shutdown order
 matters.
 
 The shared ownership and concurrency contract is in
 [Execution and I/O model](io-model.md). Runnable logging, settings, signals,
-observers, modules, and bus programs are indexed in
+observers, and module programs are indexed in
 [Utilities examples](../../examples/README.md#utilities).

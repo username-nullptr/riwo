@@ -9,7 +9,6 @@
 | 安装 Target | `Riwo::utils` |
 | 聚合头 | `<riwo/utils.h>` |
 | 依赖 | Coroutines、System 与 spdlog |
-| 可选能力 | `RIWO_BUILD_UTILITIES_SBUS_UDP` 提供 UDP 软总线 |
 
 Utilities 包含不属于协议栈的应用层能力。
 
@@ -22,9 +21,8 @@ Utilities 包含不属于协议栈的应用层能力。
 | Signal | `<riwo/utils/signal_slot.h>` | 同步、异步与背压交付 |
 | Observer | `<riwo/utils/observer.h>` | 由 executor 分派、按 ID 寻址的回调 |
 | Modules | `<riwo/utils/modules.h>` | 按依赖顺序初始化应用模块 |
-| 软总线 | `<riwo/utils/sbus.h>` | 带类型的发布/订阅与 Topic 缓存 |
 
-聚合头包含 logger、settings、modules 与软总线。使用 signal/slot 或 observer 时
+聚合头包含 logger、settings 与 modules。使用 signal/slot 或 observer 时
 直接包含对应头文件。进程管理属于 [System](system.md)。
 
 ## 日志与设置
@@ -53,30 +51,9 @@ Utilities 包含不属于协议栈的应用层能力。
 `utils::observer` 按稳定对象 ID 路由索引回调，并在析构时注销。
 `utils::modules` 注册命名初始化器，按声明的依赖排序，并支持同步或异步初始化。
 
-## 软总线
-
-软总线把带类型的发布/订阅/缓存 API 与传输层分开：
-
-| 传输 | 类型 | 可用条件 |
-| --- | --- | --- |
-| 进程内 | `local_interface`、`local_subscriber`、`local_cache` | Utilities 内始终可用 |
-| UDP 多播 | `udp_interface`、`udp_subscriber`、`udp_cache` | `RIWO_BUILD_UTILITIES_SBUS_UDP=ON` |
-| 自定义 | `basic_subscriber<Interface>`、`cache<Subscriber>`、`publish<Interface>()` | 用户实现 |
-
-`RIWO_UTILS_SBUS_DEFAULT_INTERFACE` 为未限定 API 选择 `local`（默认）或
-`udp`。行为不能随构建配置变化时，应在代码中显式写出传输类型。
-
-`cache::wait_changed()` 等待发起后的下一次变化。它是边沿触发的，不回放此前变化；
-持续订阅使用 `changed()`。`cache::cancel()` 只取消当前等待，不会断开持续订阅，
-也不会阻止后续等待。
-
-UDP 传输带版本、分片、限速，并限制来源跟踪、重组和 callback 交付队列；支持进程、
-LAN 与路由多播范围。交付为 best-effort：过载保护可能丢弃流量，也不提供认证、
-加密或可靠重放。网络策略与 ACL 应在 Riwo 外配置。
-
 `utils::thread_pool()` 返回模块共享的 Asio thread pool。需要隔离或确定性关闭顺序
 时，应使用应用持有的 executor。
 
 共享所有权与并发契约见[执行与 I/O 模型](io-model.md)。日志、设置、Signal、
-Observer、Modules 与总线程序见
+Observer 与 Modules 示例见
 [Utilities 示例](../../examples/README.md#utilities)。

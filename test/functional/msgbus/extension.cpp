@@ -215,7 +215,7 @@ asio::awaitable<void> cancel_topic_state_open(asio::io_context &io)
 	co_await domain.open(use_awaitable);
 
 	const ts::binding binding {"config", "device", 1};
-	const auto check = [&](auto &endpoint, auto options) -> asio::awaitable<void>
+	const auto check = [&](auto &endpoint, auto make_options) -> asio::awaitable<void>
 	{
 		const auto previous_cancellations = probe->registration_cancellations;
 		asio::cancellation_signal cancel;
@@ -225,19 +225,21 @@ asio::awaitable<void> cancel_topic_state_open(asio::io_context &io)
 			asio::post(io, [&cancel] { cancel.emit(asio::cancellation_type::terminal); });
 		};
 		error_code error;
-		co_await endpoint.open(domain.domain(), binding, options,
+		co_await endpoint.open(domain.domain(), binding, make_options(),
 			asio::bind_cancellation_slot(cancel.slot(), redirect_error(use_awaitable, error)));
 		RIWO_TEST_CHECK(error == asio::error::operation_aborted);
 		RIWO_TEST_CHECK_EQ(probe->registration_cancellations, previous_cancellations + 1);
 		RIWO_TEST_CHECK(not probe->pending_registration);
-		co_await endpoint.open(domain.domain(), binding, std::move(options), use_awaitable);
+		co_await endpoint.open(domain.domain(), binding, make_options(), use_awaitable);
 		co_await endpoint.close(use_awaitable);
 	};
 
 	ts::authority authority;
-	co_await check(authority, ts::authority_options{.store = ts::make_memory_store()});
+	auto authority_store = ts::make_memory_store();
+	co_await check(authority, [&] { return ts::authority_options{.store = authority_store}; });
 	ts::replica replica;
-	co_await check(replica, ts::replica_options{.store = ts::make_memory_store(), .replica_id = "panel"});
+	auto replica_store = ts::make_memory_store();
+	co_await check(replica, [&] { return ts::replica_options{.store = replica_store, .replica_id = "panel"}; });
 }
 
 asio::awaitable<void> extension_delivery(asio::io_context &io)

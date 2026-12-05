@@ -350,12 +350,8 @@ Requires `RIWO_BUILD_UTILITIES=ON`.
 | [`signal_slot`](utils/signal_slot.cpp) | Function and lambda slots | None |
 | [`observer`](utils/observer.cpp) | ID-addressed callback lifecycle | None |
 | [`modules`](utils/modules) | Dependency graph and ordered initialization | None |
-| [`soft_bus_local`](utils/soft_bus_local.cpp) | In-process publish/subscribe/cache | None |
-| [`soft_bus_udp`](utils/soft_bus_udp.cpp) | UDP multicast transport | Requires UDP transport and local multicast |
-| [`soft_bus_transport`](utils/soft_bus_transport.cpp) | Custom transport boundary | None |
 
-`soft_bus_udp` is added only when `RIWO_BUILD_UTILITIES_SBUS_UDP=ON`. Pass
-explicit paths to keep generated files outside the source tree:
+Pass explicit paths to keep generated files outside the source tree:
 
 ```sh
 ./build/output/examples/utils/logger /tmp/riwo-example-logs

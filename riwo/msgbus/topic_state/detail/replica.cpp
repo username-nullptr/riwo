@@ -486,8 +486,11 @@ private:
 			if( not latest->confirmed )
 				return false;
 
-			if( auto &head = *latest->confirmed;
-				head.config_revision > entry.version->revision )
+			const auto &head = *latest->confirmed;
+			if( head.config_revision < entry.version->revision )
+				return false;
+
+			if( head.config_revision > entry.version->revision )
 				entry.op->finish(make_error_code(errc::state_superseded), *latest);
 
 			else if( head.apply_status == apply_status::failed )

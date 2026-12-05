@@ -98,8 +98,6 @@ endif ()
 if (RIWO_BUILD_UTILITIES)
 	add_riwo_test(utils utils/basic.cpp riwo.utils)
 	add_riwo_test(utils.runtime utils/runtime.cpp riwo.utils)
-	add_riwo_test(utils.sbus utils/sbus.cpp riwo.utils)
-	add_riwo_test(utils.sbus.cache utils/sbus_cache.cpp riwo.utils)
 	add_riwo_test(utils.modules utils/modules.cpp riwo.utils)
 endif ()
 

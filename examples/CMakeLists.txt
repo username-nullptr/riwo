@@ -151,23 +151,18 @@ set(msgbus_topic_state_sources
 	msgbus/topic_state/operator.cpp
 )
 if (RIWO_BUILD_MSGBUS)
-	riwo_add_example(msgbus simple LIBRARIES riwo.msgbus)
-	riwo_add_example(msgbus local    SOURCES ${msgbus_local_sources}    LIBRARIES riwo.msgbus)
-	riwo_add_example(msgbus backends SOURCES ${msgbus_backends_sources} LIBRARIES riwo.msgbus)
-	riwo_add_example(msgbus topic_state SOURCES ${msgbus_topic_state_sources} LIBRARIES riwo.msgbus)
+	riwo_add_example(msgbus simple                                              LIBRARIES riwo.msgbus)
+	riwo_add_example(msgbus local       SOURCES   ${msgbus_local_sources}       LIBRARIES riwo.msgbus)
+	riwo_add_example(msgbus backends    SOURCES   ${msgbus_backends_sources}    LIBRARIES riwo.msgbus)
+	riwo_add_example(msgbus topic_state SOURCES   ${msgbus_topic_state_sources} LIBRARIES riwo.msgbus)
 endif ()
 
 # Application utilities
 if (RIWO_BUILD_UTILITIES)
-	riwo_add_example(utils logger             LIBRARIES riwo.utils)
-	riwo_add_example(utils observer           LIBRARIES riwo.utils)
-	riwo_add_example(utils soft_bus_local     LIBRARIES riwo.utils)
-	riwo_add_example(utils soft_bus_transport LIBRARIES riwo.utils)
-	if (RIWO_BUILD_UTILITIES_SBUS_UDP)
-		riwo_add_example(utils soft_bus_udp LIBRARIES riwo.utils)
-	endif ()
-	riwo_add_example(utils settings           LIBRARIES riwo.utils)
-	riwo_add_example(utils signal_slot        LIBRARIES riwo.utils)
+	riwo_add_example(utils logger      LIBRARIES riwo.utils)
+	riwo_add_example(utils observer    LIBRARIES riwo.utils)
+	riwo_add_example(utils settings    LIBRARIES riwo.utils)
+	riwo_add_example(utils signal_slot LIBRARIES riwo.utils)
 	riwo_add_example(utils modules
 		SOURCES
 			utils/modules/main.cpp
@@ -227,9 +222,6 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES
 	utils/modules/foundation.cpp
 	utils/modules/main.cpp
 	utils/observer.cpp
-	utils/soft_bus_local.cpp
-	utils/soft_bus_transport.cpp
-	utils/soft_bus_udp.cpp
 	utils/settings.cpp
 	utils/signal_slot.cpp
 )

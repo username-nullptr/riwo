@@ -75,8 +75,6 @@ cmake --build build-secure --parallel
 | `RIWO_HTTP_ZLIB_SUPPORT` | OFF | HTTP gzip | zlib |
 | `RIWO_WEBSOCKET_ZLIB_SUPPORT` | OFF | RFC 7692 `permessage-deflate` | zlib |
 | `RIWO_IO_URING_SUPPORT` | OFF | 启用 Asio io_uring 文件 I/O，同时保留 epoll 作为可移植 reactor | Linux 与 liburing |
-| `RIWO_BUILD_UTILITIES_SBUS_UDP` | ON | UDP 多播软总线传输 | Utilities 模块 |
-| `RIWO_UTILS_SBUS_DEFAULT_INTERFACE` | `local` | 未限定软总线 API 的默认实现：`local` 或 `udp` | 设为 `udp` 时需启用 UDP 传输 |
 
 同时启用 HTTP gzip 与 WebSocket 时，WebSocket 压缩也会启用；否则由
 `RIWO_WEBSOCKET_ZLIB_SUPPORT` 独立控制 WebSocket 压缩。
@@ -220,7 +218,6 @@ CMake 会尽早拒绝不支持的组合，包括：
 
 - 关闭 Coroutines 却启用 HTTP、关闭 HTTP 却启用 WebSocket，或关闭
   Coroutines 却启用 Utilities；
-- 禁用 UDP 传输却把它设为默认软总线接口；
 - 在非 Linux 平台启用 io_uring，或系统缺少 liburing；
 - 在错误的编译器上启用 libc++、lld 或 LTO 专用选项；
 - MinGW 缺少共享 GNU C++ 运行时时仍请求共享库；

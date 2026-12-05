@@ -234,6 +234,5 @@ const auto result = co_await panel.commit(riwo::use_awaitable);
 - 原先的总线 fallback 对应进程默认后端工厂，域 fallback 对应显式后端对象。原先为不同 Topic 配置不同后端的用法可按通信范围拆为多个域。可靠性通过发布者选项指定。
 - 使用 `topic_spec<T>`、`typed_publisher<T>`、`message_codec<T>` 或 `schema_id` 的调用方，可沿用应用的编码逻辑并直接发布字节。原先的 `backend_writer`、`backend_reader` 和每订阅 `delivery_sink` 可改为后端内部资源和域统一的 `deliver` 入口。
 - UDP 保留 RBU/1 报文布局。旧版原始字节和文本节点可按相同的传输配置互通。依赖旧 schema 匹配的节点需协调升级并对齐应用载荷格式。[UDP 报文与重组](msgbus.core.md#udp-报文与重组)
-- 旧版 Utilities SBUS 仍通过原有入口使用。[Utilities SBUS](../utils/sbus.h)
 
 功能测试覆盖域配置与隔离、全域订阅、端点直接打开、载荷所有权、发布确认、取消与关闭、自定义后端及 UDP 多播重组。[Msgbus 功能测试](../../test/functional/msgbus/main.cpp)

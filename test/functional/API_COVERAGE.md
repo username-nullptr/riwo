@@ -136,14 +136,8 @@ behavior rather than by implementation source file.
 - `utils/modules.cpp`: umbrella/module compile and initialization surface.
 - `utils/basic.cpp`: signal-slot modes, observer ownership, mutation, blocking,
   argument ownership, synchronous/asynchronous/awaitable delivery.
-- `utils/runtime.cpp`: settings persistence and async tokens, local message bus,
-  and logger configuration/I/O.
-- `utils/sbus.cpp`: raw/typed publish-subscribe, cancellation, topic indexing,
-  large-payload fanout ownership, UDP scope/fragmentation, and receive statistics.
-- `utils/sbus_cache.cpp`: cache set/get overloads, snapshots, typed topics,
-  duplicate suppression, local publish updates, change signals, and
-  edge-triggered `wait_changed` across synchronous, callback, future, deferred,
-  and awaitable tokens, including timeout, token cancellation, and cache cancel.
+- `utils/runtime.cpp`: settings persistence and async tokens, and logger
+  configuration/I/O.
 
 When a public API changes, update its successful, invalid-input, ownership,
 cancellation, timeout, and state-transition coverage here. Use Stress, Fuzz, or

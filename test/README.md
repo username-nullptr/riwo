@@ -108,8 +108,8 @@ CTest names are `riwo.stress.<area>`. Entries run serially at the CTest level;
 the test executables create their own internal concurrency. Coverage includes
 Core queues/locks and fallback joining threads, coroutine synchronization,
 repeated HTTP/WebSocket and WebSocket connections, HTTP HTTP/1 pool
-concurrency and HTTP/2 multiplexing with a stalled consumer, utility
-lifecycle/fanout, and optional UDP soft-bus pressure.
+concurrency and HTTP/2 multiplexing with a stalled consumer, utility signal
+lifecycle, and concurrent signal emission.
 
 With `RIWO_BUILD_MSGBUS=ON`, `riwo.stress.msgbus` checks concurrent reliable
 fanout, message identity and per-publisher ordering, bounded queue drops during
@@ -224,7 +224,7 @@ ctest --test-dir build-perf -L performance -V
 
 CTest names are `riwo.performance.<area>`. The suite measures Core
 algorithms/queues/locks, coroutine primitives, HTTP, WebSocket, WebSocket,
-logging, signal/slot, and soft bus. When both HTTP implementations are enabled,
+logging, and signal/slot. When both HTTP implementations are enabled,
 the `http-exp` test runs matched sequential and concurrent HTTP/1.1 loopback,
 request/response head, and—when both implementations enable zlib—gzip
 workloads. The gzip coverage includes 512 B and 64 KiB one-shot round trips,

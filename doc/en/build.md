@@ -76,8 +76,6 @@ dependencies.
 | `RIWO_HTTP_ZLIB_SUPPORT` | OFF | HTTP gzip | zlib |
 | `RIWO_WEBSOCKET_ZLIB_SUPPORT` | OFF | RFC 7692 `permessage-deflate` | zlib |
 | `RIWO_IO_URING_SUPPORT` | OFF | Enable Asio io_uring file I/O while retaining epoll as the portable reactor | Linux and liburing |
-| `RIWO_BUILD_UTILITIES_SBUS_UDP` | ON | UDP multicast soft-bus transport | Utilities module |
-| `RIWO_UTILS_SBUS_DEFAULT_INTERFACE` | `local` | Default unqualified soft-bus API; `local` or `udp` | UDP transport if set to `udp` |
 
 When HTTP gzip and WebSocket are both enabled, WebSocket compression is enabled
 as well. Otherwise `RIWO_WEBSOCKET_ZLIB_SUPPORT` controls WebSocket compression
@@ -233,7 +231,6 @@ CMake fails early for unsupported combinations, including:
 
 - HTTP without Coroutines, WebSocket without HTTP, or Utilities without
   Coroutines;
-- UDP as the default soft-bus interface while its transport is disabled;
 - io_uring on a non-Linux platform or without liburing;
 - compiler-specific libc++, lld, or LTO options on the wrong compiler;
 - shared MinGW libraries without a shared GNU C++ runtime;
