@@ -17,30 +17,73 @@ concept callback_for =
 } //namespace concepts
 
 template <typename...Args>
-class RIWO_MSGBUS_TAPI callback_handler
+class callback_handler;
+
+// A signature with a result returns an awaitable for either kind of callback.
+// A void signature invokes synchronous callbacks inline and returns an empty awaitable.
+// Keep the handler alive until its awaitable completes.
+template <typename Result, typename...Args>
+class RIWO_MSGBUS_TAPI callback_handler<Result(Args...)>
 {
-	using sync_t = std::function<void(Args...)>;
-	using async_t = std::function<awaitable<void>(Args...)>;
+	using sync_t = std::function<Result(Args...)>;
+	using async_t = std::function<awaitable<Result>(Args...)>;
+
+	template <typename Arg>
+	using call_arg_t = std::conditional_t<std::is_void_v<Result>, const Arg&, Arg>;
 
 public:
 	template <typename Handler>
-	static constexpr bool is_handler_v =
-		not std::same_as<std::remove_cvref_t<Handler>, callback_handler> and
-		concepts::callback_for<Handler, Args...>;
+	static constexpr bool is_handler_v = []
+	{
+		if constexpr( std::same_as<std::remove_cvref_t<Handler>, callback_handler> or
+			not concepts::callback_for<Handler, Args...> )
+			return false;
+
+		else if constexpr( std::is_void_v<Result> )
+			return true;
+		else
+		{
+			using return_t = std::invoke_result_t<std::decay_t<Handler>&, Args...>;
+			if constexpr( is_awaitable_v<return_t> )
+				return std::is_convertible_v<awaitable_ret_t<return_t>, Result>;
+			else
+				return std::is_convertible_v<return_t, Result>;
+		}
+	}();
 
 public:
 	callback_handler() = default;
-	callback_handler(std::nullptr_t) noexcept;
+	callback_handler(std::nullptr_t) noexcept {}
 
 	template <typename Handler>
 	callback_handler(Handler &&handler)
 		requires is_handler_v<Handler>;
 
 	[[nodiscard]] explicit operator bool() const noexcept;
-	[[nodiscard]] awaitable<void> operator()(const Args&...args) const;
+	[[nodiscard]] awaitable<Result> operator()(call_arg_t<Args>...args) const;
 
 private:
+	[[nodiscard]] static awaitable<Result> invoke_sync(const sync_t &callback, Args...args);
 	std::variant<sync_t, async_t> m_handler {};
+};
+
+template <typename...Args>
+class RIWO_MSGBUS_TAPI callback_handler : public callback_handler<void(Args...)>
+{
+	using base_t = callback_handler<void(Args...)>;
+
+public:
+	template <typename Handler>
+	static constexpr bool is_handler_v =
+		not std::same_as<std::remove_cvref_t<Handler>, callback_handler> and
+		base_t::template is_handler_v<Handler>;
+
+	callback_handler() = default;
+	callback_handler(std::nullptr_t handler) noexcept;
+
+	template <typename Handler>
+	callback_handler(Handler &&handler)
+		requires is_handler_v<Handler>;
 };
 
 } //namespace riwo::msgbus

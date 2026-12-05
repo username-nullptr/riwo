@@ -35,11 +35,9 @@ void print_commit(const ts::commit_result &result)
 
 ts::replica open_panel(rb::participant &bus, std::string id)
 {
-	ts::replica panel;
-	panel.open(bus.domain(), fan, {.
-		replica_id = std::move(id), .store = ts::make_memory_store()
+	return bus.replica_state(fan, {
+		.replica_id = std::move(id)
 	});
-	return panel;
 }
 
 void print_snapshot(std::string_view id, const ts::snapshot &state)

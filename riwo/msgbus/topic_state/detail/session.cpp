@@ -39,12 +39,19 @@ session::session(const msgbus::detail::domain_state_ptr &owner,
 	topic_state::binding target, transport_options options
 ) :
 	serial(msgbus::detail::get_strand(*owner)), domain_name(owner->name()),
-	binding(std::move(target)), transport(std::move(options)), m_owner(owner)
+	binding(normalize_binding(std::move(target))), transport(std::move(options)), m_owner(owner)
 {
 
 }
 
 session::~session() = default;
+
+binding session::normalize_binding(topic_state::binding target)
+{
+	if( target.authority_id.empty() )
+		target.authority_id = "default";
+	return target;
+}
 
 void session::enqueue(awaitable<void> work, task_handler done)
 {
@@ -207,6 +214,9 @@ size_t session::dropped() const
 
 error_code session::attach(std::shared_ptr<store> record_store)
 {
+	if( not record_store )
+		record_store = make_memory_store();
+
 	auto lease = store::lease::acquire(std::move(record_store));
 	if( not lease )
 		return lease.error();

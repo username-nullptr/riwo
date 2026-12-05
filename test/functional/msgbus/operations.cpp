@@ -8,6 +8,34 @@
 namespace riwo::test::msgbus
 {
 
+void callback_results()
+{
+	asio::io_context io;
+	auto exercise = []() -> riwo::awaitable<void>
+	{
+		using handler_t = rb::callback_handler<int(int)>;
+		static_assert(not handler_t::is_handler_v<std::function<void(int)>>);
+		static_assert(not handler_t::is_handler_v<std::function<riwo::awaitable<void>(int)>>);
+
+		handler_t sync = [](int value) -> short { return static_cast<short>(value + 1); };
+		RIWO_TEST_CHECK((co_await sync(4)) == 5);
+
+		handler_t async = [](const int &value) -> riwo::awaitable<short>
+		{
+			co_await asio::post(use_awaitable);
+			co_return static_cast<short>(value + 2);
+		};
+		auto result = async(4);
+		RIWO_TEST_CHECK((co_await std::move(result)) == 6);
+
+		using pointer_t = std::unique_ptr<int>;
+		rb::callback_handler<pointer_t(pointer_t)> move_only = [](pointer_t value) { return value; };
+		const auto pointer = co_await move_only(std::make_unique<int>(7));
+		RIWO_TEST_CHECK(pointer and *pointer == 7);
+	};
+	run(io, exercise());
+}
+
 void completion_tokens()
 {
 	asio::io_context io;

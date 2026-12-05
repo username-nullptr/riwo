@@ -37,8 +37,9 @@ struct view
 
 struct replica_options
 {
-	std::string replica_id {};
+	// An empty pointer creates a fresh in-memory store on open.
 	std::shared_ptr<topic_state::store> store {};
+	std::string replica_id {};
 
 	transport_options transport {};
 	std::chrono::milliseconds poll_interval {1000};
@@ -72,12 +73,12 @@ public:
 
 public:
 	template <typename Token = use_sync_t>
-	auto open(const domain_t &dom,
-		binding binding, replica_options options, Token &&token = {}
-	);
-	template <typename Token = use_sync_t>
-	auto open(const domain_t &dom, binding binding, Token &&token = {});
+	auto open(const domain_t &dom, binding binding, replica_options options, Token &&token = {});
 
+	template <typename Token = use_sync_t>
+	auto open(const domain_t &dom, binding binding,
+		core_concepts::text_p<char> auto &&replica_id, Token &&token = {}
+	);
 	template <typename Token = use_sync_t>
 	auto close(Token &&token = {});
 

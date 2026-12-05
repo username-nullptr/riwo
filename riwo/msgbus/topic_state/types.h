@@ -15,8 +15,10 @@ using clock_t = std::chrono::steady_clock;
 struct binding
 {
 	std::string topic {};
+
+	// An empty ID selects "default" when the binding is opened.
 	std::string authority_id {};
-	uint64_t generation = 0;
+	uint64_t generation = 1;
 
 	[[nodiscard]] bool operator==
 		(const binding&) const = default;

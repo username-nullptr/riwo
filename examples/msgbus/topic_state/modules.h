@@ -19,7 +19,8 @@ const ts::binding fan {
 	"fan/speed", "fan", 1
 };
 
-[[nodiscard]] inline ts::value_t encode_speed(unsigned percent) {
+[[nodiscard]] inline ts::value_t encode_speed(unsigned percent)
+{
 	const std::array bytes {static_cast<std::byte>(percent)};
 	return ts::value_t(bytes);
 }

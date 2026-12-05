@@ -13,7 +13,7 @@ namespace rb = riwo::msgbus;
 {
 	asio::io_context callbacks;
 
-	rb::domain default_bus(io);
+	rb::participant default_bus(io);
 	rb::participant control_bus(io, "control");
 
 	co_await default_bus.open(riwo::use_awaitable);
@@ -46,7 +46,7 @@ namespace rb = riwo::msgbus;
 	// The local backend queues delivery before completing each publish.
 	callbacks.poll();
 
-	rb::unset_domain(default_bus);
+	rb::unset_domain(default_status.domain);
 	rb::unset_domain(control_status.domain);
 
 	co_await default_bus.close(riwo::use_awaitable);

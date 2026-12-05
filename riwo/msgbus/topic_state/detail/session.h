@@ -46,6 +46,7 @@ public:
 	const transport_options transport {};
 
 protected:
+	[[nodiscard]] static topic_state::binding normalize_binding(topic_state::binding target);
 	void listen(std::initializer_list<std::string> routes, msgbus::detail::completion_t<> done);
 	void transmit(std::string route, const packet &packet, optional<clock_t::time_point> deadline = {});
 

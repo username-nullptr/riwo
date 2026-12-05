@@ -237,7 +237,7 @@ asio::awaitable<void> cancel_topic_state_open(asio::io_context &io)
 	ts::authority authority;
 	co_await check(authority, ts::authority_options{.store = ts::make_memory_store()});
 	ts::replica replica;
-	co_await check(replica, ts::replica_options{.replica_id = "panel", .store = ts::make_memory_store()});
+	co_await check(replica, ts::replica_options{.store = ts::make_memory_store(), .replica_id = "panel"});
 }
 
 asio::awaitable<void> extension_delivery(asio::io_context &io)

@@ -121,9 +121,9 @@ basic_authority<Exec> &basic_authority<Exec>::operator=(basic_authority &&other)
 template <core_concepts::exec Exec>
 template <typename Token>
 auto basic_authority<Exec>::open
-(const domain_t &owner, binding binding, authority_options options, Token &&token)
+(const domain_t &dom, binding binding, authority_options options, Token &&token)
 {
-	auto bound = owner.endpoint_binding();
+	auto bound = dom.endpoint_binding();
 	auto serial = bound.serial_executor();
 
 	return msgbus::detail::perform<>(serial, std::forward<Token>(token), [
@@ -140,6 +140,13 @@ auto basic_authority<Exec>::open
 		else
 			std::move(done)(asio::error::operation_aborted);
 	});
+}
+
+template <core_concepts::exec Exec>
+template <typename Token>
+auto basic_authority<Exec>::open(const domain_t &dom, binding binding, Token &&token)
+{
+	return open(dom, binding, {}, token);
 }
 
 template <core_concepts::exec Exec>

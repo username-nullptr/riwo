@@ -26,12 +26,13 @@ ts::authority open_fan(rb::participant &bus)
 		std::osyncstream(std::cout) << "[fan] revision " << version.revision
 			<< " applied " << std::to_integer<unsigned>(requested.front()) << '%' << std::endl;
 
-		return ts::apply_report {ts::apply_status::applied,
-			ts::value_t(requested), {}};
+		return ts::apply_report {
+			.status = ts::apply_status::applied,
+			.actual = ts::value_t(requested),
+			.reason = {}
+		};
 	};
-	ts::authority owner;
-	owner.open(bus.domain(), fan, std::move(options));
-	return owner;
+	return bus.authority_state(fan, std::move(options));
 }
 
 void run_device(rb::participant &bus)

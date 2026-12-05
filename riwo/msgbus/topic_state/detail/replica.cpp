@@ -87,7 +87,7 @@ public:
 		m_jitter(m_session_id ? m_session_id : 1) {}
 
 public:
-	[[nodiscard]] awaitable<void> open(std::shared_ptr<request<>> op)
+	[[maybe_unused]] [[nodiscard]] awaitable<void> open(std::shared_ptr<request<>> op)
 	{
 		if( is_stopping() or op->cancelled )
 			co_return fail_open(op, asio::error::operation_aborted);

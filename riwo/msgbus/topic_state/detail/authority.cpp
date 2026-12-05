@@ -16,9 +16,13 @@ public:
 		topic_state::binding target, authority_options options
 	) :
 		session(owner, std::move(target), options.transport),
-		m_options(std::move(options)) {}
+		m_options(std::move(options))
+	{
+		if( m_options.restore_from )
+			*m_options.restore_from = normalize_binding(std::move(*m_options.restore_from));
+	}
 
-	[[nodiscard]] awaitable<void> open(std::shared_ptr<request<>> op)
+	[[maybe_unused]] [[nodiscard]] awaitable<void> open(std::shared_ptr<request<>> op)
 	{
 		if( is_stopping() or op->cancelled )
 			co_return fail_open(op, asio::error::operation_aborted);
@@ -397,9 +401,10 @@ private:
 			co_return ;
 
 		const auto version = m_record.head.version();
+		const auto desired = m_record.head.desired;
 		apply_report outcome {};
 		try {
-			outcome = m_options.apply(version, m_record.head.desired.bytes());
+			outcome = co_await m_options.apply(version, desired.bytes());
 		}
 		catch(...)
 		{
@@ -409,6 +414,9 @@ private:
 				.reason = "Device callback failed"
 			};
 		}
+		if( is_stopping() )
+			co_return ;
+
 		if( auto error = co_await report(version, std::move(outcome)) )
 		{
 			diagnose(error);

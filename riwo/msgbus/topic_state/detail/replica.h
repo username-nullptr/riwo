@@ -157,9 +157,15 @@ auto basic_replica<Exec>::open(const domain_t &dom, binding binding, replica_opt
 
 template <core_concepts::exec Exec>
 template <typename Token>
-auto basic_replica<Exec>::open(const domain_t &dom, binding binding, Token &&token)
+auto basic_replica<Exec>::open
+(const domain_t &dom, binding binding, core_concepts::text_p<char> auto &&replica_id, Token &&token)
 {
-	return open(dom, binding, {}, std::forward<Token>(token));
+	return open(dom, binding, {
+		.replica_id = strtls::as_string (
+			std::forward<decltype(replica_id)>(replica_id)
+		)
+	},
+	std::forward<Token>(token));
 }
 
 template <core_concepts::exec Exec>

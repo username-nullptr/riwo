@@ -4,31 +4,44 @@
 #ifndef RIWO_MSGBUS_DETAIL_CALLBACK_HANDLER_H
 #define RIWO_MSGBUS_DETAIL_CALLBACK_HANDLER_H
 
-namespace riwo::msgbus
+namespace riwo::msgbus { namespace detail
 {
 
-template <typename...Args>
-callback_handler<Args...>::callback_handler(std::nullptr_t) noexcept
-{
-
+[[nodiscard]] RIWO_MSGBUS_TAPI
+bool has_callback_target(const auto &) noexcept {
+	return true;
 }
 
-template <typename...Args>
+template <typename Signature>
+[[nodiscard]] RIWO_MSGBUS_TAPI
+bool has_callback_target(const std::function<Signature> &handler) noexcept {
+	return static_cast<bool>(handler);
+}
+
+} //namespace detail
+
+template <typename Result, typename...Args>
 template <typename Handler>
-callback_handler<Args...>::callback_handler(Handler &&handler)
+callback_handler<Result(Args...)>::callback_handler(Handler &&handler)
 	requires is_handler_v<Handler>
 {
 	using return_t = std::invoke_result_t<std::decay_t<Handler>&, Args...>;
 	if constexpr( is_awaitable_v<return_t> )
 	{
+		if( not detail::has_callback_target(handler) )
+			return ;
+
 		std::function<return_t(Args&&...)> callback(std::forward<Handler>(handler));
 		if( callback )
 		{
 			m_handler.template emplace<async_t>(
-			[callback = std::move(callback)](Args... args) -> awaitable<void>
+			[callback = std::move(callback)](Args... args) -> awaitable<Result>
 			{
 				// Keep the arguments alive for handlers that accept them by reference.
-				(void)co_await callback(std::move(args)...);
+				if constexpr( std::is_void_v<Result> )
+					(void)co_await callback(std::forward<Args>(args)...);
+				else
+					co_return co_await callback(std::forward<Args>(args)...);
 			});
 		}
 	}
@@ -36,22 +49,50 @@ callback_handler<Args...>::callback_handler(Handler &&handler)
 		m_handler.template emplace<sync_t>(std::forward<Handler>(handler));
 }
 
-template <typename...Args>
-callback_handler<Args...>::operator bool() const noexcept
+template <typename Result, typename...Args>
+callback_handler<Result(Args...)>::operator bool() const noexcept
 {
 	return std::visit([](const auto &callback) {
 		return static_cast<bool>(callback);
 	}, m_handler);
 }
 
-template <typename...Args>
-awaitable<void> callback_handler<Args...>::operator()(const Args &...args) const
+template <typename Result, typename...Args>
+awaitable<Result> callback_handler<Result(Args...)>::operator()(call_arg_t<Args>...args) const
 {
 	if( auto callback = std::get_if<async_t>(&m_handler) )
-		return (*callback)(args...);
+		return (*callback)(std::forward<call_arg_t<Args>>(args)...);
 
-	std::get<sync_t>(m_handler)(args...);
-	return {};
+	const auto &callback = std::get<sync_t>(m_handler);
+	if constexpr( std::is_void_v<Result> )
+	{
+		callback(args...);
+		return {};
+	}
+	else
+		return invoke_sync(callback, std::forward<call_arg_t<Args>>(args)...);
+}
+
+template <typename Result, typename...Args>
+awaitable<Result> callback_handler<Result(Args...)>::invoke_sync(const sync_t &callback, Args... args)
+{
+	co_return callback(std::forward<Args>(args)...);
+}
+
+template <typename...Args>
+callback_handler<Args...>::callback_handler(std::nullptr_t handler) noexcept :
+	base_t(handler)
+{
+
+}
+
+template <typename...Args>
+template <typename Handler>
+callback_handler<Args...>::callback_handler(Handler &&handler)
+	requires is_handler_v<Handler>:
+	base_t(std::forward<Handler>(handler))
+{
+
 }
 
 } //namespace riwo::msgbus

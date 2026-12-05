@@ -20,7 +20,7 @@ ts::value_t value_of(unsigned char value) {
 
 ts::replica_options make_replica_options(std::string id, std::shared_ptr<ts::store> store)
 {
-	return {.replica_id = std::move(id), .store = std::move(store), .transport = {},
+	return {.store = std::move(store), .replica_id = std::move(id), .transport = {},
 		.poll_interval = 20ms, .verification_window = 120ms, .request_timeout = 180ms,
 		.retry_initial = 5ms, .retry_max = 20ms};
 }
@@ -76,7 +76,9 @@ private:
 
 asio::awaitable<void> storage_io_case(asio::io_context &io, const std::filesystem::path &directory)
 {
-	const ts::binding binding {"pump/config", "pump", 1};
+	const ts::binding binding {"pump/config"};
+	const ts::binding replica_binding {binding.topic, ""};
+	const ts::binding resolved_binding {binding.topic, "default", 1};
 	rb::participant bus(io, "plant");
 	bus.set_backend(rb::local::make_backend()).value();
 	co_await bus.open(use_awaitable);
@@ -93,8 +95,9 @@ asio::awaitable<void> storage_io_case(asio::io_context &io, const std::filesyste
 	ts::replica panel;
 	auto replica_options = make_replica_options("panel", replica_store);
 	replica_options.request_timeout = 2s;
-	co_await panel.open(bus.domain(), binding, std::move(replica_options), use_awaitable);
-	(void)co_await panel.refresh(use_awaitable);
+	co_await panel.open(bus.domain(), replica_binding, std::move(replica_options), use_awaitable);
+	const auto initial = (co_await panel.refresh(use_awaitable)).confirmed;
+	RIWO_TEST_CHECK(initial and initial->binding == resolved_binding);
 
 	ts::authority successor;
 	error_code busy;
@@ -135,8 +138,89 @@ asio::awaitable<void> storage_io_case(asio::io_context &io, const std::filesyste
 	co_await eventually(io, [&] { return report.wait_for(0ms) == std::future_status::ready; });
 	report.get();
 
-	co_await successor.open(bus.domain(), binding, {.store = authority_store}, use_awaitable);
+	co_await successor.open(bus.domain(), resolved_binding, {.store = authority_store}, use_awaitable);
 	co_await successor.close(use_awaitable);
+	co_await panel.close(use_awaitable);
+	co_await bus.close(use_awaitable);
+}
+
+asio::awaitable<void> coroutine_apply_case(asio::io_context &io)
+{
+	const ts::binding binding {"pump/config", "pump", 1};
+	auto serial = asio::make_strand(asio::any_io_executor(io.get_executor()));
+	using executor_t = decltype(serial);
+	rb::basic_participant<executor_t> bus(serial, "plant");
+	bus.set_backend(rb::local::make_backend()).value();
+	co_await bus.open(use_awaitable);
+
+	using callback_t = std::function<riwo::awaitable<ts::apply_report>(ts::version, std::span<const std::byte>)>;
+	RIWO_TEST_CHECK(not ts::apply_handler_t(callback_t{}));
+	struct apply_progress
+	{
+		asio::steady_timer gate;
+		uint64_t started = 0;
+		uint64_t finished = 0;
+	};
+	auto progress = std::make_shared<apply_progress>(asio::steady_timer(serial));
+	ts::authority_options options {.initial_value = value_of(10)};
+	options.apply = [progress, serial](const ts::version &version, const std::span<const std::byte> &bytes)
+		-> riwo::awaitable<ts::apply_report>
+	{
+		progress->gate.expires_after(2s);
+		progress->started = version.revision;
+		error_code error;
+		co_await progress->gate.async_wait(redirect_error(use_awaitable, error));
+		RIWO_TEST_CHECK(serial.running_in_this_thread());
+		RIWO_TEST_CHECK(error == asio::error::operation_aborted);
+
+		progress->finished = version.revision;
+		if( version.revision == 2 )
+			throw std::runtime_error("device write failed");
+
+		co_return ts::apply_report {ts::apply_status::applied, ts::value_t(bytes), {}};
+	};
+	ts::basic_authority<executor_t> owner;
+	co_await owner.open(bus.domain(), binding, std::move(options), use_awaitable);
+	co_await eventually(io, [&] { return progress->started == 1; });
+
+	const ts::version initial {binding.generation, 1};
+	auto command = owner.execute(initial, [progress] {
+		RIWO_TEST_CHECK(progress->finished == 1);
+		return error_code{};
+	}, riwo::use_future);
+	co_await asio::post(serial, use_awaitable);
+	RIWO_TEST_CHECK(command.wait_for(0ms) == std::future_status::timeout);
+	progress->gate.cancel();
+	co_await eventually(io, [&] { return command.wait_for(0ms) == std::future_status::ready; });
+	command.get();
+
+	ts::basic_replica<executor_t> panel;
+	co_await panel.open(bus.domain(), binding, make_replica_options("panel", ts::make_memory_store()), use_awaitable);
+	const auto applied = co_await panel.wait_applied(initial, riwo::redirect_time(use_awaitable, 1s));
+	RIWO_TEST_CHECK(applied.confirmed and applied.confirmed->actual == value_of(10));
+
+	panel.set(value_of(20).bytes()).value();
+	const auto rejected_apply = co_await panel.commit(use_awaitable);
+	RIWO_TEST_CHECK(rejected_apply.status == ts::commit_status::committed);
+	co_await eventually(io, [&] { return progress->started == rejected_apply.version.revision; });
+	progress->gate.cancel();
+	error_code apply_error;
+	const auto failed = co_await panel.wait_applied(rejected_apply.version,
+		riwo::redirect_time(redirect_error(use_awaitable, apply_error), 1s));
+	RIWO_TEST_CHECK(apply_error == rb::errc::state_apply_failed);
+	RIWO_TEST_CHECK(failed.confirmed and failed.confirmed->reason == "Device callback failed");
+
+	panel.set(value_of(30).bytes()).value();
+	const auto last = co_await panel.commit(use_awaitable);
+	RIWO_TEST_CHECK(last.status == ts::commit_status::committed);
+	co_await eventually(io, [&] { return progress->started == last.version.revision; });
+	auto closing = owner.close(riwo::use_future);
+	co_await asio::post(serial, use_awaitable);
+	RIWO_TEST_CHECK(closing.wait_for(0ms) == std::future_status::timeout);
+	progress->gate.cancel();
+	co_await eventually(io, [&] { return closing.wait_for(0ms) == std::future_status::ready; });
+	closing.get();
+	RIWO_TEST_CHECK(progress->finished == last.version.revision);
 	co_await panel.close(use_awaitable);
 	co_await bus.close(use_awaitable);
 }
@@ -158,9 +242,8 @@ asio::awaitable<void> edit_case(asio::io_context &io)
 	rb::basic_participant<executor_t> participant(strand, "plant");
 	participant.set_backend(rb::local::make_backend()).value();
 	co_await participant.open(use_awaitable);
-	authority_t pump_owner, fan_owner;
+	authority_t pump_owner;
 	ts::authority_options pump_options;
-	pump_options.store = ts::make_memory_store();
 	pump_options.initial_value = value_of(10);
 	pump_options.can_write = [](std::string_view replica) { return replica != "viewer"; };
 	auto opening = pump_owner.open(participant.domain(), pump, pump_options, use_awaitable);
@@ -168,18 +251,23 @@ asio::awaitable<void> edit_case(asio::io_context &io)
 	co_await std::move(opening);
 	RIWO_TEST_CHECK(pump_owner.get_executor() == strand);
 	ts::authority_options fan_options;
-	fan_options.store = ts::make_memory_store();
 	fan_options.apply = [](ts::version, std::span<const std::byte> value)
 	{
 		return ts::apply_report {ts::apply_status::applied, ts::value_t(value), {}};
 	};
-	co_await fan_owner.open(bus.domain(), fan, fan_options, use_awaitable);
+	auto open_fan = bus.authority_state(fan, std::move(fan_options), deferred);
+	auto fan_owner = co_await std::move(open_fan)(use_awaitable);
+	static_assert(std::same_as<decltype(fan_owner), authority_t>);
+	RIWO_TEST_CHECK(fan_owner.get_executor() == strand);
 
-	replica_t a, b, independent, viewer;
-	RIWO_TEST_CHECK(not a.get());
-	auto ao = make_replica_options("a", ts::make_memory_store());
-	auto bo = make_replica_options("b", ts::make_memory_store());
-	co_await a.open(bus.domain(), pump, ao, use_awaitable);
+	replica_t b, independent, viewer;
+	RIWO_TEST_CHECK(not b.get());
+	auto ao = make_replica_options("a", {});
+	auto bo = make_replica_options("b", {});
+	auto invalid = co_await bus.replica_state(pump, {}, as_expected(use_awaitable));
+	RIWO_TEST_CHECK(not invalid and invalid.error() == rb::errc::invalid_configuration);
+	auto a = co_await bus.replica_state(pump, std::move(ao), use_awaitable);
+	static_assert(std::same_as<decltype(a), replica_t>);
 	RIWO_TEST_CHECK(a.get_executor() == strand);
 	co_await b.open(bus.domain(), pump, bo, use_awaitable);
 	co_await independent.open(bus.domain(), fan, make_replica_options("a", ts::make_memory_store()), use_awaitable);
@@ -528,7 +616,7 @@ asio::awaitable<void> recovery_case(asio::io_context &io, const std::filesystem:
 {
 	auto authority_path = directory / "authority";
 	auto client_path = directory / "replica";
-	const ts::binding binding {"pump/config", "pump", 31};
+	const ts::binding binding {"pump/config", "default", 31};
 	faults fault;
 	rb::participant bus(io, "plant");
 	bus.set_backend(std::make_unique<state_fault_backend>(fault)).value();
@@ -617,7 +705,7 @@ asio::awaitable<void> recovery_case(asio::io_context &io, const std::filesystem:
 	++migrated_binding.generation;
 	ts::authority_options migrate_options;
 	migrate_options.store = file_record(authority_path);
-	migrate_options.restore_from = binding;
+	migrate_options.restore_from = ts::binding {binding.topic, "", binding.generation};
 	co_await authority.open(bus.domain(), migrated_binding, std::move(migrate_options), use_awaitable);
 	fault.drop_commit_result = false;
 	const auto replaced = co_await sender.resolve_commit(use_awaitable);
@@ -697,6 +785,12 @@ void topic_state_callbacks()
 {
 	asio::io_context io;
 	run(io, callback_case(io));
+}
+
+void topic_state_coroutine_apply()
+{
+	asio::io_context io;
+	run(io, coroutine_apply_case(io));
 }
 
 void topic_state_recovery()

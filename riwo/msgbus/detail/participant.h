@@ -9,6 +9,28 @@
 namespace riwo::msgbus
 {
 
+namespace detail
+{
+
+template <typename Handle, typename Domain, typename Options, typename Token>
+[[nodiscard]] auto make_topic_state(const Domain &owner, topic_state::binding binding,
+	Options options, Token &&token)
+{
+	auto handle = std::make_unique<Handle>();
+	auto opening = handle->open(owner, std::move(binding), std::move(options), deferred);
+	return perform<Handle>(owner.endpoint_binding().serial_executor(), std::forward<Token>(token),
+		[handle = std::move(handle), opening = std::move(opening)](auto done, auto slot) mutable
+		{
+			auto allocator = asio::get_associated_allocator(done);
+			std::move(opening)(asio::bind_allocator(allocator, asio::bind_cancellation_slot(slot,
+				[handle = std::move(handle), done = std::move(done)](error_code error) mutable {
+					std::move(done)(error, error ? Handle{} : std::move(*handle));
+				})));
+		});
+}
+
+} //namespace detail
+
 template <riwo::concepts::exec Exec>
 class RIWO_MSGBUS_TAPI basic_participant<Exec>::impl
 {
@@ -149,6 +171,49 @@ auto basic_participant<Exec>::subscribe
 			return std::optional(handle.open(owner, std::forward<decltype(topic)>(topic),
 				std::move(options), std::move(handler), deferred));
 		});
+}
+
+template <riwo::concepts::exec Exec>
+template <typename Token>
+auto basic_participant<Exec>::authority_state
+(topic_state::binding binding, topic_state::authority_options options, Token &&token)
+	requires riwo::concepts::dis_detached_tf_opt_token<Token, error_code, authority_t>
+{
+	return detail::make_topic_state<authority_t>(domain(),
+		std::move(binding), std::move(options), std::forward<Token>(token)
+	);
+}
+
+template <riwo::concepts::exec Exec>
+template <typename Token>
+auto basic_participant<Exec>::authority_state(topic_state::binding binding, Token &&token)
+	requires riwo::concepts::dis_detached_tf_opt_token<Token, error_code, authority_t>
+{
+	return detail::make_topic_state<authority_t>(domain(),
+		std::move(binding), std::forward<Token>(token)
+	);
+}
+
+template <riwo::concepts::exec Exec>
+template <typename Token>
+auto basic_participant<Exec>::replica_state
+(topic_state::binding binding, topic_state::replica_options options, Token &&token)
+	requires riwo::concepts::dis_detached_tf_opt_token<Token, error_code, replica_t>
+{
+	return detail::make_topic_state<replica_t>(domain(),
+		std::move(binding), std::move(options), std::forward<Token>(token)
+	);
+}
+
+template <riwo::concepts::exec Exec>
+template <typename Token>
+auto basic_participant<Exec>::replica_state
+(topic_state::binding binding, core_concepts::text_p<char> auto &&replica_id, Token &&token)
+	requires riwo::concepts::dis_detached_tf_opt_token<Token, error_code, replica_t>
+{
+	return detail::make_topic_state<replica_t>(domain(), std::move(binding),
+		std::forward<decltype(replica_id)>(replica_id), std::forward<Token>(token)
+	);
 }
 
 template <riwo::concepts::exec Exec>

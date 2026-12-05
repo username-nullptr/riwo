@@ -7,6 +7,8 @@
 #include <riwo/msgbus/domain.h>
 #include <riwo/msgbus/publisher.h>
 #include <riwo/msgbus/subscription.h>
+#include <riwo/msgbus/topic_state/authority.h>
+#include <riwo/msgbus/topic_state/replica.h>
 
 namespace riwo::msgbus
 {
@@ -23,6 +25,9 @@ public:
 	using domain_t = basic_domain<executor_t>;
 	using publisher_t = basic_publisher<executor_t>;
 	using subscription_t = basic_subscription<executor_t>;
+
+	using authority_t = topic_state::basic_authority<executor_t>;
+	using replica_t = topic_state::basic_replica<executor_t>;
 
 public:
 	template <core_concepts::sched Exec0>
@@ -83,6 +88,30 @@ public:
 		subscribe_options options, message_handler_t handler, Token &&token = {}
 	) requires
 		riwo::concepts::tf_opt_token<Token, error_code, subscription_t>;
+
+public:
+	// Open a state endpoint on this participant's domain and deliver the handle on completion.
+	template <typename Token = use_sync_t>
+	[[nodiscard]] auto authority_state (
+		topic_state::binding binding, topic_state::authority_options options, Token &&token = {}
+	) requires
+		riwo::concepts::dis_detached_tf_opt_token<Token, error_code, authority_t>;
+
+	template <typename Token = use_sync_t>
+	[[nodiscard]] auto authority_state(topic_state::binding binding, Token &&token = {}) requires
+		riwo::concepts::dis_detached_tf_opt_token<Token, error_code, authority_t>;
+
+	template <typename Token = use_sync_t>
+	[[nodiscard]] auto replica_state (
+		topic_state::binding binding, topic_state::replica_options options, Token &&token = {}
+	) requires
+		riwo::concepts::dis_detached_tf_opt_token<Token, error_code, replica_t>;
+
+	template <typename Token = use_sync_t>
+	[[nodiscard]] auto replica_state (
+		topic_state::binding binding, core_concepts::text_p<char> auto &&replica_id, Token &&token = {}
+	) requires
+		riwo::concepts::dis_detached_tf_opt_token<Token, error_code, replica_t>;
 
 public:
 	[[nodiscard]] sys_expected<void> set_backend(std::unique_ptr<backend> value);

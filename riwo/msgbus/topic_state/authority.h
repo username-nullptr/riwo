@@ -5,6 +5,7 @@
 #define RIWO_MSGBUS_TOPIC_STATE_AUTHORITY_H
 
 #include <riwo/msgbus/domain.h>
+#include <riwo/msgbus/callback_handler.h>
 #include <riwo/msgbus/topic_state/types.h>
 
 namespace riwo::msgbus::topic_state
@@ -19,8 +20,13 @@ struct apply_report
 	std::string reason {};
 };
 
+using apply_handler_t = callback_handler <
+	apply_report(version, std::span<const std::byte>)
+>;
+
 struct authority_options
 {
+	// An empty pointer creates a fresh in-memory store on open.
 	std::shared_ptr<topic_state::store> store {};
 	value_t initial_value {};
 
@@ -34,9 +40,11 @@ struct authority_options
 	std::function<bool(std::string_view)> can_write {};
 	std::function<error_code(std::span<const std::byte>)> validate {};
 
-	// Runs in the authority's device sequence. Return an actual value only
-	// when observed. Without a driver, report() supplies the device outcome.
-	std::function<apply_report(version, std::span<const std::byte>)> apply {};
+	// Accepts apply_report or awaitable<apply_report>. Runs in the authority's
+	// device sequence. The callback can await device I/O. Queued operations
+	// and completion of close() wait for it. Return an actual value only when
+	// observed. Without a driver, report() supplies the device outcome.
+	apply_handler_t apply {};
 };
 
 template <core_concepts::exec Exec = asio::any_io_executor>
@@ -58,7 +66,10 @@ public:
 
 public:
 	template <typename Token = use_sync_t>
-	auto open(const domain_t &owner, binding binding, authority_options options, Token &&token = {});
+	auto open(const domain_t &dom, binding binding, authority_options options, Token &&token = {});
+
+	template <typename Token = use_sync_t>
+	auto open(const domain_t &dom, binding binding, Token &&token = {});
 
 	template <typename Token = use_sync_t>
 	auto close(Token &&token = {});

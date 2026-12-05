@@ -111,28 +111,32 @@ auto receipt = co_await pub.publish("ready", riwo::use_awaitable);
 
 `topic_state::authority` 和 `topic_state::replica` 默认使用 `asio::any_io_executor`。使用具体执行器时，`topic_state::basic_authority<Exec>` 和 `topic_state::basic_replica<Exec>` 通过 `open()` 绑定同类型的 `basic_domain<Exec>`。绑定后，`get_executor()` 返回域提供的执行器，状态操作在域 strand 上执行。`on_changed()` 和 `on_snapshot()` 各保留一个回调，重复注册会覆盖同类回调。
 
-设备侧和面板各自使用已打开的域。跨进程使用 UDP 时，两侧使用相同的域名和多播配置。每个副本为同一 Topic 使用独立的 `replica_id` 和存储路径，并在重启后继续使用同一身份和路径。
+设备侧和面板各自使用已打开的域。跨进程使用 UDP 时，两侧使用相同的域名和多播配置。同一 Topic 的各个副本使用独立的 `replica_id`。使用文件存储时，每个端点使用独立路径，并在重启后沿用原身份和路径。
+
+`participant.authority_state(binding, options)` 和 `participant.replica_state(binding, options)` 在已打开的域上创建状态端点。默认同步返回句柄，也可传入完成 token，在端点打开后取得句柄。
+
+`binding` 只需提供 Topic。打开权威端或副本时，空的 `authority_id` 按 `"default"` 处理。省略 `generation` 时使用 `1`，显式传入 `0` 会报 `invalid_configuration`。
+
+`authority_options::store` 或 `replica_options::store` 为空时，每次打开都会创建独立的内存存储。需要跨重启恢复配置或待确认提交时，传入文件存储或宿主提供的持久化存储。
 
 ```cpp
 #include <riwo/msgbus.h>
 
 namespace ts = riwo::msgbus::topic_state;
-const ts::binding config {"pump/config", "pump", 1};
+const ts::binding config {"pump/config"};
 
 // 在设备控制进程的协程中执行。
-ts::authority owner;
 ts::authority_options owner_options;
 owner_options.store = ts::make_file_store("pump-authority.state").value();
 const std::array initial {std::byte{10}};
 owner_options.initial_value = ts::value_t(initial);
-co_await owner.open(device_bus.domain(), config, std::move(owner_options), riwo::use_awaitable);
+auto owner = co_await device_bus.authority_state(config, std::move(owner_options), riwo::use_awaitable);
 
 // 在面板进程的协程中执行。
-ts::replica panel;
 ts::replica_options panel_options;
 panel_options.replica_id = "panel-a";
 panel_options.store = ts::make_file_store("pump-panel-a.state").value();
-co_await panel.open(panel_bus.domain(), config, std::move(panel_options), riwo::use_awaitable);
+auto panel = co_await panel_bus.replica_state(config, std::move(panel_options), riwo::use_awaitable);
 (void)co_await panel.refresh(riwo::use_awaitable);
 const std::array edited {std::byte{11}};
 panel.set(edited).value();
@@ -141,7 +145,9 @@ const auto result = co_await panel.commit(riwo::use_awaitable);
 
 `msgbus::payload` 提供 `bytes()` 和 `text()` 两种视图。应用可对文本配置使用 `text()` 读取原始字符，或对二进制配置使用 `bytes()` 解码。`message` 通过 `payload()` 提供同一类型，复制数据对象时共享底层存储。 [数据接口](payload.h) · [消息接口](message.h)
 
-设备侧通过 `apply` 回调应用并核实配置，或由宿主在异步驱动完成后调用 `report()`。面板取得 `committed` 后可根据业务需要等待 `wait_applied()`，并通过 `riwo::redirect_time` 指定等待时限。 [存储接口](topic_state/store.h) · [共享状态类型](topic_state/types.h) · [状态同步功能测试](../../test/functional/msgbus/topic_state.cpp)
+设备侧可以在 `apply` 回调中直接返回 `apply_report`，也可以返回 `riwo::awaitable<apply_report>`，等待设备写入和读回之后再 `co_return` 实际结果。由宿主管理的驱动也可在完成后调用 `report()`。面板取得 `committed` 后可根据业务需要等待 `wait_applied()`，并通过 `riwo::redirect_time` 指定等待时限。 [权威端接口](topic_state/authority.h) · [存储接口](topic_state/store.h) · [状态同步功能测试](../../test/functional/msgbus/topic_state.cpp)
+
+需要取得回调结果时，可用 `msgbus::callback_handler<Result(Args...)>` 封装同步或协程回调，并通过 `co_await handler(args...)` 获得 `Result`。回调对象需要存活到等待完成。 [回调接口](callback_handler.h)
 
 ## 地址与载荷
 
