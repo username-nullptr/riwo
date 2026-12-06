@@ -36,9 +36,9 @@ if (RIWO_BUILD_MSGBUS)
 	add_subdirectory(msgbus)
 endif ()
 
-if (RIWO_BUILD_UTILITIES)
-	source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES utils.h)
-	add_subdirectory(utils)
+if (RIWO_BUILD_TOOLKIT)
+	source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES toolkit.h)
+	add_subdirectory(toolkit)
 endif ()
 
 set(TARGET_LIST
@@ -49,7 +49,7 @@ set(TARGET_LIST
 	riwo.http
 	riwo.websocket
 	riwo.msgbus
-	riwo.utils
+	riwo.toolkit
 )
 if (RIWO_ENABLE_TEST_SANITIZERS OR RIWO_ENABLE_TEST_TSAN)
 	foreach(target ${TARGET_LIST})

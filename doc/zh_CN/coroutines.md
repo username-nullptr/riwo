@@ -10,7 +10,7 @@
 | 聚合头 | `<riwo/coro.h>` |
 | 依赖 | Core |
 
-Coroutines 增加可挂起同步与 executor 切换辅助，是 HTTP 与 Utilities 的前置模块。
+Coroutines 增加可挂起同步与 executor 切换辅助。
 
 ## 启动协程任务
 

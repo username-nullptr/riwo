@@ -7,6 +7,7 @@
 #include <riwo/system/directory_watcher.h>
 #include <riwo/system/environment.h>
 #include <riwo/system/file_lock.h>
+#include <riwo/system/library.h>
 #include <riwo/system/temporary.h>
 #include <riwo/system/process.h>
 #include <riwo/system/paths.h>

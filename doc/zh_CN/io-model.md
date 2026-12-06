@@ -2,7 +2,7 @@
 
 语言：[English](../en/io-model.md) | 简体中文
 
-本契约适用于 Core、Coroutines、HTTP、WebSocket 与 Utilities。模块指南只增加
+本契约适用于 Core、Coroutines、HTTP、WebSocket 与 Toolkit。模块指南只增加
 对象级规则，不会替代本页。
 
 ## 选择运行时

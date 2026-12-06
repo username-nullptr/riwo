@@ -33,7 +33,7 @@ All library modules and all applicable examples:
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_BUILD_UTILITIES=ON \
+  -DRIWO_BUILD_TOOLKIT=ON \
   -DRIWO_BUILD_EXAMPLES=ON
 cmake --build build --parallel
 ```
@@ -59,7 +59,7 @@ cmake --build build-secure --parallel
 | `RIWO_BUILD_CORO` | ON | `riwo.coro` | Core |
 | `RIWO_BUILD_HTTP` | OFF | `riwo.http` | Crypto, Coroutines, and System |
 | `RIWO_BUILD_WEBSOCKET` | OFF | `riwo.websocket` | HTTP |
-| `RIWO_BUILD_UTILITIES` | OFF | `riwo.utils` | Coroutines, System, and spdlog |
+| `RIWO_BUILD_TOOLKIT` | OFF | `riwo.toolkit` | Core and spdlog |
 | `RIWO_BUILD_EXAMPLES` | OFF | `riwo.example.*` | corresponding enabled modules |
 
 CMake rejects an enabled module whose prerequisite is disabled. Link every
@@ -192,8 +192,8 @@ target_compile_features(my_app PRIVATE cxx_std_20)
 target_link_libraries(my_app PRIVATE riwo.http)
 ```
 
-If the same application also uses Utilities directly, add `riwo.utils` to the
-link line; HTTP does not imply Utilities.
+If the same application also uses Toolkit directly, add `riwo.toolkit` to the
+link line; HTTP does not imply Toolkit.
 
 ## Consume an installation
 
@@ -217,7 +217,7 @@ discoverable.
 | `coro` | `Riwo::coro` |
 | `http` | `Riwo::http` |
 | `websocket` | `Riwo::websocket` |
-| `utils` | `Riwo::utils` |
+| `toolkit` | `Riwo::toolkit` |
 
 A component is available only if it was built into the installation. The
 package restores the selected Asio provider and any required OpenSSL, zlib,
@@ -229,8 +229,7 @@ compatibility targets, but new install-tree consumers should prefer
 
 CMake fails early for unsupported combinations, including:
 
-- HTTP without Coroutines, WebSocket without HTTP, or Utilities without
-  Coroutines;
+- HTTP without Crypto or System, or WebSocket without HTTP;
 - io_uring on a non-Linux platform or without liburing;
 - compiler-specific libc++, lld, or LTO options on the wrong compiler;
 - shared MinGW libraries without a shared GNU C++ runtime;

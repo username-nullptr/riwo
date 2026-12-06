@@ -15,7 +15,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_BUILD_UTILITIES=ON \
+  -DRIWO_BUILD_TOOLKIT=ON \
   -DRIWO_BUILD_EXAMPLES=ON
 cmake --build build --parallel
 ```
@@ -44,15 +44,9 @@ Core examples have no optional module requirement.
 | --- | --- | --- |
 | [`algorithms`](core/algorithms.cpp) | Percent encoding and wildcard matching | None |
 | [`executable_paths`](core/executable_paths.cpp) | Executable path and executable-relative resolution | None |
-| [`args_parser`](core/args_parser.cpp) | Options, flags, help/version, positional values | `-o/--output`, `-v/--verbose`, `--version`, `-h/--help` |
-| [`dynamic_library`](core/dynamic_library.cpp) | Load a shared library and resolve a symbol | Optional plugin path; otherwise uses its companion fixture |
 | [`execution`](core/execution.cpp) | Dispatch, post, timers, cancellation, event loop | None; runs for about one second |
-| [`ini`](core/ini.cpp) | Load, update, and save INI | Optional path; otherwise writes `riwo-example.ini` |
 | [`lock_free_queue`](core/lock_free_queue.cpp) | Concurrent producer/consumer queue | None |
 | [`value`](core/value.cpp) | Text/numeric conversion and formatting | None |
-
-`dynamic_library_plugin` is a shared-library fixture built beside
-`dynamic_library`, not a standalone example.
 
 ## Crypto
 
@@ -71,6 +65,7 @@ Requires `RIWO_BUILD_SYSTEM=ON` (the default).
 | [`environment`](system/environment.cpp) | Environment variables, current user, and home directory | Temporarily sets `RIWO_SYSTEM_EXAMPLE` |
 | [`files`](system/files.cpp) | Application paths, scoped temporary files and directories, and exclusive file locks | Writes and cleans up a temporary directory |
 | [`directory_watcher`](system/directory_watcher.cpp) | Synchronous and asynchronous waits for file creation and removal | Watches a temporary directory |
+| [`dynamic_library`](system/dynamic_library.cpp) | Load a shared library and resolve a symbol | Optional plugin path, defaults to the `dynamic_library_plugin` fixture built beside the example |
 | [`process`](system/process.cpp) | Child start, stdout, join, exit code | Runs the platform echo command |
 | [`process_capture`](system/process_capture.cpp) | Literal arguments, bounded stdout and stderr capture, and exit code | Runs itself as a child process |
 | [`process_stdio`](system/process_stdio.cpp) | Write to child stdin, signal EOF, and redirect stdout to a file | Runs `sort` and cleans up a temporary output file |
@@ -339,19 +334,21 @@ together without changing a port. `retry_open` is intentionally long-running.
 Proxy examples require an external proxy. WSS programs are built only with
 OpenSSL support.
 
-## Utilities
+## Toolkit
 
-Requires `RIWO_BUILD_UTILITIES=ON`.
+Requires `RIWO_BUILD_TOOLKIT=ON`.
 
 | Program | Demonstrates | Arguments / side effects |
 | --- | --- | --- |
-| [`logger`](utils/logger.cpp) | Default and named loggers | Optional directory; otherwise writes `./logs` |
-| [`signal_slot`](utils/signal_slot.cpp) | Function and lambda slots | None |
-| [`observer`](utils/observer.cpp) | ID-addressed callback lifecycle | None |
-| [`modules`](utils/modules) | Dependency graph and ordered initialization | None |
+| [`logger`](toolkit/logger.cpp) | Default and named loggers | Optional directory; otherwise writes `./logs` |
+| [`signal_slot`](toolkit/signal_slot.cpp) | Function and lambda slots | None |
+| [`observer`](toolkit/observer.cpp) | ID-addressed callback lifecycle | None |
+| [`modules`](toolkit/modules) | Dependency graph and ordered initialization | None |
+| [`args_parser`](toolkit/args_parser.cpp) | Options, flags, help/version, and positional values | `-o/--output`, `-v/--verbose`, `--version`, `-h/--help` |
+| [`ini`](toolkit/ini.cpp) | Load, update, and save INI | Optional path, defaults to `riwo-example.ini` |
 
 Pass an explicit directory to keep logs outside the source tree.
 
 ```sh
-./build/output/examples/utils/logger /tmp/riwo-example-logs
+./build/output/examples/toolkit/logger /tmp/riwo-example-logs
 ```

@@ -24,6 +24,7 @@ System 负责带资源生命周期或进程级状态的可选操作系统能力�
 | 临时资源 | `<riwo/system/temporary.h>` | 排他创建临时文件和目录，析构时清理 |
 | 文件锁 | `<riwo/system/file_lock.h>` | 跨进程非阻塞独占锁 |
 | 目录监听 | `<riwo/system/directory_watcher.h>` | 同步或异步等待直属目录项变化 |
+| 动态库 | `<riwo/system/library.h>` | 加载和卸载动态库，解析符号 |
 
 环境变量值使用 UTF-8 字符串。变量不存在用空 `std::optional` 表达；系统调用失败仍由
 `sys_expected` 返回错误。
@@ -51,6 +52,32 @@ if (result && result->exit_code == 0)
 默认模式为 `pipe`，也可选择 `inherit`、`discard` 或 `file`。文件路径相对于父进程的
 当前工作目录。输入文件需已存在，输出文件会创建或截断。两路输出指定相同文件路径时共享
 同一个打开的文件。最后一次管道写入完成后，调用 `close_stdin()` 向子进程发送 EOF。
+
+## 加载动态库
+
+`library::open(path, options)` 一步解析并加载动态库。`library::resolve(path, options)`
+只在文件系统中查找候选文件。两者失败时都返回 `library::error`，其中包含失败阶段
+`resolve` 或 `load`、错误码、已尝试的候选路径和可保留的错误消息。动态加载器的错误文本在失败时保存。
+
+```cpp
+riwo::system::library_options options;
+options.search_dirs = {"plugins"};
+options.bind_now = true;
+auto plugin = riwo::system::library::open("image_codec", options);
+if (plugin) {
+    auto decode = plugin->bind<int(const char *)>("decode");
+    if (decode)
+        (*decode)("image.png");
+}
+```
+
+- 相对路径和相对搜索目录均以可执行文件所在目录为基准。指定 `search_dirs` 后，裸库名按给定目录顺序查找。带目录的路径直接解析。`exact_path` 仅检查给定路径，省略名称补全。`version` 用于生成 Unix 版本文件名候选。
+- `loaded_path()` 在 Windows 和 Linux（Android 除外）上查询加载器报告的模块路径。尚未加载时返回 `not_connected`。其他平台返回 `not_supported`。
+- `bind_now` 在 Unix 上要求加载时解析符号。Windows 可将 `options.search` 设为 `lib_dependency_search::library_and_system`，用动态库所在目录和 System32 搜索依赖。此依赖搜索策略在 Unix 上返回 `not_supported`。
+- `interface()` 返回借用符号，要求其源库处于加载状态。`bind<Func>()` 返回持有模块引用的可调用对象。`create<Factory>(factory, destroy, args...)` 返回持有模块引用的 `std::shared_ptr`，用模块导出的 `void(T*)` 函数销毁 `T*`。调用方须提供与导出匹配的类型签名。未加载、缺少所需符号或工厂返回空指针时，持有模块引用的接口返回空值。
+- `load()` 与 `unload()` 按次数配对。最后一次 `unload()` 后，`library` 对象不再提供符号，存活的绑定函数和插件对象仍可继续使用。调用方须串行化对同一 `library` 的访问和生命周期操作，并遵守插件自身的并发约定。
+
+见[动态库示例](../../examples/system/dynamic_library.cpp)。
 
 ## 目录与文件
 

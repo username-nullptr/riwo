@@ -10,21 +10,21 @@
 riwo.core
 ├── riwo.crypto
 ├── riwo.system
+├── riwo.toolkit
 └── riwo.coro
-    ├── riwo.http（同时依赖 riwo.crypto、riwo.system）
-    │   └── riwo.websocket
-    └── riwo.utils（同时依赖 riwo.system）
+    └── riwo.http（同时依赖 riwo.crypto、riwo.system）
+        └── riwo.websocket
 ```
 
 | 层 | 职责 | 允许依赖 |
 | --- | --- | --- |
 | Core | Asio 适配、执行、通用值、文本匹配/编码、可执行文件路径、文件与线程原语 | 选定的 Asio provider；可选 OpenSSL/liburing |
 | Crypto | Hash、安全随机数、Base64 与 UUID | Core |
-| System | 环境变量、用户目录、子进程与标准流 I/O | Core |
+| System | 环境变量、用户目录、子进程、标准流 I/O 与动态库加载 | Core |
 | Coroutines | 可挂起锁、条件变量、信号量、等待与 executor 切换 | Core |
 | HTTP | HTTP/1.x 值、编解码、连接、客户端、服务端、路由与 Session | Crypto、Coroutines 与 System；可选 zlib |
 | WebSocket | RFC 6455 握手、Frame 编解码、客户端、服务端、Stream 与重试 | HTTP；可选 zlib |
-| Utilities | 日志、Signal、Observer 与模块启动 | Coroutines 与 System；spdlog |
+| Toolkit | 日志、Signal、Observer、模块启动、INI 与命令行解析 | Core 与 spdlog |
 
 依赖只能向下。Crypto、System 与 Coroutines 都建立在 Core 上；HTTP 使用 Crypto、
 Coroutines 与 System；WebSocket 建立在 HTTP 上。启用上层模块时必须保留下层模块，
@@ -63,7 +63,7 @@ CMake 会传递这些依赖。
 | Coroutines | `riwo.coro` | `Riwo::coro` |
 | HTTP | `riwo.http` | `Riwo::http` |
 | WebSocket | `riwo.websocket` | `Riwo::websocket` |
-| Utilities | `riwo.utils` | `Riwo::utils` |
+| Toolkit | `riwo.toolkit` | `Riwo::toolkit` |
 
 `riwo.asio` 和 `riwo.spdlog` 等 provider Target 用于携带构建需求。应用应链接模块
 Target，不应直接依赖 provider Target。

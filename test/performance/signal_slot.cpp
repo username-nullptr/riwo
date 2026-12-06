@@ -4,7 +4,7 @@
 #include "benchmark.h"
 #include "test.h"
 
-#include <riwo/utils/signal_slot.h>
+#include <riwo/toolkit/signal_slot.h>
 
 namespace
 {
@@ -34,16 +34,16 @@ void connection_slot(size_t) {}
 
 void measure_synchronous_signal(size_t slot_count, std::string_view name)
 {
-	riwo::utils::signal<void(size_t)> fired;
+	riwo::toolkit::signal<void(size_t)> fired;
 	std::uint64_t checksum = 0;
 	std::array<std::function<void(size_t)>,8> slots;
 	for(size_t index = 0; index < slot_count; ++index)
 		slots[index] = [&](size_t value) { checksum += value; };
 	if(slot_count == 1)
-		fired.connect<riwo::utils::slot_mode::sync>(std::move(slots[0]));
+		fired.connect<riwo::toolkit::slot_mode::sync>(std::move(slots[0]));
 	else
 	{
-		fired.connect<riwo::utils::slot_mode::sync>(
+		fired.connect<riwo::toolkit::slot_mode::sync>(
 			std::move(slots[0]), std::move(slots[1]),
 			std::move(slots[2]), std::move(slots[3]),
 			std::move(slots[4]), std::move(slots[5]),
@@ -77,9 +77,9 @@ void synchronous_signal_throughput()
 void asynchronous_signal_throughput()
 {
 	riwo::io_context_t context;
-	riwo::utils::signal<void(size_t)> fired;
+	riwo::toolkit::signal<void(size_t)> fired;
 	std::uint64_t checksum = 0;
-	fired.connect<riwo::utils::slot_mode::async>(
+	fired.connect<riwo::toolkit::slot_mode::async>(
 		context, [&](size_t value) { checksum += value; }
 	);
 
@@ -106,17 +106,17 @@ void asynchronous_signal_throughput()
 
 void connection_throughput()
 {
-	riwo::utils::signal<void(size_t)> fired;
+	riwo::toolkit::signal<void(size_t)> fired;
 	for(size_t index = 0; index < 100; ++index)
 	{
-		fired.connect<riwo::utils::slot_mode::sync>(connection_slot);
+		fired.connect<riwo::toolkit::slot_mode::sync>(connection_slot);
 		fired.disconnect(connection_slot);
 	}
 
 	const auto begin = std::chrono::steady_clock::now();
 	for(size_t index = 0; index < connection_cycle_count; ++index)
 	{
-		fired.connect<riwo::utils::slot_mode::sync>(connection_slot);
+		fired.connect<riwo::toolkit::slot_mode::sync>(connection_slot);
 		fired.disconnect(connection_slot);
 	}
 	const auto elapsed = std::chrono::steady_clock::now() - begin;
@@ -142,9 +142,9 @@ void print_large_payload_result(
 void large_synchronous_arguments()
 {
 	std::vector<std::byte> payload(large_payload_size, std::byte {0x2a});
-	riwo::utils::signal<void(std::vector<std::byte>)> borrowed;
+	riwo::toolkit::signal<void(std::vector<std::byte>)> borrowed;
 	size_t checksum = 0;
-	borrowed.connect<riwo::utils::slot_mode::sync>(
+	borrowed.connect<riwo::toolkit::slot_mode::sync>(
 		[&](const std::vector<std::byte> &value) { checksum += value.size(); },
 		[&](const std::vector<std::byte> &value) { checksum += value.size(); },
 		[&](const std::vector<std::byte> &value) { checksum += value.size(); },
@@ -163,9 +163,9 @@ void large_synchronous_arguments()
 		large_shared_emission_count, 4, borrowed_elapsed
 	);
 
-	riwo::utils::signal<void(std::vector<std::byte>)> by_value;
+	riwo::toolkit::signal<void(std::vector<std::byte>)> by_value;
 	checksum = 0;
-	by_value.connect<riwo::utils::slot_mode::sync>(
+	by_value.connect<riwo::toolkit::slot_mode::sync>(
 		[&](std::vector<std::byte> value) { checksum += value.size(); }
 	);
 	const auto value_begin = std::chrono::steady_clock::now();
@@ -184,12 +184,12 @@ void large_asynchronous_shared_arguments()
 	riwo::io_context_t context;
 	using payload_t = std::vector<std::byte>;
 	using shared_payload_t = std::shared_ptr<const payload_t>;
-	riwo::utils::signal<void(shared_payload_t)> fired;
+	riwo::toolkit::signal<void(shared_payload_t)> fired;
 	auto payload = std::make_shared<const payload_t>(
 		large_payload_size, std::byte {0x2a}
 	);
 	size_t checksum = 0;
-	fired.connect<riwo::utils::slot_mode::async>(
+	fired.connect<riwo::toolkit::slot_mode::async>(
 		context, [&](shared_payload_t value) { checksum += value->size(); }
 	);
 
@@ -209,9 +209,9 @@ void large_awaitable_arguments()
 {
 	riwo::io_context_t context;
 	std::vector<std::byte> payload(large_payload_size, std::byte {0x2a});
-	riwo::utils::signal<riwo::awaitable<void>(std::vector<std::byte>)> fired;
+	riwo::toolkit::signal<riwo::awaitable<void>(std::vector<std::byte>)> fired;
 	size_t checksum = 0;
-	fired.connect<riwo::utils::slot_mode::sync>(
+	fired.connect<riwo::toolkit::slot_mode::sync>(
 		[&](const std::vector<std::byte> &value) { checksum += value.size(); },
 		[&](const std::vector<std::byte> &value) { checksum += value.size(); },
 		[&](const std::vector<std::byte> &value) { checksum += value.size(); },

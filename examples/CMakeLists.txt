@@ -47,39 +47,37 @@ endfunction()
 # Core
 riwo_add_example(core algorithms      LIBRARIES riwo.core)
 riwo_add_example(core executable_paths LIBRARIES riwo.core)
-riwo_add_example(core args_parser     LIBRARIES riwo.core)
 riwo_add_example(core execution       LIBRARIES riwo.core)
-riwo_add_example(core ini             LIBRARIES riwo.core)
 riwo_add_example(core lock_free_queue LIBRARIES riwo.core)
 riwo_add_example(core value           LIBRARIES riwo.core)
-
-add_library(riwo.example.core.dynamic_library_plugin SHARED
-	core/dynamic_library_plugin.cpp
-)
-riwo_enable_strict_warnings(riwo.example.core.dynamic_library_plugin)
-set_target_properties(riwo.example.core.dynamic_library_plugin PROPERTIES
-	OUTPUT_NAME dynamic_library_plugin
-	PREFIX ""
-	LIBRARY_OUTPUT_DIRECTORY "${RIWO_OUTPUT_DIR}/examples/core"
-	RUNTIME_OUTPUT_DIRECTORY "${RIWO_OUTPUT_DIR}/examples/core"
-)
-install(TARGETS riwo.example.core.dynamic_library_plugin
-	LIBRARY DESTINATION examples/core
-	RUNTIME DESTINATION examples/core
-)
-riwo_add_example(core dynamic_library LIBRARIES riwo.core)
-add_dependencies(riwo.example.core.dynamic_library
-	riwo.example.core.dynamic_library_plugin
-)
 
 # System
 if (RIWO_BUILD_SYSTEM)
 	riwo_add_example(system directory_watcher LIBRARIES riwo.system)
+	riwo_add_example(system dynamic_library   LIBRARIES riwo.system)
 	riwo_add_example(system environment       LIBRARIES riwo.system)
 	riwo_add_example(system files             LIBRARIES riwo.system)
 	riwo_add_example(system process           LIBRARIES riwo.system)
 	riwo_add_example(system process_capture   LIBRARIES riwo.system)
 	riwo_add_example(system process_stdio     LIBRARIES riwo.system)
+
+	add_library(riwo.example.system.dynamic_library_plugin SHARED
+		system/dynamic_library_plugin.cpp
+	)
+	riwo_enable_strict_warnings(riwo.example.system.dynamic_library_plugin)
+	set_target_properties(riwo.example.system.dynamic_library_plugin PROPERTIES
+		OUTPUT_NAME dynamic_library_plugin
+		PREFIX ""
+		LIBRARY_OUTPUT_DIRECTORY "${RIWO_OUTPUT_DIR}/examples/system"
+		RUNTIME_OUTPUT_DIRECTORY "${RIWO_OUTPUT_DIR}/examples/system"
+	)
+	install(TARGETS riwo.example.system.dynamic_library_plugin
+		LIBRARY DESTINATION examples/system
+		RUNTIME DESTINATION examples/system
+	)
+	add_dependencies(riwo.example.system.dynamic_library
+		riwo.example.system.dynamic_library_plugin
+	)
 endif ()
 
 # Coroutines
@@ -157,18 +155,20 @@ if (RIWO_BUILD_MSGBUS)
 	riwo_add_example(msgbus topic_state SOURCES   ${msgbus_topic_state_sources} LIBRARIES riwo.msgbus)
 endif ()
 
-# Application utilities
-if (RIWO_BUILD_UTILITIES)
-	riwo_add_example(utils logger      LIBRARIES riwo.utils)
-	riwo_add_example(utils observer    LIBRARIES riwo.utils)
-	riwo_add_example(utils signal_slot LIBRARIES riwo.utils)
-	riwo_add_example(utils modules
+# Toolkit
+if (RIWO_BUILD_TOOLKIT)
+	riwo_add_example(toolkit args_parser LIBRARIES riwo.toolkit)
+	riwo_add_example(toolkit ini         LIBRARIES riwo.toolkit)
+	riwo_add_example(toolkit logger      LIBRARIES riwo.toolkit)
+	riwo_add_example(toolkit observer    LIBRARIES riwo.toolkit)
+	riwo_add_example(toolkit signal_slot LIBRARIES riwo.toolkit)
+	riwo_add_example(toolkit modules
 		SOURCES
-			utils/modules/main.cpp
-			utils/modules/foundation.cpp
-			utils/modules/cache.cpp
-			utils/modules/api.cpp
-		LIBRARIES riwo.utils
+			toolkit/modules/main.cpp
+			toolkit/modules/foundation.cpp
+			toolkit/modules/cache.cpp
+			toolkit/modules/api.cpp
+		LIBRARIES riwo.toolkit
 	)
 endif ()
 
@@ -180,14 +180,12 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES
 	core/algorithms.cpp
 	crypto/algorithms.cpp
 	core/executable_paths.cpp
-	core/args_parser.cpp
-	core/dynamic_library.cpp
-	core/dynamic_library_plugin.cpp
 	core/execution.cpp
-	core/ini.cpp
 	core/lock_free_queue.cpp
 	core/value.cpp
 	system/directory_watcher.cpp
+	system/dynamic_library.cpp
+	system/dynamic_library_plugin.cpp
 	system/environment.cpp
 	system/files.cpp
 	system/process.cpp
@@ -215,11 +213,13 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES
 	http/transport.cpp
 	websocket/client.cpp
 	websocket/server.cpp
-	utils/logger.cpp
-	utils/modules/api.cpp
-	utils/modules/cache.cpp
-	utils/modules/foundation.cpp
-	utils/modules/main.cpp
-	utils/observer.cpp
-	utils/signal_slot.cpp
+	toolkit/args_parser.cpp
+	toolkit/ini.cpp
+	toolkit/logger.cpp
+	toolkit/modules/api.cpp
+	toolkit/modules/cache.cpp
+	toolkit/modules/foundation.cpp
+	toolkit/modules/main.cpp
+	toolkit/observer.cpp
+	toolkit/signal_slot.cpp
 )

@@ -134,7 +134,7 @@ function(add_riwo_fuzzer module name source library)
 endfunction()
 
 
-foreach(target riwo.core riwo.crypto riwo.coro riwo.http riwo.websocket riwo.utils)
+foreach(target riwo.core riwo.crypto riwo.coro riwo.http riwo.websocket riwo.toolkit)
 	if (TARGET ${target})
 		if (MSVC)
 			target_compile_options(${target} PRIVATE
@@ -172,9 +172,6 @@ add_riwo_fuzzer(core url core_url.cpp riwo.core
 add_riwo_fuzzer(core public-api core_public_api.cpp riwo.core
 	CORPUS corpus/core DICTIONARY dictionaries/core.dict
 )
-add_riwo_fuzzer(core ini core_ini.cpp riwo.core
-	CORPUS corpus/ini DICTIONARY dictionaries/ini.dict
-)
 add_riwo_fuzzer(core queue core_queue.cpp riwo.core
 	CORPUS corpus/sequences DICTIONARY dictionaries/sequences.dict
 )
@@ -210,8 +207,11 @@ if (RIWO_BUILD_WEBSOCKET)
 	)
 endif ()
 
-if (RIWO_BUILD_UTILITIES)
-	add_riwo_fuzzer(utils signal-sequence utils_signal_sequence.cpp riwo.utils
+if (RIWO_BUILD_TOOLKIT)
+	add_riwo_fuzzer(toolkit ini toolkit_ini.cpp riwo.toolkit
+		CORPUS corpus/ini DICTIONARY dictionaries/ini.dict
+	)
+	add_riwo_fuzzer(toolkit signal-sequence toolkit_signal_sequence.cpp riwo.toolkit
 		CORPUS corpus/sequences DICTIONARY dictionaries/sequences.dict
 	)
 endif ()

@@ -33,7 +33,7 @@ cmake --build build --parallel
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_BUILD_UTILITIES=ON \
+  -DRIWO_BUILD_TOOLKIT=ON \
   -DRIWO_BUILD_EXAMPLES=ON
 cmake --build build --parallel
 ```
@@ -59,7 +59,7 @@ cmake --build build-secure --parallel
 | `RIWO_BUILD_CORO` | ON | `riwo.coro` | Core |
 | `RIWO_BUILD_HTTP` | OFF | `riwo.http` | Crypto、Coroutines 与 System |
 | `RIWO_BUILD_WEBSOCKET` | OFF | `riwo.websocket` | HTTP |
-| `RIWO_BUILD_UTILITIES` | OFF | `riwo.utils` | Coroutines、System 与 spdlog |
+| `RIWO_BUILD_TOOLKIT` | OFF | `riwo.toolkit` | Core 与 spdlog |
 | `RIWO_BUILD_EXAMPLES` | OFF | `riwo.example.*` | 对应的已启用模块 |
 
 启用模块但关闭其前置模块时，CMake 会拒绝配置。应用应链接每个直接使用的模块；
@@ -182,8 +182,8 @@ target_compile_features(my_app PRIVATE cxx_std_20)
 target_link_libraries(my_app PRIVATE riwo.http)
 ```
 
-如果同一应用还直接使用 Utilities，则在链接行添加 `riwo.utils`；HTTP 不会隐含
-Utilities。
+如果同一应用还直接使用 Toolkit，则在链接行添加 `riwo.toolkit`；HTTP 不会隐含
+Toolkit。
 
 ## 使用安装包
 
@@ -206,7 +206,7 @@ target_link_libraries(my_app PRIVATE Riwo::http)
 | `coro` | `Riwo::coro` |
 | `http` | `Riwo::http` |
 | `websocket` | `Riwo::websocket` |
-| `utils` | `Riwo::utils` |
+| `toolkit` | `Riwo::toolkit` |
 
 只有构建进安装结果的 component 才可用。package 会恢复选定的 Asio provider，
 以及所需的 OpenSSL、zlib、liburing 或外部 spdlog 依赖。它也暴露
@@ -216,8 +216,7 @@ target_link_libraries(my_app PRIVATE Riwo::http)
 
 CMake 会尽早拒绝不支持的组合，包括：
 
-- 关闭 Coroutines 却启用 HTTP、关闭 HTTP 却启用 WebSocket，或关闭
-  Coroutines 却启用 Utilities；
+- 关闭 Crypto 或 System 却启用 HTTP，或关闭 HTTP 却启用 WebSocket；
 - 在非 Linux 平台启用 io_uring，或系统缺少 liburing；
 - 在错误的编译器上启用 libc++、lld 或 LTO 专用选项；
 - MinGW 缺少共享 GNU C++ 运行时时仍请求共享库；

@@ -110,9 +110,9 @@ endfunction()
 foreach(coro OFF ON)
 	foreach(http OFF ON)
 		foreach(websocket OFF ON)
-			foreach(utils OFF ON)
+			foreach(toolkit OFF ON)
 				set(case_name
-					"modules-c${coro}-h${http}-w${websocket}-u${utils}"
+					"modules-c${coro}-h${http}-w${websocket}-t${toolkit}"
 				)
 				string(TOLOWER "${case_name}" case_name)
 
@@ -120,16 +120,11 @@ foreach(coro OFF ON)
 					"RIWO_BUILD_CORO=${coro}"
 					"RIWO_BUILD_HTTP=${http}"
 					"RIWO_BUILD_WEBSOCKET=${websocket}"
-					"RIWO_BUILD_UTILITIES=${utils}"
+					"RIWO_BUILD_TOOLKIT=${toolkit}"
 				)
 				if (websocket AND NOT http)
 					add_riwo_configure_case(${case_name}
 						ERROR "<WebSocket> module depends on <HTTP> module"
-						OPTIONS ${case_options}
-					)
-				elseif (utils AND NOT coro)
-					add_riwo_configure_case(${case_name}
-						ERROR "<Utilities> module depends on <Coroutine> module"
 						OPTIONS ${case_options}
 					)
 				else ()
@@ -147,8 +142,8 @@ foreach(coro OFF ON)
 						list(APPEND case_components websocket)
 					endif ()
 
-					if (utils)
-						list(APPEND case_components utils)
+					if (toolkit)
+						list(APPEND case_components toolkit)
 					endif ()
 
 					add_riwo_configure_case(${case_name} SUCCESS
@@ -206,12 +201,13 @@ add_riwo_configure_case(http-without-system
 		"RIWO_BUILD_CORO=ON"
 		"RIWO_BUILD_HTTP=ON"
 )
-add_riwo_configure_case(utils-without-system
-	ERROR "<Utilities> module depends on <System> module"
+add_riwo_configure_case(toolkit-with-core-only SUCCESS
 	OPTIONS
+		"RIWO_BUILD_CORO=OFF"
+		"RIWO_BUILD_CRYPTO=OFF"
 		"RIWO_BUILD_SYSTEM=OFF"
-		"RIWO_BUILD_CORO=ON"
-		"RIWO_BUILD_UTILITIES=ON"
+		"RIWO_BUILD_TOOLKIT=ON"
+	COMPONENTS core toolkit
 )
 add_riwo_configure_case(http-without-coro SUCCESS
 	OPTIONS
@@ -396,7 +392,7 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 			"RIWO_BUILD_CORO=OFF"
 			"RIWO_BUILD_HTTP=OFF"
 			"RIWO_BUILD_WEBSOCKET=OFF"
-			"RIWO_BUILD_UTILITIES=OFF"
+			"RIWO_BUILD_TOOLKIT=OFF"
 		COMPONENTS core system
 	)
 	add_riwo_configure_case(http-fuzzer SUCCESS
@@ -408,7 +404,7 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 			"RIWO_BUILD_HTTP=ON"
 			"RIWO_HTTP2_SUPPORT=OFF"
 			"RIWO_BUILD_WEBSOCKET=OFF"
-			"RIWO_BUILD_UTILITIES=OFF"
+			"RIWO_BUILD_TOOLKIT=OFF"
 		COMPONENTS core system coro http
 	)
 endif ()
@@ -422,7 +418,7 @@ if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 			"RIWO_BUILD_CORO=OFF"
 			"RIWO_BUILD_HTTP=OFF"
 			"RIWO_BUILD_WEBSOCKET=OFF"
-			"RIWO_BUILD_UTILITIES=OFF"
+			"RIWO_BUILD_TOOLKIT=OFF"
 		COMPONENTS core system
 	)
 endif ()
@@ -486,26 +482,26 @@ add_riwo_package_probe_case(core-ignores-unused-spdlog FOUND
 	COMPONENT core
 	OPTIONS
 		${riwo_external_spdlog_options}
-		"RIWO_BUILD_UTILITIES=OFF"
+		"RIWO_BUILD_TOOLKIT=OFF"
 	COMPONENTS core system coro
 	PROBE_OPTIONS ${riwo_unavailable_dependency_probe_options}
 )
 add_riwo_package_probe_case(missing-component-precedes-dependencies
-	COMPONENT utils
-	ERROR "Required Riwo components are unavailable: utils"
+	COMPONENT toolkit
+	ERROR "Required Riwo components are unavailable: toolkit"
 	OPTIONS
 		${riwo_external_spdlog_options}
-		"RIWO_BUILD_UTILITIES=OFF"
+		"RIWO_BUILD_TOOLKIT=OFF"
 	COMPONENTS core system coro
 	PROBE_OPTIONS ${riwo_unavailable_dependency_probe_options}
 )
-add_riwo_package_probe_case(utils-restores-external-spdlog
-	COMPONENT utils
+add_riwo_package_probe_case(toolkit-restores-external-spdlog
+	COMPONENT toolkit
 	ERROR "external spdlog"
 	OPTIONS
 		${riwo_external_spdlog_options}
-		"RIWO_BUILD_UTILITIES=ON"
-	COMPONENTS core system coro utils
+		"RIWO_BUILD_TOOLKIT=ON"
+	COMPONENTS core system coro toolkit
 	PROBE_OPTIONS ${riwo_unavailable_dependency_probe_options}
 )
 
@@ -615,16 +611,10 @@ if (RIWO_BUILD_CRYPTO)
 	list(APPEND riwo_consumer_components crypto)
 endif ()
 
-foreach(component system coro http websocket msgbus utils)
+foreach(component system coro http websocket msgbus toolkit)
 	string(TOUPPER "${component}" component_upper)
 
-	if (component STREQUAL "utils")
-		set(component_enabled ${RIWO_BUILD_UTILITIES})
-	else ()
-		set(component_enabled ${RIWO_BUILD_${component_upper}})
-	endif ()
-
-	if (component_enabled)
+	if (RIWO_BUILD_${component_upper})
 		list(APPEND riwo_consumer_components ${component})
 	endif ()
 
@@ -633,7 +623,7 @@ endforeach()
 string(JOIN "," riwo_consumer_components_arg ${riwo_consumer_components})
 set(riwo_missing_component unknown)
 
-foreach(component system coro http websocket msgbus utils)
+foreach(component system coro http websocket msgbus toolkit)
 	if (NOT component IN_LIST riwo_consumer_components)
 		set(riwo_missing_component ${component})
 		break()

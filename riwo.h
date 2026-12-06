@@ -30,9 +30,9 @@
 # include <riwo/msgbus.h>
 #endif //RIWO_MSGBUS_SUPPORT
 
-#if RIWO_UTILITIES_SUPPORT
-# include <riwo/utils.h>
-#endif //RIWO_UTILITIES_SUPPORT
+#if RIWO_TOOLKIT_SUPPORT
+# include <riwo/toolkit.h>
+#endif //RIWO_TOOLKIT_SUPPORT
 
 
 #endif //RIWO_RIWO_H

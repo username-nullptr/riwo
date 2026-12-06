@@ -121,21 +121,13 @@ if (RIWO_BUILD_MSGBUS)
 	message(STATUS "${PRO_NAME}: Build module <Msgbus>.")
 endif ()
 
-option(RIWO_BUILD_UTILITIES
-	"-- ${PRO_NAME}: Build module <Utilities>." OFF
+option(RIWO_BUILD_TOOLKIT
+	"-- ${PRO_NAME}: Build module <Toolkit>." OFF
 )
-set(RIWO_UTILITIES_SUPPORT ${RIWO_BUILD_UTILITIES})
+set(RIWO_TOOLKIT_SUPPORT ${RIWO_BUILD_TOOLKIT})
 
-if (RIWO_BUILD_UTILITIES)
-	if (NOT RIWO_BUILD_CORO)
-		message(FATAL_ERROR "${PRO_NAME}: <Utilities> module depends on <Coroutine> module.")
-		unset(RIWO_BUILD_UTILITIES)
-	elseif (NOT RIWO_BUILD_SYSTEM)
-		message(FATAL_ERROR "${PRO_NAME}: <Utilities> module depends on <System> module.")
-		unset(RIWO_BUILD_UTILITIES)
-	else ()
-		message(STATUS "${PRO_NAME}: Build module <Utilities>.")
-	endif ()
+if (RIWO_BUILD_TOOLKIT)
+	message(STATUS "${PRO_NAME}: Build module <Toolkit>.")
 endif ()
 
 option(RIWO_BUILD_EXAMPLES

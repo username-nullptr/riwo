@@ -11,21 +11,21 @@ source tree as it exists now; it is not a migration history.
 riwo.core
 ├── riwo.crypto
 ├── riwo.system
+├── riwo.toolkit
 └── riwo.coro
-    ├── riwo.http (+ riwo.crypto, riwo.system)
-    │   └── riwo.websocket
-    └── riwo.utils (+ riwo.system)
+    └── riwo.http (+ riwo.crypto, riwo.system)
+        └── riwo.websocket
 ```
 
 | Layer | Responsibility | May depend on |
 | --- | --- | --- |
 | Core | Asio adaptation, execution, common values, text matching/encoding, executable paths, files, and thread primitives | Selected Asio provider; optional OpenSSL/liburing |
 | Crypto | Hashes, secure randomness, Base64, and UUIDs | Core |
-| System | Environment, user profile, child processes, and standard-stream I/O | Core |
+| System | Environment, user profile, child processes, standard-stream I/O, and dynamic library loading | Core |
 | Coroutines | Suspending locks, condition variables, semaphores, waits, and executor switching | Core |
 | HTTP | HTTP/1.x values, codecs, connections, client, server, routing, sessions | Crypto, Coroutines, and System; optional zlib |
 | WebSocket | RFC 6455 handshake, frame codecs, clients, servers, streams, retry | HTTP; optional zlib |
-| Utilities | Logging, signals, observers, and module startup | Coroutines and System; spdlog |
+| Toolkit | Logging, signals, observers, module startup, INI, and command-line parsing | Core and spdlog |
 
 Dependencies point downward only. Crypto, System, and Coroutines build on Core;
 HTTP uses Crypto, Coroutines, and System. WebSocket is layered on HTTP. Enabling
@@ -67,7 +67,7 @@ the corresponding component and link `Riwo::<module>`:
 | Coroutines | `riwo.coro` | `Riwo::coro` |
 | HTTP | `riwo.http` | `Riwo::http` |
 | WebSocket | `riwo.websocket` | `Riwo::websocket` |
-| Utilities | `riwo.utils` | `Riwo::utils` |
+| Toolkit | `riwo.toolkit` | `Riwo::toolkit` |
 
 Provider targets such as `riwo.asio` and `riwo.spdlog` exist to carry build
 requirements. Applications should link module targets instead of depending on

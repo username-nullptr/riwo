@@ -12,18 +12,7 @@ add_riwo_test(core.jthread core/jthread.cpp riwo.core)
 target_compile_definitions(riwo.test.core.jthread PRIVATE
 	RIWO_HAS_STD_JTHREAD=0
 )
-add_library(riwo.test.core.fixture SHARED core/library_fixture.cpp)
-riwo_enable_strict_warnings(riwo.test.core.fixture)
-
-set_target_properties(riwo.test.core.fixture PROPERTIES
-	PREFIX ""
-	RUNTIME_OUTPUT_DIRECTORY ${RIWO_OUTPUT_DIR}/bin
-	LIBRARY_OUTPUT_DIRECTORY ${RIWO_OUTPUT_DIR}/bin
-)
-add_riwo_test(core.public-api core/public_api.cpp riwo.core
-	$<TARGET_FILE:riwo.test.core.fixture>
-)
-add_dependencies(riwo.test.core.public-api riwo.test.core.fixture)
+add_riwo_test(core.public-api core/public_api.cpp riwo.core)
 
 if (RIWO_BUILD_CORO)
 	add_riwo_test(coro coro/basic.cpp riwo.coro)
@@ -32,6 +21,27 @@ endif ()
 if (RIWO_BUILD_SYSTEM)
 	add_riwo_test(system system/basic.cpp riwo.system)
 	add_riwo_test(system.process system/process.cpp riwo.system)
+
+	add_library(riwo.test.system.library-fixture SHARED system/library_fixture.cpp)
+	riwo_enable_strict_warnings(riwo.test.system.library-fixture)
+	set_target_properties(riwo.test.system.library-fixture PROPERTIES
+		PREFIX ""
+		RUNTIME_OUTPUT_DIRECTORY ${RIWO_OUTPUT_DIR}/bin
+		LIBRARY_OUTPUT_DIRECTORY ${RIWO_OUTPUT_DIR}/bin
+	)
+	set(library_fixture_args $<TARGET_FILE:riwo.test.system.library-fixture>)
+	if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+		add_library(riwo.test.system.library-unresolved SHARED system/library_fixture.cpp)
+		riwo_enable_strict_warnings(riwo.test.system.library-unresolved)
+		target_compile_definitions(riwo.test.system.library-unresolved PRIVATE RIWO_TEST_UNRESOLVED_SYMBOL)
+		list(APPEND library_fixture_args $<TARGET_FILE:riwo.test.system.library-unresolved>)
+	endif ()
+	add_riwo_test(system.library system/library.cpp riwo.system ${library_fixture_args})
+	add_dependencies(riwo.test.system.library riwo.test.system.library-fixture)
+	if (TARGET riwo.test.system.library-unresolved)
+		add_dependencies(riwo.test.system.library riwo.test.system.library-unresolved)
+		target_compile_definitions(riwo.test.system.library PRIVATE RIWO_TEST_UNRESOLVED_SYMBOL)
+	endif ()
 endif ()
 
 if (RIWO_BUILD_CRYPTO)
@@ -95,10 +105,11 @@ if (RIWO_BUILD_MSGBUS)
 	)
 endif ()
 
-if (RIWO_BUILD_UTILITIES)
-	add_riwo_test(utils utils/basic.cpp riwo.utils)
-	add_riwo_test(utils.runtime utils/runtime.cpp riwo.utils)
-	add_riwo_test(utils.modules utils/modules.cpp riwo.utils)
+if (RIWO_BUILD_TOOLKIT)
+	add_riwo_test(toolkit toolkit/basic.cpp riwo.toolkit)
+	add_riwo_test(toolkit.runtime toolkit/runtime.cpp riwo.toolkit)
+	add_riwo_test(toolkit.modules toolkit/modules.cpp riwo.toolkit)
+	add_riwo_test(toolkit.facilities toolkit/facilities.cpp riwo.toolkit)
 endif ()
 
 

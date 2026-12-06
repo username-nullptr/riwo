@@ -21,7 +21,7 @@ set(Riwo_crypto_FOUND @RIWO_BUILD_CRYPTO@)
 set(Riwo_coro_FOUND @RIWO_BUILD_CORO@)
 set(Riwo_websocket_FOUND @RIWO_BUILD_WEBSOCKET@)
 set(Riwo_msgbus_FOUND @RIWO_BUILD_MSGBUS@)
-set(Riwo_utils_FOUND @RIWO_BUILD_UTILITIES@)
+set(Riwo_toolkit_FOUND @RIWO_BUILD_TOOLKIT@)
 
 set(_riwo_missing_components)
 foreach(_riwo_component IN LISTS Riwo_FIND_COMPONENTS)
@@ -90,13 +90,13 @@ elseif (Riwo_ASIO_PROVIDER STREQUAL "EXTERNAL")
 	endif ()
 endif ()
 
-set(_riwo_utils_component_requested FALSE)
-if (@RIWO_BUILD_UTILITIES@ AND (NOT Riwo_FIND_COMPONENTS OR
-	"utils" IN_LIST Riwo_FIND_COMPONENTS))
-	set(_riwo_utils_component_requested TRUE)
+set(_riwo_toolkit_component_requested FALSE)
+if (@RIWO_BUILD_TOOLKIT@ AND (NOT Riwo_FIND_COMPONENTS OR
+	"toolkit" IN_LIST Riwo_FIND_COMPONENTS))
+	set(_riwo_toolkit_component_requested TRUE)
 endif ()
 
-if (Riwo_SPDLOG_PROVIDER STREQUAL "external" AND _riwo_utils_component_requested)
+if (Riwo_SPDLOG_PROVIDER STREQUAL "external" AND _riwo_toolkit_component_requested)
 	find_package(spdlog CONFIG QUIET HINTS "@RIWO_SPDLOG_INSTALL_PREFIX@")
 
 	if (NOT TARGET @RIWO_SPDLOG_PACKAGE_TARGET@)
@@ -259,7 +259,7 @@ endif ()
 include("${CMAKE_CURRENT_LIST_DIR}/RiwoTargets.cmake")
 
 # Preserve the source-tree target names for consumers that already use them.
-foreach(_riwo_component core system crypto coro http websocket msgbus utils)
+foreach(_riwo_component core system crypto coro http websocket msgbus toolkit)
 	if (TARGET Riwo::${_riwo_component} AND NOT TARGET riwo.${_riwo_component})
 		add_library(riwo.${_riwo_component} INTERFACE IMPORTED)
 		set_property(TARGET riwo.${_riwo_component} PROPERTY
@@ -273,7 +273,7 @@ unset(_riwo_missing_components)
 unset(_riwo_missing_components_text)
 
 unset(_riwo_openssl_crypto_links)
-unset(_riwo_utils_component_requested)
+unset(_riwo_toolkit_component_requested)
 unset(_riwo_zlib_component_requested)
 unset(_riwo_zlib_dependency_required)
 unset(_riwo_candidate)

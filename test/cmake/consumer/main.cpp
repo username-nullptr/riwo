@@ -8,6 +8,9 @@
 #if RIWO_CONSUME_CORE
 # include <riwo/core.h>
 #endif
+#if RIWO_CONSUME_SYSTEM
+# include <riwo/system.h>
+#endif
 #if RIWO_CONSUME_CORO
 # include <riwo/coro.h>
 #endif
@@ -29,8 +32,8 @@
 # include <riwo/msgbus/backend/local.h>
 # include <riwo/msgbus/backend/udp.h>
 #endif
-#if RIWO_CONSUME_UTILS
-# include <riwo/utils.h>
+#if RIWO_CONSUME_TOOLKIT
+# include <riwo/toolkit.h>
 # include <spdlog/spdlog.h>
 #endif
 
@@ -127,8 +130,8 @@ int main()
 		return 10;
 #endif
 
-#if RIWO_CONSUME_UTILS
-	// riwo.utils carries one compiled spdlog implementation.  Exercise a direct
+#if RIWO_CONSUME_TOOLKIT
+	// riwo.toolkit carries one compiled spdlog implementation.  Exercise a direct
 	// imported symbol so shared-package tests verify the spdlog export/import
 	// contract instead of only Riwo's logger wrapper.
 	const auto original_level = spdlog::get_level();
@@ -136,6 +139,24 @@ int main()
 	if(spdlog::get_level() != spdlog::level::info)
 		return 3;
 	spdlog::set_level(original_level);
+
+	const auto parsed = riwo::toolkit::args_parser("installed consumer")
+		.add_flag("--verbose", "verbose output", "verbose")
+		.parsing({"consumer", "--verbose"});
+	if(!parsed.contains("verbose"))
+		return 11;
+
+	riwo::toolkit::ini config;
+	config.write("consumer/value", 42);
+	const auto value = config.read("consumer/value");
+	if(!value || value->to_int().value_or(0) != 42)
+		return 12;
+#endif
+
+#if RIWO_CONSUME_SYSTEM
+	riwo::system::library library("riwo-consumer-plugin");
+	if(library.is_loaded())
+		return 13;
 #endif
 
 	return 0;

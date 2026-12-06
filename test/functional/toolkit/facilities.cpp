@@ -1,0 +1,329 @@
+// SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
+// SPDX-License-Identifier: MIT
+
+#include "test.h"
+
+#include <riwo/toolkit/args_parser.h>
+#include <riwo/toolkit/ini.h>
+#include <fstream>
+#include <future>
+
+namespace
+{
+
+static_assert(riwo::test::canonical_executor_type<riwo::toolkit::ini>);
+
+struct ini_char_traits : std::char_traits<char> {};
+
+using ini_traits_string = std::basic_string<char,ini_char_traits>;
+using ini_traits_view = std::basic_string_view<char,ini_char_traits>;
+using ini_keys_t = riwo::toolkit::ini::ini_keys_t;
+
+using expected_sync_t = decltype(riwo::as_expected(riwo::use_sync));
+
+static_assert(std::same_as <
+	decltype(std::declval<riwo::toolkit::ini&>().load(expected_sync_t {})),
+	riwo::sys_expected<>
+>);
+
+static_assert(std::same_as<
+	decltype(std::declval<riwo::toolkit::ini&>()["group"]), ini_keys_t&
+>);
+static_assert(std::same_as<
+	decltype(std::declval<const riwo::toolkit::ini&>()["group"]), const ini_keys_t&
+>);
+static_assert(std::same_as<
+	decltype(std::declval<ini_keys_t&>()["key"]), riwo::value&
+>);
+static_assert(std::same_as<
+	decltype(std::declval<const ini_keys_t&>()["key"]), riwo::optional<riwo::value>
+>);
+
+void command_line_parsing()
+{
+	using riwo::toolkit::operator&;
+
+	riwo::string_vector positional;
+	auto parsed = riwo::toolkit::args_parser("test")
+		.add_group("-o,--output", "output path", "output")
+		.add_flag("-v,--verbose", "verbose", "verbose")
+		.add_flag("-q,--quiet", "quiet", "quiet")
+		.parsing({"program", "--output=result.txt", "-vq", "input.dat"}, positional);
+
+	RIWO_TEST_CHECK(parsed & "output");
+	RIWO_TEST_CHECK(parsed & "verbose");
+	RIWO_TEST_CHECK("quiet" & parsed);
+	RIWO_TEST_CHECK_EQ(parsed.at("output").to_string(), "result.txt");
+	RIWO_TEST_CHECK_EQ(positional.size(), 1U);
+	RIWO_TEST_CHECK_EQ(positional.front(), "input.dat");
+}
+
+void ini_memory_and_file()
+{
+	riwo::test::temporary_directory directory;
+	const auto file = directory.path() / "settings.ini";
+
+	riwo::toolkit::ini config(file);
+	config.write("server/host", "127.0.0.1");
+	config.write({"server", "port"}, 8080);
+	config["feature"]["enabled"] = true;
+
+	const std::string unsafe_group = "unsafe[]#;=\"\\\ngroup";
+	const std::string unsafe_key = "unsafe[]#;=\"\\\nkey";
+	std::string unsafe_value = "中文 \"%2F\" # ; = \\\n\r\t";
+	unsafe_value.push_back('\0');
+	unsafe_value.push_back('\x01');
+	unsafe_value.push_back('\x7f');
+	unsafe_value += "\n[injected]\nowned=true";
+
+	config.write({unsafe_group, unsafe_key}, unsafe_value);
+	config.write({unsafe_group, "empty"}, "");
+	config.write({"server", "signed"}, "+42");
+	RIWO_TEST_CHECK_EQ(config.size(), 3U);
+	RIWO_TEST_CHECK_EQ(config.group("server").size(), 3U);
+	RIWO_TEST_CHECK_EQ(config.read("server/port")->to_int().value_or(0), 8080);
+
+	std::error_code error;
+	auto expected_sync_token = riwo::as_expected(riwo::use_sync);
+	auto sync_result = config.sync(expected_sync_token);
+	static_assert(std::same_as<decltype(sync_result),riwo::sys_expected<>>);
+	RIWO_TEST_CHECK(sync_result);
+	auto [tuple_sync_error] = config.sync(asio::as_tuple(riwo::use_sync));
+	RIWO_TEST_CHECK(not tuple_sync_error);
+
+	config.sync(error);
+	RIWO_TEST_CHECK(not error);
+	RIWO_TEST_CHECK(std::filesystem::is_regular_file(file));
+	{
+		std::ifstream stream(file, std::ios::binary);
+		const std::string serialized(
+			std::istreambuf_iterator<char>(stream), {}
+		);
+		RIWO_TEST_CHECK(serialized.find("中文") != std::string::npos);
+		RIWO_TEST_CHECK(serialized.find("%2F") != std::string::npos);
+		RIWO_TEST_CHECK(serialized.find("\\n[injected]\\nowned=true") !=
+			std::string::npos);
+		RIWO_TEST_CHECK(serialized.find("\\x00\\x01\\x7F") !=
+			std::string::npos);
+	}
+
+	riwo::toolkit::ini restored(file);
+	auto load_result = restored.load(riwo::as_expected(riwo::use_sync));
+	static_assert(std::same_as<decltype(load_result),riwo::sys_expected<>>);
+	RIWO_TEST_CHECK(load_result);
+
+	restored.load(error);
+	RIWO_TEST_CHECK(not error);
+	RIWO_TEST_CHECK_EQ(restored.read("server/host")->to_string(), "127.0.0.1");
+	RIWO_TEST_CHECK(restored.read("feature/enabled")->to_bool().value_or(false));
+	RIWO_TEST_CHECK_EQ(restored.read({unsafe_group, unsafe_key})->to_string(),
+		unsafe_value);
+	RIWO_TEST_CHECK_EQ(restored.read({unsafe_group, "empty"})->to_string(), "");
+	RIWO_TEST_CHECK_EQ(restored.read("server/signed")->to_string(), "+42");
+	RIWO_TEST_CHECK(restored.find("injected") == restored.end());
+	RIWO_TEST_CHECK_EQ(restored.file_name(), file);
+
+	riwo::toolkit::ini moved(std::move(restored));
+	RIWO_TEST_CHECK_EQ(moved.read("server/port")->to_int().value_or(0), 8080);
+	riwo::toolkit::ini assigned;
+	assigned = std::move(moved);
+	RIWO_TEST_CHECK(assigned.read("feature/enabled")->to_bool().value_or(false));
+
+	const auto invalid_file = directory.path() / "invalid-escape.ini";
+	const auto rejects = [&](const std::string &contents)
+	{
+		{
+			std::ofstream stream(invalid_file, std::ios::binary);
+			stream << contents;
+		}
+		riwo::toolkit::ini invalid(invalid_file);
+		riwo::error_code parse_error;
+		invalid.load(parse_error);
+		RIWO_TEST_CHECK(parse_error);
+	};
+	rejects("[group]\nvalue=\"bad\\q\"\n");
+	rejects("[group]\nvalue=\"bad\\xGG\"\n");
+	rejects("[group]\nvalue=\"unterminated\n");
+	rejects("[bad]group]\nvalue=true\n");
+}
+
+void ini_text_parameters()
+{
+	riwo::toolkit::ini config;
+
+	char group_buffer[] = "pointer group";
+	char *group_pointer = group_buffer;
+	const char key_array[] = "array key";
+	config[group_pointer][key_array] = 11;
+
+	std::string group_string = "string group";
+	std::string_view key_view = "view key";
+	config[group_string][key_view] = 12;
+
+	ini_traits_string traits_group = "traits group";
+	ini_traits_string traits_key = "traits key";
+	config[traits_group][traits_key] = 13;
+
+	config['g']['k'] = 14;
+
+	ini_traits_view traits_group_view(traits_group.data(), traits_group.size());
+	ini_traits_view traits_key_view(traits_key.data(), traits_key.size());
+	RIWO_TEST_CHECK(config.find(traits_group_view) != config.end());
+	RIWO_TEST_CHECK(config.group(traits_group_view).find(traits_key_view) !=
+		config.group(traits_group_view).end());
+
+	const auto &reader = config;
+	RIWO_TEST_CHECK_EQ(reader[std::string_view("pointer group")][key_array]->to_int().value_or(0), 11);
+	RIWO_TEST_CHECK_EQ(reader[group_string][key_view]->to_int().value_or(0), 12);
+	RIWO_TEST_CHECK_EQ(reader[traits_group_view][traits_key_view]->to_int().value_or(0), 13);
+	RIWO_TEST_CHECK_EQ(reader['g']['k']->to_int().value_or(0), 14);
+}
+
+void ini_asynchronous_file_io()
+{
+	riwo::test::temporary_directory directory;
+	const auto file = directory.path() / "async-settings.ini";
+	riwo::io_context_t context;
+
+	riwo::toolkit::ini config(context, file);
+	config.write("server/host", "127.0.0.1");
+	config.write("server/port", 8080);
+	auto sync_result = config.sync(riwo::use_future);
+
+	context.run();
+	sync_result.get();
+	RIWO_TEST_CHECK(std::filesystem::is_regular_file(file));
+
+	context.restart();
+	auto expected_sync_result = config.sync(
+		riwo::as_expected(riwo::use_future)
+	);
+	context.run();
+	auto expected_sync = expected_sync_result.get();
+	static_assert(std::same_as<decltype(expected_sync),riwo::sys_expected<>>);
+	RIWO_TEST_CHECK(expected_sync);
+
+	riwo::io_context_t completion_context;
+	bool associated_completion = false;
+	config.sync(asio::bind_executor(completion_context.get_executor(),
+		[&](const riwo::error_code &error)
+		{
+			RIWO_TEST_CHECK(not error);
+			associated_completion = true;
+		}
+	));
+	completion_context.run();
+	RIWO_TEST_CHECK(associated_completion);
+
+	context.restart();
+	riwo::toolkit::ini restored(context, file);
+	auto load_result = restored.load(riwo::use_future);
+	context.run();
+	load_result.get();
+	RIWO_TEST_CHECK_EQ(restored.read("server/host")->to_string(), "127.0.0.1");
+	RIWO_TEST_CHECK_EQ(restored.read("server/port")->to_int().value_or(0), 8080);
+
+	context.restart();
+	riwo::toolkit::ini optional(context, directory.path() / "missing.ini");
+	bool completed = false;
+	const auto runner = std::this_thread::get_id();
+	optional.load_or([&](const riwo::error_code &error)
+	{
+		RIWO_TEST_CHECK(not error);
+		RIWO_TEST_CHECK(std::this_thread::get_id() == runner);
+		completed = true;
+	});
+	context.run();
+	RIWO_TEST_CHECK(completed);
+
+	riwo::error_code stale_error = make_error_code(std::errc::io_error);
+	optional.load_or(stale_error);
+	RIWO_TEST_CHECK(not stale_error);
+
+	std::promise<void> worker_entered;
+	std::promise<void> release_worker;
+	auto worker_ready = worker_entered.get_future();
+	auto worker_release = release_worker.get_future();
+	riwo::toolkit::detail::ini_commit_io_work([&]
+	{
+		worker_entered.set_value();
+		worker_release.wait();
+	});
+	worker_ready.wait();
+
+	context.restart();
+	riwo::error_code cancellation_error;
+	restored.load([&](const riwo::error_code &error)
+	{
+		cancellation_error = error;
+	});
+	restored.cancel();
+	release_worker.set_value();
+	context.run();
+	RIWO_TEST_CHECK_EQ(cancellation_error,
+		asio::error::make_error_code(asio::error::operation_aborted));
+
+	const auto malformed_file = directory.path() / "malformed.ini";
+	{
+		std::ofstream stream(malformed_file);
+		stream << "key-without-group=value\n";
+	}
+	context.restart();
+	riwo::toolkit::ini malformed(context, malformed_file);
+	malformed.write("preserved/value", 42);
+	RIWO_TEST_CHECK_THROWS(malformed.load(riwo::use_sync), std::system_error);
+	RIWO_TEST_CHECK_EQ(malformed.read("preserved/value")->to_int().value_or(0), 42);
+	auto [tuple_malformed_error] = malformed.load(
+		asio::as_tuple(riwo::use_sync)
+	);
+	RIWO_TEST_CHECK(tuple_malformed_error);
+	RIWO_TEST_CHECK_EQ(malformed.read("preserved/value")->to_int().value_or(0), 42);
+
+	auto expected_malformed_sync = malformed.load(
+		riwo::as_expected(riwo::use_sync)
+	);
+	RIWO_TEST_CHECK(not expected_malformed_sync);
+	RIWO_TEST_CHECK(expected_malformed_sync.error());
+	RIWO_TEST_CHECK_EQ(malformed.read("preserved/value")->to_int().value_or(0), 42);
+
+	auto malformed_result = malformed.load(riwo::use_future);
+	context.run();
+	RIWO_TEST_CHECK_THROWS(malformed_result.get(), std::system_error);
+	RIWO_TEST_CHECK_EQ(malformed.read("preserved/value")->to_int().value_or(0), 42);
+
+	context.restart();
+	auto expected_malformed_result = malformed.load(
+		riwo::as_expected(riwo::use_future)
+	);
+	context.run();
+	auto expected_malformed = expected_malformed_result.get();
+	RIWO_TEST_CHECK(not expected_malformed);
+	RIWO_TEST_CHECK(expected_malformed.error());
+	RIWO_TEST_CHECK_EQ(malformed.read("preserved/value")->to_int().value_or(0), 42);
+
+	context.restart();
+	auto expected_awaitable_result = asio::co_spawn(context,
+	[&]() -> riwo::awaitable<riwo::sys_expected<>>
+	{
+		co_return co_await malformed.load(
+			riwo::as_expected(riwo::use_awaitable)
+		);
+	}, riwo::use_future);
+	context.run();
+	auto expected_awaitable = expected_awaitable_result.get();
+	RIWO_TEST_CHECK(not expected_awaitable);
+	RIWO_TEST_CHECK(expected_awaitable.error());
+	RIWO_TEST_CHECK_EQ(malformed.read("preserved/value")->to_int().value_or(0), 42);
+}
+
+} //namespace
+
+int main(int argc, const char *const argv[])
+{
+	return riwo::test::run(argc, argv, {
+		{"command line parsing", command_line_parsing},
+		{"INI memory and file", ini_memory_and_file},
+		{"INI text parameters", ini_text_parameters},
+		{"INI asynchronous file I/O", ini_asynchronous_file_io},
+	});
+}

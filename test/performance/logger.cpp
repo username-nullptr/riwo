@@ -4,7 +4,7 @@
 #include "benchmark.h"
 #include "test.h"
 
-#include <riwo/utils/logger.h>
+#include <riwo/toolkit/logger.h>
 
 #include <algorithm>
 #include <array>
@@ -16,7 +16,7 @@
 namespace
 {
 
-using logger_t = riwo::utils::logger;
+using logger_t = riwo::toolkit::logger;
 using duration_t = std::chrono::steady_clock::duration;
 
 #ifdef NDEBUG
@@ -79,7 +79,7 @@ duration_t measure_named_formatted(size_t count)
 	const auto begin = std::chrono::steady_clock::now();
 	for(size_t index = 0; index < count; ++index)
 	{
-		riwo_utils_clog_info(
+		riwo_toolkit_clog_info(
 			disabled_logger_name, "request {} payload {}", index, 64
 		);
 	}
@@ -106,7 +106,7 @@ duration_t measure_parallel_named_formatted(size_t count)
 
 			for(size_t index = 0; index < thread_operations; ++index)
 			{
-				riwo_utils_clog_info(
+				riwo_toolkit_clog_info(
 					disabled_logger_name, "request {} payload {}", index, 64
 				);
 			}
@@ -132,7 +132,7 @@ void disabled_hot_paths()
 	logger_t::config_t config;
 	config.level.console = logger_t::level_t::off;
 	config.level.daily = logger_t::level_t::off;
-	logger.set_config(config);
+	RIWO_TEST_CHECK(logger.set_config(config));
 
 	riwo::test::print_performance_result(
 		"logger/std::format baseline (median of 3)", hot_path_count,
@@ -168,7 +168,7 @@ void async_file_sink()
 	config.path = directory.path();
 	config.level.console = logger_t::level_t::off;
 	config.level.daily = logger_t::level_t::info;
-	logger.set_config(config);
+	RIWO_TEST_CHECK(logger.set_config(config));
 
 	const auto elapsed = median_duration(file_log_count, [&](size_t count) {
 		return measure_cached_formatted(logger, count);
@@ -176,7 +176,7 @@ void async_file_sink()
 
 	logger.flush();
 	config.path.clear();
-	logger.set_config(config);
+	RIWO_TEST_CHECK(logger.set_config(config));
 	size_t bytes_written = 0;
 	for(const auto &entry : std::filesystem::recursive_directory_iterator(directory.path()))
 	{

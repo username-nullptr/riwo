@@ -154,7 +154,7 @@ add_library(Riwo::spdlog ALIAS riwo.spdlog)
 set_target_properties(riwo.spdlog PROPERTIES EXPORT_NAME spdlog)
 set(RIWO_SPDLOG_PACKAGE_TARGET spdlog::spdlog_header_only)
 
-# A provider may itself be header-only, but riwo.utils owns the one compiled
+# A provider may itself be header-only, but riwo.toolkit owns the one compiled
 # spdlog implementation.  Consumers must see declarations/imports only.
 target_compile_definitions(riwo.spdlog INTERFACE
 	SPDLOG_COMPILED_LIB
@@ -221,7 +221,7 @@ else ()
 endif ()
 
 install(TARGETS riwo.asio EXPORT RiwoTargets)
-if (RIWO_BUILD_UTILITIES)
+if (RIWO_BUILD_TOOLKIT)
 	install(TARGETS riwo.spdlog EXPORT RiwoTargets)
 endif ()
 

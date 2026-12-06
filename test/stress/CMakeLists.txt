@@ -35,6 +35,6 @@ if (RIWO_BUILD_MSGBUS)
 	)
 endif ()
 
-if (RIWO_BUILD_UTILITIES)
-	add_riwo_stress_test(utils utils.cpp riwo.utils)
+if (RIWO_BUILD_TOOLKIT)
+	add_riwo_stress_test(toolkit toolkit.cpp riwo.toolkit)
 endif ()

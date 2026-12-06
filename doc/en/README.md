@@ -26,7 +26,7 @@ you use.
 | `riwo.coro` | Coroutine waits and synchronization | [Coroutines](coroutines.md) |
 | `riwo.http` | HTTP/1.0 and HTTP/1.1 client, server, and protocol tools | [HTTP](http.md) |
 | `riwo.websocket` | RFC 6455 clients, servers, streams, and codecs | [WebSocket](websocket.md) |
-| `riwo.utils` | Logging, signals, and modules | [Utilities](utilities.md) |
+| `riwo.toolkit` | Logging, signals, and modules | [Toolkit](toolkit.md) |
 
 ## Documentation boundaries
 

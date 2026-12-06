@@ -2,7 +2,7 @@
 
 Language: English | [简体中文](../zh_CN/io-model.md)
 
-This contract applies across Core, Coroutines, HTTP, WebSocket, and Utilities.
+This contract applies across Core, Coroutines, HTTP, WebSocket, and Toolkit.
 Module guides add object-specific rules; they do not replace this page.
 
 ## Select a runtime

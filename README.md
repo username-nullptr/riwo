@@ -2,7 +2,7 @@
 
 Riwo (རི་བོ་) is a modular C++20 library built around Asio. It provides a shared
 execution layer, coroutine synchronization, HTTP/1.x, WebSocket, and
-application utilities without requiring applications to adopt every module.
+an application toolkit without requiring applications to adopt every module.
 
 ## Module map
 
@@ -12,7 +12,7 @@ riwo.core
 ├── riwo.coro
 ├── riwo.http (+ riwo.crypto, riwo.system)
 │   └── riwo.websocket
-└── riwo.utils (+ riwo.coro, riwo.system)
+└── riwo.toolkit
 ```
 
 | Module | Build switch | Default | Primary include | Source-tree target |
@@ -22,7 +22,7 @@ riwo.core
 | Coroutines | `RIWO_BUILD_CORO` | ON | `<riwo/coro.h>` | `riwo.coro` |
 | HTTP | `RIWO_BUILD_HTTP` | OFF | `<riwo/http.h>` | `riwo.http` |
 | WebSocket | `RIWO_BUILD_WEBSOCKET` | OFF | `<riwo/websocket.h>` | `riwo.websocket` |
-| Utilities | `RIWO_BUILD_UTILITIES` | OFF | `<riwo/utils.h>` | `riwo.utils` |
+| Toolkit | `RIWO_BUILD_TOOLKIT` | OFF | `<riwo/toolkit.h>` | `riwo.toolkit` |
 
 Link each module your application uses directly. CMake propagates that
 module's lower-level dependencies. `<riwo.h>` includes the umbrella header for
@@ -47,7 +47,7 @@ library and all applicable examples:
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_BUILD_UTILITIES=ON \
+  -DRIWO_BUILD_TOOLKIT=ON \
   -DRIWO_BUILD_EXAMPLES=ON
 cmake --build build --parallel
 ```

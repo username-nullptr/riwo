@@ -11,7 +11,6 @@
 #include <riwo/core/string_list.h>
 #include <riwo/core/string_set.h>
 #include <riwo/core/executable.h>
-#include <riwo/core/library.h>
 #include <riwo/core/formatters.h>
 #include <riwo/core/asio/endpoint.h>
 
@@ -197,55 +196,16 @@ void executable_paths()
 		*resolved == (*directory / "relative.txt").lexically_normal());
 }
 
-std::filesystem::path fixture_path;
-
-void dynamic_library()
-{
-	riwo::library missing(fixture_path.string() + ".missing");
-	auto missing_result = missing.load();
-	RIWO_TEST_CHECK(not missing_result);
-	RIWO_TEST_CHECK(missing_result.error() == std::errc::no_such_file_or_directory);
-
-	riwo::library plugin(fixture_path);
-	RIWO_TEST_CHECK(plugin.load());
-	RIWO_TEST_CHECK(plugin.load());
-	RIWO_TEST_CHECK(plugin.is_loaded());
-	RIWO_TEST_CHECK(plugin.exists("riwo_test_twice"));
-	RIWO_TEST_CHECK(not plugin.exists("riwo_test_missing"));
-	auto twice = plugin.interface<int(int)>("riwo_test_{}", "twice");
-	RIWO_TEST_CHECK(twice);
-	RIWO_TEST_CHECK_EQ((*twice)(21), 42);
-
-	riwo::library moved(std::move(plugin));
-	RIWO_TEST_CHECK(moved.is_loaded());
-	RIWO_TEST_CHECK(not plugin.is_loaded());
-	RIWO_TEST_CHECK(moved.unload());
-	RIWO_TEST_CHECK(moved.is_loaded());
-	riwo::library assigned(fixture_path.string() + ".missing");
-	assigned = std::move(moved);
-	RIWO_TEST_CHECK(assigned.is_loaded());
-	RIWO_TEST_CHECK(not moved.is_loaded());
-	RIWO_TEST_CHECK(assigned.unload());
-	RIWO_TEST_CHECK(not assigned.is_loaded());
-	RIWO_TEST_CHECK(assigned.unload());
-}
-
 } //namespace
 
 int main(int argc, const char *const argv[])
 {
-	if( argc < 2 )
-		return 2;
-	fixture_path = std::filesystem::absolute(argv[1]);
-	// Treat the required fixture path as argv[0] for the shared test parser so
-	// optional --case/--repeat/--seed arguments can follow it.
-	return riwo::test::run(argc - 1, argv + 1, {
+	return riwo::test::run(argc, argv, {
 		{"flags and parameters", flags_and_parameters},
 		{"value and string algorithms", value_and_string_algorithms},
 		{"optional, expected, and async helpers", optional_expected_and_async_helpers},
 		{"filesystem exceptions", filesystem_exceptions},
 		{"formatting and endpoints", formatting_and_endpoints},
 		{"executable paths", executable_paths},
-		{"dynamic library", dynamic_library},
 	});
 }

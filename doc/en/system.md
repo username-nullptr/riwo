@@ -25,6 +25,7 @@ need System merely to resolve project resources.
 | Temporary resources | `<riwo/system/temporary.h>` | Exclusive creation and scoped cleanup of files and directories |
 | File lock | `<riwo/system/file_lock.h>` | Non-blocking exclusive locks across processes |
 | Directory watcher | `<riwo/system/directory_watcher.h>` | Wait synchronously or asynchronously for changes to immediate directory entries |
+| Dynamic libraries | `<riwo/system/library.h>` | Load and unload shared libraries and resolve symbols |
 
 Environment values are UTF-8 strings. A missing variable is represented by an
 empty `std::optional`; system-call failures remain `sys_expected` errors.
@@ -57,6 +58,34 @@ subsequent launches. Each stream defaults to `pipe` and also supports `inherit`,
 directory. Input files must exist, and output files are created or truncated.
 Passing the same file path for both output streams shares one open file.
 After the last pipe write completes, `close_stdin()` sends EOF to the child.
+
+## Load a dynamic library
+
+`library::open(path, options)` resolves and loads a shared library in one call.
+`library::resolve(path, options)` searches for a candidate file without loading it.
+Both return `library::error` on failure, with the `resolve` or `load` stage, an
+error code, attempted candidate paths, and a message. Loader diagnostics are copied
+at the point of failure and can be retained for logging.
+
+```cpp
+riwo::system::library_options options;
+options.search_dirs = {"plugins"};
+options.bind_now = true;
+auto plugin = riwo::system::library::open("image_codec", options);
+if (plugin) {
+    auto decode = plugin->bind<int(const char *)>("decode");
+    if (decode)
+        (*decode)("image.png");
+}
+```
+
+- Relative paths and search directories are relative to the running executable's directory. When `search_dirs` is set, bare names are searched in directory order. A path with a directory is resolved directly. `exact_path` checks only the supplied path and skips filename expansion. `version` adds versioned Unix filename candidates.
+- `loaded_path()` reports the loader's module path on Windows and Linux (except Android). It returns `not_connected` for an unloaded object, or `not_supported` when the platform does not expose this query.
+- On Unix, `bind_now` requests immediate symbol resolution. On Windows, `options.search = lib_dependency_search::library_and_system` searches the DLL's directory and System32 for dependencies. This dependency policy returns `not_supported` on Unix.
+- `interface()` borrows a symbol while the originating library is loaded. `bind<Func>()` returns a callable that owns a module reference. `create<Factory>(factory, destroy, args...)` returns a `std::shared_ptr` that calls the module's `void(T*)` destroy function for the returned `T*` and holds the module through destruction. Match the types to the exported signatures. The owning APIs return empty values when the library is unloaded, a required symbol is missing, or the factory returns a null pointer.
+- Balance `load()` with `unload()`. After the final `unload()`, the `library` no longer provides symbols. Existing bound callables and plugin objects keep the module alive. Serialize access and lifecycle operations on a given `library`, and follow the plugin's own concurrency contract for calls and objects.
+
+See the [dynamic library example](../../examples/system/dynamic_library.cpp).
 
 ## Directories and files
 

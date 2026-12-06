@@ -30,7 +30,7 @@ cmake -S . -B build-test -DBUILD_TESTING=ON \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_BUILD_UTILITIES=ON \
+  -DRIWO_BUILD_TOOLKIT=ON \
   -DCMAKE_BUILD_TYPE=Debug
 cmake --build build-test --parallel
 ctest --test-dir build-test -L functional --output-on-failure
@@ -46,7 +46,7 @@ owns each public behavior.
 `RIWO_BUILD_CMAKE_TESTS` is disabled by default. Enable it together with
 `BUILD_TESTING` to check:
 
-- every Core/Coroutines/HTTP/WebSocket/Utilities enablement combination;
+- every Core/Coroutines/HTTP/WebSocket/Toolkit enablement combination;
 - rejection of invalid module, provider, sanitizer, fuzz, and numeric options;
 - generated package component availability;
 - Msgbus configuration with only Core, and package discovery with Msgbus
@@ -98,7 +98,7 @@ cmake -S . -B build-stress -DBUILD_TESTING=ON \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_BUILD_UTILITIES=ON \
+  -DRIWO_BUILD_TOOLKIT=ON \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build-stress --parallel
 ctest --test-dir build-stress -L stress --output-on-failure
@@ -108,7 +108,7 @@ CTest names are `riwo.stress.<area>`. Entries run serially at the CTest level;
 the test executables create their own internal concurrency. Coverage includes
 Core queues/locks and fallback joining threads, coroutine synchronization,
 repeated HTTP/WebSocket and WebSocket connections, HTTP HTTP/1 pool
-concurrency and HTTP/2 multiplexing with a stalled consumer, utility signal
+concurrency and HTTP/2 multiplexing with a stalled consumer, Toolkit signal
 lifecycle, and concurrent signal emission.
 
 With `RIWO_BUILD_MSGBUS=ON`, `riwo.stress.msgbus` checks concurrent reliable
@@ -131,7 +131,7 @@ cmake -S . -B build-fuzz -DBUILD_TESTING=ON \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_BUILD_UTILITIES=ON \
+  -DRIWO_BUILD_TOOLKIT=ON \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build-fuzz --parallel
 ctest --test-dir build-fuzz -L fuzz --output-on-failure
@@ -146,7 +146,7 @@ cmake -S . -B build-msvc-fuzz -G Ninja ^
   -DBUILD_TESTING=ON -DRIWO_BUILD_FUZZ_TESTS=ON ^
   -DRIWO_BUILD_STATIC=ON ^
   -DRIWO_BUILD_HTTP=ON -DRIWO_BUILD_HTTP=ON ^
-  -DRIWO_BUILD_WEBSOCKET=ON -DRIWO_BUILD_UTILITIES=ON ^
+  -DRIWO_BUILD_WEBSOCKET=ON -DRIWO_BUILD_TOOLKIT=ON ^
   -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build-msvc-fuzz --parallel
 ctest --test-dir build-msvc-fuzz -L fuzz --output-on-failure
@@ -170,7 +170,7 @@ cmake -S . -B build-gnu-fuzz -DBUILD_TESTING=ON \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_BUILD_UTILITIES=ON \
+  -DRIWO_BUILD_TOOLKIT=ON \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build-gnu-fuzz --parallel
 ctest --test-dir build-gnu-fuzz -L fuzz-regression --output-on-failure
@@ -216,7 +216,7 @@ cmake -S . -B build-perf -DBUILD_TESTING=ON \
   -DRIWO_HTTP_ZLIB_SUPPORT=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_BUILD_UTILITIES=ON \
+  -DRIWO_BUILD_TOOLKIT=ON \
   -DCMAKE_BUILD_TYPE=Release
 cmake --build build-perf --parallel
 ctest --test-dir build-perf -L performance -V

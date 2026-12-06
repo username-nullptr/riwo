@@ -10,8 +10,7 @@ Language: English | [简体中文](../zh_CN/coroutines.md)
 | Umbrella header | `<riwo/coro.h>` |
 | Depends on | Core |
 
-Coroutines adds suspending synchronization and executor-switching helpers. It is
-the required base for HTTP and Utilities.
+Coroutines adds suspending synchronization and executor-switching helpers.
 
 ## Start coroutine work
 

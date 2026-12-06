@@ -10,9 +10,8 @@ behavior rather than by implementation source file.
 
 - `core/basic.cpp`: percent encoding, wildcard matching, byte order, string tools,
   optional/expected values, buffer helpers, spin/shared locks, and type utilities.
-- `core/facilities.cpp`: value/string containers, URL parse/resolve, command-line
-  parsing, INI memory/file/token APIs, lock-free queue variants, MIME detection,
-  and executable-relative path resolution.
+- `core/facilities.cpp`: value/string containers, URL parse/resolve, lock-free
+  queue variants, MIME detection, and executable-relative path resolution.
 - `core/runtime.cpp`: global/local execution, dispatch/post/delay, timers,
   cancellation, event pumps, futures, awaitables, public `post_completion`,
   associated immediate executors, and exception recovery.
@@ -20,7 +19,7 @@ behavior rather than by implementation source file.
   API, including ownership, moves, automatic stop/join, callback lifetime, and
   concurrent callback destruction.
 - `core/public_api.cpp`: flags, parameter containers, value conversion overloads,
-  formatting, endpoint wrappers, executable paths, dynamic libraries, and
+  formatting, endpoint wrappers, executable paths, and
   compile-time public type properties.
 
 ## Crypto
@@ -35,6 +34,9 @@ behavior rather than by implementation source file.
 - `system/process.cpp`: process lifecycle and state, standard I/O pipes, child
   environment and working directory, cancellation, exit status, and executor
   delivery semantics.
+- `system/library.cpp`: dynamic library loading, path resolution, loader diagnostics,
+  module ownership through bound functions and plugin objects, missing files and symbols,
+  symbol invocation, ownership transfer, and unloading.
 
 ## Coroutine
 
@@ -131,12 +133,13 @@ behavior rather than by implementation source file.
   send backpressure, receive rate limiting, fragmentation, legacy RBU/1
   compatibility, and reassembly budget recovery.
 
-## Utilities
+## Toolkit
 
-- `utils/modules.cpp`: umbrella/module compile and initialization surface.
-- `utils/basic.cpp`: signal-slot modes, observer ownership, mutation, blocking,
+- `toolkit/modules.cpp`: umbrella/module compile and initialization surface.
+- `toolkit/basic.cpp`: signal-slot modes, observer ownership, mutation, blocking,
   argument ownership, synchronous/asynchronous/awaitable delivery.
-- `utils/runtime.cpp`: logger configuration and file flushing.
+- `toolkit/runtime.cpp`: logger configuration and file flushing.
+- `toolkit/facilities.cpp`: command-line parsing and INI memory, file, and token APIs.
 
 When a public API changes, update its successful, invalid-input, ownership,
 cancellation, timeout, and state-transition coverage here. Use Stress, Fuzz, or

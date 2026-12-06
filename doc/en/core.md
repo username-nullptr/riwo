@@ -20,12 +20,12 @@ thread-level synchronization.
 | --- | --- | --- |
 | Execution | `<riwo/core/execution.h>` | Default context, scheduling, timers, sleeps, async work |
 | Values | `<riwo/core/value.h>`, `container.h`, string containers | Text-backed values, conversion, parameter containers |
-| Structured input | `<riwo/core/url.h>`, `ini.h`, `args_parser.h` | URL, INI, command-line parsing |
+| URLs | `<riwo/core/url.h>` | Parse and resolve hierarchical URLs |
 | Text algorithms | `<riwo/core/percent_encoding.h>`, `wildcard.h` | Percent encoding and ranked wildcard matching |
 | File classification | `<riwo/core/mime_type.h>` | MIME lookup by suffix and content |
 | Synchronization | `<riwo/core/atomic_mutex.h>`, `shared_mutex.h`, `lock_free_queue.h` | Thread locks and queues |
 | Thread lifecycle | `<riwo/core/jthread.h>` | Joining thread, stop source/token/callback |
-| Runtime foundation | `<riwo/core/executable.h>`, `library.h` | Executable-relative paths and dynamic libraries |
+| Executable paths | `<riwo/core/executable.h>` | Locate the executable and resolve paths relative to it |
 | C++ foundation | `<riwo/core/global.h>`, `cxx.h`, `cxx/...` | Common macros, concepts, traits, operators, and exception foundations |
 | Optional values and formatting | `<riwo/core/optional.h>`, `expected.h`, `sys_expected.h`, `formatters.h` | Optional values, expected results, system-error results, and formatting adapters |
 | Asio adapters | `<riwo/core/asio.h>`, `asio/...` | Asio provider, executor/buffer concepts, buffers, and endpoint wrappers |
@@ -71,9 +71,6 @@ lifetimes, strands, and shutdown order are defined in the
   by higher modules.
 - `url` parses and resolves hierarchical URLs; protocol modules decide which
   schemes they accept.
-- `ini` offers group/key access plus synchronous and token-based file I/O.
-- `cmdline::args_parser` handles aliases, value options, combined flags,
-  positional arguments, help, and version output.
 - Core provides percent encoding, wildcard matching, and byte-order helpers.
 - Hashes, secure randomness, Base64, and UUIDs belong to [Crypto](crypto.md).
 - MIME helpers inspect suffixes and content to classify files.
@@ -92,14 +89,13 @@ standard-library implementation where available; Core supplies a compatible
 fallback otherwise.
 
 `riwo::executable` provides the running executable path and resolves relative
-paths against its directory. `riwo::library` loads shared libraries and
-symbols; keep the library object alive while any resolved symbol is used.
+paths against its directory.
 
 ## Boundaries
 
 Core does not provide coroutine-aware locks, protocol clients/servers,
 application logging, environment/user access, or process management. Those
-belong to Coroutines, HTTP, WebSocket, Utilities, and System. OpenSSL and io_uring support change the
+belong to Coroutines, HTTP, WebSocket, Toolkit, and System. OpenSSL and io_uring support change the
 Core/Asio build capability; applications still own TLS policy and executor
 lifecycle.
 
