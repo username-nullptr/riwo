@@ -1,227 +1,110 @@
-# 构建与配置
+# 构建与接入
 
-语言：[English](../en/build.md) | 简体中文
+[入门手册](README.md) · [English](../en/build.md)
 
-本页是当前项目的 CMake 参考。测试专用开关和构建配置见
-[测试指南](../../test/README.md)。
+## 检查工具并构建第一个程序
 
-## 要求
+Riwo 是模块化 C++20 库。准备 CMake 3.15+ 和支持 C++20 的编译器。使用 GCC、Clang 或 MSVC 时，构建分别检查最低版本 13、17 和 19.30。打开能找到编译器的终端，进入仓库根目录，也就是 Riwo 的 `CMakeLists.txt` 所在目录。
 
-| 组件 | 最低版本 |
-| --- | --- |
-| CMake | 3.15 |
-| 语言模式 | C++20 |
-| GCC | 13 |
-| Clang | 17 |
-| MSVC | 19.30（Visual Studio 2022） |
+~~~mermaid
+flowchart TB
+    Source["仓库源码"] --> Configure["cmake -S . -B build 配置"]
+    Configure --> Build["cmake --build 构建指定示例"]
+    Build --> Run["在 output/examples 中运行"]
+~~~
 
-仓库随附 standalone Asio 和 spdlog。只有启用对应能力时，才会查找 OpenSSL、
-zlib 和 liburing。
+~~~sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DRIWO_BUILD_EXAMPLES=ON
+cmake --build build --config Release --target riwo.example.core.execution
+./build/output/examples/core/execution
+~~~
 
-## 选择构建配置
+示例会输出 dispatch 和 post 消息、一次延时回调和数次周期回调，随后退出。配置决定有哪些目标，构建命令编译指定目标及其依赖。需要开启其他模块时，对同一个构建目录重新配置。 [执行示例源码](../../examples/core/execution.cpp)
 
-默认库包含 Core、Crypto 与 Coroutines：
+### 按生成器找到程序
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-```
+| 生成器 | 示例路径 | 构建配置 |
+| --- | --- | --- |
+| 单配置 Ninja 或 Makefiles | `build/output/examples/core/execution`，Windows 加 `.exe` | 配置时设置 `CMAKE_BUILD_TYPE` |
+| Visual Studio 等多配置生成器 | Windows 路径为 `build/output/examples/core/Release/execution.exe` | 构建和安装时传 `--config Release` |
 
-构建全部库模块和适用示例：
+在 Visual Studio 生成的构建目录上，从仓库根目录使用 PowerShell。共享库构建需要第一行将 Riwo DLL 所在目录加入搜索路径。
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
-  -DRIWO_BUILD_HTTP=ON \
-  -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_BUILD_TOOLKIT=ON \
-  -DRIWO_BUILD_EXAMPLES=ON
-cmake --build build --parallel
-```
+~~~powershell
+$env:Path = "$(Resolve-Path build/output/bin/Release);$env:Path"
+.\build\output\examples\core\Release\execution.exe
+~~~
 
-TLS 和压缩是独立能力。例如：
+Windows 单配置共享构建使用 `build/output/bin`，并去掉示例路径中的 `Release`。静态构建可直接运行程序，仍需满足它的运行库依赖。
 
-```sh
-cmake -S . -B build-secure -DCMAKE_BUILD_TYPE=Release \
-  -DRIWO_BUILD_HTTP=ON \
-  -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_OPENSSL_SUPPORT=ON \
-  -DRIWO_HTTP_ZLIB_SUPPORT=ON
-cmake --build build-secure --parallel
-```
+## 为教程开启需要的模块
 
-## 模块选择
+默认构建 Core、协程、System 和 Crypto。HTTP、WebSocket、Msgbus 和 Toolkit 按需开启。以下单配置方案开启全部八个模块，本地教程走 HTTP/1。命令使用 POSIX shell 的续行语法，在 PowerShell 中把参数写在同一行即可。
 
-| 选项 | 默认值 | 构建 Target | 前置条件 |
-| --- | :---: | --- | --- |
-| Core，无选项 | ON | `riwo.core` | 选定的 Asio provider |
-| `RIWO_BUILD_CRYPTO` | ON | `riwo.crypto` | Core |
-| `RIWO_BUILD_SYSTEM` | ON | `riwo.system` | Core |
-| `RIWO_BUILD_CORO` | ON | `riwo.coro` | Core |
-| `RIWO_BUILD_HTTP` | OFF | `riwo.http` | Crypto、Coroutines 与 System |
-| `RIWO_BUILD_WEBSOCKET` | OFF | `riwo.websocket` | HTTP |
-| `RIWO_BUILD_TOOLKIT` | OFF | `riwo.toolkit` | Core 与 spdlog |
-| `RIWO_BUILD_EXAMPLES` | OFF | `riwo.example.*` | 对应的已启用模块 |
-
-启用模块但关闭其前置模块时，CMake 会拒绝配置。应用应链接每个直接使用的模块；
-该模块的下层 Target 会作为公共依赖自动传递。
-
-## 能力开关
-
-| 选项 | 默认值 | 范围 | 外部要求 |
-| --- | :---: | --- | --- |
-| `RIWO_BUILD_STATIC` | OFF* | 将全部 Riwo 模块构建为静态库 | — |
-| `RIWO_ADD_LIBRARY_VERSION` | ON | 为共享库添加版本/SOVERSION | — |
-| `RIWO_OPENSSL_SUPPORT` | OFF | TLS、HTTPS 与 WSS | OpenSSL |
-| `RIWO_HTTP_ZLIB_SUPPORT` | OFF | HTTP gzip | zlib |
-| `RIWO_WEBSOCKET_ZLIB_SUPPORT` | OFF | RFC 7692 `permessage-deflate` | zlib |
-| `RIWO_IO_URING_SUPPORT` | OFF | 启用 Asio io_uring 文件 I/O，同时保留 epoll 作为可移植 reactor | Linux 与 liburing |
-
-同时启用 HTTP gzip 与 WebSocket 时，WebSocket 压缩也会启用；否则由
-`RIWO_WEBSOCKET_ZLIB_SUPPORT` 独立控制 WebSocket 压缩。
-
-启用 `RIWO_IO_URING_SUPPORT` 后，Asio 使用 io_uring 处理普通文件操作，使用
-epoll 作为平台 reactor。因此当容器、seccomp 或 LSM 策略拒绝 io_uring setup
-时，普通 socket、timer、signal 与默认事件循环仍然可用。直接创建 Asio 文件
-对象的应用需要处理 io_uring 服务不可用的情况。
-
-*Windows GNU 工具链找不到共享 `libstdc++-6.dll` 时，默认改为静态构建；
-此时显式请求共享构建会失败。*
-
-可选的包位置提示：
-
-| 变量 | 包 |
-| --- | --- |
-| `RIWO_OPENSSL_INSTALL_PREFIX` | OpenSSL 安装前缀 |
-| `RIWO_ZLIB_INSTALL_PREFIX` | zlib 安装前缀 |
-
-即使编译了 OpenSSL 支持，TLS 证书加载、对端验证和信任策略仍由应用负责。
-
-## 依赖 provider
-
-| 选项 | 默认值 | 取值/作用 |
-| --- | :---: | --- |
-| `RIWO_ASIO_PROVIDER` | 空 = `BUNDLED` | `BUNDLED`、`EXTERNAL` 或 `BOOST`；不区分大小写 |
-| `RIWO_ASIO_INSTALL_PREFIX` | 空 | 外部 standalone Asio 的位置提示 |
-| `RIWO_BOOST_INSTALL_PREFIX` | 空 | Boost.Asio 的位置提示 |
-| `RIWO_USE_BUNDLED_SPDLOG` | ON | 使用随附 spdlog 头文件 |
-| `RIWO_SPDLOG_INSTALL_PREFIX` | 空 | 外部 spdlog 的位置提示 |
-
-外部 standalone Asio 和 spdlog 可以是 CMake package，也可以是指定前缀下的头文件树。
-配置阶段会检查 standalone Asio 是否提供 `partial_as_tuple` 和 `detail::initiation_base`。
-当 CMake 从头文件树查找 Asio 时，指定的前缀优先于通用搜索路径。
-
-```sh
+~~~sh
 cmake -S . -B build \
-  -DRIWO_ASIO_PROVIDER=EXTERNAL \
-  -DRIWO_ASIO_INSTALL_PREFIX=/path/to/asio \
-  -DRIWO_USE_BUNDLED_SPDLOG=OFF \
-  -DRIWO_SPDLOG_INSTALL_PREFIX=/path/to/spdlog
-```
+  -DCMAKE_BUILD_TYPE=Release \
+  -DBUILD_TESTING=OFF -DRIWO_BUILD_EXAMPLES=ON \
+  -DRIWO_BUILD_HTTP=ON -DRIWO_HTTP2_SUPPORT=OFF \
+  -DRIWO_BUILD_WEBSOCKET=ON -DRIWO_BUILD_MSGBUS=ON \
+  -DRIWO_BUILD_TOOLKIT=ON
+~~~
 
-显式选择 Boost.Asio：
+WebSocket 依赖 HTTP，HTTP 依赖 System 和 Crypto。生成目标前设置相应开关，也可以只开当前需要的模块。TLS、压缩及 HTTP/2 的构建开关见[进阶构建](advanced/build.md)。 [模块和头文件清单](architecture.md)
 
-```sh
-cmake -S . -B build \
-  -DRIWO_ASIO_PROVIDER=BOOST \
-  -DRIWO_BOOST_INSTALL_PREFIX=/path/to/boost
-```
+## 通过源码构建自己的程序
 
-Riwo 会把选定的 Asio 实现编译进 Core。消费端应使用 Riwo 模块 Target，不要直接
-链接 provider Target。
+建一个独立应用目录，将 Riwo 源码放在 `vendor/riwo`，再在与 `vendor` 同级的位置创建以下 `main.cpp` 和 `CMakeLists.txt`。
 
-## 工具链与构建资源控制
+~~~cpp
+#include <riwo/core/execution.h>
+#include <iostream>
 
-| 选项 | 默认值 | 约束/作用 |
-| --- | :---: | --- |
-| `RIWO_USE_LIBCXX` | OFF | 仅 Clang；使用 libc++ 编译和链接 |
-| `RIWO_USE_LLD` | OFF | 仅 Clang；使用 lld 链接 |
-| `RIWO_ENABLE_LTO` | OFF | 仅 GCC；启用 LTO |
-| `RIWO_HEAVY_COMPILE_JOBS` | 随编译器变化 | 限制 HTTP/WebSocket 示例和测试的并行编译数；`0` 表示不限 |
-| `RIWO_LOW_MEMORY_DEBUG_INFO` | OFF | 仅 GCC Debug 构建；使用 `-g1` |
+int main()
+{
+    riwo::post([] {
+        std::cout << "Riwo is running\n";
+        riwo::exit();
+    });
+    return riwo::exec();
+}
+~~~
 
-`RIWO_HEAVY_COMPILE_JOBS` 在 Clang 下默认为 8、GCC 下为 6，其他编译器下为 0。
-Ninja 使用编译 job pool；其他生成器只把已识别的重型 Target 串入对应数量的通道。
-
-## 产物与安装
-
-单配置生成器的构建树：
-
-| 产物 | 路径 |
-| --- | --- |
-| 共享库与可执行文件 | `<build>/output/bin` |
-| 静态库与导入库 | `<build>/output/lib` |
-| 示例 | `<build>/output/examples/<module>` |
-| 生成的配置头文件 | `<build>/output/config_include` |
-| 启用 Fuzz 时的可执行文件 | `<build>/output/fuzz` |
-
-多配置生成器可能插入配置目录。
-
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_INSTALL_PREFIX=/path/to/riwo-install
-cmake --build build --parallel
-cmake --install build
-```
-
-Visual Studio 等多配置生成器需要在构建和安装命令中添加 `--config Release`。
-`RIWO_INSTALL_CMAKEDIR` 可修改生成的 CMake package 文件的安装位置。
-
-## 使用源码树
-
-在 `add_subdirectory()` 前设置 Riwo 选项，然后链接应用直接使用的模块 Target：
-
-```cmake
+~~~cmake
 cmake_minimum_required(VERSION 3.15)
-project(my_app LANGUAGES CXX)
+project(hello_riwo LANGUAGES C CXX)
 
-set(RIWO_BUILD_HTTP ON CACHE BOOL "")
-add_subdirectory(path/to/riwo)
+set(BUILD_TESTING OFF CACHE BOOL "Build dependency tests")
+add_subdirectory(vendor/riwo)
 
-add_executable(my_app main.cpp)
-target_compile_features(my_app PRIVATE cxx_std_20)
-target_link_libraries(my_app PRIVATE riwo.http)
-```
+add_executable(hello_riwo main.cpp)
+target_link_libraries(hello_riwo PRIVATE Riwo::core)
+~~~
 
-如果同一应用还直接使用 Toolkit，则在链接行添加 `riwo.toolkit`；HTTP 不会隐含
-Toolkit。
+选用模块的开关放在 `add_subdirectory` 前。分别链接应用直接使用的模块，CMake 会传递对应 include 目录和编译能力，包括生成的头文件。在应用根目录执行 `cmake -S . -B build` 与 `cmake --build build --config Release`，再从生成器输出目录运行 `hello_riwo`。成功输出 `Riwo is running`。
 
-## 使用安装包
+## 通过安装包接入
 
-安装结果会导出 `Riwo` config package。请求应用使用的模块，并链接带命名空间的
-Target：
+先构建所有配置中的 Riwo 目标，再安装到自己可写的目录。
 
-```cmake
-find_package(Riwo 0.16 CONFIG REQUIRED COMPONENTS http)
+~~~sh
+cmake --build build --config Release --parallel
+cmake --install build --config Release --prefix ./riwo-install
+~~~
 
-add_executable(my_app main.cpp)
-target_link_libraries(my_app PRIVATE Riwo::http)
-```
+在应用的 CMake 文件中，将源码接入所用的 `set(BUILD_TESTING ...)` 和 `add_subdirectory` 两行换成：
 
-安装前缀不能被自动发现时，为消费项目传入
-`-DCMAKE_PREFIX_PATH=/path/to/riwo-install`。
+~~~cmake
+find_package(Riwo 2.0 CONFIG REQUIRED COMPONENTS core)
+~~~
 
-| Component | 导入 Target |
+配置应用时传 `-DCMAKE_PREFIX_PATH=/path/to/riwo-install`。使用可选模块时，将其加入 `COMPONENTS`，再链接相应的 `Riwo::<module>`。Riwo 和应用应使用匹配的编译器架构与配置。
+
+| 现象 | 核对 |
 | --- | --- |
-| `core` | `Riwo::core` |
-| `coro` | `Riwo::coro` |
-| `http` | `Riwo::http` |
-| `websocket` | `Riwo::websocket` |
-| `toolkit` | `Riwo::toolkit` |
+| 找不到示例目标 | 对所用构建目录设置了 `RIWO_BUILD_EXAMPLES=ON`，并启用了对应模块。 |
+| CMake 找不到 Riwo | `CMAKE_PREFIX_PATH` 指向含安装包配置文件的安装前缀。 |
+| 头文件可编译，但链接失败 | 应用链接了同一次构建或安装中相应的 `Riwo::` 目标。 |
+| Windows 报 DLL 缺失 | 对应配置的 Riwo DLL 和运行依赖已进入程序的 DLL 搜索路径。 |
 
-只有构建进安装结果的 component 才可用。package 会恢复选定的 Asio provider，
-以及所需的 OpenSSL、zlib、liburing 或外部 spdlog 依赖。它也暴露
-`riwo.<module>` 兼容 Target，但新的安装树消费端应优先使用 `Riwo::<module>`。
-
-## 配置约束
-
-CMake 会尽早拒绝不支持的组合，包括：
-
-- 关闭 Crypto 或 System 却启用 HTTP，或关闭 HTTP 却启用 WebSocket；
-- 在非 Linux 平台启用 io_uring，或系统缺少 liburing；
-- 在错误的编译器上启用 libc++、lld 或 LTO 专用选项；
-- MinGW 缺少共享 GNU C++ 运行时时仍请求共享库；
-- [测试指南](../../test/README.md)明确拒绝的测试、Sanitizer、Fuzz、Stress 或
-  Performance 组合。
-
-Riwo 是编译型静态/共享库，不是 header-only 库。HTTP 只覆盖 1.0/1.1，
-WebSocket 是 HTTP/1.1 上的 RFC 6455。公共 API 尚未达到 1.0，版本间可能变化。
+[执行与完成](io-model.md) · [完整示例目录](../../examples/README.md)

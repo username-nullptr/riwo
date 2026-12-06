@@ -1,69 +1,64 @@
 # Coroutines
 
-Language: English | [简体中文](../zh_CN/coroutines.md)
+[User guide](README.md) · [简体中文](../zh_CN/coroutines.md)
 
-| Property | Value |
-| --- | --- |
-| Build option | `RIWO_BUILD_CORO=ON` (default) |
-| Source-tree target | `riwo.coro` |
-| Installed target | `Riwo::coro` |
-| Umbrella header | `<riwo/coro.h>` |
-| Depends on | Core |
+The coroutine module is enabled by default. Include `<riwo/coro.h>` and link `Riwo::coro`. An `riwo::awaitable<T>` returns a value to the awaiting coroutine or to the completion selected when starting it.
 
-Coroutines adds suspending synchronization and executor-switching helpers.
+## Start, suspend, and observe completion
 
-## Start coroutine work
+~~~mermaid
+sequenceDiagram
+    participant M as Application
+    participant E as io_context
+    participant T as Coroutine
+    M->>E: co_spawn with use_future
+    M->>E: run
+    E->>T: Begin compute
+    T-->>E: Suspend on timer
+    E->>T: Resume when timer fires
+    T-->>M: Future receives 42
+~~~
 
-`riwo::dispatch()` and `riwo::post()` accept an awaitable or a callable that
-returns one:
+The following application prints `42`. `co_spawn` arranges execution, `context.run()` drives the timer and completion, and `done.get()` observes the final value or exception.
 
-```cpp
+~~~cpp
 #include <riwo/coro.h>
+#include <iostream>
 
-using namespace riwo::coro::literals;
+riwo::awaitable<int> compute()
+{
+    using namespace riwo::coro::literals;
+    co_await 10_ms;
+    co_return 42;
+}
 
 int main()
 {
-    riwo::dispatch([]() -> riwo::awaitable<void>
-    {
-        co_await 250_ms;
-        riwo::exit();
-    });
-
-    return riwo::exec();
+    asio::io_context context;
+    auto done = asio::co_spawn(context, compute(), riwo::use_future);
+    context.run();
+    std::cout << done.get() << '\n';
 }
-```
+~~~
 
-The duration literals are `_y`, `_mon`, `_d`, `_h`, `_min`, `_s`,
-`_ms`, `_us`, and `_ns`.
+In a program using the default Riwo runtime, you can schedule an awaitable with `riwo::post`, run `riwo::exec()`, and call `riwo::exit()` once its work finishes. In either case schedule the coroutine and drive an executor before waiting for the result.
 
-## Facilities
+## Run the shipped example
 
-| Header/API | Purpose |
-| --- | --- |
-| `coro::mutex`, `coro::unique_lock` | Exclusive locking and RAII ownership |
-| `coro::shared_mutex`, `coro::shared_lock` | Shared and exclusive locking |
-| `coro::semaphore`, `coro::binary_semaphore` | Counting and binary permits |
-| `coro::condition_variable` | Predicate waits, timed waits, notify one/all |
-| `coro::wait()` | Await a future, thread, `riwo::jthread`, or Asio thread pool |
-| `coro::goto_exec()` | Resume on another executor and return the previous executor |
-| `coro::goto_thread()` | Resume on a worker thread |
+~~~sh
+cmake --build build --config Release --target riwo.example.coro.basics
+./build/output/examples/coro/basics
+~~~
 
-Timed lock and semaphore operations yield a Boolean acquisition result.
+Use a [build with examples enabled](build.md). The demo shows a delay, `Future result: 42`, and `Moved to worker thread`. The output's thread IDs show where its continuations actually run. [Demo source](../../examples/coro/basics.cpp)
 
-## Ownership and ordering
+## Choose the first synchronization primitive
 
-- A synchronization primitive must outlive all queued and resumed waiters.
-- Update a condition-variable predicate while holding its associated mutex.
-- A detached coroutine must own captures that do not otherwise have a proven
-  longer lifetime.
-- Do not keep a lock across an executor switch unless the cross-executor
-  ordering is deliberate.
-- Cancel or complete pending waits before stopping the executor that must resume
-  them.
-- Use coroutine primitives only for coroutine waiters. Use Core thread locks
-  when a blocking thread-level critical section is intended.
+| Need | Start with | Important lifetime |
+| --- | --- | --- |
+| One task at a time | `coro::mutex` and `coro::unique_lock` | Await `lock.lock()`. The scope releases owned locks. |
+| Several readers or one writer | `coro::shared_mutex` | Readers acquire with the shared API, writers with the exclusive API. |
+| A fixed number of concurrent tasks | `coro::semaphore` | Release one permit after each successful acquisition and completed task. |
+| Wait for shared state to change | `coro::condition_variable` | Hold the predicate's mutex when entering `wait`, and update the state while holding that same mutex. |
 
-The shared executor, completion, cancellation, strand, and shutdown contract is
-in [Execution and I/O model](io-model.md). Runnable usage is indexed under
-[Coroutine examples](../../examples/README.md#coroutines).
+Keep each primitive and shared data alive until waiting and resumed tasks finish. For new code using an asynchronous API, first find its completion token overload. Passing `riwo::use_awaitable` selects a coroutine result where supported. [Synchronization examples](../../examples/README.md#coroutines) · [Advanced waits and timeouts](advanced/coroutines.md)

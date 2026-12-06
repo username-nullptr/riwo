@@ -1,33 +1,33 @@
 # Riwo Msgbus Topic 状态实现
 
-状态同步的角色、对外约定与接入示例见 [Msgbus 设计总览](msgbus.md#topic-状态同步)。
+[设计与实现](README.md) · [English](../../en/detail/msgbus-topic-state.md)
+
+
+状态同步的角色、对外约定与接入示例见 [消息总线进阶手册](../advanced/msgbus.md#提交副本状态)。
 
 ## 1. 模块与传输边界
 
-```mermaid
-flowchart TD
-    App["业务调用方"] -->|编辑、提交、观察| Replica["状态副本<br/>topic_state::replica"]
-    Authority["权威端<br/>topic_state::authority"] -->|应用配置<br/>校验后执行命令| Device["设备驱动或宿主逻辑"]
-    Device -->|report 回报应用结果| Authority
-    Replica -->|内部实现继承| Session["topic_state::detail::session"]
-    Authority -->|内部实现继承| Session
-    Session -. 编码发送报文 .-> Protocol["protocol<br/>报文与记录编解码"]
-    Session -->|读取或原子替换<br/>独占记录| Store["topic_state::store<br/>内存 / 文件 / 宿主实现"]
-    Session -->|精确订阅<br/>best_effort 发布| Domain["domain<br/>detail::domain_state"]
-    Domain -->|内置后端| Backend["local / UDP"]
-```
+~~~mermaid
+flowchart TB
+    R["状态副本"] --> S["Topic 状态会话"]
+    A["权威端"] --> S
+    S --> P["报文与记录编解码"]
+    S --> T["内存、文件或宿主存储"]
+    S --> D["域端点"]
+    D --> B["本地或 UDP 后端"]
+~~~
 
-副本和权威端均使用 协议模块编解码报文与持久化记录。
+副本和权威端都通过协议模块编解码报文与持久化记录。
 
 | 模块 | 实现职责 |
 | --- | --- |
-| [副本](topic_state/replica.cpp) | 维护草稿、在途请求、视图观察和定期核对。 |
-| [权威端](topic_state/authority.cpp) | 校验并固化提交结果，管理设备报告与执行校验。 |
-| [存储](topic_state/store.cpp) | 提供内存记录以及带独占锁的文件原子替换。 |
-| [会话](topic_state/detail/session.cpp) | 绑定域，管理订阅、发送、完成回调与关闭收尾。 |
-| [协议编解码](topic_state/detail/protocol.cpp) | 编解码状态报文、权威端记录与副本记录。 |
+| [副本](../../../riwo/msgbus/topic_state/detail/replica.cpp) | 维护草稿、在途请求、视图观察和定期核对。 |
+| [权威端](../../../riwo/msgbus/topic_state/detail/authority.cpp) | 校验并固化提交结果，管理设备报告与执行校验。 |
+| [存储](../../../riwo/msgbus/topic_state/store.cpp) | 提供内存记录以及带独占锁的文件原子替换。 |
+| [会话](../../../riwo/msgbus/topic_state/detail/session.cpp) | 绑定域，管理订阅、发送、完成回调与关闭收尾。 |
+| [协议编解码](../../../riwo/msgbus/topic_state/detail/protocol.cpp) | 编解码状态报文、权威端记录与副本记录。 |
 
-副本和权威端使用 `domain` 的端点绑定。状态会话在域内注册精确订阅，通过发布端点发送协议报文，业务配置由状态记录持有。域的私有 `domain_state::topic_state` 维护订阅注册和队列。传输使用 `best_effort`，域每次发布都分配新的 `message_id`，应用层重试凭协议载荷中的操作编号关联。 [域内订阅状态](detail/domain_state.h#L35-L43) · [域分配消息 ID](detail/domain_state.cpp#L381-L395)
+副本和权威端使用 `domain` 的端点绑定。状态会话在域内注册精确订阅，通过发布端点发送协议报文，业务配置由状态记录持有。域的私有 `domain_state::topic_state` 维护订阅注册和队列。传输使用 `best_effort`，域每次发布都分配新的 `message_id`，应用层重试凭协议载荷中的操作编号关联。 [域内订阅状态](../../../riwo/msgbus/detail/domain_state.h) · [域分配消息 ID](../../../riwo/msgbus/detail/domain_state.cpp)
 
 ## 2. 数据模型
 
@@ -61,9 +61,9 @@ flowchart TD
 
 ### 3.1 视图更新与观察
 
-副本在视图锁内比较变更前后的完整视图。本地可见值变化时递增本地序号，并通过 `on_changed()` 回调通知旧值和新值。`wait_changed()` 记录发起时的序号并等待后续通知。`on_snapshot()` 在同一个临界区注册回调、捕获并投递初始视图。后续视图通知按变更顺序投递到域 strand，回调在锁外执行。每类回调独立注册和解绑，覆盖或解绑后会跳过该旧回调尚未开始的通知。 [副本实现](topic_state/replica.cpp)
+副本在视图锁内比较变更前后的完整视图。本地可见值变化时递增本地序号，并通过 `on_changed()` 回调通知旧值和新值。`wait_changed()` 记录发起时的序号并等待后续通知。`on_snapshot()` 在同一个临界区注册回调、捕获并投递初始视图。后续视图通知按变更顺序投递到域 strand，回调在锁外执行。每类回调独立注册和解绑，覆盖或解绑后会跳过该旧回调尚未开始的通知。 [副本实现](../../../riwo/msgbus/topic_state/detail/replica.cpp)
 
-协程回调挂起期间，同类通知排队，另一类回调、状态同步和等待操作仍可推进。回调适配层持有参数直到协程完成，引用参数在挂起后仍然有效。副本关闭时清空待交付的通知，并等待已运行的回调完成。 [回调适配](detail/callback_handler.h)
+协程回调挂起期间，同类通知排队，另一类回调、状态同步和等待操作仍可推进。回调适配层持有参数直到协程完成，引用参数在挂起后仍然有效。副本关闭时清空待交付的通知，并等待已运行的回调完成。 [回调适配](../../../riwo/msgbus/detail/callback_handler.h)
 
 ### 3.2 提交期间继续编辑
 
@@ -102,7 +102,7 @@ flowchart TD
 
 ### 5.1 消息与路由
 
-为状态层在域内分配专用 Topic 前缀，以下使用 `state` 作为示例。路由中的权威端 ID 和副本 ID 分别使用一个合法 Topic 段。绑定时验证生成的地址与负载限制。请求、回复和更新均使用精确订阅。 [Topic 校验](detail/address.cpp#L23-L35) · [后端和队列限制](msgbus.core.md#发布路径与订阅队列)
+为状态层在域内分配专用 Topic 前缀，以下使用 `state` 作为示例。路由中的权威端 ID 和副本 ID 分别使用一个合法 Topic 段。绑定时验证生成的地址与负载限制。请求、回复和更新均使用精确订阅。 [Topic 校验](../../../riwo/msgbus/detail/address.cpp) · [后端和队列限制](msgbus.md#发布路径与订阅队列)
 
 | 消息 | 示例 Topic | 载荷 |
 | --- | --- | --- |
@@ -112,7 +112,7 @@ flowchart TD
 | `CommitResult` | `state/reply/<replica_id>` | 操作编号、结果、原提交版本或错误，以及可选的当前权威快照。 |
 | `StateChanged` | `state/update/<authority_id>/<topic>` | 完整权威快照。 |
 
-V1 使用 `RMS` 格式标记和版本字节，随后编码消息类型、Topic、权威端 ID、归属代次和关联字段。整数采用网络字节序，变长字段带长度。配置值和设备报告以应用编码的字节串传输。解码时检查格式、字段长度、报文总长和配置值上限。快照请求 ID 由随机会话编号和会话内递增序号组成，用于避免重启后匹配到旧回复。 [V1 编解码](topic_state/detail/protocol.cpp)
+V1 使用 `RMS` 格式标记和版本字节，随后编码消息类型、Topic、权威端 ID、归属代次和关联字段。整数采用网络字节序，变长字段带长度。配置值和设备报告以应用编码的字节串传输。解码时检查格式、字段长度、报文总长和配置值上限。快照请求 ID 由随机会话编号和会话内递增序号组成，用于避免重启后匹配到旧回复。 [V1 编解码](../../../riwo/msgbus/topic_state/detail/protocol.cpp)
 
 ### 5.2 初次加入、重连和反复核对
 
@@ -169,19 +169,19 @@ sequenceDiagram
 
 ### 7.2 并发和生命周期
 
-状态层在域 strand 上管理报文、定时器、完成通知和提交进度。存储的 `load()` 和 `replace()` 在共享的后台线程上串行执行，完成后回到域 strand。权威端在持久化成功后才更新权威版本并确认提交，副本在固定提交请求并保存后才发送。`apply` 协程等待设备 I/O 时让出域 strand，并保留它在当前权威端任务队列中的位置。后续提交、快照查询和 `execute()` 会等本次应用完成。回调通过返回值报告结果，避免等待同一权威端队列中的操作。同步的 `set()`、`get()` 与 `snapshot()` 通过短临界区访问本地视图，调用用户回调前释放内部锁。 [状态会话](topic_state/detail/session.cpp)
+状态层在域 strand 上管理报文、定时器、完成通知和提交进度。存储的 `load()` 和 `replace()` 在共享的后台线程上串行执行，完成后回到域 strand。权威端在持久化成功后才更新权威版本并确认提交，副本在固定提交请求并保存后才发送。`apply` 协程等待设备 I/O 时让出域 strand，并保留它在当前权威端任务队列中的位置。后续提交、快照查询和 `execute()` 会等本次应用完成。回调通过返回值报告结果，避免等待同一权威端队列中的操作。同步的 `set()`、`get()` 与 `snapshot()` 通过短临界区访问本地视图，调用用户回调前释放内部锁。 [状态会话](../../../riwo/msgbus/topic_state/detail/session.cpp)
 
 同一个状态操作的完成处理器只调用一次。关闭时取消会话的等待和定时器，等定时器完成回调、在途存储和收发端点收尾后再完成关闭。权威端也会等已开始的 `apply` 回调返回，设备 I/O 的超时由驱动管理。可能已送达的写请求继续由可恢复的本地记录跟踪。关闭后得到的网络结果只有在重新验证当前绑定和待确认操作时才可纳入视图。
 
 ### 7.3 存储接入与换代
 
-权威端和副本打开时，空的 `store` 使用 `topic_state::make_memory_store()` 创建独立的内存记录。文件存储使用同目录的 `.lock` 与 `.tmp` 旁文件，部署时为每个记录分配独立路径。会话遇到存储写入错误后停止确认写入。修复存储后关闭并重新打开会话，再核对持久化的请求。 [文件与内存存储](topic_state/store.cpp)
+权威端和副本打开时，空的 `store` 使用 `topic_state::make_memory_store()` 创建独立的内存记录。文件存储使用同目录的 `.lock` 与 `.tmp` 旁文件，部署时为每个记录分配独立路径。会话遇到存储写入错误后停止确认写入。修复存储后关闭并重新打开会话，再核对持久化的请求。 [文件与内存存储](../../../riwo/msgbus/topic_state/store.cpp)
 
-`topic_state::authority_options::restore_from` 指定同一 Topic 的旧绑定，目标代次必须更高。旧权威端完成隔离后，新权威端从旧记录恢复期望配置，在新代次内从版本和快照序号 `1` 开始记录。副本的新绑定使用独立记录路径，旧代次记录留给原操作核对。 [权威端恢复实现](topic_state/authority.cpp)
+`topic_state::authority_options::restore_from` 指定同一 Topic 的旧绑定，目标代次必须更高。旧权威端完成隔离后，新权威端从旧记录恢复期望配置，在新代次内从版本和快照序号 `1` 开始记录。副本的新绑定使用独立记录路径，旧代次记录留给原操作核对。 [权威端恢复实现](../../../riwo/msgbus/topic_state/detail/authority.cpp)
 
 ## 8. 验证
 
-功能测试使用 `local` 后端验证草稿、版本冲突与设备门槛，使用故障注入覆盖丢失回执、乱序快照与持久化恢复，并用同名的两个 UDP 域对象验证提交与应用报告。下表列出状态层的验收场景。 [状态功能测试](../../test/functional/msgbus/topic_state.cpp)
+功能测试使用 `local` 后端验证草稿、版本冲突与设备门槛，使用故障注入覆盖丢失回执、乱序快照与持久化恢复，并用同名的两个 UDP 域对象验证提交与应用报告。下表列出状态层的验收场景。 [状态功能测试](../../../test/functional/msgbus/topic_state.cpp)
 
 | 验收场景 | 预期结果 |
 | --- | --- |

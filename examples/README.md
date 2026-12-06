@@ -1,40 +1,33 @@
-# Riwo Examples
+# Riwo V2 examples
 
-This is the canonical catalogue of runnable examples. Programs follow the source
-module layout and intentionally stay small enough to read beside the
-corresponding guide.
+[English user guide](../doc/en/README.md) · [简体中文入门手册](../doc/zh_CN/README.md)
 
 ## Build and locate examples
 
-Enable examples and every module you want to inspect:
+Enable the modules you want to run. This profile enables all module examples
+and uses HTTP/1 with no optional TLS or compression dependencies.
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
-  -DRIWO_BUILD_MSGBUS=ON \
-  -DRIWO_BUILD_HTTP=ON \
-  -DRIWO_BUILD_HTTP=ON \
-  -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_BUILD_TOOLKIT=ON \
-  -DRIWO_BUILD_EXAMPLES=ON
-cmake --build build --parallel
-```
-
-CMake adds examples only for enabled modules and capabilities. In particular,
-HTTPS and WSS examples require `RIWO_OPENSSL_SUPPORT=ON`.
+~~~sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DRIWO_BUILD_EXAMPLES=ON -DRIWO_BUILD_HTTP=ON -DRIWO_HTTP2_SUPPORT=OFF -DRIWO_BUILD_WEBSOCKET=ON -DRIWO_BUILD_MSGBUS=ON -DRIWO_BUILD_TOOLKIT=ON
+cmake --build build --config Release --parallel
+~~~
 
 | Item | Convention |
 | --- | --- |
-| CMake target | `riwo.example.<module>.<name>` |
+| Build target | `riwo.example.<module>.<name>` |
 | Single-config executable | `<build>/output/examples/<module>/<name>` |
-| Multi-config executable | The generator may add a configuration directory |
-| Install destination | `examples/<module>/` below the install prefix |
+| Multi-config executable | `<build>/output/examples/<module>/<config>/<name>` |
+| Install destination | `examples/<module>/` under the prefix |
 
-Build one program without building every example:
+Build a single example with
+`cmake --build build --config Release --target riwo.example.core.execution`.
+The commands below use single-config paths. For a Windows shared build, add
+`<build>/output/bin` or the corresponding configuration subdirectory to
+`PATH`. Use the executable's `.exe` name on Windows. The
+[advanced build guide](../doc/en/advanced/build.md) describes optional features.
 
-```sh
-cmake --build build --target riwo.example.core.execution
-```
+For the local HTTP and WebSocket pairs, include `127.0.0.1` in `NO_PROXY` or
+`no_proxy` if your environment sets a proxy.
 
 ## Core
 
@@ -44,7 +37,7 @@ Core examples have no optional module requirement.
 | --- | --- | --- |
 | [`algorithms`](core/algorithms.cpp) | Percent encoding and wildcard matching | None |
 | [`executable_paths`](core/executable_paths.cpp) | Executable path and executable-relative resolution | None |
-| [`execution`](core/execution.cpp) | Dispatch, post, timers, cancellation, event loop | None; runs for about one second |
+| [`execution`](core/execution.cpp) | Dispatch, post, timers, cancellation, event loop | None; stops after a short timer run |
 | [`lock_free_queue`](core/lock_free_queue.cpp) | Concurrent producer/consumer queue | None |
 | [`value`](core/value.cpp) | Text/numeric conversion and formatting | None |
 
@@ -161,48 +154,9 @@ settings, which require working IPv4 multicast between endpoints.
 
 ## HTTP
 
-Requires `RIWO_BUILD_HTTP=ON`.
-
-| Program | Demonstrates | Arguments / default |
-| --- | --- | --- |
-| [`protocol`](http/protocol.cpp) | Offline parser and generator | None |
-| [`client_sync`](http/client_sync.cpp) | Synchronous request/reply/body | `[url]`; local server on 8080 |
-| [`client_awaitable`](http/client_awaitable.cpp) | Coroutine request/reply/body | `[url]`; local server on 8080 |
-| [`client_cookies`](http/client_cookies.cpp) | Cookie storage and resend | `[base-url]`; local server on 8080 |
-| [`client_file`](http/client_file.cpp) | Upload and download | `<upload-file> [download-file] [base-url]` |
-| [`proxy_client`](http/proxy_client.cpp) | HTTP proxy and optional Basic auth | `[target-url] [proxy-url] [user] [password]` |
-| [`server`](http/server.cpp) | Routes, path arguments, cookies, errors | `[port]`; 8080 |
-| [`server_aop`](http/server_aop.cpp) | Middleware and controller handler | `[port]`; 8081 |
-| [`server_file`](http/server_file.cpp) | File response and upload save | `<download-file> [port] [upload-file]`; 8083 |
-| [`server_session`](http/server_session.cpp) | Sessions and session cookies | `[port]`; 8082 |
-| [`https_server`](http/https_server.cpp) | HTTPS server | `<certificate.pem> <private-key.pem> [port]`; 8443 |
-
-Start a server before its client:
-
-```sh
-./build/output/examples/http/server
-./build/output/examples/http/client_sync
-```
-
-File transfer uses a separate pair:
-
-```sh
-./build/output/examples/http/server_file README.md 8083 /tmp/riwo-uploaded.bin
-./build/output/examples/http/client_file \
-  README.md /tmp/riwo-downloaded.md http://127.0.0.1:8083
-```
-
-`https_server` is built only with OpenSSL support. `proxy_client` requires an
-external proxy. Paths derived from request data must be validated by the
-application; `resource_root` is not a sandbox.
-
-## HTTP
-
-Requires `RIWO_BUILD_HTTP=ON`. Like the stable HTTP examples, each program
-focuses on one capability. The first programs show the everyday client/server
-API; later programs cover streaming, files, protocol engines, and custom
-transports. The same high-level API works with HTTP/1.x and, when
-`RIWO_HTTP_HTTP2_SUPPORT=1`, HTTP/2.
+Requires `RIWO_BUILD_HTTP=ON`. The examples cover high-level use, streaming,
+files, offline engines, and custom transports. HTTP/2 cases require a build
+with `RIWO_HTTP_HTTP2_SUPPORT=1`.
 
 | Program | Demonstrates | Arguments / default |
 | --- | --- | --- |
@@ -255,9 +209,9 @@ file for download and saves uploads to the third argument:
 
 ```sh
 ./build/output/examples/http/server_file README.md 8083 \
-  /tmp/riwo-http-exp-uploaded.md auto
+  /tmp/riwo-http-uploaded.md auto
 ./build/output/examples/http/client_file README.md \
-  /tmp/riwo-http-exp-downloaded.md http://127.0.0.1:8083 auto
+  /tmp/riwo-http-downloaded.md http://127.0.0.1:8083 auto
 ```
 
 `client_file` also performs an `If-None-Match` request and a `Range` request,
@@ -265,9 +219,9 @@ so the output demonstrates `304` and `206` handling in addition to full file
 transfer. Run `transport` or `protocol` without a server. `server_acceptor`
 uses a real TCP socket but replaces the server's default acceptor adapter.
 
-The file pair serves and writes only command-line configured paths. If you
-extend those routes to use request-derived filenames, normalize and constrain
-the paths before opening them; `resource_root` is not a sandbox.
+The file pair serves and writes command-line configured paths. If you extend
+those routes to use request-derived filenames, normalize and constrain them to
+an application-controlled directory before opening them.
 
 `http2` is accepted only when nghttp2 was detected at configure time. `auto`
 uses normal scheme policy; for a plain `http://` client URL that means HTTP/1.1.
@@ -276,9 +230,7 @@ external HTTP or SOCKS5 proxy.
 
 ## WebSocket
 
-Requires `RIWO_BUILD_WEBSOCKET=ON`, which also enables the separate
-`riwo.websocket` module's dependency on `riwo.http`. These examples do
-not use the stable `riwo.websocket` module.
+Requires both `RIWO_BUILD_HTTP=ON` and `RIWO_BUILD_WEBSOCKET=ON`.
 
 | Program | Demonstrates | Arguments / default |
 | --- | --- | --- |
@@ -299,40 +251,9 @@ Or, when HTTP/2 support is compiled in, use Extended CONNECT:
 ./build/output/examples/websocket/client ws://127.0.0.1:8085/echo http2
 ```
 
-WebSocket and HTTP have distinct build switches, targets, headers,
-namespaces, examples, and functional test suites. WebSocket reuses only
-HTTP's protocol-neutral duplex channel and HTTP transport/session layer.
-
-## WebSocket
-
-Requires `RIWO_BUILD_WEBSOCKET=ON`.
-
-| Program | Demonstrates | Arguments / default |
-| --- | --- | --- |
-| [`protocol`](websocket/protocol.cpp) | Offline handshake and frame codecs | None |
-| [`server`](websocket/server.cpp) | Owned echo server | `[port]`; 8080 at `/echo` |
-| [`client`](websocket/client.cpp) | Open, message I/O, close | `[endpoint]`; local echo server |
-| [`retry_open`](websocket/retry_open.cpp) | Application-controlled opening recovery | `[endpoint]`; local echo server |
-| [`proxy_client`](websocket/proxy_client.cpp) | HTTP/SOCKS5 proxy | `[endpoint] [proxy-url] [user] [password]` |
-| [`mixed_http_server`](websocket/mixed_http_server.cpp) | HTTP route plus Upgrade | `[port]`; 8080 at `/mixed` |
-| [`mixed_http_client`](websocket/mixed_http_client.cpp) | HTTP request followed by Upgrade | `[http-url] [websocket-url]` |
-| [`wss_server`](websocket/wss_server.cpp) | TLS echo server | `<certificate.pem> <private-key.pem> [port]`; 8443 |
-| [`wss_client`](websocket/wss_client.cpp) | TLS client and trust setup | `[endpoint] [ca-certificate.pem]` |
-
-Run either local pair with the server first:
-
-```sh
-./build/output/examples/websocket/server
-./build/output/examples/websocket/client
-
-./build/output/examples/websocket/mixed_http_server
-./build/output/examples/websocket/mixed_http_client
-```
-
-The basic and mixed servers both default to port 8080, so do not run them
-together without changing a port. `retry_open` is intentionally long-running.
-Proxy examples require an external proxy. WSS programs are built only with
-OpenSSL support.
+The echo pair uses the same stream API for both handshakes. For WSS, enable
+OpenSSL and configure a TLS listener and a trusted client policy. See the
+[WebSocket advanced guide](../doc/en/advanced/websocket.md).
 
 ## Toolkit
 

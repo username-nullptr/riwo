@@ -1,241 +1,110 @@
-# Build and Configuration
+# Build and integrate
 
-Language: English | [简体中文](../zh_CN/build.md)
+[User guide](README.md) · [简体中文](../zh_CN/build.md)
 
-This page is the CMake reference for the current project. Test-only options and
-profiles live in the [test guide](../../test/README.md).
+## Check the tools and build one program
 
-## Requirements
+Riwo is a modular C++20 library. Install CMake 3.15+ and a compatible C++20 toolchain. The build checks GCC 13+, Clang 17+, or MSVC 19.30+ when using those compilers. Open a terminal where your compiler is available and change to the repository root, next to Riwo's `CMakeLists.txt`.
 
-| Component | Minimum |
-| --- | --- |
-| CMake | 3.15 |
-| Language mode | C++20 |
-| GCC | 13 |
-| Clang | 17 |
-| MSVC | 19.30 (Visual Studio 2022) |
+~~~mermaid
+flowchart TB
+    Source["Repository source"] --> Configure["cmake -S . -B build"]
+    Configure --> Build["cmake --build selects an example"]
+    Build --> Run["Run the program in output/examples"]
+~~~
 
-The repository bundles standalone Asio and spdlog. OpenSSL, zlib, and liburing
-are discovered only when the corresponding capability is enabled.
+~~~sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DRIWO_BUILD_EXAMPLES=ON
+cmake --build build --config Release --target riwo.example.core.execution
+./build/output/examples/core/execution
+~~~
 
-## Choose a build profile
+The example prints dispatch and post messages, a delayed callback, and periodic ticks, then exits. CMake configuration decides which targets exist. The build command compiles the target and its dependencies. Reconfigure the same build directory when enabling another module. [Execution example](../../examples/core/execution.cpp)
 
-Default library: Core, Crypto, and Coroutines.
+### Locate the executable on your generator
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-```
+| Generator | Example path | Build configuration |
+| --- | --- | --- |
+| Ninja or Makefiles with one configuration | `build/output/examples/core/execution` (add `.exe` on Windows) | `CMAKE_BUILD_TYPE` at configure time |
+| Visual Studio and other multi-config generators | `build/output/examples/core/Release/execution.exe` on Windows | `--config Release` at build or install time |
 
-All library modules and all applicable examples:
+For Visual Studio, run from PowerShell at the repository root. In a shared build the first line adds the directory containing the Riwo DLLs.
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
-  -DRIWO_BUILD_HTTP=ON \
-  -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_BUILD_TOOLKIT=ON \
-  -DRIWO_BUILD_EXAMPLES=ON
-cmake --build build --parallel
-```
+~~~powershell
+$env:Path = "$(Resolve-Path build/output/bin/Release);$env:Path"
+.\build\output\examples\core\Release\execution.exe
+~~~
 
-TLS and compression are separate capabilities. For example:
+For a single-config Windows shared build, use `build/output/bin` and drop `Release` from the example path. In a static build the executable can be run directly with its required runtime libraries available.
 
-```sh
-cmake -S . -B build-secure -DCMAKE_BUILD_TYPE=Release \
-  -DRIWO_BUILD_HTTP=ON \
-  -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_OPENSSL_SUPPORT=ON \
-  -DRIWO_HTTP_ZLIB_SUPPORT=ON
-cmake --build build-secure --parallel
-```
+## Enable the module you want to try
 
-## Module selection
+Core, Coroutines, System, and Crypto are built by default. HTTP, WebSocket, Msgbus, and Toolkit are opt-in. This single-config profile enables all eight modules and uses HTTP/1 for the local tutorials. Run it from a POSIX-style shell. On PowerShell, put the arguments on one line.
 
-| Option | Default | Built target | Requires |
-| --- | :---: | --- | --- |
-| Core, no option | ON | `riwo.core` | selected Asio provider |
-| `RIWO_BUILD_CRYPTO` | ON | `riwo.crypto` | Core |
-| `RIWO_BUILD_SYSTEM` | ON | `riwo.system` | Core |
-| `RIWO_BUILD_CORO` | ON | `riwo.coro` | Core |
-| `RIWO_BUILD_HTTP` | OFF | `riwo.http` | Crypto, Coroutines, and System |
-| `RIWO_BUILD_WEBSOCKET` | OFF | `riwo.websocket` | HTTP |
-| `RIWO_BUILD_TOOLKIT` | OFF | `riwo.toolkit` | Core and spdlog |
-| `RIWO_BUILD_EXAMPLES` | OFF | `riwo.example.*` | corresponding enabled modules |
-
-CMake rejects an enabled module whose prerequisite is disabled. Link every
-module used directly; its lower-level targets are public transitive
-dependencies.
-
-## Capabilities
-
-| Option | Default | Scope | External requirement |
-| --- | :---: | --- | --- |
-| `RIWO_BUILD_STATIC` | OFF* | Build all Riwo modules as static libraries | — |
-| `RIWO_ADD_LIBRARY_VERSION` | ON | Add version/SOVERSION to shared libraries | — |
-| `RIWO_OPENSSL_SUPPORT` | OFF | TLS, HTTPS, and WSS | OpenSSL |
-| `RIWO_HTTP_ZLIB_SUPPORT` | OFF | HTTP gzip | zlib |
-| `RIWO_WEBSOCKET_ZLIB_SUPPORT` | OFF | RFC 7692 `permessage-deflate` | zlib |
-| `RIWO_IO_URING_SUPPORT` | OFF | Enable Asio io_uring file I/O while retaining epoll as the portable reactor | Linux and liburing |
-
-When HTTP gzip and WebSocket are both enabled, WebSocket compression is enabled
-as well. Otherwise `RIWO_WEBSOCKET_ZLIB_SUPPORT` controls WebSocket compression
-independently.
-
-With `RIWO_IO_URING_SUPPORT` enabled, Asio uses io_uring for regular-file
-operations and epoll for the platform reactor. Ordinary sockets, timers,
-signals, and the default event loop therefore remain available when the
-io_uring setup syscall is denied by a container, seccomp profile, or LSM.
-Applications that directly create Asio file objects must handle an unavailable
-io_uring service.
-
-*On Windows with a GNU toolchain, the default becomes static when CMake cannot
-find a shared `libstdc++-6.dll`. Explicitly requesting a shared build in that
-case is rejected.*
-
-Optional package hints:
-
-| Variable | Package |
-| --- | --- |
-| `RIWO_OPENSSL_INSTALL_PREFIX` | OpenSSL installation prefix |
-| `RIWO_ZLIB_INSTALL_PREFIX` | zlib installation prefix |
-
-TLS certificate loading, peer verification, and trust policy remain application
-responsibilities even when OpenSSL support is compiled in.
-
-## Dependency providers
-
-| Option | Default | Values/effect |
-| --- | :---: | --- |
-| `RIWO_ASIO_PROVIDER` | empty = `BUNDLED` | `BUNDLED`, `EXTERNAL`, or `BOOST`; case-insensitive |
-| `RIWO_ASIO_INSTALL_PREFIX` | empty | Hint for external standalone Asio |
-| `RIWO_BOOST_INSTALL_PREFIX` | empty | Hint for Boost.Asio |
-| `RIWO_USE_BUNDLED_SPDLOG` | ON | Use the bundled spdlog headers |
-| `RIWO_SPDLOG_INSTALL_PREFIX` | empty | Hint for external spdlog |
-
-External standalone Asio and spdlog can be CMake packages or header trees below
-the supplied prefixes. Configuration checks standalone Asio for `partial_as_tuple`
-and `detail::initiation_base`. When searching for Asio headers directly, CMake
-checks the specified prefix before the general search paths.
-
-```sh
+~~~sh
 cmake -S . -B build \
-  -DRIWO_ASIO_PROVIDER=EXTERNAL \
-  -DRIWO_ASIO_INSTALL_PREFIX=/path/to/asio \
-  -DRIWO_USE_BUNDLED_SPDLOG=OFF \
-  -DRIWO_SPDLOG_INSTALL_PREFIX=/path/to/spdlog
-```
+  -DCMAKE_BUILD_TYPE=Release \
+  -DBUILD_TESTING=OFF -DRIWO_BUILD_EXAMPLES=ON \
+  -DRIWO_BUILD_HTTP=ON -DRIWO_HTTP2_SUPPORT=OFF \
+  -DRIWO_BUILD_WEBSOCKET=ON -DRIWO_BUILD_MSGBUS=ON \
+  -DRIWO_BUILD_TOOLKIT=ON
+~~~
 
-Select Boost.Asio explicitly:
+WebSocket requires HTTP, and HTTP requires System and Crypto. Set the switches before generating the target. You can enable only the modules you need. TLS, compression, and HTTP/2 have additional capability switches described in the [advanced build guide](advanced/build.md). [Module and header map](architecture.md)
 
-```sh
-cmake -S . -B build \
-  -DRIWO_ASIO_PROVIDER=BOOST \
-  -DRIWO_BOOST_INSTALL_PREFIX=/path/to/boost
-```
+## Build your own program from source
 
-Riwo compiles the selected Asio implementation into Core. Consumers should use
-Riwo module targets, not provider targets.
+Use a separate application directory. Place the Riwo checkout at `vendor/riwo`, and create the following `main.cpp` and `CMakeLists.txt` next to `vendor`.
 
-## Toolchain and build-resource controls
+~~~cpp
+#include <riwo/core/execution.h>
+#include <iostream>
 
-| Option | Default | Constraint/effect |
-| --- | :---: | --- |
-| `RIWO_USE_LIBCXX` | OFF | Clang only; compile and link with libc++ |
-| `RIWO_USE_LLD` | OFF | Clang only; link with lld |
-| `RIWO_ENABLE_LTO` | OFF | GCC only; enable LTO |
-| `RIWO_HEAVY_COMPILE_JOBS` | compiler-dependent | Bound concurrent HTTP/WebSocket example and test compilation; `0` disables |
-| `RIWO_LOW_MEMORY_DEBUG_INFO` | OFF | GCC Debug builds only; use `-g1` |
+int main()
+{
+    riwo::post([] {
+        std::cout << "Riwo is running\n";
+        riwo::exit();
+    });
+    return riwo::exec();
+}
+~~~
 
-`RIWO_HEAVY_COMPILE_JOBS` defaults to 8 for Clang, 6 for GCC, and 0 for other
-compilers. Ninja uses a compile job pool; other generators serialize only the
-identified heavy targets into that many lanes.
-
-## Outputs and installation
-
-For a single-config generator:
-
-| Artifact | Build-tree path |
-| --- | --- |
-| Shared libraries and executables | `<build>/output/bin` |
-| Static and import libraries | `<build>/output/lib` |
-| Examples | `<build>/output/examples/<module>` |
-| Generated configuration headers | `<build>/output/config_include` |
-| Fuzz executables, when enabled | `<build>/output/fuzz` |
-
-Multi-config generators may insert a configuration directory.
-
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_INSTALL_PREFIX=/path/to/riwo-install
-cmake --build build --parallel
-cmake --install build
-```
-
-Use `--config Release` on both build and install commands for Visual Studio and
-other multi-config generators. `RIWO_INSTALL_CMAKEDIR` changes the destination
-for the generated CMake package files.
-
-## Consume the source tree
-
-Set Riwo options before `add_subdirectory()`, then link the module targets used
-by the application:
-
-```cmake
+~~~cmake
 cmake_minimum_required(VERSION 3.15)
-project(my_app LANGUAGES CXX)
+project(hello_riwo LANGUAGES C CXX)
 
-set(RIWO_BUILD_HTTP ON CACHE BOOL "")
-add_subdirectory(path/to/riwo)
+set(BUILD_TESTING OFF CACHE BOOL "Build dependency tests")
+add_subdirectory(vendor/riwo)
 
-add_executable(my_app main.cpp)
-target_compile_features(my_app PRIVATE cxx_std_20)
-target_link_libraries(my_app PRIVATE riwo.http)
-```
+add_executable(hello_riwo main.cpp)
+target_link_libraries(hello_riwo PRIVATE Riwo::core)
+~~~
 
-If the same application also uses Toolkit directly, add `riwo.toolkit` to the
-link line; HTTP does not imply Toolkit.
+Set optional Riwo options before `add_subdirectory`. Link each target your program directly uses. CMake supplies the module's include directories and compile capabilities, including generated headers. Configure your application from its root with `cmake -S . -B build`, build with `cmake --build build --config Release`, and run `hello_riwo` from the generator's output directory. A successful run prints `Riwo is running`.
 
-## Consume an installation
+## Build against an installation
 
-Installations export the `Riwo` config package. Request the modules the
-application uses and link the namespaced targets:
+Build all configured Riwo targets, then install into a directory you own:
 
-```cmake
-find_package(Riwo 0.16 CONFIG REQUIRED COMPONENTS http)
+~~~sh
+cmake --build build --config Release --parallel
+cmake --install build --config Release --prefix ./riwo-install
+~~~
 
-add_executable(my_app main.cpp)
-target_link_libraries(my_app PRIVATE Riwo::http)
-```
+In the application's CMake file, replace the source-tree `set(BUILD_TESTING ...)` and `add_subdirectory` lines with:
 
-Configure the consumer with
-`-DCMAKE_PREFIX_PATH=/path/to/riwo-install` when the prefix is not otherwise
-discoverable.
+~~~cmake
+find_package(Riwo 2.0 CONFIG REQUIRED COMPONENTS core)
+~~~
 
-| Component | Imported target |
+Configure the consumer with `-DCMAKE_PREFIX_PATH=/path/to/riwo-install`. Request optional modules in `COMPONENTS` and link their `Riwo::<module>` targets. Use the same compiler architecture and configuration for Riwo and the consumer.
+
+| If you see | Check |
 | --- | --- |
-| `core` | `Riwo::core` |
-| `coro` | `Riwo::coro` |
-| `http` | `Riwo::http` |
-| `websocket` | `Riwo::websocket` |
-| `toolkit` | `Riwo::toolkit` |
+| Unknown example target | The build directory has `RIWO_BUILD_EXAMPLES=ON` and the module is enabled. |
+| CMake cannot find Riwo | `CMAKE_PREFIX_PATH` points to the install prefix, and the prefix contains the installed package files. |
+| Headers compile but linking fails | The application links the matching `Riwo::` targets from one build or installation. |
+| Windows reports a missing DLL | The configured Riwo binaries and their runtime dependencies are on the executable's DLL search path. |
 
-A component is available only if it was built into the installation. The
-package restores the selected Asio provider and any required OpenSSL, zlib,
-liburing, or external spdlog dependency. It also exposes `riwo.<module>`
-compatibility targets, but new install-tree consumers should prefer
-`Riwo::<module>`.
-
-## Configuration constraints
-
-CMake fails early for unsupported combinations, including:
-
-- HTTP without Crypto or System, or WebSocket without HTTP;
-- io_uring on a non-Linux platform or without liburing;
-- compiler-specific libc++, lld, or LTO options on the wrong compiler;
-- shared MinGW libraries without a shared GNU C++ runtime;
-- test, sanitizer, fuzz, stress, or performance combinations rejected by the
-  [test guide](../../test/README.md).
-
-Riwo is a compiled static/shared library, not a header-only library. HTTP is
-limited to 1.0/1.1; WebSocket is RFC 6455 over HTTP/1.1. Public APIs are pre-1.0
-and may change between releases.
+[Execution and completion](io-model.md) · [Complete example catalogue](../../examples/README.md)

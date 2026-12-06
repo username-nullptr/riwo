@@ -1,88 +1,28 @@
 # Riwo
 
-Riwo (རི་བོ་) is a modular C++20 library built around Asio. It provides a shared
-execution layer, coroutine synchronization, HTTP/1.x, WebSocket, and
-an application toolkit without requiring applications to adopt every module.
+Riwo (རི་བོ་) is a modular C++20 library built on Asio. V2 provides a common execution layer, coroutine synchronization, operating-system utilities, cryptographic primitives, HTTP, WebSocket, a message bus with replicated topic state, and application tooling.
 
-## Module map
+## Build and run a first example
 
-```text
-riwo.core
-├── riwo.crypto
-├── riwo.coro
-├── riwo.http (+ riwo.crypto, riwo.system)
-│   └── riwo.websocket
-└── riwo.toolkit
-```
+With CMake 3.15+ and GCC 13+, Clang 17+, or MSVC 19.30+:
 
-| Module | Build switch | Default | Primary include | Source-tree target |
-| --- | --- | :---: | --- | --- |
-| Core | always built | ON | `<riwo/core.h>` | `riwo.core` |
-| Crypto | `RIWO_BUILD_CRYPTO` | ON | `<riwo/crypto.h>` | `riwo.crypto` |
-| Coroutines | `RIWO_BUILD_CORO` | ON | `<riwo/coro.h>` | `riwo.coro` |
-| HTTP | `RIWO_BUILD_HTTP` | OFF | `<riwo/http.h>` | `riwo.http` |
-| WebSocket | `RIWO_BUILD_WEBSOCKET` | OFF | `<riwo/websocket.h>` | `riwo.websocket` |
-| Toolkit | `RIWO_BUILD_TOOLKIT` | OFF | `<riwo/toolkit.h>` | `riwo.toolkit` |
+~~~sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRIWO_BUILD_EXAMPLES=ON -DBUILD_TESTING=OFF
+cmake --build build --config Release --target riwo.example.core.execution
+~~~
 
-Link each module your application uses directly. CMake propagates that
-module's lower-level dependencies. `<riwo.h>` includes the umbrella header for
-every module enabled when Riwo was configured.
-
-## Build
-
-Requirements: CMake 3.15+, C++20, and GCC 13+, Clang 17+, or MSVC 19.30+
-(Visual Studio 2022+).
-
-The default build contains Core, Crypto, and Coroutines:
-
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-```
-
-Enable optional modules explicitly. The following profile builds the complete
-library and all applicable examples:
-
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
-  -DRIWO_BUILD_HTTP=ON \
-  -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_BUILD_TOOLKIT=ON \
-  -DRIWO_BUILD_EXAMPLES=ON
-cmake --build build --parallel
-```
-
-See [Build and configuration](doc/en/build.md) for feature switches,
-dependency providers, installation, and CMake consumption.
+Run `build/output/examples/core/execution` with a single-config generator. Visual Studio normally puts `execution.exe` in the `Release` subdirectory. See the build guide for the Windows DLL path, optional modules, and the installed CMake package.
 
 ## Documentation
 
-| Topic | English | 简体中文 |
+| Guide | English | 简体中文 |
 | --- | --- | --- |
-| Documentation index | [Open](doc/en/README.md) | [打开](doc/zh_CN/README.md) |
-| Project structure | [Open](doc/en/architecture.md) | [打开](doc/zh_CN/architecture.md) |
-| Build and integration | [Open](doc/en/build.md) | [打开](doc/zh_CN/build.md) |
-| Execution and I/O model | [Open](doc/en/io-model.md) | [打开](doc/zh_CN/io-model.md) |
+| Getting started | [User guide](doc/en/README.md) | [入门手册](doc/zh_CN/README.md) |
+| Integration rules and operational guidance | [Advanced user guide](doc/en/advanced/README.md) | [进阶手册](doc/zh_CN/advanced/README.md) |
+| Architecture and implementation | [Design and implementation](doc/en/detail/README.md) | [设计与实现](doc/zh_CN/detail/README.md) |
 
-Runnable programs are catalogued in [Examples](examples/README.md). Verification
-profiles and test selection are documented in [Tests](test/README.md).
-
-## Repository layout
-
-| Path | Role |
-| --- | --- |
-| [`riwo/`](riwo) and [`riwo.h`](riwo.h) | Library headers and implementations, arranged by module |
-| [`cmake/`](cmake) | Build policies, feature selection, and package export |
-| [`3rd_party/`](3rd_party/SOURCE.txt) | Bundled Asio and spdlog providers |
-| [`examples/`](examples/README.md) | Small programs grouped by the module they exercise |
-| [`test/`](test/README.md) | Functional, CMake, stress, fuzz, and performance suites |
-| [`doc/`](doc/README.md) | English and Simplified Chinese guides |
-
-The headers are the API authority. Guides describe supported entry points,
-workflows, ownership, and concurrency constraints; examples show concrete
-usage; tests define verified behavior.
+Browse the [runnable examples](examples/README.md) and the [verification guide](test/README.md).
 
 ## License
 
-Riwo is licensed under the [MIT License](LICENSE.txt). Bundled dependencies
-retain their own licenses.
+Riwo uses the [MIT License](LICENSE.txt). Bundled dependencies retain their own licenses.

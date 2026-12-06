@@ -1,11 +1,9 @@
-# Riwo Documentation
+# Riwo V2 Documentation / Riwo V2 文档
 
-Choose a language:
+| Guide / 手册 | English | 简体中文 |
+| --- | --- | --- |
+| Getting started / 入门 | [User guide](en/README.md) | [入门手册](zh_CN/README.md) |
+| Advanced usage / 进阶使用 | [Advanced guide](en/advanced/README.md) | [进阶手册](zh_CN/advanced/README.md) |
+| Design and implementation / 设计与实现 | [Technical reference](en/detail/README.md) | [技术文档](zh_CN/detail/README.md) |
 
-- [English](en/README.md)
-- [简体中文](zh_CN/README.md)
-
-The guides follow the current source layout: project structure, build and
-integration, the shared execution model, then one page for each library module.
-Runnable programs and verification workflows are maintained separately in
-[Examples](../examples/README.md) and [Tests](../test/README.md).
+[Runnable examples / 可运行示例](../examples/README.md) · [Tests / 测试](../test/README.md)

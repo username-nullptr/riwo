@@ -1,52 +1,56 @@
 # Crypto
 
-Language: English | [简体中文](../zh_CN/crypto.md)
+[User guide](README.md) · [简体中文](../zh_CN/crypto.md)
 
-| Property | Value |
-| --- | --- |
-| Build option | `RIWO_BUILD_CRYPTO` (ON by default) |
-| Source-tree target | `riwo.crypto` |
-| Installed target | `Riwo::crypto` |
-| Umbrella header | `<riwo/crypto.h>` |
-| Depends on | Core; Windows BCrypt |
+Link `Riwo::crypto` and include `<riwo/crypto.h>`. The module is enabled by default. It accepts strings or byte buffers for most input operations.
 
-Crypto owns reusable cryptographic and identifier primitives that are shared by
-HTTP and WebSocket without making them part of the Core runtime boundary.
+## Pick the operation by result
 
-## Header map
+| Need | Use | Result |
+| --- | --- | --- |
+| Display or transfer binary data as text | Base64 or Base64URL | An encoded string. Decode into bytes after checking the optional result. |
+| Compare a content digest | SHA-256 | 32 digest bytes, with hex and Base64 formatting available. |
+| Verify that a sender with a shared key authenticated bytes | HMAC-SHA256 | A 32-byte tag. Verify over the original bytes with the same key. |
+| Give a record an ID | UUID | A parseable identifier in a chosen version, such as random v4. |
+| Fill a secret or nonce buffer | `secure_random_bytes` | Written bytes and an expected result that must be checked. |
 
-| Header | Facilities |
-| --- | --- |
-| `<riwo/crypto/base64.h>` | Base64 and Base64URL encoding and decoding |
-| `<riwo/crypto/secure_random.h>` | Operating-system secure random bytes |
-| `<riwo/crypto/sha1.h>` | Incremental SHA-1 and hex/Base64 output |
-| `<riwo/crypto/sha256.h>` | Incremental SHA-256 with raw bytes, hex, and Base64 output |
-| `<riwo/crypto/hmac_sha256.h>` | HMAC-SHA256 tag generation and verification |
-| `<riwo/crypto/uuid.h>` | UUID parsing and versions 4, 5, 6, and 7 generation |
+## Encode bytes and read a digest
 
-The public functions and types are in namespace `riwo::crypto`. Link `riwo.crypto`
-or `Riwo::crypto` whenever one of these headers is used directly.
+~~~mermaid
+flowchart TB
+    Input["Original bytes abc"] --> Text["Base64 text YWJj"]
+    Text --> Decode{"Decode succeeded?"}
+    Decode -->|yes| Digest["Hash the recovered bytes"]
+    Decode -->|no| Error["Report invalid input"]
+~~~
 
-`base64_decode` and `base64url_decode` return decoded bytes in an
-`optional<std::string>`. Valid empty input produces an empty string. Invalid
-input produces a disengaged optional. Both decoders reject whitespace and ignore
-unused bits in the final encoded digit. Standard Base64 requires padding for
-partial groups. Base64URL decoding accepts padded and unpadded input.
-Call `base64url_encode(input, true)` to include padding.
-[RFC 4648](https://www.rfc-editor.org/rfc/rfc4648.html)
+This program prints `YWJj` and the SHA-256 digest of `abc`, starting with `ba7816bf`. The digest accessor can be called while the hash remains open for more input.
 
-`sha256` accepts chunks through `append`. Call `digest()`, `hex()`, or
-`base64()` to read the current digest and keep appending. Calls to `finalize()`
-are idempotent. Appending after finalization throws `riwo::logic_error`.
+~~~cpp
+#include <riwo/crypto.h>
+#include <iostream>
 
-`hmac_sha256(key, message)` computes a 32-byte tag in one call.
-`hmac_sha256_verify(key, message, tag)` takes the full 32-byte tag and compares
-its contents in constant time. The default build includes SHA-256 and HMAC-SHA256
-with the dependencies listed above. [RFC 6234](https://www.rfc-editor.org/rfc/rfc6234.html)
+int main()
+{
+    using namespace riwo::crypto;
+    const auto wire = base64_encode("abc");
+    const auto decoded = base64_decode(wire);
+    if (!decoded)
+        return 1;
 
-SHA-1 remains available for compatibility protocols such as the WebSocket
-handshake and UUID version 5. It must not be selected for new collision-resistant
-security designs.
+    sha256 digest;
+    digest.append(*decoded);
+    std::cout << wire << '\n' << digest.hex(false) << '\n';
+}
+~~~
 
-Percent encoding and wildcard matching are text primitives in
-[Core](core.md), not Crypto facilities.
+Use Base64 at a text boundary. Compute a digest over the original bytes. For an authentication tag, supply the original bytes and the shared key. Check Base64 decode failure before interpreting a tag, and parse UUID input before using its value.
+
+## Run the algorithms example
+
+~~~sh
+cmake --build build --config Release --target riwo.example.crypto.algorithms
+./build/output/examples/crypto/algorithms
+~~~
+
+With [examples enabled](build.md), the program prints digests, a Base64 round trip, `Verified HMAC-SHA256 tag (Base64URL)`, and a generated UUID. [Algorithms source](../../examples/crypto/algorithms.cpp) · [Advanced encoding, authentication, and IDs](advanced/crypto.md)

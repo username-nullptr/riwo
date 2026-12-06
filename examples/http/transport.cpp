@@ -12,8 +12,8 @@ using executor_t = riwo::io_context_t::executor_type;
 
 struct scripted_state
 {
-	std::string response;
-	std::string request;
+	std::string response {};
+	std::string request {};
 	size_t offset = 0;
 	bool open = true;
 };

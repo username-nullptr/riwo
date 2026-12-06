@@ -1,43 +1,26 @@
-# Riwo Documentation
+# Riwo V2 User Guide
 
-Language: English | [简体中文](../zh_CN/README.md)
+English · [简体中文](../zh_CN/README.md)
 
-The documentation mirrors the current project: first understand the module
-graph and build boundary, then read the shared execution rules, then the module
-you use.
+If this is your first build, compile the Core execution example and look for its task and timer output. If you already use CMake, the build page also shows how to link a module into your application.
 
-## Choose a route
+1. [Build and integrate](build.md)
+2. [Pick a module](architecture.md)
+3. [Execution and I/O](io-model.md)
 
-| Goal | Start here | Continue with |
-| --- | --- | --- |
-| Evaluate the library | [Project structure](architecture.md) | A module guide below |
-| Build or integrate it | [Build and configuration](build.md) | [Examples](../../examples/README.md) |
-| Write asynchronous code | [Execution and I/O model](io-model.md) | [Coroutines](coroutines.md) |
-| Use network protocols | [HTTP](http.md) or [WebSocket](websocket.md) | [Execution and I/O model](io-model.md) |
-| Develop or verify Riwo | [Project structure](architecture.md) | [Tests](../../test/README.md) |
+## Run a module example
 
-## Module guides
+Each module page names a build target, shows what to run, and explains what a successful result looks like.
 
-| Module | Purpose | Guide |
-| --- | --- | --- |
-| `riwo.core` | Common data types, execution, text algorithms, executable paths, and synchronization | [Core](core.md) |
-| `riwo.crypto` | Hashing, secure randomness, Base64, and UUIDs | [Crypto](crypto.md) |
-| `riwo.system` | Environment, user profile, and child-process management | [System](system.md) |
-| `riwo.coro` | Coroutine waits and synchronization | [Coroutines](coroutines.md) |
-| `riwo.http` | HTTP/1.0 and HTTP/1.1 client, server, and protocol tools | [HTTP](http.md) |
-| `riwo.websocket` | RFC 6455 clients, servers, streams, and codecs | [WebSocket](websocket.md) |
-| `riwo.toolkit` | Logging, signals, and modules | [Toolkit](toolkit.md) |
+| Module | First use |
+| --- | --- |
+| Core | [Schedule work and handle values](core.md) |
+| Coroutines | [Start a coroutine and wait without blocking](coroutines.md) |
+| System | [Launch a child process and work with files](system.md) |
+| Crypto | [Hash data, encode bytes, and generate IDs](crypto.md) |
+| HTTP | [Run a local server and make a request](http.md) |
+| WebSocket | [Open an echo stream](websocket.md) |
+| Msgbus | [Publish and subscribe locally](msgbus.md) |
+| Toolkit | [Log, parse arguments, and load configuration](toolkit.md) |
 
-## Documentation boundaries
-
-- Public declarations in [`riwo/`](../../riwo) are the API authority.
-- [Build and configuration](build.md) is the authority for CMake switches,
-  output paths, installation, and consumer targets.
-- [Execution and I/O model](io-model.md) owns the shared executor, lifetime,
-  cancellation, and concurrency rules; module pages document exceptions and
-  per-object limits.
-- [Examples](../../examples/README.md) owns runnable program names and
-  arguments. [Tests](../../test/README.md) owns verification profiles and
-  selection commands.
-- Files below a `detail/` directory support implementation and public
-  templates. Do not treat their names as preferred application entry points.
+[Advanced usage](advanced/README.md) · [Design and implementation](detail/README.md) · [Runnable examples](../../examples/README.md)

@@ -322,7 +322,7 @@ private:
 	static void report(const std::string &name, outcome result) noexcept
 	try
 	{
-		switch(result)
+		switch( result )
 		{
 		case outcome::started:
 			riwo_toolkit_clog_info("Riwo.Toolkit", "modules: <{}> ok.", name);

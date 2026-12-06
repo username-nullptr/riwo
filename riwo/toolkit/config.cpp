@@ -78,6 +78,7 @@ template <typename Number>
 			return field.minimum and item < std::get<item_t>(*field.minimum) or
 				   field.maximum and item > std::get<item_t>(*field.maximum);
 		}
+		else ignore_unused(item);
 		return false;
 	},
 	value);

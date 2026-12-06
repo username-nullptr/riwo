@@ -1,65 +1,64 @@
 # 协程
 
-语言：[English](../en/coroutines.md) | 简体中文
+[入门手册](README.md) · [English](../en/coroutines.md)
 
-| 属性 | 值 |
-| --- | --- |
-| 构建选项 | `RIWO_BUILD_CORO=ON`（默认） |
-| 源码树 Target | `riwo.coro` |
-| 安装 Target | `Riwo::coro` |
-| 聚合头 | `<riwo/coro.h>` |
-| 依赖 | Core |
+协程模块默认开启。引入 `<riwo/coro.h>` 并链接 `Riwo::coro`。`riwo::awaitable<T>` 将结果交给等待它的协程，或交给启动时选定的完成方式。
 
-Coroutines 增加可挂起同步与 executor 切换辅助。
+## 启动、挂起与取得结果
 
-## 启动协程任务
+~~~mermaid
+sequenceDiagram
+    participant M as 应用
+    participant E as io_context
+    participant T as 协程
+    M->>E: co_spawn 配合 use_future
+    M->>E: run 驱动事件循环
+    E->>T: 执行 compute
+    T-->>E: 等定时器并挂起
+    E->>T: 定时器就绪后恢复
+    T-->>M: future 接收 42
+~~~
 
-`riwo::dispatch()` 与 `riwo::post()` 接受 awaitable，或返回 awaitable 的
-可调用对象：
+以下程序打印 `42`。`co_spawn` 安排协程运行，`context.run()` 推进定时器和完成交付，`done.get()` 取得最终值或异常。
 
-```cpp
+~~~cpp
 #include <riwo/coro.h>
+#include <iostream>
 
-using namespace riwo::coro::literals;
+riwo::awaitable<int> compute()
+{
+    using namespace riwo::coro::literals;
+    co_await 10_ms;
+    co_return 42;
+}
 
 int main()
 {
-    riwo::dispatch([]() -> riwo::awaitable<void>
-    {
-        co_await 250_ms;
-        riwo::exit();
-    });
-
-    return riwo::exec();
+    asio::io_context context;
+    auto done = asio::co_spawn(context, compute(), riwo::use_future);
+    context.run();
+    std::cout << done.get() << '\n';
 }
-```
+~~~
 
-时长字面量包括 `_y`、`_mon`、`_d`、`_h`、`_min`、`_s`、
-`_ms`、`_us` 与 `_ns`。
+使用 Riwo 默认运行时时，可用 `riwo::post` 提交 awaitable，通过 `riwo::exec()` 驱动，工作完成后调用 `riwo::exit()`。两种方式都要先安排协程并驱动执行器，再等待结果。
 
-## 功能
+## 运行仓库里的基础示例
 
-| 头文件/API | 作用 |
-| --- | --- |
-| `coro::mutex`、`coro::unique_lock` | 独占锁与 RAII 所有权 |
-| `coro::shared_mutex`、`coro::shared_lock` | 共享与独占锁 |
-| `coro::semaphore`、`coro::binary_semaphore` | 计数与二元许可 |
-| `coro::condition_variable` | 谓词等待、超时等待与单个/全部通知 |
-| `coro::wait()` | 等待 Future、Thread、`riwo::jthread` 或 Asio thread pool |
-| `coro::goto_exec()` | 在另一 executor 恢复，并返回原 executor |
-| `coro::goto_thread()` | 在工作线程恢复 |
+~~~sh
+cmake --build build --config Release --target riwo.example.coro.basics
+./build/output/examples/coro/basics
+~~~
 
-带超时的锁和 semaphore 操作产生布尔型获取结果。
+需要在[构建时启用示例](build.md)。程序演示延时，并输出 `Future result: 42` 和 `Moved to worker thread`。线程 ID 能看出后续代码在哪个线程恢复。 [示例源码](../../examples/coro/basics.cpp)
 
-## 所有权与顺序
+## 选择第一个同步原语
 
-- 同步原语必须比所有已排队和已恢复的等待者存活更久。
-- 修改 condition-variable 谓词时应持有其关联互斥锁。
-- detached 协程必须持有无法证明具有更长生命周期的捕获值。
-- 除非明确设计了跨 executor 顺序，否则不要持锁切换 executor。
-- 停止负责恢复等待者的 executor 前，先取消或完成未结束等待。
-- 只有协程等待者才使用协程原语；有意阻塞线程的临界区应使用 Core 线程锁。
+| 需求 | 从哪个接口开始 | 使用要点 |
+| --- | --- | --- |
+| 一次只有一个任务访问 | `coro::mutex` 和 `coro::unique_lock` | 等待 `lock.lock()`，由作用域释放已取得的锁。 |
+| 多个读者或一个写者 | `coro::shared_mutex` | 读者使用共享操作，写者用独占操作。 |
+| 固定数量的并发任务 | `coro::semaphore` | 成功获取许可后做工作，工作完成时归还。 |
+| 等待共享状态变化 | `coro::condition_variable` | 持有谓词的互斥锁进入 `wait`，更新状态时也使用同一把锁。 |
 
-共享的 executor、完成、取消、strand 与关闭契约见
-[执行与 I/O 模型](io-model.md)。可运行用法见
-[协程示例](../../examples/README.md#coroutines)。
+保留同步对象和共享数据，直到等待者及已恢复的任务都完成。将异步接口接入协程时，先找到对应的 token 重载，支持时传入 `riwo::use_awaitable`。 [同步示例](../../examples/README.md#coroutines) · [进阶等待与超时](advanced/coroutines.md)

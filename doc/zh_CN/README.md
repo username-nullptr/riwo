@@ -1,38 +1,26 @@
-# Riwo 文档
+# Riwo V2 入门手册
 
-语言：[English](../en/README.md) | 简体中文
+简体中文 · [English](../en/README.md)
 
-文档直接对应当前项目：先理解模块图和构建边界，再阅读通用执行规则，
-最后进入实际使用的模块。
+第一次构建时，先编译 Core 调度示例，观察任务和定时器输出。已有 CMake 工程时，可直接在构建页查看如何链接所需模块。
 
-## 按目标阅读
+1. [构建与接入](build.md)
+2. [选择模块](architecture.md)
+3. [执行与 I/O](io-model.md)
 
-| 目标 | 起点 | 后续 |
-| --- | --- | --- |
-| 评估这个库 | [项目结构](architecture.md) | 下方对应的模块指南 |
-| 构建或集成 | [构建与配置](build.md) | [示例](../../examples/README.md) |
-| 编写异步代码 | [执行与 I/O 模型](io-model.md) | [协程](coroutines.md) |
-| 使用网络协议 | [HTTP](http.md) 或 [WebSocket](websocket.md) | [执行与 I/O 模型](io-model.md) |
-| 开发或验证 Riwo | [项目结构](architecture.md) | [测试](../../test/README.md) |
+## 运行模块示例
 
-## 模块指南
+各模块首页给出构建目标、运行命令和预期结果。
 
-| 模块 | 定位 | 指南 |
-| --- | --- | --- |
-| `riwo.core` | 通用数据、执行、文本算法、可执行文件路径与同步能力 | [核心模块](core.md) |
-| `riwo.crypto` | Hash、安全随机数、Base64 与 UUID | [Crypto 模块](crypto.md) |
-| `riwo.system` | 环境、用户目录与子进程管理 | [System 模块](system.md) |
-| `riwo.coro` | 协程等待与同步 | [协程](coroutines.md) |
-| `riwo.http` | HTTP/1.0 和 HTTP/1.1 客户端、服务端与协议工具 | [HTTP](http.md) |
-| `riwo.websocket` | RFC 6455 客户端、服务端、Stream 和编解码 | [WebSocket](websocket.md) |
-| `riwo.toolkit` | 日志、Signal 与模块启动 | [应用工具](toolkit.md) |
+| 模块 | 入门 |
+| --- | --- |
+| 核心 | [调度任务和处理值](core.md) |
+| 协程 | [启动协程并挂起等待](coroutines.md) |
+| 系统 | [运行子进程和操作文件](system.md) |
+| 密码学 | [计算摘要、编码字节和生成 ID](crypto.md) |
+| HTTP | [运行本地服务并发出请求](http.md) |
+| WebSocket | [打开 Echo 连接](websocket.md) |
+| 消息总线 | [在本地域发布和订阅](msgbus.md) |
+| 应用工具 | [记录日志、解析参数和加载配置](toolkit.md) |
 
-## 文档边界
-
-- [`riwo/`](../../riwo) 中的公共声明是 API 的最终依据。
-- [构建与配置](build.md)统一说明 CMake 开关、产物、安装与消费端 Target。
-- [执行与 I/O 模型](io-model.md)统一说明 executor、生命周期、取消与并发；
-  模块页只补充特例和单对象限制。
-- [示例](../../examples/README.md)维护可执行程序名、参数和组合方式；
-  [测试](../../test/README.md)维护验证配置和筛选命令。
-- `detail/` 下的文件同时服务于实现和公共模板，不应作为应用的首选包含入口。
+[进阶使用](advanced/README.md) · [设计与实现](detail/README.md) · [可运行示例](../../examples/README.md)
