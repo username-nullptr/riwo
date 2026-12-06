@@ -117,7 +117,8 @@ void logger_structured_output()
 	message.push_back('\0');
 	message.push_back(static_cast<char>(0xff));
 	instance.write_fields(logger::level_t::warning, location, message, context);
-	instance.info(location, "ordinary message");
+	instance.info(logger::source_loc(nullptr, nullptr, 0), "ordinary message");
+	instance.debug(location, "suppressed debug");
 	context.clear();
 
 	// Reconfiguring the existing sinks waits for queued JSON records.
@@ -132,25 +133,31 @@ void logger_structured_output()
 	std::string line;
 	RIWO_TEST_CHECK(static_cast<bool>(std::getline(warnings, line)));
 	RIWO_TEST_CHECK(line.starts_with("{\"timestamp\":\""));
-	RIWO_TEST_CHECK(line.find("Z\",\"logger\":\"riwo-test-structured\"") != std::string::npos);
-	RIWO_TEST_CHECK(line.find("\"level\":\"warning\"") != std::string::npos);
-	RIWO_TEST_CHECK(line.find("\"file\":\"source.cpp\",\"line\":12,\"function\":\"operation\"") != std::string::npos);
-	RIWO_TEST_CHECK(line.find("\\u000a\\u0000\\ufffd") != std::string::npos);
-	RIWO_TEST_CHECK(line.find("\"cached\":false,\"duration_ms\":8") != std::string::npos);
-	RIWO_TEST_CHECK(line.find("\"field\\u000aname\":\"中文\"") != std::string::npos);
-	RIWO_TEST_CHECK(line.find("\"invalid\":null,\"ratio\":0.5,\"request_id\":\"req-42\"") != std::string::npos);
-	RIWO_TEST_CHECK(line.ends_with("}}"));
+	constexpr std::string_view warning_suffix =
+		R"(Z","logger":"riwo-test-structured","level":"warning","message":" \"path\\\"\u000a\u0000\ufffd",)"
+		R"("file":"source.cpp","line":12,"function":"operation","fields":{"bytes":10,"cached":false,)"
+		R"("duration_ms":8,"field\u000aname":"中文","invalid":null,"ratio":0.5,"request_id":"req-42"}})";
+	RIWO_TEST_CHECK(line.ends_with(warning_suffix));
+	RIWO_TEST_CHECK_EQ(line.size() - warning_suffix.size(), std::string_view("{\"timestamp\":\"").size() + 23);
+	const auto warning_record = line;
 	RIWO_TEST_CHECK(not std::getline(warnings, line));
 
-	std::string daily;
+	std::vector<std::string> daily;
 	for(const auto &entry : std::filesystem::directory_iterator(directory.path() / "daily"))
 	{
 		std::ifstream file(entry.path());
-		daily.append(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+		while(std::getline(file, line))
+			daily.push_back(line);
 	}
-	RIWO_TEST_CHECK(daily.find("\"message\":\"ordinary message\"") != std::string::npos);
-	RIWO_TEST_CHECK(daily.find("\"fields\":{}") != std::string::npos);
-	RIWO_TEST_CHECK(daily.find("text message {\"id\":\"Req\"}") != std::string::npos);
+	RIWO_TEST_CHECK_EQ(daily.size(), 3U);
+	RIWO_TEST_CHECK_EQ(std::ranges::count(daily, warning_record), 1);
+	RIWO_TEST_CHECK_EQ(std::ranges::count_if(daily, [](const std::string &record) {
+		return record.starts_with("{\"timestamp\":\"") and record.ends_with(
+			R"(Z","logger":"riwo-test-structured","level":"info","message":"ordinary message","fields":{}})");
+	}), 1);
+	RIWO_TEST_CHECK_EQ(std::ranges::count_if(daily, [](const std::string &record) {
+		return record.ends_with(R"(text message {"id":"Req"})");
+	}), 1);
 }
 
 } //namespace

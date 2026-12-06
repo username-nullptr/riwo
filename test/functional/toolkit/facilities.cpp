@@ -8,6 +8,7 @@
 #include <riwo/toolkit/ini.h>
 #include <fstream>
 #include <future>
+#include <limits>
 
 namespace
 {
@@ -68,6 +69,9 @@ void embedded_command_line()
 		.add_group("-p,--port", "listen port", "port")
 		.add_flag("-q,--quiet", "quiet mode", "quiet");
 	cli.add_command("check-config", "validate settings");
+	cli.add_command("admin", "administration")
+		.add_command("status", "show service status")
+		.add_flag("-j,--json", "emit JSON", "json");
 
 	const char *argv[] = {"app", "-v", "serve", "-qp", "8080", "--", "--help", "a", "a"};
 	auto result = cli.parse(static_cast<int>(std::size(argv)), argv);
@@ -85,7 +89,9 @@ void embedded_command_line()
 	RIWO_TEST_CHECK_EQ(command_help.status, parser::parse_status::help);
 	RIWO_TEST_CHECK_EQ(command_help.command, "serve");
 	RIWO_TEST_CHECK(command_help.message.find("--port") != std::string::npos);
-	RIWO_TEST_CHECK_EQ(cli.parse({"app", "--version"}).status, parser::parse_status::version);
+	const auto version = cli.parse({"app", "--version"});
+	RIWO_TEST_CHECK_EQ(version.status, parser::parse_status::version);
+	RIWO_TEST_CHECK(version.message.find("1.2.3") != std::string::npos);
 	for(const auto &args : {riwo::string_vector{"app", "serve", "-p", "--"},
 		riwo::string_vector{"app", "serve", "-p", "80", "--port=90"},
 		riwo::string_vector{"app", "serve", "-qx"}, riwo::string_vector{"app", "--unknown"}})
@@ -94,8 +100,28 @@ void embedded_command_line()
 		RIWO_TEST_CHECK_EQ(error.status, parser::parse_status::error);
 		RIWO_TEST_CHECK(not error.message.empty());
 		RIWO_TEST_CHECK(error.options.empty());
+		RIWO_TEST_CHECK(error.positional.empty());
 	}
 	RIWO_TEST_CHECK_EQ(cli.parse({"app", "serve", "-p", "-1"}).options.at("port").to_string(), "-1");
+
+	const auto nested = cli.parse({"app", "--verbose", "admin", "status", "-j", "-"});
+	RIWO_TEST_CHECK_EQ(nested.status, parser::parse_status::success);
+	RIWO_TEST_CHECK_EQ(nested.command, "admin status");
+	RIWO_TEST_CHECK_EQ(nested.options.size(), 2U);
+	RIWO_TEST_CHECK_EQ(nested.options.at("verbose").to_string(), "true");
+	RIWO_TEST_CHECK_EQ(nested.options.at("json").to_string(), "true");
+	RIWO_TEST_CHECK_EQ(nested.positional, riwo::string_vector{"-"});
+	const auto nested_help = cli.parse({"app", "admin", "status", "--help"});
+	RIWO_TEST_CHECK_EQ(nested_help.status, parser::parse_status::help);
+	RIWO_TEST_CHECK_EQ(nested_help.command, "admin status");
+	RIWO_TEST_CHECK(nested_help.message.find("--json") != std::string::npos);
+
+	const auto escaped = cli.parse({"app", "--", "serve", "-v"});
+	RIWO_TEST_CHECK_EQ(escaped.status, parser::parse_status::success);
+	RIWO_TEST_CHECK(escaped.command.empty() and escaped.options.empty());
+	RIWO_TEST_CHECK_EQ(escaped.positional, (riwo::string_vector{"serve", "-v"}));
+	RIWO_TEST_CHECK_THROWS(cli.add_command("serve", ""), riwo::invalid_argument);
+	RIWO_TEST_CHECK_THROWS(cli.add_command("two words", ""), riwo::invalid_argument);
 }
 
 void configuration_layers()
@@ -136,11 +162,25 @@ void configuration_layers()
 	RIWO_TEST_CHECK(std::get<bool>(resolved->at("server/verbose").value));
 	RIWO_TEST_CHECK(not resolved->contains("server/optional"));
 	inputs.options = nullptr;
-	RIWO_TEST_CHECK_EQ(std::get<int64_t>(resolve_config(fields, inputs)->at("server/port").value), 8002);
-	inputs.environment = {};
-	RIWO_TEST_CHECK_EQ(resolve_config(fields, inputs)->at("server/port").source, config_source::ini_file);
+	resolved = resolve_config(fields, inputs);
+	RIWO_TEST_CHECK(resolved);
+	RIWO_TEST_CHECK_EQ(std::get<int64_t>(resolved->at("server/port").value), 8002);
+	RIWO_TEST_CHECK_EQ(resolved->at("server/port").source, config_source::environment);
+	RIWO_TEST_CHECK_EQ(resolved->at("server/port").source_key, "APP_PORT");
+	inputs.environment = [](std::string_view) -> riwo::sys_expected<riwo::optional<std::string>> {
+		return riwo::optional<std::string>{};
+	};
+	resolved = resolve_config(fields, inputs);
+	RIWO_TEST_CHECK(resolved);
+	RIWO_TEST_CHECK_EQ(std::get<int64_t>(resolved->at("server/port").value), 8001);
+	RIWO_TEST_CHECK_EQ(resolved->at("server/port").source, config_source::ini_file);
+	RIWO_TEST_CHECK_EQ(resolved->at("server/port").source_key, "server/port");
 	inputs.file = nullptr;
-	RIWO_TEST_CHECK_EQ(resolve_config(fields, inputs)->at("server/port").source, config_source::default_value);
+	resolved = resolve_config(fields, inputs);
+	RIWO_TEST_CHECK(resolved);
+	RIWO_TEST_CHECK_EQ(std::get<int64_t>(resolved->at("server/port").value), 8000);
+	RIWO_TEST_CHECK_EQ(resolved->at("server/port").source, config_source::default_value);
+	RIWO_TEST_CHECK_EQ(resolved->at("server/port").source_key, "server/port");
 
 	const config_field invalid[] = {
 		{.key = "server/port", .type = config_type::integer, .default_value = "0", .minimum = int64_t(1)},
@@ -160,7 +200,78 @@ void configuration_layers()
 	RIWO_TEST_CHECK_EQ(errors.error()[2].code, config_error_code::missing);
 	RIWO_TEST_CHECK_EQ(errors.error()[3].code, config_error_code::invalid_field);
 	RIWO_TEST_CHECK_EQ(errors.error()[4].code, config_error_code::source_error);
+	RIWO_TEST_CHECK_EQ(errors.error()[4].key, "server/secret");
+	RIWO_TEST_CHECK_EQ(errors.error()[4].source, config_source::environment);
 	RIWO_TEST_CHECK_EQ(errors.error()[4].source_key, "APP_SECRET");
+	RIWO_TEST_CHECK_EQ(errors.error()[4].error, riwo::make_system_error_code(std::errc::permission_denied));
+}
+
+void configuration_boundaries()
+{
+	using namespace riwo::toolkit;
+	config_field field{.key = "server/limit", .type = config_type::integer,
+		.default_value = "1", .environment = "APP_LIMIT", .option = "limit",
+		.minimum = int64_t(-1), .maximum = int64_t(3)};
+	args_parser parser;
+	parser.add_group("--limit", "limit", "limit");
+	ini file;
+	file.write("server/limit", 2);
+	size_t environment_reads = 0;
+	const config_inputs inputs{
+		.file = &file,
+		.environment = [&](std::string_view) -> riwo::sys_expected<riwo::optional<std::string>> {
+			++environment_reads;
+			return riwo::optional<std::string>("2");
+		}
+	};
+	auto resolve_cli = [&](const char *arg) {
+		const auto parsed = parser.parse({"app", arg});
+		RIWO_TEST_CHECK_EQ(parsed.status, args_parser::parse_status::success);
+		auto cli_inputs = inputs;
+		cli_inputs.options = &parsed.options;
+		return resolve_config(std::span(&field, 1), cli_inputs);
+	};
+	for(const auto &[arg, value] : {std::pair{"--limit=-1", -1}, std::pair{"--limit=+3", 3}})
+	{
+		const auto result = resolve_cli(arg);
+		RIWO_TEST_CHECK(result);
+		RIWO_TEST_CHECK_EQ(std::get<int64_t>(result->at(field.key).value), value);
+	}
+	for(const auto &[arg, code] : {
+		std::pair{"--limit=4", config_error_code::out_of_range},
+		std::pair{"--limit=-2", config_error_code::out_of_range},
+		std::pair{"--limit=", config_error_code::invalid_type},
+		std::pair{"--limit=3x", config_error_code::invalid_type},
+		std::pair{"--limit=9223372036854775808", config_error_code::invalid_type},
+	})
+	{
+		const auto result = resolve_cli(arg);
+		RIWO_TEST_CHECK(not result);
+		RIWO_TEST_CHECK_EQ(result.error().size(), 1U);
+		const auto &error = result.error().front();
+		RIWO_TEST_CHECK_EQ(error.key, field.key);
+		RIWO_TEST_CHECK_EQ(error.code, code);
+		RIWO_TEST_CHECK_EQ(error.source, config_source::command_line);
+		RIWO_TEST_CHECK_EQ(error.source_key, "limit");
+	}
+	RIWO_TEST_CHECK_EQ(environment_reads, 0U);
+
+	const config_field invalid_schema[] = {
+		{.key = "limits/duplicate", .default_value = "first"},
+		{.key = "limits/duplicate", .default_value = "second"},
+		{.key = "limits/inverted", .type = config_type::integer, .minimum = int64_t(2), .maximum = int64_t(1)},
+		{.key = "limits/wrong-type", .type = config_type::integer, .maximum = 2.0},
+		{.key = "limits/non-finite", .type = config_type::real, .minimum = -std::numeric_limits<double>::infinity()},
+	};
+	const auto result = resolve_config(invalid_schema);
+	RIWO_TEST_CHECK(not result);
+	RIWO_TEST_CHECK_EQ(result.error().size(), std::size(invalid_schema) - 1);
+	for(size_t i = 0; i < result.error().size(); ++i)
+	{
+		RIWO_TEST_CHECK_EQ(result.error()[i].key, invalid_schema[i + 1].key);
+		RIWO_TEST_CHECK_EQ(result.error()[i].code, config_error_code::invalid_field);
+		RIWO_TEST_CHECK(not result.error()[i].source);
+	}
 }
 
 void ini_memory_and_file()
@@ -429,6 +540,7 @@ int main(int argc, const char *const argv[])
 		{"command line parsing", command_line_parsing},
 		{"embedded command line", embedded_command_line},
 		{"configuration layers", configuration_layers},
+		{"configuration source and schema boundaries", configuration_boundaries},
 		{"INI memory and file", ini_memory_and_file},
 		{"INI text parameters", ini_text_parameters},
 		{"INI asynchronous file I/O", ini_asynchronous_file_io},

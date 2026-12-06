@@ -1,4 +1,4 @@
-AAget /path?q=1 HTTP/1.1
+GET /path?q=1 HTTP/1.1
 Host: example.test
 Connection: keep-alive
 

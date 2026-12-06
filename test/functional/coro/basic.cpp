@@ -309,6 +309,45 @@ void condition_variable_timeout()
 	RIWO_TEST_CHECK(not result.get());
 }
 
+void condition_variable_predicate_and_reacquire()
+{
+	riwo::coro::mutex mutex;
+	riwo::coro::condition_variable condition;
+	riwo::io_context_t context;
+	bool ready = false;
+	auto wait = [&]() -> riwo::awaitable<void> {
+		riwo::coro::unique_lock lock(mutex);
+		co_await lock.lock();
+		co_await condition.wait(lock, [&] { return ready; });
+		RIWO_TEST_CHECK(ready and lock.is_locked() and mutex.is_locked());
+	};
+	auto first = asio::co_spawn(context, wait(), asio::use_future);
+	auto second = asio::co_spawn(context, wait(), asio::use_future);
+	context.poll();
+	RIWO_TEST_CHECK(not mutex.is_locked());
+
+	condition.notify_one();
+	context.poll();
+	RIWO_TEST_CHECK_EQ(first.wait_for(0ms), std::future_status::timeout);
+	RIWO_TEST_CHECK_EQ(second.wait_for(0ms), std::future_status::timeout);
+
+	riwo::coro::unique_lock lock(mutex);
+	RIWO_TEST_CHECK(lock.try_lock());
+	ready = true;
+	condition.notify_all();
+	context.poll();
+	RIWO_TEST_CHECK_EQ(first.wait_for(0ms), std::future_status::timeout);
+	RIWO_TEST_CHECK_EQ(second.wait_for(0ms), std::future_status::timeout);
+
+	lock.unlock();
+	context.run_for(1s);
+	RIWO_TEST_CHECK_EQ(first.wait_for(0ms), std::future_status::ready);
+	RIWO_TEST_CHECK_EQ(second.wait_for(0ms), std::future_status::ready);
+	first.get();
+	second.get();
+	RIWO_TEST_CHECK(not mutex.is_locked());
+}
+
 void coroutine_utilities()
 {
 	using namespace riwo::coro::literals;
@@ -381,6 +420,7 @@ int main(int argc, const char *const argv[])
 		{"shared mutex readers", shared_mutex_readers},
 		{"timed shared mutex and lock ownership", timed_shared_mutex_and_lock_ownership},
 		{"condition variable timeout", condition_variable_timeout},
+		{"condition variable predicate and lock reacquisition", condition_variable_predicate_and_reacquire},
 		{"coroutine utilities", coroutine_utilities},
 		{"future waiting", future_waiting},
 	});

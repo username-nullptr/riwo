@@ -8,6 +8,9 @@
 #if RIWO_CONSUME_CORE
 # include <riwo/core.h>
 #endif
+#if RIWO_CONSUME_CRYPTO
+# include <riwo/crypto.h>
+#endif
 #if RIWO_CONSUME_SYSTEM
 # include <riwo/system.h>
 #endif
@@ -46,6 +49,12 @@ int main()
 	const std::string_view version = riwo::version_string();
 	if(version.empty())
 		return 1;
+
+#if RIWO_CONSUME_CRYPTO
+	if(riwo::crypto::sha256("abc").hex(false) !=
+		"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+		return 2;
+#endif
 
 #if RIWO_CONSUME_HTTP
 	// Exercise exported protocol symbols from the HTTP component.

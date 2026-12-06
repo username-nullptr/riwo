@@ -7,7 +7,7 @@
 namespace riwo::msgbus { namespace detail
 {
 
-[[nodiscard]] consteval
+[[nodiscard]] constexpr
 bool has_callback_target(const auto&) noexcept {
 	return true;
 }
@@ -20,7 +20,8 @@ bool has_callback_target(const std::function<Signature> &handler) noexcept {
 
 template <typename Result, typename...Args>
 [[nodiscard]] RIWO_MSGBUS_TAPI
-awaitable<Result> invoke_sync_callback(const auto &callback, Args&&...args) {
+awaitable<Result> invoke_sync_callback(const auto &callback, Args...args) {
+	// Signature value parameters belong to the coroutine frame.
 	co_return callback(std::forward<Args>(args)...);
 }
 

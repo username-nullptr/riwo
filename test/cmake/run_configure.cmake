@@ -108,7 +108,7 @@ if (TEST_EXPECT_SUCCESS)
 		message(FATAL_ERROR "The generated package does not expose core.")
 	endif ()
 
-	foreach(component system coro http websocket toolkit)
+	foreach(component crypto system coro http websocket msgbus toolkit)
 		if (component IN_LIST expected_components)
 			set(expected_value ON)
 		else ()

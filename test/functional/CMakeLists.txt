@@ -60,6 +60,7 @@ if (RIWO_BUILD_HTTP)
 	add_riwo_test(http.body http/body.cpp riwo.http)
 	add_riwo_test(http.http1 http/http1.cpp riwo.http)
 	add_riwo_test(http.session-pool http/session_pool.cpp riwo.http)
+
 	# Static builds expose the private implementation to the test through the
 	# archive. Shared builds cannot reach that hidden implementation, so only
 	# those builds compile a private copy. Its default factory deliberately
@@ -113,14 +114,16 @@ endif ()
 if (RIWO_BUILD_TOOLKIT)
 	add_riwo_test(toolkit toolkit/basic.cpp riwo.toolkit)
 	add_riwo_test(toolkit.runtime toolkit/runtime.cpp riwo.toolkit)
-	add_riwo_test(toolkit.modules toolkit/modules.cpp riwo.toolkit)
 
+	# The module registry has one lifecycle per process.
+	add_riwo_test(toolkit.modules toolkit/modules.cpp riwo.toolkit --case rollback --repeat 1)
 
 	foreach (scenario shutdown cycle deinit-only)
-		add_riwo_ctest(riwo.toolkit.modules.${scenario} $<TARGET_FILE:riwo.test.toolkit.modules> ${scenario})
+		add_riwo_ctest(riwo.toolkit.modules.${scenario}
+			$<TARGET_FILE:riwo.test.toolkit.modules> --case ${scenario} --repeat 1
+		)
 		configure_riwo_functional_test(riwo.toolkit.modules.${scenario})
 	endforeach ()
-
 
 	add_riwo_test(toolkit.facilities toolkit/facilities.cpp riwo.toolkit)
 endif ()

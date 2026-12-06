@@ -27,9 +27,8 @@ The following enables every module so every functional area is present:
 ```sh
 cmake -S . -B build-test -DBUILD_TESTING=ON \
   -DRIWO_BUILD_HTTP=ON \
-  -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
-  -DRIWO_BUILD_WEBSOCKET=ON \
+  -DRIWO_BUILD_MSGBUS=ON \
   -DRIWO_BUILD_TOOLKIT=ON \
   -DCMAKE_BUILD_TYPE=Debug
 cmake --build build-test --parallel
@@ -40,13 +39,16 @@ CTest names are `riwo.<area>`; executables are
 `build-test/output/bin/riwo.test.<area>`. The
 [functional API coverage map](functional/API_COVERAGE.md) records which source
 owns each public behavior.
+Toolkit module lifecycle scenarios run once per process because the registry
+allows a single lifecycle. Use CTest's `--repeat` to rerun those scenarios.
 
 ## CMake and installation profile
 
 `RIWO_BUILD_CMAKE_TESTS` is disabled by default. Enable it together with
 `BUILD_TESTING` to check:
 
-- every Core/Coroutines/HTTP/WebSocket/Toolkit enablement combination;
+- the Coroutines/HTTP/WebSocket/Toolkit enablement matrix and the component
+  states for Crypto, System, and Msgbus;
 - rejection of invalid module, provider, sanitizer, fuzz, and numeric options;
 - generated package component availability;
 - Msgbus configuration with only Core, and package discovery with Msgbus
@@ -95,8 +97,6 @@ cmake -S . -B build-stress -DBUILD_TESTING=ON \
   -DRIWO_BUILD_STRESS_TESTS=ON \
   -DRIWO_BUILD_MSGBUS=ON \
   -DRIWO_BUILD_HTTP=ON \
-  -DRIWO_BUILD_HTTP=ON \
-  -DRIWO_BUILD_WEBSOCKET=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
   -DRIWO_BUILD_TOOLKIT=ON \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo
@@ -107,7 +107,7 @@ ctest --test-dir build-stress -L stress --output-on-failure
 CTest names are `riwo.stress.<area>`. Entries run serially at the CTest level;
 the test executables create their own internal concurrency. Coverage includes
 Core queues/locks and fallback joining threads, coroutine synchronization,
-repeated HTTP/WebSocket and WebSocket connections, HTTP HTTP/1 pool
+repeated HTTP and WebSocket connections, HTTP/1 pool
 concurrency and HTTP/2 multiplexing with a stalled consumer, Toolkit signal
 lifecycle, and concurrent signal emission.
 
@@ -129,7 +129,6 @@ cmake -S . -B build-fuzz -DBUILD_TESTING=ON \
   -DRIWO_BUILD_STRESS_TESTS=ON \
   -DCMAKE_CXX_COMPILER=clang++ \
   -DRIWO_BUILD_HTTP=ON \
-  -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
   -DRIWO_BUILD_TOOLKIT=ON \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo
@@ -145,7 +144,7 @@ Studio developer prompt:
 cmake -S . -B build-msvc-fuzz -G Ninja ^
   -DBUILD_TESTING=ON -DRIWO_BUILD_FUZZ_TESTS=ON ^
   -DRIWO_BUILD_STATIC=ON ^
-  -DRIWO_BUILD_HTTP=ON -DRIWO_BUILD_HTTP=ON ^
+  -DRIWO_BUILD_HTTP=ON ^
   -DRIWO_BUILD_WEBSOCKET=ON -DRIWO_BUILD_TOOLKIT=ON ^
   -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build-msvc-fuzz --parallel
@@ -168,7 +167,6 @@ cmake -S . -B build-gnu-fuzz -DBUILD_TESTING=ON \
   -DRIWO_BUILD_FUZZ_TESTS=ON \
   -DCMAKE_CXX_COMPILER=g++ \
   -DRIWO_BUILD_HTTP=ON \
-  -DRIWO_BUILD_HTTP=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
   -DRIWO_BUILD_TOOLKIT=ON \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo
@@ -182,9 +180,10 @@ written to `build-fuzz/output/fuzz/`. Seed corpora and dictionaries live in
 artifacts below `build-fuzz/test/fuzz/artifacts/`. GNU failures leave the exact
 current input at `artifacts/<module>-<harness>/last-input`.
 
-The HTTP HTTP/1 parser fuzzers compare contiguous and fragmented parsing
-within the HTTP codec itself. They require `RIWO_BUILD_HTTP=ON`
-but do not build or link the legacy HTTP module.
+The HTTP/1 header fuzzers compare outcomes, consumed bytes, decoded fields,
+and framing between contiguous and byte-by-byte input. They require
+`RIWO_BUILD_HTTP=ON`. Request seeds contain raw HTTP/1 wire bytes. Response
+seeds start with a mode byte whose low bit selects HEAD response handling.
 
 Run a longer campaign directly:
 
@@ -211,10 +210,7 @@ cmake -S . -B build-perf -DBUILD_TESTING=ON \
   -DRIWO_BUILD_PERFORMANCE_TESTS=ON \
   -DRIWO_BUILD_MSGBUS=ON \
   -DRIWO_BUILD_HTTP=ON \
-  -DRIWO_BUILD_HTTP=ON \
   -DRIWO_HTTP_ZLIB_SUPPORT=ON \
-  -DRIWO_HTTP_ZLIB_SUPPORT=ON \
-  -DRIWO_BUILD_WEBSOCKET=ON \
   -DRIWO_BUILD_WEBSOCKET=ON \
   -DRIWO_BUILD_TOOLKIT=ON \
   -DCMAKE_BUILD_TYPE=Release
@@ -223,15 +219,8 @@ ctest --test-dir build-perf -L performance -V
 ```
 
 CTest names are `riwo.performance.<area>`. The suite measures Core
-algorithms/queues/locks, coroutine primitives, HTTP, WebSocket, WebSocket,
-logging, and signal/slot. When both HTTP implementations are enabled,
-the `http-exp` test runs matched sequential and concurrent HTTP/1.1 loopback,
-request/response head, and—when both implementations enable zlib—gzip
-workloads. The gzip coverage includes 512 B and 64 KiB one-shot round trips,
-reused codec state, and real HTTP compression-policy comparisons for dynamic
-versus cached output, small-response bypass, and already-compressed MIME types.
-It reports HTTP throughput relative to legacy HTTP as both a ratio and a
-percentage change. The suite enforces correctness but has no fixed performance
+algorithms/queues/locks, coroutine primitives, HTTP, WebSocket, logging, and
+signal/slot. The suite enforces correctness but has no fixed performance
 threshold. Compare results only across the same host, compiler, build type,
 feature set, and scale.
 

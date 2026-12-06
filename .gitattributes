@@ -1,1 +1,3 @@
 * text=auto eol=lf
+test/fuzz/corpus/http-request/* binary
+test/fuzz/corpus/http-response/* binary

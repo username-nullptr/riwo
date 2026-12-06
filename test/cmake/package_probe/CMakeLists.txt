@@ -10,6 +10,10 @@ endif ()
 
 find_package(Riwo CONFIG QUIET COMPONENTS ${PROBE_COMPONENT})
 
+if (PROBE_UNEXPECTED_TARGET AND TARGET "${PROBE_UNEXPECTED_TARGET}")
+	message(FATAL_ERROR "Restored an unrequested target '${PROBE_UNEXPECTED_TARGET}'.")
+endif ()
+
 if (PROBE_EXPECT_FOUND)
 	if (NOT Riwo_FOUND)
 		message(FATAL_ERROR
@@ -40,9 +44,6 @@ else ()
 		message(FATAL_ERROR
 			"Riwo component '${PROBE_COMPONENT}' was unexpectedly accepted."
 		)
-	endif ()
-	if (PROBE_UNEXPECTED_TARGET AND TARGET "${PROBE_UNEXPECTED_TARGET}")
-		message(FATAL_ERROR "Restored an unrequested target '${PROBE_UNEXPECTED_TARGET}'.")
 	endif ()
 
 	if (PROBE_EXPECT_ERROR AND NOT Riwo_NOT_FOUND_MESSAGE MATCHES

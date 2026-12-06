@@ -16,6 +16,8 @@ void callback_results()
 		using handler_t = rb::callback_handler<int(int)>;
 		static_assert(not handler_t::is_handler_v<std::function<void(int)>>);
 		static_assert(not handler_t::is_handler_v<std::function<riwo::awaitable<void>(int)>>);
+		const handler_t empty_async(std::function<riwo::awaitable<int>(int)>{});
+		RIWO_TEST_CHECK(not empty_async);
 
 		handler_t sync = [](int value) -> short { return static_cast<short>(value + 1); };
 		RIWO_TEST_CHECK((co_await sync(4)) == 5);
@@ -30,8 +32,25 @@ void callback_results()
 
 		using pointer_t = std::unique_ptr<int>;
 		rb::callback_handler<pointer_t(pointer_t)> move_only = [](pointer_t value) { return value; };
-		const auto pointer = co_await move_only(std::make_unique<int>(7));
+		auto pending_pointer = move_only(std::make_unique<int>(7));
+		co_await asio::post(use_awaitable);
+		const auto pointer = co_await std::move(pending_pointer);
 		RIWO_TEST_CHECK(pointer and *pointer == 7);
+
+		rb::callback_handler<std::string(std::string)> copy_value = [](const std::string &value) { return value; };
+		const std::string expected(128, 'a');
+		auto source = expected;
+		auto pending_value = copy_value(source);
+		source.assign(128, 'b');
+		co_await asio::post(use_awaitable);
+		RIWO_TEST_CHECK_EQ(co_await std::move(pending_value), expected);
+
+		rb::callback_handler<int(int&)> update_reference = [](int &value) { return ++value; };
+		int number = 7;
+		auto pending_reference = update_reference(number);
+		number = 10;
+		RIWO_TEST_CHECK_EQ(co_await std::move(pending_reference), 11);
+		RIWO_TEST_CHECK_EQ(number, 11);
 	};
 	run(io, exercise());
 }

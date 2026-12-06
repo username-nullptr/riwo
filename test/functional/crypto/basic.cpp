@@ -94,6 +94,33 @@ void hmac_sha256_vectors()
 		"thNnmggU2ex3L5XXeMNfxf8Wl8STcVZTxscSFEKSxa0=");
 }
 
+void sha256_padding_boundaries()
+{
+	using riwo::crypto::sha256;
+	// Each message contains the bytes 0 through length - 1.
+	constexpr std::pair<size_t,std::string_view> vectors[] {
+		{55, "463eb28e72f82e0a96c0a4cc53690c571281131f672aa229e0d45ae59b598b59"},
+		{56, "da2ae4d6b36748f2a318f23e7ab1dfdf45acdc9d049bd80e59de82a60895f562"},
+		{119, "da18797ed7c3a777f0847f429724a2d8cd5138e6ed2895c3fa1a6d39d18f7ec6"},
+		{120, "f52b23db1fbb6ded89ef42a23ce0c8922c45f25c50b568a93bf1c075420bbb7c"},
+		{128, "471fb943aa23c511f6f72f8d1652d9c880cfa392ad80503120547703e56a2be5"},
+	};
+	std::array<std::byte,128> input {};
+	for(size_t i = 0; i < input.size(); ++i)
+		input[i] = static_cast<std::byte>(i);
+
+	for(const auto &[length, expected] : vectors)
+	{
+		const auto message = std::span<const std::byte>(input).first(length);
+		for(size_t split = 0; split <= message.size(); ++split)
+		{
+			sha256 hash(message.first(split));
+			hash.append(message.subspan(split));
+			RIWO_TEST_CHECK_EQ(hash.finalize().hex(false), expected);
+		}
+	}
+}
+
 void base64_vectors()
 {
 	using namespace riwo::crypto;
@@ -176,6 +203,7 @@ int main(int argc, const char *const argv[])
 	return riwo::test::run(argc, argv, {
 		{"SHA-1 vectors", sha1_vectors},
 		{"SHA-256 vectors", sha256_vectors},
+		{"SHA-256 padding and update boundaries", sha256_padding_boundaries},
 		{"HMAC-SHA256 vectors", hmac_sha256_vectors},
 		{"Base64 and Base64URL vectors", base64_vectors},
 		{"Secure random", secure_random},

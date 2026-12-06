@@ -15,6 +15,11 @@ if (RIWO_REQUEST_MISSING_COMPONENT)
 		)
 	endif ()
 
+	if (NOT Riwo_NOT_FOUND_MESSAGE MATCHES
+		"Required Riwo components are unavailable: ${RIWO_REQUEST_MISSING_COMPONENT}")
+		message(FATAL_ERROR "Unexpected package failure: ${Riwo_NOT_FOUND_MESSAGE}")
+	endif ()
+
 	message(STATUS
 		"Riwo correctly rejected component '${RIWO_REQUEST_MISSING_COMPONENT}'."
 	)

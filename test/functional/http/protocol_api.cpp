@@ -46,6 +46,17 @@ void h1_codec_fragmentation()
 	RIWO_TEST_CHECK(encoded.has_value());
 	RIWO_TEST_CHECK(encoded->wire.starts_with("POST /upload?q=1 HTTP/1.1\r\n"));
 	RIWO_TEST_CHECK(encoded->framing == http::v1::body_framing::content_length);
+	const auto with_body = encoded->wire + "abc";
+	auto check_head = [&](const auto &parsed) {
+		RIWO_TEST_CHECK_EQ(parsed.head.method, http::method(http::method::post));
+		RIWO_TEST_CHECK_EQ(parsed.head.target, "/upload?q=1");
+		RIWO_TEST_CHECK_EQ(parsed.head.authority, "example.test");
+		RIWO_TEST_CHECK_EQ(parsed.head.header("X-Test"), std::string_view("one"));
+		RIWO_TEST_CHECK_EQ(parsed.version, http::protocol::v1_1);
+		RIWO_TEST_CHECK_EQ(parsed.framing, http::v1::body_framing::content_length);
+		RIWO_TEST_CHECK_EQ(parsed.content_length, 3U);
+		RIWO_TEST_CHECK(not parsed.close_after_message);
+	};
 
 	for(size_t split=0; split<=encoded->wire.size(); ++split)
 	{
@@ -53,16 +64,24 @@ void h1_codec_fragmentation()
 		auto first = parser.ingest(riwo::buffer(
 			std::string_view(encoded->wire).substr(0, split)));
 		RIWO_TEST_CHECK(first.has_value());
+		RIWO_TEST_CHECK_EQ(first->consumed, split);
 		if( split != encoded->wire.size() )
 		{
+			RIWO_TEST_CHECK(not first->head and first->needs_input and not parser.complete());
 			auto second = parser.ingest(riwo::buffer(
-				std::string_view(encoded->wire).substr(split)));
+				std::string_view(with_body).substr(split)));
 			RIWO_TEST_CHECK(second.has_value());
 			RIWO_TEST_CHECK(second->head.has_value());
-			RIWO_TEST_CHECK_EQ(second->head->head.target, "/upload?q=1");
-			RIWO_TEST_CHECK_EQ(second->head->content_length, 3U);
+			RIWO_TEST_CHECK(not second->needs_input);
+			RIWO_TEST_CHECK_EQ(second->consumed, encoded->wire.size() - split);
+			check_head(*second->head);
 		}
-		else RIWO_TEST_CHECK(first->head.has_value());
+		else
+		{
+			RIWO_TEST_CHECK(first->head.has_value() and not first->needs_input);
+			check_head(*first->head);
+		}
+		RIWO_TEST_CHECK(parser.complete());
 	}
 
 	http::v1::chunk_encoder encoder;
@@ -80,6 +99,7 @@ void h1_codec_fragmentation()
 		auto value = decoder.ingest(riwo::buffer(
 			std::string_view(wire).substr(offset, 1)));
 		RIWO_TEST_CHECK(value.has_value());
+		RIWO_TEST_CHECK_EQ(value->consumed, 1U);
 		offset += value->consumed;
 		decoded.append(reinterpret_cast<const char *>(value->data.data()),
 			value->data.size());

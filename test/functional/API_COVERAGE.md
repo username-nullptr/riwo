@@ -2,9 +2,8 @@
 
 [Test guide](../README.md)
 
-Functional tests own the public API contract. This map identifies where each
-module's callable surface is exercised; it is intentionally organized by public
-behavior rather than by implementation source file.
+Functional tests own the public API contract. This map identifies where the
+tests exercise each module's public behavior.
 
 ## Core
 
@@ -24,16 +23,17 @@ behavior rather than by implementation source file.
 
 ## Crypto
 
-- `crypto/basic.cpp`: SHA-1 vectors and object semantics, Base64 vectors,
-  secure random error handling, and UUID parsing/generation/version behavior.
+- `crypto/basic.cpp`: SHA-1 and SHA-256 vectors, incremental hashing and padding
+  boundaries, HMAC-SHA256 verification, Base64, secure random error handling,
+  and UUID parsing, generation, and version behavior.
 
 ## System
 
 - `system/basic.cpp`: environment access and mutation, current-user lookup,
-  home-directory discovery, and user-path expansion.
+  application paths, temporary resources, and directory watching.
 - `system/process.cpp`: process lifecycle and state, standard I/O pipes, child
   environment and working directory, cancellation, exit status, and executor
-  delivery semantics.
+  delivery semantics, and cross-process file locking.
 - `system/library.cpp`: dynamic library loading, path resolution, loader diagnostics,
   module ownership through bound functions and plugin objects, missing files and symbols,
   symbol invocation, ownership transfer, and unloading.
@@ -42,30 +42,18 @@ behavior rather than by implementation source file.
 
 - `coro/basic.cpp`: mutex/unique-lock, semaphore, condition variable,
   shared-mutex, timed operations, executor selection, sleep, and future/thread
-  waiting APIs, including contention and timeout behavior.
-
-## HTTP
-
-- `http/basic.cpp`: protocol enums/cookies, client URL/proxy configuration,
-  connection read/write accounting, file bodies, connection pools, and malformed
-  reply recovery.
-- `http/protocol.cpp`: incremental request/response parsers, generators, ranges,
-  multipart bodies, conditions, upgrades, form data, authentication, and cookie
-  storage policy.
-- `http/public_api.cpp`: endpoint/value containers, client config, every named
-  client request/context convenience method, compression policy/codecs, file
-  option tokens, and sessions.
-- `http/loopback.cpp`: owned server/client request and response APIs, route
-  updates, keep-alive, and static-file cache behavior.
-- `interop/http_interop.py`: independent client/server compatibility when a local
-  backend is available.
+  waiting APIs, including contention, timeouts, and lock reacquisition after a
+  condition-variable notification.
 
 ## HTTP
 
 - `http/public_api.cpp`: public types, completion signatures, configuration,
   client/server construction, and compile-time ownership contracts.
 - `http/protocol_api.cpp`: HTTP/1 and HTTP/2 incremental engines, event/action
-  flow control, codecs, public V2 diagnostics extensions, and malformed input.
+  flow control, codecs, and exact header consumption with a trailing body.
+- `http/transport_extension.cpp`: custom byte streams, connectors and acceptors,
+  transport failures, initial input replay, and proxy selection.
+- `http/preface.cpp`: incremental detection of the cleartext HTTP/2 preface.
 - `http/body.cpp`: body sources/readers/writers, exchange state machines,
   request metadata, informational responses, and reply convenience operations.
 - `http/http1.cpp`: HTTP/1.0 and HTTP/1.1 loopback, buffered/file/streaming
@@ -82,6 +70,8 @@ behavior rather than by implementation source file.
 - `http/application.cpp`: public-API application workflow covering routing,
   query targets, authentication rejection and body draining, state mutation,
   case-insensitive headers, streaming events/trailers, and 404 responses.
+- `http/compatibility.cpp`: cookies, ranges, forms, static files, and application
+  behavior over HTTP/1 and optional HTTP/2.
 - `http/reliability.cpp`: end-to-end response-buffer limits, header timeout
   mapping, and successful pool recovery after an HTTP/1 or HTTP/2 exchange
   fails.
@@ -102,20 +92,11 @@ behavior rather than by implementation source file.
   round trips, subprotocol and compression negotiation, overlapped read/write,
   clean close, and validator rejection response preservation.
 
-## WebSocket
-
-- `websocket/protocol.cpp`: errors, randomness, opcode/close helpers, masking,
-  frame generation/parsing, fragmentation, and opening handshakes.
-- `websocket/public_api.cpp`: umbrella types, configuration/value objects,
-  executor-bound objects, completion signatures, callbacks, and retry result APIs.
-- `websocket/handshake.cpp`: HTTP upgrade, proxies, redirects, validators,
-  extension/subprotocol negotiation, and timeout bounds.
-- `websocket/client_server.cpp`: owned client/server lifecycle, accept queues,
-  cancellation, retry recovery, simultaneous close, and compression negotiation.
+- `websocket/reliability.cpp`: accept queue ordering and capacity, cancellation,
+  handshake timeouts, shutdown, and retry recovery.
 - `websocket/stream.cpp`: sync/async reads and writes, frame/message boundaries,
   control callbacks, queue limits, cancellation, automatic ping/pong, compression,
   close deadlines, and lifecycle transitions.
-- `websocket/wss.cpp`: TLS verification and secure upgrade when OpenSSL is enabled.
 - `interop/websocket_interop.py`: independent implementation compatibility when a
   local backend is available.
 
@@ -126,12 +107,17 @@ behavior rather than by implementation source file.
   exact and domain-wide routing, payload ownership, queue limits and delivery
   guarantees, executor types, endpoint lifetime, and callback cancellation.
 - `msgbus/operations.cpp` covers synchronous, callback, future and deferred
-  completion, associated executors, and domain shutdown with in-flight delivery.
+  completion, deferred callback argument ownership, associated executors, and
+  domain shutdown with in-flight delivery.
 - `msgbus/extension.cpp` covers shared backend startup, registration and
   cancellation, backend capabilities, inbound validation, and diagnostics.
 - `msgbus/udp.cpp` covers configuration and metadata limits, multicast isolation,
   send backpressure, receive rate limiting, fragmentation, legacy RBU/1
   compatibility, and reassembly budget recovery.
+- `msgbus/simple.cpp` covers the default and named domain registry and deferred
+  operations through the simple API.
+- `msgbus/topic_state.cpp` covers edits and conflict handling, coroutine callbacks,
+  cancellation, durable recovery, generation changes, and UDP replication.
 
 ## Toolkit
 
@@ -140,9 +126,11 @@ behavior rather than by implementation source file.
 - `toolkit/basic.cpp`: signal-slot modes, observer ownership, mutation, blocking,
   argument ownership, synchronous/asynchronous/awaitable delivery.
 - `toolkit/runtime.cpp`: logger configuration, file flushing, structured fields,
-  JSON Lines escaping, and output format changes with pending records.
+  JSON Lines escaping and record boundaries, severity filtering, and output format
+  changes with pending records.
 - `toolkit/facilities.cpp`: legacy and embedded command-line parsing, subcommands,
-  configuration precedence and validation, and INI memory, file, and token APIs.
+  configuration precedence, source diagnostics, schema validation, and INI
+  memory, file, and token APIs.
 
 When a public API changes, update its successful, invalid-input, ownership,
 cancellation, timeout, and state-transition coverage here. Use Stress, Fuzz, or

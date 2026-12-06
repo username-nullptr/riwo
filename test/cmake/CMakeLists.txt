@@ -105,7 +105,7 @@ function(add_riwo_package_probe_case name)
 	)
 endfunction()
 
-# Exercise the complete module dependency matrix.  The expected result is
+# Exercise the Coroutines/HTTP/WebSocket/Toolkit matrix. The expected result is
 # calculated independently from the validation code in cmake/options.cmake.
 foreach(coro OFF ON)
 	foreach(http OFF ON)
@@ -128,7 +128,7 @@ foreach(coro OFF ON)
 						OPTIONS ${case_options}
 					)
 				else ()
-					set(case_components core system)
+					set(case_components core crypto system)
 
 					if (coro)
 						list(APPEND case_components coro)
@@ -160,7 +160,7 @@ add_riwo_configure_case(system-disabled SUCCESS
 	OPTIONS
 		"RIWO_BUILD_SYSTEM=OFF"
 		"RIWO_BUILD_CORO=OFF"
-	COMPONENTS core
+	COMPONENTS core crypto
 )
 set(riwo_msgbus_test_options
 	"RIWO_BUILD_CORO=OFF"
@@ -214,7 +214,7 @@ add_riwo_configure_case(http-without-coro SUCCESS
 		"RIWO_BUILD_CORO=OFF"
 		"RIWO_BUILD_HTTP=ON"
 		"RIWO_HTTP2_SUPPORT=OFF"
-	COMPONENTS core system http
+	COMPONENTS core crypto system http
 )
 
 find_package(Boost CONFIG QUIET)
@@ -226,7 +226,7 @@ if (Boost_FOUND)
 			"RIWO_BUILD_HTTP=ON"
 			"RIWO_ASIO_PROVIDER=BOOST"
 			"RIWO_HTTP2_SUPPORT=OFF"
-		COMPONENTS core system coro http
+		COMPONENTS core crypto system coro http
 	)
 endif ()
 
@@ -243,7 +243,7 @@ add_riwo_configure_case(websocket-enabled SUCCESS
 		"RIWO_BUILD_HTTP=ON"
 		"RIWO_BUILD_WEBSOCKET=ON"
 		"RIWO_HTTP2_SUPPORT=OFF"
-	COMPONENTS core system coro http websocket
+	COMPONENTS core crypto system coro http websocket
 )
 add_riwo_configure_case(http2-auto-unavailable SUCCESS
 	HTTP2 0
@@ -255,7 +255,7 @@ add_riwo_configure_case(http2-auto-unavailable SUCCESS
 		"CMAKE_DISABLE_FIND_PACKAGE_PkgConfig=TRUE"
 		"RIWO_NGHTTP2_INCLUDE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/zlib"
 		"RIWO_NGHTTP2_LIBRARY=${CMAKE_COMMAND}"
-	COMPONENTS core system coro http
+	COMPONENTS core crypto system coro http
 )
 add_riwo_configure_case(http2-required-unavailable
 	ERROR "RIWO_HTTP2_SUPPORT=ON requires an nghttp2 library"
@@ -287,12 +287,12 @@ add_riwo_configure_case(http-zlib-default-off SUCCESS
 		"RIWO_BUILD_HTTP=ON"
 		"RIWO_HTTP2_SUPPORT=OFF"
 		"CMAKE_DISABLE_FIND_PACKAGE_ZLIB=TRUE"
-	COMPONENTS core system coro http
+	COMPONENTS core crypto system coro http
 )
 add_riwo_configure_case(http-zlib-enabled SUCCESS
 	ZLIB 1
 	OPTIONS ${riwo_http_zlib_options}
-	COMPONENTS core system coro http
+	COMPONENTS core crypto system coro http
 )
 add_riwo_configure_case(http-zlib-required-unavailable
 	ERROR "ZLIB"
@@ -313,7 +313,7 @@ add_riwo_configure_case(external-header-providers SUCCESS
 		"RIWO_ASIO_INSTALL_PREFIX=${PROJECT_SOURCE_DIR}/3rd_party/asio"
 		"RIWO_USE_BUNDLED_SPDLOG=OFF"
 		"RIWO_SPDLOG_INSTALL_PREFIX=${PROJECT_SOURCE_DIR}/3rd_party/spdlog"
-	COMPONENTS core system coro
+	COMPONENTS core crypto system coro
 )
 set(riwo_legacy_asio_dir "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/asio-legacy")
 
@@ -334,7 +334,7 @@ set(riwo_asio_explicit_prefix_options ${riwo_asio_header_options}
 add_riwo_configure_case(external-asio-prefers-explicit-header-prefix SUCCESS
 	ASIO EXTERNAL
 	OPTIONS ${riwo_asio_explicit_prefix_options}
-	COMPONENTS core system coro
+	COMPONENTS core crypto system coro
 )
 add_riwo_configure_case(stress-without-testing
 	ERROR "Stress and performance tests require BUILD_TESTING=ON"
@@ -393,7 +393,7 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 			"RIWO_BUILD_HTTP=OFF"
 			"RIWO_BUILD_WEBSOCKET=OFF"
 			"RIWO_BUILD_TOOLKIT=OFF"
-		COMPONENTS core system
+		COMPONENTS core crypto system
 	)
 	add_riwo_configure_case(http-fuzzer SUCCESS
 		OPTIONS
@@ -405,7 +405,7 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 			"RIWO_HTTP2_SUPPORT=OFF"
 			"RIWO_BUILD_WEBSOCKET=OFF"
 			"RIWO_BUILD_TOOLKIT=OFF"
-		COMPONENTS core system coro http
+		COMPONENTS core crypto system coro http
 	)
 endif ()
 
@@ -419,7 +419,7 @@ if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 			"RIWO_BUILD_HTTP=OFF"
 			"RIWO_BUILD_WEBSOCKET=OFF"
 			"RIWO_BUILD_TOOLKIT=OFF"
-		COMPONENTS core system
+		COMPONENTS core crypto system
 	)
 endif ()
 
@@ -466,7 +466,7 @@ set(riwo_external_spdlog_options
 add_riwo_package_probe_case(system-component-found FOUND
 	COMPONENT system
 	OPTIONS "RIWO_BUILD_CORO=OFF"
-	COMPONENTS core system
+	COMPONENTS core crypto system
 )
 add_riwo_package_probe_case(crypto-component-found FOUND
 	COMPONENT crypto
@@ -483,7 +483,7 @@ add_riwo_package_probe_case(core-ignores-unused-spdlog FOUND
 	OPTIONS
 		${riwo_external_spdlog_options}
 		"RIWO_BUILD_TOOLKIT=OFF"
-	COMPONENTS core system coro
+	COMPONENTS core crypto system coro
 	PROBE_OPTIONS ${riwo_unavailable_dependency_probe_options}
 )
 add_riwo_package_probe_case(missing-component-precedes-dependencies
@@ -492,7 +492,7 @@ add_riwo_package_probe_case(missing-component-precedes-dependencies
 	OPTIONS
 		${riwo_external_spdlog_options}
 		"RIWO_BUILD_TOOLKIT=OFF"
-	COMPONENTS core system coro
+	COMPONENTS core crypto system coro
 	PROBE_OPTIONS ${riwo_unavailable_dependency_probe_options}
 )
 add_riwo_package_probe_case(toolkit-restores-external-spdlog
@@ -501,7 +501,7 @@ add_riwo_package_probe_case(toolkit-restores-external-spdlog
 	OPTIONS
 		${riwo_external_spdlog_options}
 		"RIWO_BUILD_TOOLKIT=ON"
-	COMPONENTS core system coro toolkit
+	COMPONENTS core crypto system coro toolkit
 	PROBE_OPTIONS ${riwo_unavailable_dependency_probe_options}
 )
 
@@ -518,14 +518,14 @@ set(riwo_websocket_zlib_options
 add_riwo_package_probe_case(http-ignores-websocket-zlib FOUND
 	COMPONENT http
 	OPTIONS ${riwo_websocket_zlib_options}
-	COMPONENTS core system coro http websocket
+	COMPONENTS core crypto system coro http websocket
 	PROBE_OPTIONS "CMAKE_DISABLE_FIND_PACKAGE_ZLIB=TRUE"
 )
 add_riwo_package_probe_case(websocket-restores-zlib
 	COMPONENT websocket
 	ERROR "dependency ZLIB"
 	OPTIONS ${riwo_websocket_zlib_options}
-	COMPONENTS core system coro http websocket
+	COMPONENTS core crypto system coro http websocket
 	PROBE_OPTIONS "CMAKE_DISABLE_FIND_PACKAGE_ZLIB=TRUE"
 )
 set(riwo_http_zlib_static_options
@@ -535,20 +535,20 @@ set(riwo_http_zlib_static_options
 add_riwo_package_probe_case(http-ignores-unrequested-zlib FOUND
 	COMPONENT coro
 	OPTIONS ${riwo_http_zlib_static_options}
-	COMPONENTS core system coro http
+	COMPONENTS core crypto system coro http
 	PROBE_OPTIONS "CMAKE_DISABLE_FIND_PACKAGE_ZLIB=TRUE"
 )
 add_riwo_package_probe_case(http-restores-zlib
 	COMPONENT http
 	ERROR "dependency ZLIB"
 	OPTIONS ${riwo_http_zlib_static_options}
-	COMPONENTS core system coro http
+	COMPONENTS core crypto system coro http
 	PROBE_OPTIONS "CMAKE_DISABLE_FIND_PACKAGE_ZLIB=TRUE"
 )
 add_riwo_package_probe_case(external-asio-consumer-prefers-explicit-header-prefix FOUND
 	COMPONENT core
 	OPTIONS ${riwo_asio_explicit_prefix_options}
-	COMPONENTS core system coro
+	COMPONENTS core crypto system coro
 	PROBE_OPTIONS
 		"CMAKE_DISABLE_FIND_PACKAGE_asio=TRUE"
 		"CMAKE_DISABLE_FIND_PACKAGE_Asio=TRUE"
@@ -575,19 +575,19 @@ if (RIWO_HTTP_HTTP2_SUPPORT)
 	add_riwo_package_probe_case(static-http2-restores-nghttp2 FOUND
 		COMPONENT http
 		OPTIONS ${riwo_http2_test_options} "RIWO_BUILD_STATIC=ON"
-		COMPONENTS core system coro http
+		COMPONENTS core crypto system coro http
 		PROBE_OPTIONS ${riwo_http2_probe_options}
 	)
 	add_riwo_package_probe_case(static-websocket-restores-nghttp2 FOUND
 		COMPONENT websocket
 		OPTIONS ${riwo_http2_test_options} "RIWO_BUILD_STATIC=ON" "RIWO_BUILD_WEBSOCKET=ON"
-		COMPONENTS core system coro http websocket
+		COMPONENTS core crypto system coro http websocket
 		PROBE_OPTIONS ${riwo_http2_probe_options}
 	)
 	add_riwo_package_probe_case(core-ignores-unused-nghttp2 FOUND
 		COMPONENT core
 		OPTIONS ${riwo_http2_test_options} "RIWO_BUILD_STATIC=ON"
-		COMPONENTS core system coro http
+		COMPONENTS core crypto system coro http
 		PROBE_OPTIONS
 			"PROBE_UNEXPECTED_TARGET=Riwo::http_nghttp2"
 			"CMAKE_DISABLE_FIND_PACKAGE_PkgConfig=TRUE"
@@ -600,7 +600,7 @@ if (RIWO_HTTP_HTTP2_SUPPORT)
 		add_riwo_configure_case(http2-incremental-toggle SUCCESS TOGGLE_HTTP2
 			HTTP2 1
 			OPTIONS ${riwo_http2_test_options} "CMAKE_EXPORT_COMPILE_COMMANDS=ON"
-			COMPONENTS core system coro http
+			COMPONENTS core crypto system coro http
 		)
 	endif ()
 endif ()
@@ -623,7 +623,7 @@ endforeach()
 string(JOIN "," riwo_consumer_components_arg ${riwo_consumer_components})
 set(riwo_missing_component unknown)
 
-foreach(component system coro http websocket msgbus toolkit)
+foreach(component crypto system coro http websocket msgbus toolkit)
 	if (NOT component IN_LIST riwo_consumer_components)
 		set(riwo_missing_component ${component})
 		break()
