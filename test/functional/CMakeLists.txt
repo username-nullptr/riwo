@@ -24,20 +24,25 @@ if (RIWO_BUILD_SYSTEM)
 
 	add_library(riwo.test.system.library-fixture SHARED system/library_fixture.cpp)
 	riwo_enable_strict_warnings(riwo.test.system.library-fixture)
+
 	set_target_properties(riwo.test.system.library-fixture PROPERTIES
 		PREFIX ""
 		RUNTIME_OUTPUT_DIRECTORY ${RIWO_OUTPUT_DIR}/bin
 		LIBRARY_OUTPUT_DIRECTORY ${RIWO_OUTPUT_DIR}/bin
 	)
 	set(library_fixture_args $<TARGET_FILE:riwo.test.system.library-fixture>)
+
 	if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
 		add_library(riwo.test.system.library-unresolved SHARED system/library_fixture.cpp)
 		riwo_enable_strict_warnings(riwo.test.system.library-unresolved)
+
 		target_compile_definitions(riwo.test.system.library-unresolved PRIVATE RIWO_TEST_UNRESOLVED_SYMBOL)
 		list(APPEND library_fixture_args $<TARGET_FILE:riwo.test.system.library-unresolved>)
 	endif ()
+
 	add_riwo_test(system.library system/library.cpp riwo.system ${library_fixture_args})
 	add_dependencies(riwo.test.system.library riwo.test.system.library-fixture)
+
 	if (TARGET riwo.test.system.library-unresolved)
 		add_dependencies(riwo.test.system.library riwo.test.system.library-unresolved)
 		target_compile_definitions(riwo.test.system.library PRIVATE RIWO_TEST_UNRESOLVED_SYMBOL)
@@ -109,9 +114,16 @@ if (RIWO_BUILD_TOOLKIT)
 	add_riwo_test(toolkit toolkit/basic.cpp riwo.toolkit)
 	add_riwo_test(toolkit.runtime toolkit/runtime.cpp riwo.toolkit)
 	add_riwo_test(toolkit.modules toolkit/modules.cpp riwo.toolkit)
+
+
+	foreach (scenario shutdown cycle deinit-only)
+		add_riwo_ctest(riwo.toolkit.modules.${scenario} $<TARGET_FILE:riwo.test.toolkit.modules> ${scenario})
+		configure_riwo_functional_test(riwo.toolkit.modules.${scenario})
+	endforeach ()
+
+
 	add_riwo_test(toolkit.facilities toolkit/facilities.cpp riwo.toolkit)
 endif ()
-
 
 # Network loopback tests remain the dependency-free baseline. When an
 # independent implementation is already available in the build environment,

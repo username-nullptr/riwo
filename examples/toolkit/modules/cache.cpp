@@ -10,3 +10,7 @@ RIWO_TOOLKIT_MODULE_INIT (
 		std::cout << "cache initialized after foundation\n";
 	}
 );
+
+RIWO_TOOLKIT_MODULE_DEINIT("cache", []{
+	std::cout << "cache stopped\n";
+});

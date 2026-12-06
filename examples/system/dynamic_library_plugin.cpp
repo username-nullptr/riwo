@@ -5,9 +5,9 @@
 # define RIWO_EXAMPLE_EXPORT __declspec(dllexport)
 #elif defined(__GNUC__)
 # define RIWO_EXAMPLE_EXPORT __attribute__((visibility("default")))
-#else
+#else //_WIN32
 # define RIWO_EXAMPLE_EXPORT
-#endif
+#endif //_WIN32
 
 extern "C" RIWO_EXAMPLE_EXPORT int riwo_example_twice(int value)
 {

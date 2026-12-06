@@ -3,20 +3,12 @@
 
 #include "modules.h"
 #include "logger.h"
-
-#include <unordered_map>
-#include <unordered_set>
+#include <algorithm>
 
 namespace riwo::toolkit { namespace
 {
 
-enum variant_type {
-	func0_e, func1_e, func2_e, func3_e, func_state
-};
-using state_t = detail::modules::state;
-using func_obj_t = detail::modules::func_obj_t;
-
-using dependency_t = modules::dependency;
+using detail_modules_t = detail::modules;
 using unexpected_t = modules::unexpected;
 
 class RIWO_DECL_HIDDEN initializer
@@ -24,462 +16,446 @@ class RIWO_DECL_HIDDEN initializer
 	RIWO_DISABLE_COPY_MOVE(initializer)
 	initializer() = default;
 
-	struct node_t
-	{
-		func_obj_t init;
-		std::atomic_size_t counter {0};
-		std::atomic_bool success {true};
-
-		using ptr_t = std::shared_ptr<node_t>;
-		std::unordered_map<std::string,ptr_t> children {};
+	enum class phase {
+		idle, starting, running, stopping, stopped
 	};
-	using node_ptr = node_t::ptr_t;
-	using dsd_t = std::unordered_map<std::string,node_ptr>;
-
-	struct unexpected_offsets
-	{
-		std::atomic_size_t failures {0};
-		std::atomic_size_t unregistered {0};
-		std::atomic_size_t children {0};
+	enum class outcome {
+		started, failed, missing, blocked
 	};
+
+	struct node
+	{
+		detail_modules_t::func_obj_t init =
+			detail_modules_t::state::not_register;
+
+		std::function<void()> stop {};
+		std::set<std::string> children {};
+
+		size_t parents = 0;
+		bool has_init = false;
+		bool has_deinit = false;
+
+		std::atomic_size_t remaining_parents {0};
+		std::atomic_bool blocked {false};
+
+		outcome result = outcome::missing;
+		std::exception_ptr startup_exception;
+
+		[[nodiscard]] bool deinit_only() const noexcept {
+			return has_deinit and not has_init;
+		}
+	};
+
+	using graph_t = std::map<std::string, node>;
+	using entry_t = graph_t::value_type;
 
 public:
-	[[nodiscard]] static initializer &instance() noexcept
+	static initializer &instance()
 	{
 		static initializer obj;
 		return obj;
 	}
 
-public:
-	void join(std::string name, const dependency_t &depy, func_obj_t func)
+	void reg_init
+	(std::string name, const modules::dependency &dependencies, detail_modules_t::func_obj_t func)
+	{
+		std::lock_guard lock(m_mutex);
+		check_registration(name);
+
+		auto &current = m_graph[name];
+		if( current.has_init )
+			runtime_error::loc_throw(std::format("Module '{}' already registered.", name));
+
+		const bool valid = std::visit([]<typename Func>(const Func &callback)
+		{
+			if constexpr( std::same_as<std::remove_cvref_t<Func>, detail_modules_t::state> )
+				return false;
+			else
+				return static_cast<bool>(callback);
+		},
+		func);
+
+		if( not valid )
+			runtime_error::loc_throw("Invalid module initializer.");
+
+		current.init = std::move(func);
+		current.has_init = true;
+
+		for(const auto &child : dependencies.children)
+			add_edge(current, child);
+
+		for(const auto &parent : dependencies.parents)
+			add_edge(m_graph[parent], name);
+	}
+
+	void reg_deinit(std::string name, std::function<void()> stop)
+	{
+		std::lock_guard lock(m_mutex);
+		check_registration(name);
+
+		if( not stop )
+			runtime_error::loc_throw("Invalid module stop callback.");
+
+		auto &current = m_graph[name];
+		if( current.has_deinit )
+			runtime_error::loc_throw(std::format("Module '{}' already has a stop callback.", name));
+
+		current.stop = std::move(stop);
+		current.has_deinit = true;
+	}
+
+	void start(string_vector args, std::function<void(unexpected_t)> completion)
+	{
+		std::unique_lock lock(m_mutex);
+		if( m_graph.empty() )
+		{
+			lock.unlock();
+			if( completion )
+				completion({});
+			return;
+		}
+		if( m_phase != phase::idle )
+			runtime_error::loc_throw("Module startup can only run once.");
+
+		m_order = startup_order();
+		m_remaining = m_graph.size();
+
+		for(auto *item : m_order)
+			item->second.remaining_parents = item->second.parents;
+
+		m_phase = phase::starting;
+		try {
+			std::thread([this, args = std::move(args), completion = std::move(completion)] {
+				run(args, completion);
+			}).detach();
+		}
+		catch(...)
+		{
+			m_phase = phase::idle;
+			throw;
+		}
+	}
+
+	[[nodiscard]] modules::stop_result stop()
+	{
+		{
+			std::lock_guard lock(m_mutex);
+			if( m_phase == phase::starting or m_phase == phase::stopping )
+				return {.failures = {}, .busy = true};
+
+			if( m_phase == phase::idle )
+			{
+				if( not std::ranges::any_of(m_graph, [](const auto &item) { return item.second.deinit_only(); }) )
+					return {};
+
+				m_order = startup_order();
+				for(auto *item : m_order)
+				{
+					if( item->second.deinit_only() )
+						item->second.result = outcome::started;
+				}
+			}
+			else if( m_phase != phase::running )
+				return {};
+
+			m_phase = phase::stopping;
+		}
+		auto failures = run_deinit(false);
+		{
+			std::lock_guard lock(m_mutex);
+			m_phase = phase::stopped;
+		}
+		return {std::move(failures), false};
+	}
+
+	[[nodiscard]] std::string sprint() const
+	{
+		std::lock_guard lock(m_mutex);
+		if( m_graph.empty() )
+			return "empty dsd";
+
+		std::string output {};
+		std::set<std::string_view> expanded {};
+
+		std::set<std::string_view> path {};
+		std::vector<const entry_t*> roots {};
+
+		for(auto &item : m_graph)
+		{
+			if( item.second.parents == 0 )
+				roots.push_back(&item);
+		}
+		for(size_t i=0; i<roots.size(); ++i)
+		{
+			sprint_node(roots[i]->first, roots[i]->second,
+				expanded, path, "", i + 1 == roots.size(), output
+			);
+		}
+		for(auto &[name, item] : m_graph)
+		{
+			if( not expanded.contains(name) )
+				sprint_node(name, item, expanded, path, "", true, output);
+		}
+		output.pop_back();
+		return output;
+	}
+
+private:
+	void check_registration(const std::string &name) const
 	{
 		if( name.empty() )
-		{
-			runtime_error::loc_throw (
-				"riwo::modules::reg_init: Empty module name."
-			);
-		}
-		if( m_names.contains(name) )
-		{
-			runtime_error::loc_throw(std::format (
-				"riwo::modules::reg_init: Module name '{}' already registered.",
-				name
-			));
-		}
-		auto res = [&func]() -> bool
-		{
-			if( func.index() == func0_e )
-				return std::get<detail::modules::func0_t>(func) != nullptr;
+			runtime_error::loc_throw("Empty module name.");
 
-			else if( func.index() == func1_e )
-				return std::get<detail::modules::func1_t>(func) != nullptr;
-
-			else if( func.index() == func2_e )
-				return std::get<detail::modules::func2_t>(func) != nullptr;
-
-			// else if( func.index() == func3_e )
-			return std::get<detail::modules::func3_t>(func) != nullptr;
-		}();
-		if( not res )
-		{
-			runtime_error::loc_throw (
-				"riwo::modules::reg_init: Invalid function object."
-			);
-		}
-		dsd_emplace(name, depy, std::move(func));
-		m_names.emplace(std::move(name));
+		if( m_phase != phase::idle )
+			runtime_error::loc_throw("Module registration is closed after startup begins.");
 	}
 
-	void operator()(string_vector args, std::function<void(unexpected_t)> callback)
+	void add_edge(node &parent_node, const std::string &child)
 	{
-		if( m_names.empty() )
-			return ;
-
-		else if( m_counter == 0 )
-		{
-			runtime_error::loc_throw (
-				"riwo::modules::reg_init: Initialization has been completed. Do not call again."
-			);
-		}
-		auto cycle = detect_cycle();
-		if( not cycle.empty() )
-		{
-			std::string text;
-			for(size_t i=0; i<cycle.size()-1; i++)
-				text += cycle[i] + " -> ";
-			text += cycle.back();
-
-			runtime_error::loc_throw(std::format (
-				"riwo::modules::reg_init: Circular dependency detected: {}",
-				text
-			));
-		}
-		init(std::move(args), std::move(callback));
+		if( parent_node.children.emplace(child).second )
+			++m_graph[child].parents;
 	}
 
-public:
-	[[nodiscard]] std::string sprint_dsd() const noexcept
+	[[nodiscard]] std::vector<entry_t*> startup_order()
 	{
-		std::string buffer;
-		if( m_dsd.empty() )
+		std::vector<entry_t*> order {};
+		order.reserve(m_graph.size());
+
+		for(auto &item : m_graph)
 		{
-			buffer = "empty dsd";
-			return buffer;
+			item.second.remaining_parents = item.second.parents;
+			if( item.second.parents == 0 )
+				order.push_back(&item);
 		}
-		std::unordered_set<node_ptr> fully_expanded {};
-		std::unordered_set<node_ptr> current_path {};
-		auto it = m_dsd.begin();
-
-		for(; std::next(it)!=m_dsd.end(); ++it)
+		for(size_t i=0; i<order.size(); ++i)
 		{
-			sprint_node(it->second, it->first,
-				fully_expanded, current_path, buffer, "", false
-			);
-		}
-		sprint_node(it->second, it->first,
-			fully_expanded, current_path, buffer, "", true
-		);
-		buffer.pop_back();
-		return buffer;
-	}
-
-private:
-	void dsd_emplace(std::string name, const dependency_t &depy, func_obj_t func)
-	{
-		auto [sub_dsd, sub_it] = find_node(name);
-		if( sub_it == sub_dsd->end() )
-		{
-			auto node = make_node(std::move(func));
-			children_reorganize(node, depy.children);
-
-			if( depy.parents.empty() )
+			for(auto &child_name : order[i]->second.children)
 			{
-				node->counter = 1;
-				m_dsd.emplace(std::move(name), std::move(node));
-				return ;
+				if( auto child = m_graph.find(child_name);
+					--child->second.remaining_parents == 0 )
+					order.push_back(&*child);
 			}
-			return parent_reorganize (
-				name, node, depy.parents
-			);
 		}
-		auto sub_node = sub_it->second;
-		sub_node->init = std::move(func);
-
-		children_reorganize(sub_node, depy.children);
-		if( depy.parents.empty() )
-			return ;
-
-		else if( sub_dsd == &m_dsd )
+		if( order.size() != m_graph.size() )
 		{
-			m_dsd.erase(sub_it);
-			sub_node->counter = 0;
-		}
-		parent_reorganize (
-			name, sub_node, depy.parents
-		);
-	}
-
-	void children_reorganize(const node_ptr &node, const string_set &children)
-	{
-		for(auto &child : children)
-		{
-			auto [child_dsd, child_it] = find_node(child);
-			node_ptr child_node {};
-
-			if( child_it == child_dsd->end() )
-				child_node = make_node(state_t::not_register);
-			else
+			std::string blocked {};
+			for(auto &[name, item] : m_graph)
 			{
-				child_node = child_it->second;
-				if( child_dsd == &m_dsd )
+				if( item.remaining_parents != 0 )
 				{
-					m_dsd.erase(child_it);
-					child_node->counter = 0;
+					if( not blocked.empty() )
+						blocked += ", ";
+					blocked += name;
 				}
 			}
-			++child_node->counter;
-			node->children.emplace(child, std::move(child_node));
+			runtime_error::loc_throw (
+				std::format("Circular module dependency; blocked modules: {}.", blocked)
+			);
+		}
+		return order;
+	}
+
+	void run(const string_vector &args, const std::function<void(unexpected_t)> &completion)
+	{
+		for(auto *item : m_order)
+		{
+			if( item->second.parents == 0 )
+				schedule(*item, args);
+		}
+		for(auto remaining = m_remaining.load(); remaining != 0; remaining = m_remaining.load())
+			m_remaining.wait(remaining);
+
+		unexpected_t result {};
+		for(const auto *item : m_order)
+		{
+			const auto &[name, module] = *item;
+			switch(module.result)
+			{
+				case outcome::started:                                         break;
+				case outcome::failed : result.failures    .emplace_back(name); break;
+				case outcome::missing: result.unregistered.emplace_back(name); break;
+				case outcome::blocked: result.children    .emplace_back(name); break;
+			}
+			if( module.startup_exception )
+				result.startup_exceptions.emplace(name, module.startup_exception);
+		}
+		const bool success = result.failures.empty() and
+			result.unregistered.empty() and result.children.empty();
+
+		if( not success )
+			result.rollback_failures = run_deinit(true);
+		{
+			std::lock_guard lock(m_mutex);
+			m_phase = success ? phase::running : phase::stopped;
+		}
+		if( completion )
+			completion(std::move(result));
+	}
+
+	void schedule(entry_t &item, const string_vector &args)
+	{
+		auto work = [this, &item, &args]
+		{
+			auto &[name, current] = item;
+			current.result = start_module(name, current, args);
+
+			for(auto &child_name : current.children)
+			{
+				auto &child = *m_graph.find(child_name);
+				if( current.result != outcome::started )
+					child.second.blocked = true;
+
+				if( --child.second.remaining_parents == 0 )
+					schedule(child, args);
+			}
+			if( m_remaining.fetch_sub(1) == 1 )
+				m_remaining.notify_all();
+		};
+		try {
+			std::thread(work).detach();
+		}
+		catch(const std::system_error&) {
+			work();
 		}
 	}
 
-	void parent_reorganize(const std::string &name, const node_ptr &node, const string_set &parents)
+	static void report(const std::string &name, outcome result) noexcept
+	try
 	{
-		for(auto &parent : parents)
+		switch(result)
 		{
-			auto [parent_dsd, parent_it] = find_node(parent);
-			node_ptr parent_node {};
+		case outcome::started:
+			riwo_toolkit_clog_info("Riwo.Toolkit", "modules: <{}> ok.", name);
+			break;
 
-			if( parent_it == parent_dsd->end() )
-			{
-				parent_node = make_node(state_t::not_register);
-				parent_node->counter = 1;
-				m_dsd.emplace(parent, parent_node);
-			}
-			else
-				parent_node = parent_it->second;
+		case outcome::failed:
+			riwo_toolkit_clog_error("Riwo.Toolkit", "modules: <{}> failed.", name);
+			break;
 
-			parent_node->children.emplace(name, node);
-			++node->counter;
+		case outcome::missing:
+			riwo_toolkit_clog_error("Riwo.Toolkit", "modules: <{}> is not registered.", name);
+			break;
+
+		case outcome::blocked:
+		default:
+			riwo_toolkit_clog_warning("Riwo.Toolkit", "modules: <{}> blocked by a failed dependency.", name);
+			break;
 		}
 	}
+	catch(...) {}
 
-private:
-	void init(string_vector init_args, std::function<void(unexpected_t)> completion)
+	[[nodiscard]] static outcome
+	start_module(const std::string &name, node &current, const string_vector &args)
 	{
-		std::thread([this, args = std::move(init_args), callback = std::move(completion)]
+		auto callback = std::exchange(current.init, detail_modules_t::state::finished);
+		auto result = outcome::missing;
+
+		if( current.deinit_only() and not current.blocked )
+			return outcome::started;
+
+		if( current.has_init or current.has_deinit )
 		{
-			unexpected_t unexpected;
-			unexpected_offsets offsets;
-			const auto maximum_results = m_counter.load(std::memory_order_acquire);
-
-			unexpected.failures.resize(maximum_results);
-			unexpected.unregistered.resize(maximum_results);
-			unexpected.children.resize(maximum_results);
-
-			do_init(m_dsd, true, args, unexpected, offsets);
-
-			for(auto remaining = m_counter.load(std::memory_order_acquire);
-				remaining != 0; remaining = m_counter.load(std::memory_order_acquire))
+			result = outcome::blocked;
+			if( not current.blocked )
 			{
-				m_counter.wait(remaining, std::memory_order_acquire);
+				result = outcome::failed;
+				try {
+					riwo_toolkit_clog_info("Riwo.Toolkit", "modules: <{}> initializing ...", name);
+				}
+				catch(...) {}
+				try {
+					const bool started = std::visit([&]<typename Func>(Func &func) -> bool
+					{
+						using func_t = std::remove_cvref_t<Func>;
+						if constexpr( std::same_as<func_t,detail_modules_t::func0_t> )
+							return func();
+
+						else if constexpr( std::same_as<func_t,detail_modules_t::func1_t> )
+							return func(args);
+
+						else if constexpr( std::same_as<func_t,detail_modules_t::func2_t> )
+							func();
+
+						else if constexpr( std::same_as<func_t,detail_modules_t::func3_t> )
+							func(args);
+
+						return true;
+					},
+					callback);
+
+					result = started ? outcome::started : outcome::failed;
+				}
+				catch(...) {
+					current.startup_exception = std::current_exception();
+				}
 			}
-			unexpected.failures.resize (
-				offsets.failures.load(std::memory_order_acquire)
-			);
-			unexpected.unregistered.resize (
-				offsets.unregistered.load(std::memory_order_acquire)
-			);
-			unexpected.children.resize (
-				offsets.children.load(std::memory_order_acquire)
-			);
-			if( callback )
-				callback(std::move(unexpected));
-		})
-		.detach();
+		}
+		report(name, result);
+		return result;
 	}
 
-	void do_init(const dsd_t &nodes, bool initial_success, const string_vector &args,
-		unexpected_t &unexpected, unexpected_offsets &offsets)
+	[[nodiscard]] std::vector<std::string> run_deinit(bool rollback)
 	{
-		for(auto &[name, node] : nodes)
+		std::vector<std::string> failures {};
+		for(auto *item : m_order | std::views::reverse)
 		{
-			if( node->success )
-				node->success = initial_success;
+			auto &[name, current] = *item;
+			auto stop = std::move(current.stop);
 
-			if( --node->counter > 0 )
+			if( current.result != outcome::started or
+				not stop or (rollback and current.deinit_only()) )
 				continue;
-
-			std::thread([this,
-				name, node, success = node->success.load(),
-				&args, &unexpected, &offsets
-			]() mutable
-			{
-				if( node->init.index() != func_state )
-				{
-					if( success )
-					{
-						riwo_toolkit_clog_info("Riwo.Toolkit",
-							"modules: <{}> initializing ...", name
-						);
-						if( node->init.index() == func0_e )
-							success = std::get<detail::modules::func0_t>(std::move(node->init))();
-
-						else if( node->init.index() == func1_e )
-							success = std::get<detail::modules::func1_t>(std::move(node->init))(args);
-
-						else if( node->init.index() == func2_e )
-							std::get<detail::modules::func2_t>(std::move(node->init))();
-
-						else if( node->init.index() == func3_e )
-							std::get<detail::modules::func3_t>(std::move(node->init))(args);
-
-						if( success )
-						{
-							riwo_toolkit_clog_info("Riwo.Toolkit",
-								"modules: <{}> ok.", name
-							);
-						}
-						else
-						{
-							riwo_toolkit_clog_error("Riwo.Toolkit",
-								"modules: <{}> failed.", name
-							);
-							const auto index = offsets.failures.fetch_add (
-								1, std::memory_order_relaxed
-							);
-							unexpected.failures[index] = name;
-						}
-					}
-					else
-					{
-						riwo_toolkit_clog_warning("Riwo.Toolkit",
-							"modules: <{}> cannot be initialized "
-							"because the parent module failed to initialize.",
-							name
-						);
-						const auto index = offsets.children.fetch_add (
-							1, std::memory_order_relaxed
-						);
-						unexpected.children[index] = name;
-					}
-					node->init = detail::modules::state::finished;
-				}
-				else if( std::get<state_t>(std::move(node->init)) == state_t::not_register )
-				{
-					riwo_toolkit_clog_error("Riwo.Toolkit",
-						"modules: <{}> is not registered.", name
-					);
-					const auto index = offsets.unregistered.fetch_add (
-						1, std::memory_order_relaxed
-					);
-					unexpected.unregistered[index] = name;
-					success = false;
-				}
-				if( try_notify() )
-					return ;
-
-				do_init(node->children, success, args,
-					unexpected, offsets
-				);
-			})
-			.detach();
-		}
-	}
-
-	[[nodiscard]] bool try_notify() noexcept
-	{
-		if( m_counter.fetch_sub(1, std::memory_order_acq_rel) == 1 )
-		{
-			m_counter.notify_all();
-			return true;
-		}
-		return false;
-	}
-
-private:
-	[[nodiscard]] std::pair<dsd_t*,dsd_t::iterator> find_node(std::string_view name) noexcept {
-		return do_find_node(&m_dsd, name);
-	}
-
-	[[nodiscard]] static std::pair<dsd_t*,dsd_t::iterator> do_find_node
-	(dsd_t *dsd, std::string_view name) noexcept
-	{
-		for(auto it=dsd->begin(); it!=dsd->end(); ++it)
-		{
-			if( it->first == name )
-				return { dsd, it };
-
-			if( auto [_dsd, _it] = do_find_node(&it->second->children, name);
-				_it != _dsd->end() )
-				return { _dsd, _it };
-		}
-		return { dsd, dsd->end() };
-	}
-
-	[[nodiscard]] node_ptr make_node(func_obj_t init) noexcept
-	{
-		auto n = std::make_shared<node_t>();
-		n->init = std::move(init);
-		++m_counter;
-		return n;
-	}
-
-private:
-	[[nodiscard]] std::vector<std::string> detect_cycle() const
-	{
-		std::unordered_set<std::string> visited; // Fast record stack
-		std::vector<std::string> path; // Record stack (in reverse order)
-
-		do_detect_cycle(m_dsd, visited, path);
-		std::ranges::reverse(path);
-		return path;
-	}
-
-	static bool do_detect_cycle
-	(const dsd_t &dsd, std::unordered_set<std::string> &visited, std::vector<std::string> &path)
-	{
-		for(auto &[child_name, child_node] : dsd)
-		{
-			// Push stack.
-			// If the nodes are duplicated, it indicates the presence of a loop.
-			if( auto [it, inserted] = visited.emplace(child_name); not inserted )
-			{
-				path.emplace_back(child_name);
-				break;
+			try {
+				stop();
 			}
-			// Deep-first search.
-			if( do_detect_cycle(child_node->children, visited, path) )
-				return true;
-
-			// Pop stack.
-			visited.erase(child_name);
-			if( not path.empty() )
-			{
-				// Push stack.
-				path.emplace_back(child_name);
-
-				// Stack is full.
-				if( path.front() == child_name )
-					return true;
-				break;
+			catch(...) {
+				failures.push_back(name);
 			}
 		}
-		return false;
+		return failures;
 	}
 
-public:
-	static void sprint_node(const node_ptr &node, const std::string &name,
-		std::unordered_set<node_ptr> &fully_expanded, std::unordered_set<node_ptr> &current_path,
-		std::string &buffer, const std::string &prefix, bool is_last)
+	void sprint_node(const std::string &name, const node &item, std::set<std::string_view> &expanded,
+		std::set<std::string_view> &path, const std::string &prefix, bool last, std::string &output) const
 	{
-		if( current_path.contains(node) )
+		output += prefix + (last ? "└─" : "├─") + name;
+		if( path.contains(name) )
 		{
-			buffer += std::format("{}{}{} (Circular)\n",
-				prefix, is_last ? "└─" : "├─", name
-			);
-			return ;
+			output += " (Circular)\n";
+			return;
 		}
-		bool is_already_expanded = fully_expanded.contains(node);
-		std::string reg_state;
+		if( item.deinit_only() )
+			output += " [Deinit]";
 
-		if( node->init.index() == func_state )
+		else if( not item.has_init )
+			output += " [NoReg]";
+
+		if( not expanded.emplace(name).second )
 		{
-			if( std::get<state_t>(node->init) == state_t::not_register )
-				reg_state = " [NoReg]";
+			output += " (Expanded)\n";
+			return;
 		}
-		buffer += std::format("{}{}{}{}{}\n",
-			prefix, is_last ? "└─" : "├─", name, reg_state,
-			is_already_expanded ? " (Expanded)" : ""
-		);
-		if( is_already_expanded )
-			return ;
+		output += '\n';
+		path.emplace(name);
 
-		// Detect whether there is a circular reference.
-		current_path.emplace(node);
-
-		auto child_prefix = prefix + (is_last ? "  " : "│ ");
-		if( auto &children = node->children; not children.empty() )
+		auto child_prefix = prefix + (last ? "  " : "│ ");
+		for(auto child = item.children.begin(); child != item.children.end(); ++child)
 		{
-			auto it = children.begin();
-			for(; std::next(it)!=children.end(); ++it)
-			{
-				sprint_node(it->second, it->first,
-					fully_expanded, current_path, buffer, child_prefix, false
-				);
-			}
-			sprint_node(it->second, it->first,
-				fully_expanded, current_path, buffer, child_prefix, true
+			sprint_node(*child, m_graph.at(*child), expanded, path,
+				child_prefix, std::next(child) == item.children.end(), output
 			);
 		}
-		// Pop stack.
-		current_path.erase(node);
-		fully_expanded.emplace(node);
+		path.erase(name);
 	}
 
 private:
-	std::unordered_set<std::string> m_names {};  // Used solely for repetitive testing.
-	std::atomic_size_t m_counter {0};
-	dsd_t m_dsd {};
+	mutable std::mutex m_mutex;
+
+	phase m_phase = phase::idle;
+	graph_t m_graph {};
+
+	std::vector<entry_t*> m_order {};
+	std::atomic_size_t m_remaining {0};
 };
 
 } //namespace
@@ -487,21 +463,31 @@ private:
 namespace detail
 {
 
-void modules::reg_init(std::string name, const dependency_t &depy, func_obj_t func)
+void modules::reg_init(std::string name, const toolkit::modules::dependency &depy, func_obj_t func)
 {
-	initializer::instance().join(std::move(name), depy, std::move(func));
+	initializer::instance().reg_init(std::move(name), depy, std::move(func));
 }
 
 void modules::do_init(const string_vector &args, std::function<void(unexpected_t)> callback)
 {
-	initializer::instance()(args, std::move(callback));
+	initializer::instance().start(args, std::move(callback));
 }
 
 } //namespace detail
 
+void modules::reg_deinit(std::string name, std::function<void()> callback)
+{
+	initializer::instance().reg_deinit(std::move(name), std::move(callback));
+}
+
+modules::stop_result modules::do_stop()
+{
+	return initializer::instance().stop();
+}
+
 std::string modules::sprint() noexcept
 {
-	return initializer::instance().sprint_dsd();
+	return initializer::instance().sprint();
 }
 
 } //namespace riwo::toolkit

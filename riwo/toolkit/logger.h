@@ -7,6 +7,7 @@
 #include <riwo/toolkit/global.h>
 #include <riwo/core/sys_expected.h>
 #include <riwo/core/formatters.h>
+#include <map>
 
 namespace riwo::toolkit
 {
@@ -44,6 +45,9 @@ public:
 	enum class time_mode_t {
 		utc, local, utc_tz, local_tz
 	};
+	enum class output_format_t {
+		text, json_lines
+	};
 	struct config_t
 	{
 		std::filesystem::path path {};
@@ -66,6 +70,8 @@ public:
 			size_t error    =  8;
 			size_t critical =  4;
 		 } max_file_count;
+
+		output_format_t output_format = output_format_t::text;
 	};
 	// File setup failures leave the previous configuration active.
 	[[nodiscard]] sys_expected<> set_config(config_t conf);
@@ -86,7 +92,14 @@ public:
 	template <typename...Args>
 	using fmt_str_t = std::format_string<Args...>;
 
+	using field_value_t = std::variant<std::string, bool, int64_t, uint64_t, double>;
+	using fields_t = std::map<std::string, field_value_t, std::less<>>;
+
 public:
+	logger &write_fields(level_t lv,
+		const source_loc &loc, std::string_view msg, const fields_t &context
+	);
+
 	template <level_t Lv, typename Arg0, typename...Args>
 	logger &write(const source_loc &loc, fmt_str_t<Arg0,Args...> msg, Arg0 &&arg0, Args&&...args);
 
@@ -143,7 +156,10 @@ public:
 
 private:
 	[[nodiscard]] bool _enabled(level_t lv) const noexcept;
-	void _log(level_t lv, const source_loc &loc, std::string_view msg) const;
+
+	void _log(level_t lv, const source_loc &loc,
+		std::string_view msg, const fields_t *context = nullptr
+	) const;
 
 	template <level_t Lv>
 	static consteval void check_level();

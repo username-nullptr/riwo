@@ -151,6 +151,16 @@ int main()
 	const auto value = config.read("consumer/value");
 	if(!value || value->to_int().value_or(0) != 42)
 		return 12;
+
+	const auto embedded = riwo::toolkit::args_parser("installed consumer")
+		.add_group("--value", "value override", "value")
+		.parse({"consumer", "--value=43"});
+	const riwo::toolkit::config_field fields[] = {{
+		.key = "consumer/value", .type = riwo::toolkit::config_type::integer, .option = "value",
+	}};
+	const auto resolved = riwo::toolkit::resolve_config(fields, {.file = &config, .options = &embedded.options});
+	if(!resolved || std::get<int64_t>(resolved->at("consumer/value").value) != 43)
+		return 14;
 #endif
 
 #if RIWO_CONSUME_SYSTEM

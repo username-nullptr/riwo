@@ -9,6 +9,7 @@
 #include <riwo/core/string_vector.h>
 #include <riwo/core/string_set.h>
 #include <riwo/core/operation.h>
+#include <map>
 
 namespace riwo::toolkit
 {
@@ -29,7 +30,7 @@ public:
 		concepts::callable_void<Func> or concepts::callable_void<Func,string_vector>;
 
 	template <typename Func>
-	static void reg_init(std::string name, dependency depy, Func &&func)
+	static void reg_init(std::string name, const dependency &depy, Func &&func)
 		requires init_func_v<Func>;
 
 	template <typename Func>
@@ -39,9 +40,13 @@ public:
 public:
 	struct unexpected
 	{
-		std::vector<std::string> failures;
-		std::vector<std::string> unregistered;
-		std::vector<std::string> children;
+		std::vector<std::string> failures {};
+		std::vector<std::string> unregistered {};
+
+		std::vector<std::string> children {};
+		std::vector<std::string> rollback_failures {};
+
+		std::map<std::string, std::exception_ptr> startup_exceptions {};
 	};
 
 	template <typename Func>
@@ -55,6 +60,7 @@ public:
 		std::is_same_v<std::remove_cvref_t<Token>, detached_t> or
 		init_callable_v<Token>;
 
+public:
 	template <typename Token = use_sync_t>
 	static auto do_init(int argc, const char **argv, Token &&token = {})
 		requires init_token_v<Token>;
@@ -83,12 +89,29 @@ public:
 	) requires init_callable_v<Func>;
 
 public:
+	struct stop_result
+	{
+		std::vector<std::string> failures {};
+		bool busy = false;
+	};
+	// Cleanup is optional and may be registered for a name without an initializer.
+	static void reg_deinit (
+		std::string name, std::function<void()> callback
+	);
+	[[nodiscard]] static stop_result do_stop();
+
+public:
 	[[nodiscard]] static std::string sprint() noexcept;
 };
 
 #define RIWO_TOOLKIT_MODULE_INIT(_name, ...) \
 	RIWO_REGISTRATION { \
 		riwo::toolkit::modules::reg_init(_name, __VA_ARGS__); \
+	}
+
+#define RIWO_TOOLKIT_MODULE_DEINIT(_name, ...) \
+	RIWO_REGISTRATION { \
+		riwo::toolkit::modules::reg_deinit(_name, __VA_ARGS__); \
 	}
 
 } //namespace riwo::toolkit

@@ -341,14 +341,33 @@ Requires `RIWO_BUILD_TOOLKIT=ON`.
 | Program | Demonstrates | Arguments / side effects |
 | --- | --- | --- |
 | [`logger`](toolkit/logger.cpp) | Default and named loggers | Optional directory; otherwise writes `./logs` |
+| [`structured_logger`](toolkit/structured_logger.cpp) | JSON Lines and request fields carried into a posted handler | JSON Lines on stdout, with rotating files when a directory is supplied |
 | [`signal_slot`](toolkit/signal_slot.cpp) | Function and lambda slots | None |
 | [`observer`](toolkit/observer.cpp) | ID-addressed callback lifecycle | None |
-| [`modules`](toolkit/modules) | Dependency graph and ordered initialization | None |
-| [`args_parser`](toolkit/args_parser.cpp) | Options, flags, help/version, and positional values | `-o/--output`, `-v/--verbose`, `--version`, `-h/--help` |
+| [`modules`](toolkit/modules) | Dependency-ordered startup, reverse-order shutdown, and a standalone log flush | `--fail-api` triggers startup rollback and exits with status 1 |
+| [`args_parser`](toolkit/args_parser.cpp) | Embedded parsing, subcommand-specific help, and literal arguments after `--` | Global `-o/--output` and `-v/--verbose`, plus `convert --format` |
 | [`ini`](toolkit/ini.cpp) | Load, update, and save INI | Optional path, defaults to `riwo-example.ini` |
+| [`config`](toolkit/config.cpp) | Typed validation and source tracking across defaults, INI, environment, and CLI | Requires `RIWO_BUILD_SYSTEM=ON`. Accepts `--file`, `--host`, `--port`, and `--verbose` |
 
 Pass an explicit directory to keep logs outside the source tree.
 
 ```sh
 ./build/output/examples/toolkit/logger /tmp/riwo-example-logs
+./build/output/examples/toolkit/structured_logger /tmp/riwo-structured-logs
+./build/output/examples/toolkit/modules
+./build/output/examples/toolkit/modules --fail-api
+./build/output/examples/toolkit/args_parser -v convert --format json -- --input.json
+./build/output/examples/toolkit/args_parser convert --help
+```
+
+The [sample INI](toolkit/config.ini) sets `server/port` to `8081`. The following
+runs show the INI value, then the environment override `8082`, then the command
+line override `9000`. Each setting is printed with its source, and the final
+command reports an out-of-range port.
+
+```sh
+./build/output/examples/toolkit/config --file examples/toolkit/config.ini
+RIWO_EXAMPLE_PORT=8082 ./build/output/examples/toolkit/config --file examples/toolkit/config.ini
+RIWO_EXAMPLE_PORT=8082 ./build/output/examples/toolkit/config --file examples/toolkit/config.ini --port 9000
+./build/output/examples/toolkit/config --port 70000
 ```

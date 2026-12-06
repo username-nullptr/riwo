@@ -160,6 +160,7 @@ if (RIWO_BUILD_TOOLKIT)
 	riwo_add_example(toolkit args_parser LIBRARIES riwo.toolkit)
 	riwo_add_example(toolkit ini         LIBRARIES riwo.toolkit)
 	riwo_add_example(toolkit logger      LIBRARIES riwo.toolkit)
+	riwo_add_example(toolkit structured_logger LIBRARIES riwo.toolkit)
 	riwo_add_example(toolkit observer    LIBRARIES riwo.toolkit)
 	riwo_add_example(toolkit signal_slot LIBRARIES riwo.toolkit)
 	riwo_add_example(toolkit modules
@@ -170,6 +171,10 @@ if (RIWO_BUILD_TOOLKIT)
 			toolkit/modules/api.cpp
 		LIBRARIES riwo.toolkit
 	)
+	if (RIWO_BUILD_SYSTEM)
+		riwo_add_example(toolkit config LIBRARIES riwo.toolkit riwo.system)
+		install(FILES toolkit/config.ini DESTINATION examples/toolkit)
+	endif ()
 endif ()
 
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES
@@ -214,6 +219,8 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES
 	websocket/client.cpp
 	websocket/server.cpp
 	toolkit/args_parser.cpp
+	toolkit/config.cpp
+	toolkit/config.ini
 	toolkit/ini.cpp
 	toolkit/logger.cpp
 	toolkit/modules/api.cpp
@@ -222,4 +229,5 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES
 	toolkit/modules/main.cpp
 	toolkit/observer.cpp
 	toolkit/signal_slot.cpp
+	toolkit/structured_logger.cpp
 )

@@ -4,6 +4,7 @@
 #include "test.h"
 
 #include <riwo/toolkit/args_parser.h>
+#include <riwo/toolkit/config.h>
 #include <riwo/toolkit/ini.h>
 #include <fstream>
 #include <future>
@@ -56,6 +57,110 @@ void command_line_parsing()
 	RIWO_TEST_CHECK_EQ(parsed.at("output").to_string(), "result.txt");
 	RIWO_TEST_CHECK_EQ(positional.size(), 1U);
 	RIWO_TEST_CHECK_EQ(positional.front(), "input.dat");
+}
+
+void embedded_command_line()
+{
+	using parser = riwo::toolkit::args_parser;
+	parser cli("app");
+	cli.set_version("1.2.3").add_flag("-v,--verbose", "show progress", "verbose");
+	cli.add_command("serve", "start the service")
+		.add_group("-p,--port", "listen port", "port")
+		.add_flag("-q,--quiet", "quiet mode", "quiet");
+	cli.add_command("check-config", "validate settings");
+
+	const char *argv[] = {"app", "-v", "serve", "-qp", "8080", "--", "--help", "a", "a"};
+	auto result = cli.parse(static_cast<int>(std::size(argv)), argv);
+	RIWO_TEST_CHECK_EQ(result.status, parser::parse_status::success);
+	RIWO_TEST_CHECK_EQ(result.command, "serve");
+	RIWO_TEST_CHECK_EQ(result.options.at("port").to_string(), "8080");
+	RIWO_TEST_CHECK_EQ(result.options.at("verbose").to_string(), "true");
+	RIWO_TEST_CHECK_EQ(result.options.at("quiet").to_string(), "true");
+	RIWO_TEST_CHECK_EQ(result.positional, (riwo::string_vector{"--help", "a", "a"}));
+
+	const auto help = cli.parse({"app", "--help"});
+	RIWO_TEST_CHECK_EQ(help.status, parser::parse_status::help);
+	RIWO_TEST_CHECK(help.message.find("check-config") != std::string::npos);
+	const auto command_help = cli.parse({"app", "serve", "--help"});
+	RIWO_TEST_CHECK_EQ(command_help.status, parser::parse_status::help);
+	RIWO_TEST_CHECK_EQ(command_help.command, "serve");
+	RIWO_TEST_CHECK(command_help.message.find("--port") != std::string::npos);
+	RIWO_TEST_CHECK_EQ(cli.parse({"app", "--version"}).status, parser::parse_status::version);
+	for(const auto &args : {riwo::string_vector{"app", "serve", "-p", "--"},
+		riwo::string_vector{"app", "serve", "-p", "80", "--port=90"},
+		riwo::string_vector{"app", "serve", "-qx"}, riwo::string_vector{"app", "--unknown"}})
+	{
+		const auto error = cli.parse(args);
+		RIWO_TEST_CHECK_EQ(error.status, parser::parse_status::error);
+		RIWO_TEST_CHECK(not error.message.empty());
+		RIWO_TEST_CHECK(error.options.empty());
+	}
+	RIWO_TEST_CHECK_EQ(cli.parse({"app", "serve", "-p", "-1"}).options.at("port").to_string(), "-1");
+}
+
+void configuration_layers()
+{
+	using namespace riwo::toolkit;
+	const config_field fields[] = {
+		{.key = "server/port", .type = config_type::integer, .default_value = "8000",
+			.environment = "APP_PORT", .option = "port", .minimum = int64_t(1), .maximum = int64_t(65535)},
+		{.key = "server/host", .default_value = "localhost", .environment = "APP_HOST"},
+		{.key = "server/ratio", .type = config_type::real, .default_value = "0.5", .maximum = 1.0},
+		{.key = "server/verbose", .type = config_type::boolean, .default_value = "false", .option = "verbose"},
+		{.key = "server/optional"},
+	};
+	ini file;
+	file.write("server/port", 8001);
+	file.write("server/host", "ini-host");
+	args_parser parser;
+	parser.add_group("--port", "listen port", "port").add_flag("--verbose", "verbose", "verbose");
+	const auto parsed = parser.parse({"app", "--port=8003", "--verbose"});
+	config_inputs inputs{
+		.file = &file,
+		.options = &parsed.options,
+		.environment = [](std::string_view name) -> riwo::sys_expected<riwo::optional<std::string>> {
+			if( name == "APP_PORT" )
+				return riwo::optional<std::string>("8002");
+			return riwo::optional<std::string>("");
+		}
+	};
+	auto resolved = resolve_config(fields, inputs);
+	RIWO_TEST_CHECK(resolved);
+	RIWO_TEST_CHECK_EQ(std::get<int64_t>(resolved->at("server/port").value), 8003);
+	RIWO_TEST_CHECK_EQ(resolved->at("server/port").source, config_source::command_line);
+	RIWO_TEST_CHECK_EQ(resolved->at("server/port").source_key, "port");
+	RIWO_TEST_CHECK_EQ(std::get<std::string>(resolved->at("server/host").value), "");
+	RIWO_TEST_CHECK_EQ(resolved->at("server/host").source, config_source::environment);
+	RIWO_TEST_CHECK_EQ(resolved->at("server/host").source_key, "APP_HOST");
+	RIWO_TEST_CHECK_EQ(std::get<double>(resolved->at("server/ratio").value), 0.5);
+	RIWO_TEST_CHECK(std::get<bool>(resolved->at("server/verbose").value));
+	RIWO_TEST_CHECK(not resolved->contains("server/optional"));
+	inputs.options = nullptr;
+	RIWO_TEST_CHECK_EQ(std::get<int64_t>(resolve_config(fields, inputs)->at("server/port").value), 8002);
+	inputs.environment = {};
+	RIWO_TEST_CHECK_EQ(resolve_config(fields, inputs)->at("server/port").source, config_source::ini_file);
+	inputs.file = nullptr;
+	RIWO_TEST_CHECK_EQ(resolve_config(fields, inputs)->at("server/port").source, config_source::default_value);
+
+	const config_field invalid[] = {
+		{.key = "server/port", .type = config_type::integer, .default_value = "0", .minimum = int64_t(1)},
+		{.key = "server/ratio", .type = config_type::real, .default_value = "NaN"},
+		{.key = "server/token", .required = true},
+		{.key = "server/too/many"},
+		{.key = "server/secret", .environment = "APP_SECRET"},
+	};
+	inputs.environment = [](std::string_view) -> riwo::sys_expected<riwo::optional<std::string>> {
+		return riwo::sys_unexpected(riwo::make_system_error_code(std::errc::permission_denied));
+	};
+	auto errors = resolve_config(invalid, inputs);
+	RIWO_TEST_CHECK(not errors);
+	RIWO_TEST_CHECK_EQ(errors.error().size(), 5U);
+	RIWO_TEST_CHECK_EQ(errors.error()[0].code, config_error_code::out_of_range);
+	RIWO_TEST_CHECK_EQ(errors.error()[1].code, config_error_code::invalid_type);
+	RIWO_TEST_CHECK_EQ(errors.error()[2].code, config_error_code::missing);
+	RIWO_TEST_CHECK_EQ(errors.error()[3].code, config_error_code::invalid_field);
+	RIWO_TEST_CHECK_EQ(errors.error()[4].code, config_error_code::source_error);
+	RIWO_TEST_CHECK_EQ(errors.error()[4].source_key, "APP_SECRET");
 }
 
 void ini_memory_and_file()
@@ -322,6 +427,8 @@ int main(int argc, const char *const argv[])
 {
 	return riwo::test::run(argc, argv, {
 		{"command line parsing", command_line_parsing},
+		{"embedded command line", embedded_command_line},
+		{"configuration layers", configuration_layers},
 		{"INI memory and file", ini_memory_and_file},
 		{"INI text parameters", ini_text_parameters},
 		{"INI asynchronous file I/O", ini_asynchronous_file_io},

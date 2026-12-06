@@ -135,11 +135,14 @@ behavior rather than by implementation source file.
 
 ## Toolkit
 
-- `toolkit/modules.cpp`: umbrella/module compile and initialization surface.
+- `toolkit/modules.cpp`: dependency startup, cycle rejection, reverse-order
+  shutdown, standalone cleanup, startup rollback, and cleanup failure handling.
 - `toolkit/basic.cpp`: signal-slot modes, observer ownership, mutation, blocking,
   argument ownership, synchronous/asynchronous/awaitable delivery.
-- `toolkit/runtime.cpp`: logger configuration and file flushing.
-- `toolkit/facilities.cpp`: command-line parsing and INI memory, file, and token APIs.
+- `toolkit/runtime.cpp`: logger configuration, file flushing, structured fields,
+  JSON Lines escaping, and output format changes with pending records.
+- `toolkit/facilities.cpp`: legacy and embedded command-line parsing, subcommands,
+  configuration precedence and validation, and INI memory, file, and token APIs.
 
 When a public API changes, update its successful, invalid-input, ownership,
 cancellation, timeout, and state-transition coverage here. Use Stress, Fuzz, or

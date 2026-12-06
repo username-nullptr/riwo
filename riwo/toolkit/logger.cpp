@@ -10,6 +10,7 @@
 #include <spdlog/spdlog.h>
 #include <spdlog/async.h>
 
+#include <spdlog/sinks/stdout_color_sinks.h>
 #include <spdlog/sinks/rotating_file_sink.h>
 #include <spdlog/sinks/daily_file_sink.h>
 #include <spdlog/sinks/sink.h>
@@ -18,10 +19,8 @@
 #include <riwo/core/shared_mutex.h>
 #include <riwo/core/executable.h>
 
-#include <array>
-#include <iostream>
+#include <spdlog/details/os.h>
 #include <unordered_set>
-#include <map>
 
 namespace riwo::toolkit { namespace
 {
@@ -61,6 +60,143 @@ constexpr std::string_view g_flush_barrier_name =
 		std::make_shared<spdlog::details::thread_pool>(8192, 1)
 	);
 	return *pool;
+}
+
+size_t utf8_sequence_size(std::string_view text)
+{
+	const auto first = static_cast<unsigned char>(text.front());
+	size_t count = 0;
+
+	if( first >= 0xc2 and first <= 0xdf )
+		count = 2;
+
+	else if( first >= 0xe0 and first <= 0xef )
+		count = 3;
+
+	else if( first >= 0xf0 and first <= 0xf4 )
+		count = 4;
+
+	if( count == 0 or text.size() < count )
+		return 0;
+
+	if( auto second = static_cast<unsigned char>(text[1]);
+		(first == 0xe0 and second < 0xa0) or (first == 0xed and second > 0x9f) or
+		(first == 0xf0 and second < 0x90) or (first == 0xf4 and second > 0x8f) )
+		return 0;
+
+	for(size_t i=1; i<count; ++i)
+	{
+		if( (static_cast<unsigned char>(text[i]) & 0xc0) != 0x80 )
+			return 0;
+	}
+	return count;
+}
+
+void append_json_string(std::string &out, std::string_view text)
+{
+	constexpr std::string_view hex = "0123456789abcdef";
+	out += '"';
+
+	while( not text.empty() )
+	{
+		if( auto byte = static_cast<unsigned char>(text.front());
+			byte == '"' or byte == '\\' )
+		{
+			out += '\\';
+			out += text.front();
+		}
+		else if( byte < 0x20 )
+		{
+			out += "\\u00";
+			out += hex[static_cast<size_t>(byte >> 4)];
+			out += hex[static_cast<size_t>(byte & 0x0f)];
+		}
+		else if( byte < 0x80 )
+			out += text.front();
+
+		else if( const auto count = utf8_sequence_size(text); count != 0 )
+		{
+			out.append(text.substr(0, count));
+			text.remove_prefix(count);
+			continue;
+		}
+		else
+			out += "\\ufffd";
+
+		text.remove_prefix(1);
+	}
+	out += '"';
+}
+
+void append_fields(std::string &out, const logger::fields_t *context)
+{
+	out += '{';
+	if( context )
+	{
+		bool first = true;
+		for(const auto &[key, value] : *context)
+		{
+			if( not std::exchange(first, false) )
+				out += ',';
+
+			append_json_string(out, key);
+			out += ':';
+
+			std::visit([&]<typename Item>(const Item &item)
+			{
+				using item_t = std::remove_cvref_t<Item>;
+				if constexpr( std::same_as<item_t,std::string> )
+					append_json_string(out, item);
+
+				else if constexpr( std::same_as<item_t,double> )
+					out += std::isfinite(item) ? std::format("{}", item) : "null";
+				else
+					out += std::format("{}", item);
+			},
+			value);
+		}
+	}
+	out += '}';
+}
+
+std::string make_json_record(std::string_view name, spd_level_t level,
+	const logger::source_loc &loc, std::string_view message, const logger::fields_t *context)
+{
+	auto timestamp = std::chrono::floor
+		<std::chrono::milliseconds>(std::chrono::system_clock::now());
+
+	auto seconds = std::chrono::floor<std::chrono::seconds>(timestamp);
+	auto utc = spdlog::details::os::gmtime(std::chrono::system_clock::to_time_t(seconds));
+
+	auto out = std::format(R"({{"timestamp":"{:04}-{:02}-{:02}T{:02}:{:02}:{:02}.{:03}Z","logger":)",
+		utc.tm_year + 1900, utc.tm_mon + 1, utc.tm_mday, utc.tm_hour, utc.tm_min, utc.tm_sec,
+		(timestamp - seconds).count()
+	);
+	append_json_string(out, name);
+	out += ",\"level\":";
+
+	const auto label = spdlog::level::to_string_view(level);
+	append_json_string(out, {label.data(), label.size()});
+
+	out += ",\"message\":";
+	append_json_string(out, message);
+
+	if( loc.file )
+	{
+		out += ",\"file\":";
+		append_json_string(out, loc.file);
+		out += ",\"line\":" + std::to_string(loc.line);
+	}
+	if( loc.func )
+	{
+		out += ",\"function\":";
+		append_json_string(out, loc.func);
+	}
+	out += ",\"fields\":";
+	append_fields(out, context);
+
+	out += '}';
+	return out;
 }
 
 class RIWO_DECL_HIDDEN flush_barrier
@@ -176,14 +312,15 @@ public:
 	explicit impl(std::string name) :
 		m_name(std::move(name))
 	{
-		m_terminal_logger = spdlog::default_logger()->clone(m_name);
+		m_terminal_logger = std::make_shared<spdlog::logger>(m_name,
+			std::make_shared<spdlog::sinks::stdout_color_sink_mt>()
+		);
 		apply_config(m_file_loggers, m_config);
 	}
 
 	~impl()
 	{
-		spdlog::drop(m_terminal_logger->name());
-		for(const auto &file : m_file_loggers)
+		for(auto &file : m_file_loggers)
 		{
 			if( file.object )
 				spdlog::drop(file.object->name());
@@ -236,10 +373,11 @@ public:
 		if( not conf.path.empty() and not valid_rotation(conf) )
 			return sys_unexpected(make_system_error_code(std::errc::invalid_argument));
 
+		if( m_config.output_format != conf.output_format )
+			flush();
+
 		if( m_config.path == conf.path )
-		{
 			apply_config(m_file_loggers, conf);
-		}
 		else
 		{
 			file_loggers replacement {};
@@ -249,8 +387,9 @@ public:
 				if( not path )
 					return sys_unexpected(path.error());
 
-				std::error_code error;
+				std::error_code error {};
 				std::filesystem::create_directories(*path / "daily", error);
+
 				if( error )
 					return sys_unexpected(error_code(error));
 
@@ -428,10 +567,15 @@ private:
 		return formatter;
 	}
 
-	void apply_config(const file_loggers &files, const config_t &conf)
+	void apply_config(const file_loggers &files, const config_t &conf) const
 	{
-		auto terminal_formatter = make_formatter(conf.time_mode);
-		std::array<std::unique_ptr<spdlog::formatter>,4> formatters;
+		std::unique_ptr<spdlog::formatter> terminal_formatter;
+		if( conf.output_format == output_format_t::json_lines )
+			terminal_formatter = std::make_unique<spdlog::pattern_formatter>("%v");
+		else
+			terminal_formatter = make_formatter(conf.time_mode);
+
+		std::array<std::unique_ptr<spdlog::formatter>,4> formatters {};
 		for(size_t index = 0; index < files.size(); ++index)
 		{
 			if( files[index].object )
@@ -441,22 +585,29 @@ private:
 		m_terminal_logger->set_level(conf_level(conf.level.console));
 		m_terminal_logger->flush_on(spd_level_t::warn);
 
-		const std::array levels {conf_level(conf.level.daily),
-			spd_level_t::warn, spd_level_t::err, spd_level_t::critical};
-		for(size_t index = 0; index < files.size(); ++index)
+		const std::array levels {
+			conf_level(conf.level.daily),
+			spd_level_t::warn,
+			spd_level_t::err,
+			spd_level_t::critical
+		};
+		for(size_t i=0; i<files.size(); ++i)
 		{
-			if( const auto &logger = files[index].object )
+			if( const auto &logger = files[i].object )
 			{
-				logger->set_formatter(std::move(formatters[index]));
-				logger->set_level(levels[index]);
-				logger->flush_on(index == 0 ? spd_level_t::warn : levels[index]);
+				logger->set_formatter(std::move(formatters[i]));
+				logger->set_level(levels[i]);
+				logger->flush_on(i == 0 ? spd_level_t::warn : levels[i]);
 			}
 		}
 	}
 
 public:
+	mutable std::shared_mutex m_mutex;
+
 	logger_ptr m_terminal_logger {};
 	file_loggers m_file_loggers {};
+
 	std::string m_name {};
 	config_t m_config {};
 };
@@ -552,6 +703,7 @@ logger &logger::instance()
 sys_expected<> logger::set_config(config_t conf)
 {
 	try {
+		std::unique_lock lock(m_impl->m_mutex);
 		return m_impl->set_config(std::move(conf));
 	}
 	catch(...) {
@@ -561,11 +713,13 @@ sys_expected<> logger::set_config(config_t conf)
 
 logger::config_t logger::config() const noexcept
 {
+	std::shared_lock lock(m_impl->m_mutex);
 	return m_impl->m_config;
 }
 
 logger &logger::flush()
 {
+	std::unique_lock lock(m_impl->m_mutex);
 	m_impl->flush();
 	return *this;
 }
@@ -577,32 +731,49 @@ std::string_view logger::name() const noexcept
 
 bool logger::_enabled(level_t lv) const noexcept
 {
+	std::shared_lock lock(m_impl->m_mutex);
 	return m_impl->enabled(impl::conf_level(lv));
 }
 
-void logger::_log(level_t lv, const source_loc &loc, std::string_view msg) const
+logger &logger::write_fields(level_t lv, const source_loc &loc, std::string_view msg, const fields_t &context)
 {
+	check_level(lv);
+	_log(lv, loc, msg, &context);
+	return *this;
+}
+
+void logger::_log(level_t lv, const source_loc &loc, std::string_view msg, const fields_t *context) const
+{
+	std::shared_lock lock(m_impl->m_mutex);
 	spdlog::source_loc src_loc {loc.file, loc.line, loc.func};
+
 	auto conf_lv = impl::conf_level(lv);
+	if( not m_impl->enabled(conf_lv) )
+		return;
 
-	while( not msg.empty() and msg.front() >= 1 and msg.front() <= 32 )
-		msg.remove_prefix(1);
-
-	while( not msg.empty() and msg.back() >= 1 and msg.back() <= 32 )
-		msg.remove_suffix(1);
-
-	std::string text;
-	text.reserve(msg.size() + 4);
-
-	if( m_impl->m_config.line_break )
-		text = ": \n";
+	std::string text {};
+	if( m_impl->m_config.output_format == output_format_t::json_lines )
+		text = make_json_record(m_impl->m_name, conf_lv, loc, msg, context);
 	else
-		text = ": ";
+	{
+		while( not msg.empty() and msg.front() >= 1 and msg.front() <= 32 )
+			msg.remove_prefix(1);
 
-	text.append(msg);
-	if( m_impl->m_config.line_break )
-		text.push_back('\n');
+		while( not msg.empty() and msg.back() >= 1 and msg.back() <= 32 )
+			msg.remove_suffix(1);
 
+		text.reserve(msg.size() + 4);
+		text = m_impl->m_config.line_break ? ": \n" : ": ";
+		text.append(msg);
+
+		if( context and not context->empty() )
+		{
+			text += ' ';
+			append_fields(text, context);
+		}
+		if( m_impl->m_config.line_break )
+			text.push_back('\n');
+	}
 	if( m_impl->m_terminal_logger->should_log(conf_lv) )
 		m_impl->m_terminal_logger->log(src_loc, conf_lv, text);
 
@@ -614,6 +785,7 @@ void logger::_log(level_t lv, const source_loc &loc, std::string_view msg) const
 	for(size_t i=1; i<m_impl->m_file_loggers.size(); i++)
 	{
 		auto &file_logger = m_impl->m_file_loggers[i].object;
+
 		if( not file_logger or file_logger->level() != conf_lv )
 			continue;
 

@@ -3,13 +3,12 @@
 
 #include <riwo/core/executable.h>
 #include <riwo/system/library.h>
-
-#include <filesystem>
 #include <iostream>
 
 namespace
 {
-std::filesystem::path default_plugin_path()
+
+[[nodiscard]] std::filesystem::path default_plugin_path()
 {
 	auto directory = riwo::executable::directory();
 	if(not directory)
@@ -24,31 +23,30 @@ std::filesystem::path default_plugin_path()
 #endif
 	return *directory / file_name;
 }
+
 }
 
 int main(int argc, const char *argv[])
-{
-	try {
-		const auto path = argc > 1 ? std::filesystem::path(argv[1])
-			: default_plugin_path();
+try {
+	const auto path = argc > 1 ?
+		std::filesystem::path(argv[1]) : default_plugin_path();
 
-		riwo::system::library plugin(path);
-		if(auto result = plugin.load(); not result)
-			throw std::system_error(result.error());
+	riwo::system::library plugin(path);
+	if(auto result = plugin.load(); not result)
+		throw std::system_error(result.error());
 
-		auto twice = plugin.interface<int(int)>("riwo_example_twice");
-		if(not twice)
-		{
-			std::cerr << "Plugin symbol was not found\n";
-			return 1;
-		}
-		std::cout << "Plugin path: " << plugin.file_name() << '\n';
-		std::cout << "twice(21) = " << (*twice)(21) << '\n';
-	}
-	catch(const std::exception &exception)
+	auto twice = plugin.interface<int(int)>("riwo_example_twice");
+	if( not twice )
 	{
-		std::cerr << "Dynamic-library example failed: " << exception.what() << '\n';
+		std::cerr << "Plugin symbol was not found\n";
 		return 1;
 	}
+	std::cout << "Plugin path: " << plugin.file_name() << '\n';
+	std::cout << "twice(21) = " << (*twice)(21) << '\n';
 	return 0;
+}
+catch(const std::exception &exception)
+{
+	std::cerr << "Dynamic-library example failed: " << exception.what() << '\n';
+	return 1;
 }

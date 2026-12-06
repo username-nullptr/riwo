@@ -8,5 +8,6 @@
 #include <riwo/toolkit/logger.h>
 #include <riwo/toolkit/args_parser.h>
 #include <riwo/toolkit/ini.h>
+#include <riwo/toolkit/config.h>
 
 #endif //RIWO_TOOLKIT_H

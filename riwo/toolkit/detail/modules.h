@@ -37,30 +37,30 @@ public:
 } //namespace detail
 
 template <typename Func>
-void modules::reg_init(std::string name, dependency depy, Func &&func)
+void modules::reg_init(std::string name, const dependency &depy, Func &&func)
 	requires init_func_v<Func>
 {
 	if constexpr( concepts::callable_ret<Func,bool> )
 	{
-		detail::modules::reg_init(std::move(name), std::move(depy),
+		detail::modules::reg_init(std::move(name), depy,
 			detail::modules::func0_t(std::forward<Func>(func))
 		);
 	}
 	else if constexpr( concepts::callable_ret<Func,bool,string_vector> )
 	{
-		detail::modules::reg_init(std::move(name), std::move(depy),
+		detail::modules::reg_init(std::move(name), depy,
 			detail::modules::func1_t(std::forward<Func>(func))
 		);
 	}
 	else if constexpr( concepts::callable_void<Func> )
 	{
-		detail::modules::reg_init(std::move(name), std::move(depy),
+		detail::modules::reg_init(std::move(name), depy,
 			detail::modules::func2_t(std::forward<Func>(func))
 		);
 	}
 	else if constexpr( concepts::callable_void<Func,string_vector> )
 	{
-		detail::modules::reg_init(std::move(name), std::move(depy),
+		detail::modules::reg_init(std::move(name), depy,
 			detail::modules::func3_t(std::forward<Func>(func))
 		);
 	}
@@ -91,8 +91,8 @@ auto modules::do_init(const string_vector &args, Token &&token)
 		auto future = result_promise->get_future();
 
 		detail::modules::do_init(args,
-		[promise = std::move(result_promise)](const unexpected &result) mutable {
-			promise->set_value(result);
+		[promise = std::move(result_promise)](unexpected result) {
+			promise->set_value(std::move(result));
 		});
 		return future;
 	}
@@ -100,7 +100,7 @@ auto modules::do_init(const string_vector &args, Token &&token)
 		return do_init(args, use_future).get();
 
 	else if constexpr( is_detached_v<token_t> )
-		detail::modules::do_init(args, []{});
+		detail::modules::do_init(args, [](const unexpected&) {});
 	else
 	{
 		if constexpr( concepts::callable<Token,unexpected> )
