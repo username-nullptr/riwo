@@ -25,7 +25,7 @@ riwo.core
 | Coroutines | Suspending locks, condition variables, semaphores, waits, and executor switching | Core |
 | HTTP | HTTP/1.x values, codecs, connections, client, server, routing, sessions | Crypto, Coroutines, and System; optional zlib |
 | WebSocket | RFC 6455 handshake, frame codecs, clients, servers, streams, retry | HTTP; optional zlib |
-| Utilities | Logging, settings, signals, observers, and module startup | Coroutines and System; spdlog |
+| Utilities | Logging, signals, observers, and module startup | Coroutines and System; spdlog |
 
 Dependencies point downward only. Crypto, System, and Coroutines build on Core;
 HTTP uses Crypto, Coroutines, and System. WebSocket is layered on HTTP. Enabling

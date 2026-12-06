@@ -161,7 +161,6 @@ endif ()
 if (RIWO_BUILD_UTILITIES)
 	riwo_add_example(utils logger      LIBRARIES riwo.utils)
 	riwo_add_example(utils observer    LIBRARIES riwo.utils)
-	riwo_add_example(utils settings    LIBRARIES riwo.utils)
 	riwo_add_example(utils signal_slot LIBRARIES riwo.utils)
 	riwo_add_example(utils modules
 		SOURCES
@@ -222,6 +221,5 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES
 	utils/modules/foundation.cpp
 	utils/modules/main.cpp
 	utils/observer.cpp
-	utils/settings.cpp
 	utils/signal_slot.cpp
 )

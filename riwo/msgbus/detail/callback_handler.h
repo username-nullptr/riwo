@@ -7,8 +7,8 @@
 namespace riwo::msgbus { namespace detail
 {
 
-[[nodiscard]] RIWO_MSGBUS_TAPI
-bool has_callback_target(const auto &) noexcept {
+[[nodiscard]] consteval
+bool has_callback_target(const auto&) noexcept {
 	return true;
 }
 
@@ -16,6 +16,12 @@ template <typename Signature>
 [[nodiscard]] RIWO_MSGBUS_TAPI
 bool has_callback_target(const std::function<Signature> &handler) noexcept {
 	return static_cast<bool>(handler);
+}
+
+template <typename Result, typename...Args>
+[[nodiscard]] RIWO_MSGBUS_TAPI
+awaitable<Result> invoke_sync_callback(const auto &callback, Args&&...args) {
+	co_return callback(std::forward<Args>(args)...);
 }
 
 } //namespace detail
@@ -32,29 +38,21 @@ callback_handler<Result(Args...)>::callback_handler(Handler &&handler)
 			return ;
 
 		std::function<return_t(Args&&...)> callback(std::forward<Handler>(handler));
-		if( callback )
+		if( not callback )
+			return ;
+
+		m_handler.template emplace<async_t>(
+		[callback = std::move(callback)](Args...args) -> awaitable<Result>
 		{
-			m_handler.template emplace<async_t>(
-			[callback = std::move(callback)](Args... args) -> awaitable<Result>
-			{
-				// Keep the arguments alive for handlers that accept them by reference.
-				if constexpr( std::is_void_v<Result> )
-					(void)co_await callback(std::forward<Args>(args)...);
-				else
-					co_return co_await callback(std::forward<Args>(args)...);
-			});
-		}
+			// Keep the arguments alive for handlers that accept them by reference.
+			if constexpr( std::is_void_v<Result> )
+				(void)co_await callback(std::forward<Args>(args)...);
+			else
+				co_return co_await callback(std::forward<Args>(args)...);
+		});
 	}
 	else
 		m_handler.template emplace<sync_t>(std::forward<Handler>(handler));
-}
-
-template <typename Result, typename...Args>
-callback_handler<Result(Args...)>::operator bool() const noexcept
-{
-	return std::visit([](const auto &callback) {
-		return static_cast<bool>(callback);
-	}, m_handler);
 }
 
 template <typename Result, typename...Args>
@@ -70,13 +68,26 @@ awaitable<Result> callback_handler<Result(Args...)>::operator()(call_arg_t<Args>
 		return {};
 	}
 	else
-		return invoke_sync(callback, std::forward<call_arg_t<Args>>(args)...);
+	{
+		return detail::invoke_sync_callback<Result,Args...>(
+			callback, std::forward<call_arg_t<Args>>(args)...
+		);
+	}
 }
 
 template <typename Result, typename...Args>
-awaitable<Result> callback_handler<Result(Args...)>::invoke_sync(const sync_t &callback, Args... args)
+callback_handler<Result(Args...)>::operator bool() const noexcept
 {
-	co_return callback(std::forward<Args>(args)...);
+	return std::visit([](const auto &callback) {
+		return static_cast<bool>(callback);
+	}, m_handler);
+}
+
+template<typename Result, typename...Args>
+callback_type callback_handler<Result(Args...)>::type() const noexcept
+{
+	return std::holds_alternative<async_t>(m_handler) ?
+		callback_type::async : callback_type::sync;
 }
 
 template <typename...Args>

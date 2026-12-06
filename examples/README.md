@@ -346,14 +346,12 @@ Requires `RIWO_BUILD_UTILITIES=ON`.
 | Program | Demonstrates | Arguments / side effects |
 | --- | --- | --- |
 | [`logger`](utils/logger.cpp) | Default and named loggers | Optional directory; otherwise writes `./logs` |
-| [`settings`](utils/settings.cpp) | Settings, signals, persistence | Optional INI path; otherwise writes `riwo-example-settings.ini` |
 | [`signal_slot`](utils/signal_slot.cpp) | Function and lambda slots | None |
 | [`observer`](utils/observer.cpp) | ID-addressed callback lifecycle | None |
 | [`modules`](utils/modules) | Dependency graph and ordered initialization | None |
 
-Pass explicit paths to keep generated files outside the source tree:
+Pass an explicit directory to keep logs outside the source tree.
 
 ```sh
 ./build/output/examples/utils/logger /tmp/riwo-example-logs
-./build/output/examples/utils/settings /tmp/riwo-example-settings.ini
 ```

@@ -6,7 +6,17 @@
 namespace riwo::msgbus::udp::detail
 {
 
+using namespace std::chrono_literals;
+
 using clock_t = std::chrono::steady_clock;
+
+namespace
+{
+
+constexpr auto pressure_idle_limit_v = 100ms;
+constexpr auto pressure_scan_interval_v = 10ms;
+
+} //namespace
 
 reassembly_table::reassembly_table(const config &options) :
 	m_max_entries(options.max_reassemblies),
@@ -35,15 +45,31 @@ sys_expected<optional<message>> reassembly_table::accept
 	}
 	if( found == m_entries.end() )
 	{
-		const auto budget = m_max_bytes - m_bytes;
-		if( m_entries.size() >= m_max_entries or part.total > budget or part.count > budget - part.total )
+		if( part.total > m_max_bytes or part.count > m_max_bytes - part.total )
 			return sys_unexpected(make_error_code(errc::reassembly_limit));
 
+		const auto required = part.total + part.count;
+		const auto has_space = [&] {
+			return m_entries.size() < m_max_entries and required <= m_max_bytes - m_bytes;
+		};
+		if( not has_space() )
+		{
+			if( now >= m_next_pressure_scan )
+			{
+				// Reclaim stalled work only under pressure. Throttle scans when
+				// the table is full of assemblies that are still making progress.
+				reclaim(now, (std::min)(m_timeout, pressure_idle_limit_v));
+				m_next_pressure_scan = now + (std::min)(m_timeout, pressure_scan_interval_v);
+			}
+			if( not has_space() )
+				return sys_unexpected(make_error_code(errc::reassembly_limit));
+		}
 		found = m_entries.emplace(identity, assembly {
 			.address = address,
 			.schema = std::string(part.schema),
 			.stride = part.stride,
 			.created = now,
+			.last_progress = now,
 			.data = std::vector<std::byte>(part.total),
 			.seen = std::vector<unsigned char>(part.count),
 			.remaining = part.count
@@ -61,7 +87,9 @@ sys_expected<optional<message>> reassembly_table::accept
 	if( std::exchange(joined.seen[part.index], 1) )
 		return optional<message>{};
 
+	joined.last_progress = now;
 	std::ranges::copy(part.payload, joined.data.data() + part.index * part.stride);
+
 	if( --joined.remaining != 0 )
 		return optional<message>{};
 
@@ -75,9 +103,17 @@ sys_expected<optional<message>> reassembly_table::accept
 
 void reassembly_table::expire(clock_t::time_point now)
 {
-	std::erase_if(m_entries, [this, now](const auto &entry)
+	reclaim(now, m_timeout);
+}
+
+void reassembly_table::reclaim(clock_t::time_point now, std::chrono::milliseconds idle_limit)
+{
+	std::erase_if(m_entries, [this, now, idle_limit](const auto &entry)
 	{
-		if( not entry.second.expired(now, m_timeout) )
+		const auto idle = std::chrono::duration_cast
+			<std::chrono::milliseconds>(now - entry.second.last_progress);
+
+		if( not entry.second.expired(now, m_timeout) and idle < idle_limit )
 			return false;
 
 		m_bytes -= entry.second.size();
@@ -89,6 +125,7 @@ void reassembly_table::clear()
 {
 	m_entries.clear();
 	m_bytes = 0;
+	m_next_pressure_scan = clock_t::time_point::min();
 }
 
 bool reassembly_table::empty() const noexcept

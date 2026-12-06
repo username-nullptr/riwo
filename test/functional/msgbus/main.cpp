@@ -41,6 +41,8 @@ int main(int argc, const char *const argv[])
 		{"endpoints survive domain destruction", endpoint_lifetime},
 		{"local text and raw interoperability", text_delivery},
 		{"coroutine subscription handlers", coroutine_subscription},
+		{"synchronous subscription drains yield and respect cancellation", sync_subscription_drain},
+		{"staged synchronous callbacks retain pending queue capacity", sync_staged_queue_limits},
 		{"callback handler return values", callback_results},
 		{"cancellation waits for callbacks", cancellation},
 		{"synchronous, future and deferred completion tokens", completion_tokens},

@@ -215,10 +215,21 @@ asio::awaitable<void> udp_legacy_receive(asio::io_context &io, std::vector<rb::m
 	send(sender, legacy_fragment(options, 'c', 0, "schema", "abc"));
 	send(sender, legacy_fragment(options, 'c', 1, "schema", "de"));
 	co_await wait_until(io, [&] { return received.size() >= 2; });
+
+	// A duplicate fragment does not keep a stalled assembly in the full table.
+	const auto stalled = legacy_fragment(options, 'd', 0, "schema", "abc");
+	send(sender, stalled);
+	asio::steady_timer quiet(io, 150ms);
+	co_await quiet.async_wait(use_awaitable);
+	send(sender, stalled);
+	send(sender, legacy_fragment(options, 'e', 1, "schema", "de"));
+	send(sender, legacy_fragment(options, 'e', 0, "schema", "abc"));
+	co_await wait_until(io, [&] { return received.size() >= 3; });
 	co_await receiver.close(use_awaitable);
-	RIWO_TEST_CHECK_EQ(received.size(), std::size_t{2});
+	RIWO_TEST_CHECK_EQ(received.size(), std::size_t{3});
 	RIWO_TEST_CHECK_EQ(diagnostics.size(), std::size_t{6});
 	RIWO_TEST_CHECK(received[1].id.front() == std::byte{'c'} and received[1].text() == "abcde");
+	RIWO_TEST_CHECK(received[2].id.front() == std::byte{'e'} and received[2].text() == "abcde");
 }
 
 asio::awaitable<void> udp_rate_limit(asio::io_context &io, std::vector<rb::diagnostic_event> &diagnostics)

@@ -6,7 +6,7 @@
 
 #include <riwo/msgbus/backend/interface.h>
 #include <riwo/msgbus/callback_handler.h>
-#include <list>
+#include <vector>
 
 namespace riwo::msgbus::detail
 {
@@ -22,7 +22,6 @@ class RIWO_DECL_HIDDEN queue_state : public std::enable_shared_from_this<queue_s
 {
 public:
 	using message_handler_t = callback_handler<message>;
-	using items_t = std::list<std::shared_ptr<const message>>;
 	using ptr_t = std::shared_ptr<queue_state>;
 
 	queue_state(queue_group_ptr owner, asio::any_io_executor callback_exec,
@@ -34,12 +33,13 @@ public:
 	void enqueue(const std::shared_ptr<const message> &value);
 	void stop();
 
-	// These operations are guarded by the common queue-group lock.
 	[[nodiscard]] bool accepting() const noexcept;
+
+	// Admission and commit are guarded by the common queue-group lock.
 	[[nodiscard]] bool has_space(size_t size) const noexcept;
 
-	void schedule();
-	void commit_one(items_t &prepared, size_t size) noexcept;
+	void prepare_enqueue();
+	void commit_one(const std::shared_ptr<const message> &value, size_t size) noexcept;
 
 public:
 	const asio::any_io_executor exec {};
@@ -52,15 +52,25 @@ public:
 	std::atomic_size_t dropped {0};
 
 private:
+	void schedule();
 	void drain();
-	void finish_callback(const message &value, const std::exception_ptr &error);
+	void finish_drain();
 
-	items_t m_pending {};
-	size_t m_bytes = 0;
+	std::vector<std::shared_ptr<const message>> m_pending {};
+	std::vector<std::shared_ptr<const message>> m_ready {};
+	size_t m_read = 0;
+
+	// A batch can be in a drain's local storage. Charge its messages until
+	// their individual callbacks start, just like messages in the buffers.
+	size_t m_enqueued = 0;
+	size_t m_enqueued_bytes = 0;
+
+	std::atomic_size_t m_started {0};
+	std::atomic_size_t m_started_bytes {0};
 
 	bool m_scheduled = false;
 	bool m_running = false;
-	bool m_stopped = false;
+	std::atomic_bool m_stopped {false};
 
 	std::function<void()> m_idle {};
 };

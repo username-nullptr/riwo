@@ -24,7 +24,7 @@ riwo.core
 | Coroutines | 可挂起锁、条件变量、信号量、等待与 executor 切换 | Core |
 | HTTP | HTTP/1.x 值、编解码、连接、客户端、服务端、路由与 Session | Crypto、Coroutines 与 System；可选 zlib |
 | WebSocket | RFC 6455 握手、Frame 编解码、客户端、服务端、Stream 与重试 | HTTP；可选 zlib |
-| Utilities | 日志、设置、Signal、Observer 与模块启动 | Coroutines 与 System；spdlog |
+| Utilities | 日志、Signal、Observer 与模块启动 | Coroutines 与 System；spdlog |
 
 依赖只能向下。Crypto、System 与 Coroutines 都建立在 Core 上；HTTP 使用 Crypto、
 Coroutines 与 System；WebSocket 建立在 HTTP 上。启用上层模块时必须保留下层模块，

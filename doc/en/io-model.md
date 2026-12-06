@@ -106,7 +106,7 @@ strand.
 | HTTP client/server/context | Serialize state transitions and access |
 | WebSocket stream | One read-family operation may be active; one read and one write may overlap; message writes use a bounded queue |
 | Process | At most one stdin write, one stdout read, and one stderr read may be active |
-| INI/settings file I/O | File work may run on a worker executor; serialize access to mutable object state |
+| INI file I/O | File work may run on a worker executor; serialize access to mutable object state |
 | Signal delivery | Delivery may be queued, but views, references, and callback captures still need valid lifetimes |
 
 An internal queue means that a documented operation is queued. It does not

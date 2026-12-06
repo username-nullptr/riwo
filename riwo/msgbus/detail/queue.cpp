@@ -2,9 +2,15 @@
 // SPDX-License-Identifier: MIT
 
 #include "queue.h"
+#include <array>
 
-namespace riwo::msgbus::detail
+namespace riwo::msgbus::detail { namespace
 {
+
+// Yield to other work on the callback executor even while the queue stays full.
+constexpr size_t drain_batch_size_v = 32;
+
+} //namespace
 
 queue_state::queue_state(queue_group_ptr owner, asio::any_io_executor callback_exec,
 	subscribe_options options, message_handler_t callback, backend_diagnostic_t report) :
@@ -37,9 +43,8 @@ void queue_state::enqueue(const std::shared_ptr<const message> &value)
 
 		if( has_space(size) )
 		{
-			items_t prepared {value};
-			schedule();
-			commit_one(prepared, size);
+			prepare_enqueue();
+			commit_one(value, size);
 			return ;
 		}
 		++dropped;
@@ -54,7 +59,8 @@ void queue_state::stop()
 	std::lock_guard lock(group->mutex);
 	m_stopped = true;
 	m_pending.clear();
-	m_bytes = 0;
+	m_ready.clear();
+	m_read = 0;
 }
 
 bool queue_state::accepting() const noexcept
@@ -64,8 +70,20 @@ bool queue_state::accepting() const noexcept
 
 bool queue_state::has_space(size_t size) const noexcept
 {
-	return m_pending.size() < limits.queue_messages and
-		   size <= limits.queue_bytes - m_bytes;
+	const auto pending = m_enqueued - m_started.load(std::memory_order_acquire);
+	const auto bytes = m_enqueued_bytes - m_started_bytes.load(std::memory_order_relaxed);
+	return pending < limits.queue_messages and size <= limits.queue_bytes - bytes;
+}
+
+void queue_state::prepare_enqueue()
+{
+	const auto capacity = m_pending.capacity();
+	if( m_pending.size() == capacity )
+	{
+		const auto growth = (std::min)((std::max)(capacity, size_t{1}), limits.queue_messages - capacity);
+		m_pending.reserve(capacity + growth);
+	}
+	schedule();
 }
 
 void queue_state::schedule()
@@ -81,58 +99,81 @@ void queue_state::schedule()
 	}
 }
 
-void queue_state::commit_one(items_t &prepared, size_t size) noexcept
+void queue_state::commit_one(const std::shared_ptr<const message> &value, size_t size) noexcept
 {
-	m_pending.splice(m_pending.end(), prepared, prepared.begin());
-	m_bytes += size;
+	m_pending.push_back(value);
+	++m_enqueued;
+	m_enqueued_bytes += size;
 }
 
 void queue_state::drain()
 {
-	std::shared_ptr<const message> value {};
+	std::array<std::shared_ptr<const message>, drain_batch_size_v> batch {};
+	const auto limit = handler.type() == callback_type::async ? size_t{1} : batch.size();
+	size_t count = 0;
 	{
 		std::lock_guard lock(group->mutex);
 		m_scheduled = false;
 
-		if( not accepting() or m_pending.empty() )
+		if( not accepting() )
 			return ;
 
-		m_running = true;
-		value = std::move(m_pending.front());
-
-		m_pending.pop_front();
-		m_bytes -= value->bytes().size();
-	}
-	std::exception_ptr error {};
-	try
-	{
-		if( auto callback = handler(*value); callback.valid() )
+		while( count < limit )
 		{
-			asio::co_spawn(exec, std::move(callback),
-			[self = shared_from_this(), value](const std::exception_ptr &callback_error) {
-				self->finish_callback(*value, callback_error);
-			});
+			if( m_read == m_ready.size() )
+			{
+				if( m_pending.empty() )
+					break;
+				m_ready.clear();
+				m_ready.swap(m_pending);
+				m_read = 0;
+			}
+			batch[count++] = std::move(m_ready[m_read++]);
+		}
+		if( count == 0 )
 			return ;
+		m_running = true;
+	}
+
+	auto started = m_started.load(std::memory_order_relaxed);
+	auto started_bytes = m_started_bytes.load(std::memory_order_relaxed);
+
+	for(size_t i=0; i<count and accepting(); ++i)
+	{
+		auto value = std::move(batch[i]);
+		started_bytes += value->bytes().size();
+
+		m_started_bytes.store(started_bytes, std::memory_order_relaxed);
+		m_started.store(++started, std::memory_order_release);
+		try {
+			if( auto callback = handler(*value); callback.valid() )
+			{
+				asio::co_spawn(exec, std::move(callback),
+				[self = shared_from_this(), value](const std::exception_ptr &error)
+				{
+					if( error )
+						self->diagnostic(make_error_code(errc::callback_failed), value->source, value->id);
+					self->finish_drain();
+				});
+				return ;
+			}
+		}
+		catch (...) {
+			diagnostic(make_error_code(errc::callback_failed), value->source, value->id);
 		}
 	}
-	catch (...) {
-		error = std::current_exception();
-	}
-	finish_callback(*value, error);
+	finish_drain();
 }
 
-void queue_state::finish_callback(const message &value, const std::exception_ptr &error)
+void queue_state::finish_drain()
 {
-	if( error )
-		diagnostic(make_error_code(errc::callback_failed), value.source, value.id);
-
 	std::function<void()> notify {};
 	{
 		std::lock_guard lock(group->mutex);
 		m_running = false;
 
 		notify = std::move(m_idle);
-		if( accepting() and not m_pending.empty() )
+		if( accepting() and (m_read != m_ready.size() or not m_pending.empty()) )
 			schedule();
 	}
 	if( notify )

@@ -16,6 +16,10 @@ concept callback_for =
 
 } //namespace concepts
 
+enum class callback_type {
+	sync, async
+};
+
 template <typename...Args>
 class callback_handler;
 
@@ -25,13 +29,15 @@ class callback_handler;
 template <typename Result, typename...Args>
 class RIWO_MSGBUS_TAPI callback_handler<Result(Args...)>
 {
+public:
 	using sync_t = std::function<Result(Args...)>;
 	using async_t = std::function<awaitable<Result>(Args...)>;
 
 	template <typename Arg>
-	using call_arg_t = std::conditional_t<std::is_void_v<Result>, const Arg&, Arg>;
+	using call_arg_t = std::conditional_t <
+		std::is_void_v<Result>, const Arg&, Arg
+	>;
 
-public:
 	template <typename Handler>
 	static constexpr bool is_handler_v = []
 	{
@@ -59,11 +65,12 @@ public:
 	callback_handler(Handler &&handler)
 		requires is_handler_v<Handler>;
 
-	[[nodiscard]] explicit operator bool() const noexcept;
 	[[nodiscard]] awaitable<Result> operator()(call_arg_t<Args>...args) const;
+	[[nodiscard]] explicit operator bool() const noexcept;
+
+	[[nodiscard]] callback_type type() const noexcept;
 
 private:
-	[[nodiscard]] static awaitable<Result> invoke_sync(const sync_t &callback, Args...args);
 	std::variant<sync_t, async_t> m_handler {};
 };
 

@@ -699,6 +699,86 @@ void coroutine_subscription()
 	run(io, test());
 }
 
+void sync_subscription_drain()
+{
+	asio::io_context io;
+	asio::io_context callbacks;
+	auto test = [&]() -> asio::awaitable<void> {
+		std::vector<rb::diagnostic_event> diagnostics;
+		std::vector<std::string> received;
+		rb::participant domain(io, "plant", {[&](rb::diagnostic_event event) { diagnostics.push_back(std::move(event)); }});
+		co_await domain.open(use_awaitable);
+		rb::subscription sub;
+		sub = co_await domain.subscribe("status", {.executor = callbacks.get_executor()},
+			[&](const rb::message &value) {
+				received.emplace_back(value.text());
+				if( value.text() == "0" )
+					throw std::runtime_error("first callback failed");
+				if( value.text() == "cancel" )
+					sub.cancel();
+			}, use_awaitable);
+		auto pub = domain.publisher("status", {.delivery = rb::reliability::reliable}).value();
+		constexpr size_t count = 128;
+		const auto first = co_await pub.publish("0", use_awaitable);
+		for(size_t sequence = 1; sequence < count; ++sequence)
+			(void)co_await pub.publish(std::to_string(sequence), use_awaitable);
+
+		size_t received_before_other_work = 0;
+		asio::post(callbacks, [&] { received_before_other_work = received.size(); });
+		callbacks.poll();
+		RIWO_TEST_CHECK(received_before_other_work > 0 and received_before_other_work < count);
+		RIWO_TEST_CHECK_EQ(received.size(), count);
+		for(size_t sequence = 0; sequence < count; ++sequence)
+			RIWO_TEST_CHECK_EQ(received[sequence], std::to_string(sequence));
+
+		(void)co_await pub.publish("cancel", use_awaitable);
+		(void)co_await pub.publish("discarded", use_awaitable);
+		callbacks.restart();
+		callbacks.poll();
+		co_await sub.close(use_awaitable);
+		co_await domain.close(use_awaitable);
+		RIWO_TEST_CHECK_EQ(received.size(), count + 1);
+		RIWO_TEST_CHECK_EQ(received.back(), "cancel");
+		RIWO_TEST_CHECK_EQ(diagnostics.size(), size_t{1});
+		RIWO_TEST_CHECK(diagnostics.front().error == rb::errc::callback_failed);
+		RIWO_TEST_CHECK(diagnostics.front().id == first.id);
+	};
+	run(io, test());
+}
+
+void sync_staged_queue_limits()
+{
+	std::vector<std::string> received;
+	asio::thread_pool io(2);
+	asio::io_context callbacks;
+	rb::participant domain(io, "plant");
+	domain.open();
+	auto pub = domain.publisher("status", {.delivery = rb::reliability::reliable}).value();
+	bool accepted = false;
+	bool rejected = false;
+	auto sub = domain.subscribe("status",
+		{.executor = callbacks.get_executor(), .queue_messages = 3, .queue_bytes = 3},
+		[&](const rb::message &value) {
+			received.emplace_back(value.text());
+			if( value.text() == "1" )
+			{
+				auto next = pub.publish("4", riwo::as_expected(riwo::use_sync));
+				accepted = next and next->confirmed == rb::acknowledgement::subscribers_enqueued;
+				auto overflow = pub.publish("5", riwo::as_expected(riwo::use_sync));
+				rejected = not overflow and overflow.error() == rb::errc::queue_full;
+			}
+		}, riwo::use_sync);
+
+	for(const auto text : {"1", "2", "3"})
+		(void)pub.publish(text);
+	callbacks.poll();
+	sub.close();
+	domain.close();
+
+	RIWO_TEST_CHECK(accepted and rejected);
+	RIWO_TEST_CHECK(received == (std::vector<std::string>{"1", "2", "3", "4"}));
+}
+
 asio::awaitable<void> cancel_active_callback(asio::io_context &io)
 {
 	asio::thread_pool callbacks(1);

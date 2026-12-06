@@ -607,7 +607,7 @@ sys_expected<void> domain_state::deliver(message value, reliability delivery, pu
 	if( m_queues->stopping.load() )
 		return sys_unexpected(error_code(asio::error::operation_aborted));
 
-	std::array<queue_state*,8> inline_matches {};
+	std::array<queue_state*,128> inline_matches {};
 	std::vector<queue_state*> overflow {};
 	size_t inline_count = 0;
 
@@ -636,23 +636,21 @@ sys_expected<void> domain_state::deliver(message value, reliability delivery, pu
 	const auto matching = std::span(inline_matches).first(inline_count);
 	auto shared = std::make_shared<const message>(std::move(value));
 
-	// Prepare every node and schedule the drains before committing to any queue.
-	queue_state::items_t prepared(matching.size() + overflow.size(), shared);
-
+	// Reserve every slot and schedule the drains before committing to any queue.
 	for(auto *queue : matching)
-		queue->schedule();
+		queue->prepare_enqueue();
 
 	for(auto *queue : overflow)
-		queue->schedule();
+		queue->prepare_enqueue();
 
 	if( expired() )
 		return sys_unexpected(error_code(asio::error::timed_out));
 
 	for(auto *queue : matching)
-		queue->commit_one(prepared, size);
+		queue->commit_one(shared, size);
 
 	for(auto *queue : overflow)
-		queue->commit_one(prepared, size);
+		queue->commit_one(shared, size);
 	return {};
 }
 
@@ -661,25 +659,25 @@ backend_diagnostic_t domain_state::reporter()
 	return [weak = weak_from_this()]
 	(error_code error, optional<address> address, const optional<message_id> &id)
 	{
-		if( auto self = weak.lock(); self and self->m_diagnostic )
+		auto self = weak.lock();
+		if( not self or not self->m_diagnostic )
+			return ;
+
+		asio::post(self->serial, [self,
+			event = diagnostic_event {
+				.address = std::move(address), .id = id, .error = error
+			}
+		]() mutable
 		{
-			asio::post(self->serial, [self,
-				event = diagnostic_event {
-					.address = std::move(address), .id = id, .error = error
-				}
-			]() mutable
-			{
-				if( not self->m_closed )
-				{
-					try {
-						self->m_diagnostic(std::move(event));
-					}
-					catch (...) {
-						// Diagnostics cannot affect I/O completion.
-					}
-				}
-			});
-		}
+			if( self->m_closed )
+				return ;
+			try {
+				self->m_diagnostic(std::move(event));
+			}
+			catch (...) {
+				// Diagnostics cannot affect I/O completion.
+			}
+		});
 	};
 }
 

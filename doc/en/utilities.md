@@ -18,25 +18,20 @@ protocol stack.
 | Area | Preferred header | Main facilities |
 | --- | --- | --- |
 | Logging | `<riwo/utils/logger.h>` | Named console and rotating-file loggers |
-| Settings | `<riwo/utils/settings.h>` | Named INI-backed settings and change signals |
 | Signals | `<riwo/utils/signal_slot.h>` | Synchronous, asynchronous, and backpressure delivery |
 | Observers | `<riwo/utils/observer.h>` | ID-addressed callbacks dispatched by executor |
 | Modules | `<riwo/utils/modules.h>` | Dependency-ordered application initialization |
 
-The umbrella header includes logger, settings, and modules. Include signal/slot
-or observer directly when using those facilities. Process
-management belongs to [System](system.md).
+The umbrella header includes logger and modules. Include signal/slot or observer
+directly when using those facilities. Process management belongs to
+[System](system.md).
 
-## Logging and settings
+## Logging
 
 `utils::logger` manages named console and file loggers. Configuration covers
 paths, levels, rotation, timestamps, and formatting. File sinks write
 asynchronously; call `logger::flush()` when persistence must be observed before
 continuing or exiting.
-
-`utils::settings` wraps `riwo::ini` as a named instance and exposes
-`changed` and `loaded` signals. Use `get()`/`set()` for values and
-`ini()` when direct persistence control is required.
 
 ## Signals, observers, and module startup
 
@@ -61,6 +56,6 @@ application-owned executor when isolation or deterministic shutdown order
 matters.
 
 The shared ownership and concurrency contract is in
-[Execution and I/O model](io-model.md). Runnable logging, settings, signals,
-observers, and module programs are indexed in
+[Execution and I/O model](io-model.md). Runnable logging, signals, observers,
+and module programs are indexed in
 [Utilities examples](../../examples/README.md#utilities).

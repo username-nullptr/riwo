@@ -34,6 +34,8 @@ void direct_endpoints();
 void endpoint_lifetime();
 void text_delivery();
 void coroutine_subscription();
+void sync_subscription_drain();
+void sync_staged_queue_limits();
 void callback_results();
 void cancellation();
 void completion_tokens();

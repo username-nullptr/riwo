@@ -17,23 +17,18 @@ Utilities 包含不属于协议栈的应用层能力。
 | 区域 | 首选头文件 | 主要能力 |
 | --- | --- | --- |
 | 日志 | `<riwo/utils/logger.h>` | 命名控制台与轮转文件日志 |
-| 设置 | `<riwo/utils/settings.h>` | 命名 INI 设置与变更 Signal |
 | Signal | `<riwo/utils/signal_slot.h>` | 同步、异步与背压交付 |
 | Observer | `<riwo/utils/observer.h>` | 由 executor 分派、按 ID 寻址的回调 |
 | Modules | `<riwo/utils/modules.h>` | 按依赖顺序初始化应用模块 |
 
-聚合头包含 logger、settings 与 modules。使用 signal/slot 或 observer 时
+聚合头包含 logger 与 modules。使用 signal/slot 或 observer 时
 直接包含对应头文件。进程管理属于 [System](system.md)。
 
-## 日志与设置
+## 日志
 
 `utils::logger` 管理命名控制台和文件 logger；配置覆盖路径、级别、轮转、时间戳与
 格式。文件 sink 异步写入；需要在继续或退出前确认落盘时，调用
 `logger::flush()`。
-
-`utils::settings` 把 `riwo::ini` 包装为命名实例，并暴露 `changed` 与
-`loaded` Signal。通过 `get()`/`set()` 访问值，需要直接控制持久化时使用
-`ini()`。
 
 ## Signal、Observer 与模块启动
 
@@ -54,6 +49,6 @@ Utilities 包含不属于协议栈的应用层能力。
 `utils::thread_pool()` 返回模块共享的 Asio thread pool。需要隔离或确定性关闭顺序
 时，应使用应用持有的 executor。
 
-共享所有权与并发契约见[执行与 I/O 模型](io-model.md)。日志、设置、Signal、
+共享所有权与并发契约见[执行与 I/O 模型](io-model.md)。日志、Signal、
 Observer 与 Modules 示例见
 [Utilities 示例](../../examples/README.md#utilities)。

@@ -136,8 +136,7 @@ behavior rather than by implementation source file.
 - `utils/modules.cpp`: umbrella/module compile and initialization surface.
 - `utils/basic.cpp`: signal-slot modes, observer ownership, mutation, blocking,
   argument ownership, synchronous/asynchronous/awaitable delivery.
-- `utils/runtime.cpp`: settings persistence and async tokens, and logger
-  configuration/I/O.
+- `utils/runtime.cpp`: logger configuration and file flushing.
 
 When a public API changes, update its successful, invalid-input, ownership,
 cancellation, timeout, and state-transition coverage here. Use Stress, Fuzz, or

@@ -25,7 +25,7 @@
 | `riwo.coro` | 协程等待与同步 | [协程](coroutines.md) |
 | `riwo.http` | HTTP/1.0 和 HTTP/1.1 客户端、服务端与协议工具 | [HTTP](http.md) |
 | `riwo.websocket` | RFC 6455 客户端、服务端、Stream 和编解码 | [WebSocket](websocket.md) |
-| `riwo.utils` | 日志、设置、Signal 与模块启动 | [应用工具](utilities.md) |
+| `riwo.utils` | 日志、Signal 与模块启动 | [应用工具](utilities.md) |
 
 ## 文档边界
 

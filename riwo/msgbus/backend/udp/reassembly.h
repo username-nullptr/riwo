@@ -35,6 +35,7 @@ private:
 		size_t stride = 0;
 
 		std::chrono::steady_clock::time_point created {};
+		std::chrono::steady_clock::time_point last_progress {};
 		std::vector<std::byte> data {};
 
 		std::vector<unsigned char> seen {};
@@ -49,9 +50,14 @@ private:
 
 	using key_t = std::pair<asio::ip::udp::endpoint, message_id>;
 
+	void reclaim(std::chrono::steady_clock::time_point now, std::chrono::milliseconds idle_limit);
+
 private:
 	std::map<key_t, assembly> m_entries {};
 	size_t m_bytes = 0;
+
+	std::chrono::steady_clock::time_point m_next_pressure_scan =
+		std::chrono::steady_clock::time_point::min();
 
 	const size_t m_max_entries = 0;
 	const size_t m_max_bytes = 0;
