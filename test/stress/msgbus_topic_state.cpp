@@ -311,8 +311,8 @@ void fault_recovery()
 	bus.set_backend(std::move(transport)).value();
 	bus.open();
 	ts::authority owner;
-	ts::authority_options owner_options {.store = ts::make_memory_store(), .initial_value = initial};
-	owner.open(bus.domain(), binding, owner_options);
+	const auto owner_store = ts::make_memory_store();
+	owner.open(bus.domain(), binding, {.store = owner_store, .initial_value = initial});
 	ts::replica writer;
 	auto writer_options = replica_options("writer");
 	writer_options.store = ts::make_memory_store();
@@ -395,7 +395,7 @@ void fault_recovery()
 
 	writer.close();
 	owner.close();
-	owner.open(bus.domain(), binding, owner_options);
+	owner.open(bus.domain(), binding, {.store = owner_store, .initial_value = initial});
 	writer.open(bus.domain(), binding, writer_options);
 	faults.link = fault_backend::mode::normal;
 	const auto resolved = writer.resolve_commit();

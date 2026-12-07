@@ -24,15 +24,15 @@
 
 #elif defined(__GNUC__)
 
-# if defined(__MINGW32__) || defined(__MINGW32__)
+# if defined(__MINGW32__)
 #  define RIWO_DECL_EXPORT  __declspec(dllexport)
 #  define RIWO_DECL_IMPORT  __declspec(dllimport)
-# else
+#  define RIWO_DECL_HIDDEN
+# else //__MINGW
 #  define RIWO_DECL_EXPORT  __attribute__((visibility("default")))
 #  define RIWO_DECL_IMPORT
+#  define RIWO_DECL_HIDDEN  __attribute__((visibility("hidden")))
 # endif //__MINGW
-
-# define RIWO_DECL_HIDDEN  __attribute__((visibility("hidden")))
 
 # define RIWO_CXX_ATTR_USED    __attribute__((used))
 # define RIWO_CXX_ATTR_UNUSED  __attribute__((unused))

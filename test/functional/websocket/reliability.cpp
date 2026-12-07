@@ -201,10 +201,6 @@ void owned_client_cancellation()
 	riwo::io_context_t context;
 	asio::ip::tcp::acceptor acceptor(context,
 		{asio::ip::address_v4::loopback(), 0});
-	asio::ip::tcp::socket peer(context);
-	acceptor.async_accept(peer, [](riwo::error_code error) {
-		RIWO_TEST_CHECK(not error);
-	});
 
 	ws::client_config config;
 	config.handshake_timeout = 1s;
@@ -243,12 +239,10 @@ void owned_client_handshake_timeout()
 {
 	using namespace std::chrono_literals;
 	riwo::io_context_t context;
+	// Let TCP connect through the listen backlog without running a peer. An
+	// outstanding accept could outlive an open that times out before connecting.
 	asio::ip::tcp::acceptor acceptor(context,
 		{asio::ip::address_v4::loopback(), 0});
-	asio::ip::tcp::socket peer(context);
-	acceptor.async_accept(peer, [](riwo::error_code error) {
-		RIWO_TEST_CHECK(not error);
-	});
 
 	ws::client_config config;
 	config.handshake_timeout = 20ms;

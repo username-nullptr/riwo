@@ -62,10 +62,8 @@ basic_stream<Exec> &basic_stream<Exec>::operator=(basic_stream &&other) noexcept
 
 	auto replacement = std::make_shared<impl>(other.m_impl->m_exec, config_t{});
 	if( m_impl )
-	{
-		error_code error;
-		m_impl->shutdown(error);
-	}
+		m_impl->dispose();
+
 	m_impl = std::move(other.m_impl);
 	other.m_impl = std::move(replacement);
 	return *this;
@@ -75,10 +73,7 @@ template <core_concepts::exec Exec>
 basic_stream<Exec>::~basic_stream()
 {
 	if( m_impl )
-	{
-		error_code error;
-		m_impl->shutdown(error);
-	}
+		m_impl->dispose();
 }
 
 template <core_concepts::exec Exec>

@@ -62,6 +62,15 @@ public:
 		m_stall_writes = value;
 	}
 
+	void resume_write()
+	{
+		RIWO_TEST_CHECK(m_pending_write);
+		m_stall_writes = false;
+		auto completion = std::move(m_pending_write);
+		write(m_pending_write_buffers, std::move(completion));
+		m_pending_write_buffers.clear();
+	}
+
 	[[nodiscard]] const std::vector<std::byte> &wire() const noexcept {
 		return m_wire;
 	}
@@ -84,6 +93,7 @@ public:
 		complete_pending_read(asio::error::operation_aborted);
 		if( m_pending_write )
 		{
+			m_pending_write_buffers.clear();
 			auto completion = std::move(m_pending_write);
 			asio::post(m_exec, [handler = std::move(completion)]() mutable {
 				std::move(handler)(asio::error::operation_aborted, 0);
@@ -206,6 +216,7 @@ public:
 	{
 		if( m_stall_writes )
 		{
+			m_pending_write_buffers.assign(buffers.begin(), buffers.end());
 			m_pending_write = std::move(completion);
 			return;
 		}
@@ -244,6 +255,7 @@ private:
 	std::optional<size_t> m_fail_after;
 	io_handler_t m_pending_read;
 	io_handler_t m_pending_write;
+	std::vector<riwo::const_buffer> m_pending_write_buffers;
 	size_t m_cancel_count = 0;
 	size_t m_close_count = 0;
 	bool m_stall_reads = false;
@@ -2431,6 +2443,34 @@ void test_peer_close_during_async_write()
 	RIWO_TEST_CHECK_EQ(close_frames, size_t {1});
 }
 
+void test_disposal_preserves_peer_close_reply()
+{
+	riwo::io_context_t context;
+	auto connection = std::make_shared<memory_connection>(context.get_executor());
+	std::vector<std::byte> input;
+	append_frame(input, ws::opcode::close, true, std::span<const std::byte>{});
+	connection->feed(std::move(input));
+	connection->stall_writes();
+	{
+		ws::stream stream(context.get_executor(), manual_control_mode());
+		stream.adopt(make_channel(connection), {.stream_role = ws::role::server});
+		auto received = stream.read<>(asio::as_tuple(riwo::use_future));
+		context.poll();
+		RIWO_TEST_CHECK_EQ(received.wait_for(std::chrono::seconds::zero()), std::future_status::ready);
+		const auto [error, message] = received.get();
+		RIWO_TEST_CHECK_EQ(error, asio::error::make_error_code(asio::error::eof));
+		RIWO_TEST_CHECK(message.body.empty());
+		RIWO_TEST_CHECK_EQ(stream.state(), ws::connection_state::closing);
+	}
+
+	RIWO_TEST_CHECK_EQ(connection->cancel_count(), size_t {0});
+	connection->resume_write();
+	context.run();
+	RIWO_TEST_CHECK_EQ(connection->wire().size(), size_t {2});
+	RIWO_TEST_CHECK_EQ(connection->cancel_count(), size_t {0});
+	RIWO_TEST_CHECK_EQ(connection->close_count(), size_t {1});
+}
+
 void test_local_close_sync()
 {
 	riwo::io_context_t context;
@@ -2689,6 +2729,7 @@ int main(int argc, const char *const argv[])
 		{"automatic pong during async write",
 			test_auto_pong_during_async_write},
 		{"peer close during async write", test_peer_close_during_async_write},
+		{"disposal preserves peer close reply", test_disposal_preserves_peer_close_reply},
 		{"local close sync", test_local_close_sync},
 		{"local close async join and drain", test_local_close_async_join_and_drain},
 		{"local close takes over read", test_local_close_takes_over_read},

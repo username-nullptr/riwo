@@ -15,7 +15,7 @@ namespace riwo::msgbus::topic_state::detail
 
 class RIWO_DECL_HIDDEN session : public std::enable_shared_from_this<session>
 {
-	RIWO_DISABLE_COPY_MOVE(session);
+	RIWO_DISABLE_COPY_MOVE(session)
 
 public:
 	session(const msgbus::detail::domain_state_ptr &owner,

@@ -4,13 +4,21 @@
 #ifndef RIWO_CORE_DETAIL_ATOMIC_MUTEX_H
 #define RIWO_CORE_DETAIL_ATOMIC_MUTEX_H
 
+#ifdef _MSC_VER
+# include <intrin.h>
+#endif //_MSC_VER
+
 namespace riwo { namespace detail
 {
 
 inline void none_instruction() noexcept
 {
 #ifdef _MSC_VER
+# if defined(_M_X64) || defined(_M_IX86)
 	_mm_pause();
+# elif defined(_M_ARM64) || defined(_M_ARM)
+	__yield();
+# endif //_MSC_VER
 #elif defined(__GNUC__)
 # if defined(__x86_64__) || defined(__i386__) || defined(_M_X64) || defined(_M_IX86)
 	asm volatile("pause" : : : "memory");

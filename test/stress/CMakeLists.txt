@@ -25,7 +25,7 @@ if (RIWO_BUILD_MSGBUS)
 	add_riwo_stress_test(msgbus.topic_state msgbus_topic_state.cpp riwo.msgbus)
 
 	set(topic_state_conflict_rounds 128)
-	if (MSVC AND RIWO_ENABLE_TEST_SANITIZERS)
+	if (RIWO_ENABLE_TEST_TSAN OR (MSVC AND RIWO_ENABLE_TEST_SANITIZERS))
 		# Preserve the concurrent replica count within the default CTest timeout.
 		set(topic_state_conflict_rounds 32)
 	endif ()

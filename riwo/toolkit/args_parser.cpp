@@ -60,8 +60,8 @@ public:
 		if( not m_commands.empty() )
 		{
 			text += "Commands:\n";
-			for(const auto &[name, command] : m_commands)
-				text += "    " + name + "    " + command.description + "\n";
+			for(auto &[name, entry] : m_commands)
+				text += "    " + name + "    " + entry.description + "\n";
 			text += '\n';
 		}
 		if( legacy or not m_version.empty() or not m_v.empty() )
@@ -236,10 +236,10 @@ public:
 
 			if( not legacy and result.positional.empty() )
 			{
-				if( auto command = m_commands.find(arg); command != m_commands.end() )
+				if( auto entry = m_commands.find(arg); entry != m_commands.end() )
 				{
 					const auto first = args.begin() + static_cast<std::ptrdiff_t>(i);
-					auto child = command->second.parser->parse({first, args.end()});
+					auto child = entry->second.parser->parse({first, args.end()});
 
 					child.command = child.command.empty() ?
 						arg : arg + " " + child.command;

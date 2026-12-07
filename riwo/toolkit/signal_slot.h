@@ -54,13 +54,16 @@ public:
 		using slot_ret = slot_tr::return_type;
 		using sig_ret  = sig_tr::return_type;
 
-		if constexpr( Mode == slot_mode::sync and
-			not is_awaitable_v<sig_ret> and is_awaitable_v<slot_ret> )
+		if constexpr( (Mode == slot_mode::sync and
+			not is_awaitable_v<sig_ret> and is_awaitable_v<slot_ret>) or
+			slot_tr::arg_count > sig_tr::arg_count )
 			return false;
+
+		else if constexpr( slot_tr::arg_count == 0 )
+			return true;
 		else
 		{
-			return slot_tr::arg_count <= sig_tr::arg_count and
-			[]<size_t...Is>(std::index_sequence<Is...>) consteval
+			return []<size_t...Is>(std::index_sequence<Is...>) consteval
 			{
 				constexpr auto arg_compatible = []<size_t I>() consteval
 				{

@@ -372,14 +372,14 @@ private:
 
 						else if constexpr( std::same_as<func_t,detail_modules_t::func1_t> )
 							return func(args);
-
-						else if constexpr( std::same_as<func_t,detail_modules_t::func2_t> )
-							func();
-
-						else if constexpr( std::same_as<func_t,detail_modules_t::func3_t> )
-							func(args);
-
-						return true;
+						else
+						{
+							if constexpr( std::same_as<func_t,detail_modules_t::func2_t> )
+								func();
+							else if constexpr( std::same_as<func_t,detail_modules_t::func3_t> )
+								func(args);
+							return true;
+						}
 					},
 					callback);
 

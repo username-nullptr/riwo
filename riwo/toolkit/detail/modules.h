@@ -11,7 +11,7 @@ namespace riwo::toolkit { namespace detail
 
 class RIWO_TOOLKIT_API modules
 {
-	RIWO_DISABLE_COPY_MOVE(modules);
+	RIWO_DISABLE_COPY_MOVE(modules)
 
 public:
 	using func0_t = std::function<bool()>;

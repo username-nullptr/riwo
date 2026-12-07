@@ -21,6 +21,7 @@
 
 #include <spdlog/details/os.h>
 #include <unordered_set>
+#include <cmath>
 
 namespace riwo::toolkit { namespace
 {

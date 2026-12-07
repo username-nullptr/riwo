@@ -147,7 +147,7 @@ sha256 &sha256::append(span_t<> input)
 	if( input.empty() )
 		return *this;
 
-	const auto buffered = m_impl->m_size % block_size;
+	auto buffered = static_cast<size_t>(m_impl->m_size % block_size);
 	m_impl->m_size += input.size();
 
 	if( buffered != 0 )
@@ -182,7 +182,7 @@ sha256 &sha256::finalize() noexcept
 		return *this;
 
 	constexpr size_t length_offset = block_size - sizeof(uint64_t);
-	auto buffered = m_impl->m_size % block_size;
+	auto buffered = static_cast<size_t>(m_impl->m_size % block_size);
 
 	m_impl->m_buffer[buffered++] = std::byte {0x80};
 	if( buffered > length_offset )

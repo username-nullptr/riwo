@@ -24,6 +24,19 @@ void basic_stream<Exec>::impl::cancel(error_code &error) noexcept
 }
 
 template <core_concepts::exec Exec>
+void basic_stream<Exec>::impl::dispose() noexcept
+{
+	// Reads may report EOF while the automatic Close reply is still in flight.
+	// The write handler owns this state until it completes, with the close
+	// deadline still armed. Destroying the wrapper must let that reply finish.
+	if( m_state == connection_state::closing and m_peer_close and m_send_engine.wire_write_active() )
+		return ;
+
+	error_code error;
+	shutdown(error);
+}
+
+template <core_concepts::exec Exec>
 void basic_stream<Exec>::impl::shutdown(error_code &error) noexcept
 {
 	stop_automatic_ping();

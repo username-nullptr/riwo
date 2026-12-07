@@ -128,7 +128,7 @@ function(add_riwo_fuzzer module name source library)
 	set_tests_properties(${target} PROPERTIES
 		LABELS "${fuzzer_labels}"
 		RUN_SERIAL TRUE
-		TIMEOUT 60
+		TIMEOUT ${RIWO_FUZZ_SMOKE_TIMEOUT}
 		ENVIRONMENT "${fuzzer_environment}"
 	)
 endfunction()

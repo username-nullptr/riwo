@@ -424,8 +424,8 @@ auto basic_stream<Exec>::impl::close
 				return retained_close_info();
 			}
 			finish_close({}, true);
-			error.clear();
-			return *m_close_result;
+			error = m_error;
+			return m_close_result.value_or(retained_close_info());
 		}
 	}
 }

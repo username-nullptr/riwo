@@ -125,6 +125,7 @@ public:
 
 	void cancel(error_code &error) noexcept;
 	void shutdown(error_code &error) noexcept;
+	void dispose() noexcept;
 
 public:
 	[[nodiscard]] detail::receive_engine &receive_side() noexcept override;

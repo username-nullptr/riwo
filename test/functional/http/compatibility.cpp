@@ -174,6 +174,9 @@ void application_compatibility_for(http::protocol_requirement requirement,
 		std::ofstream output(asset_path, std::ios::binary);
 		output << "0123456789";
 	}
+	// A whole-second mtime must keep the same validator on successive requests.
+	std::filesystem::last_write_time(asset_path, std::chrono::floor<std::chrono::seconds>(
+		std::filesystem::file_time_type::clock::now()));
 	const auto stream_upload_path = temporary.path() / "stream-upload.bin";
 	const auto c_upload_path = temporary.path() / "c-upload.bin";
 

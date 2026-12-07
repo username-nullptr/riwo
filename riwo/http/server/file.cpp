@@ -9,11 +9,18 @@
 namespace riwo::http { namespace
 {
 
-[[nodiscard]] std::chrono::system_clock::time_point system_time(std::filesystem::file_time_type value)
+template <typename Clock, typename Duration>
+[[nodiscard]] std::chrono::system_clock::time_point system_time(std::chrono::time_point<Clock,Duration> value)
 {
-	return std::chrono::time_point_cast<std::chrono::system_clock::duration>(
-		value - std::filesystem::file_time_type::clock::now() + std::chrono::system_clock::now()
-	);
+	using std::chrono::system_clock;
+	if constexpr( requires { Clock::to_sys(value); } )
+		return std::chrono::time_point_cast<system_clock::duration>(Clock::to_sys(value));
+	else
+	{
+		auto utc = Clock::to_utc(value);
+		using utc_clock_t = decltype(utc)::clock;
+		return std::chrono::time_point_cast<system_clock::duration>(utc_clock_t::to_sys(utc));
+	}
 }
 
 [[nodiscard]] bool if_range_matches(const request_head &request,

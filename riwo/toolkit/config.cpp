@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "config.h"
+#include <cmath>
 #include <set>
 
 namespace riwo::toolkit { namespace
@@ -62,7 +63,7 @@ template <typename Number>
 	if( not bound )
 		return true;
 
-	return type == config_type::integer and std::holds_alternative<int64_t>(*bound) or (
+	return (type == config_type::integer and std::holds_alternative<int64_t>(*bound)) or (
 		type == config_type::real and std::holds_alternative<double>(*bound) and
 		std::isfinite(std::get<double>(*bound))
 	);
@@ -75,11 +76,11 @@ template <typename Number>
 		using item_t = std::remove_cvref_t<Item>;
 		if constexpr( std::same_as<item_t,int64_t> or std::same_as<item_t,double> )
 		{
-			return field.minimum and item < std::get<item_t>(*field.minimum) or
-				   field.maximum and item > std::get<item_t>(*field.maximum);
+			return (field.minimum and item < std::get<item_t>(*field.minimum)) or
+				   (field.maximum and item > std::get<item_t>(*field.maximum));
 		}
-		else ignore_unused(item);
-		return false;
+		else
+			return false;
 	},
 	value);
 }

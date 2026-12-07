@@ -1089,7 +1089,7 @@ void reader_adapter::read_some(mutable_buffer buffer, read_handler_t handler)
 
 class RIWO_DECL_HIDDEN writer_adapter final : public body_writer_adapter
 {
-	RIWO_DISABLE_COPY_MOVE(writer_adapter);
+	RIWO_DISABLE_COPY_MOVE(writer_adapter)
 
 public:
 	explicit writer_adapter(std::shared_ptr<connection> connection_value,

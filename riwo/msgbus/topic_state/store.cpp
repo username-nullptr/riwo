@@ -249,7 +249,7 @@ public:
 	sys_expected<optional<record_type>> load() override
 	{
 		std::error_code error {};
-		const auto size = std::filesystem::file_size(m_path, error);
+		size_t size = std::filesystem::file_size(m_path, error);
 
 		if( error == std::errc::no_such_file_or_directory )
 			return optional<record_type>{};

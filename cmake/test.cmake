@@ -40,11 +40,20 @@ set(RIWO_STRESS_REPEAT 3 CACHE STRING
 set(RIWO_STRESS_SEED 1 CACHE STRING
 	"Base seed for reproducible Riwo stress scheduling (non-negative integer)."
 )
-set(RIWO_STRESS_TIMEOUT 180 CACHE STRING
+if (RIWO_ENABLE_TEST_TSAN)
+	set(riwo_stress_timeout_default 600)
+else ()
+	set(riwo_stress_timeout_default 180)
+endif ()
+
+set(RIWO_STRESS_TIMEOUT ${riwo_stress_timeout_default} CACHE STRING
 	"CTest timeout in seconds for each Riwo stress executable."
 )
 set(RIWO_FUZZ_SMOKE_RUNS 2048 CACHE STRING
 	"Iterations per Riwo fuzz smoke test (positive integer)."
+)
+set(RIWO_FUZZ_SMOKE_TIMEOUT 180 CACHE STRING
+	"CTest timeout in seconds for each Riwo fuzz executable."
 )
 set(RIWO_FUZZ_SEED 1 CACHE STRING
 	"Base seed for reproducible Riwo fuzz smoke tests (non-negative integer)."
@@ -71,6 +80,7 @@ foreach(option
 	RIWO_STRESS_REPEAT
 	RIWO_STRESS_TIMEOUT
 	RIWO_FUZZ_SMOKE_RUNS
+	RIWO_FUZZ_SMOKE_TIMEOUT
 	RIWO_FUZZ_MAX_LENGTH
 	RIWO_FUZZ_TIMEOUT
 	RIWO_FUZZ_RSS_LIMIT_MB

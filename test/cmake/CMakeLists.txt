@@ -410,7 +410,25 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 endif ()
 
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-	add_riwo_configure_case(gnu-fuzzer-core SUCCESS
+	include(CMakePushCheckState)
+	include(CheckCXXSourceCompiles)
+
+	cmake_push_check_state()
+	string(APPEND CMAKE_REQUIRED_FLAGS " -fsanitize=address,undefined")
+
+	list(APPEND CMAKE_REQUIRED_LINK_OPTIONS -fsanitize=address,undefined)
+	unset(RIWO_CMAKE_GNU_FUZZ_RUNTIME_AVAILABLE CACHE)
+
+	check_cxx_source_compiles("int main() { return 0; }" RIWO_CMAKE_GNU_FUZZ_RUNTIME_AVAILABLE)
+	cmake_pop_check_state()
+
+	if (RIWO_CMAKE_GNU_FUZZ_RUNTIME_AVAILABLE)
+		set(riwo_gnu_fuzzer_expectation SUCCESS)
+	else ()
+		set(riwo_gnu_fuzzer_expectation ERROR "ASan/UBSan are unavailable for the GNU fuzz build")
+	endif ()
+
+	add_riwo_configure_case(gnu-fuzzer-core ${riwo_gnu_fuzzer_expectation}
 		OPTIONS
 			"BUILD_TESTING=ON"
 			"RIWO_BUILD_FUZZ_TESTS=ON"

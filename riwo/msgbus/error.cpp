@@ -14,7 +14,7 @@ namespace riwo::msgbus { namespace
 
 class RIWO_DECL_HIDDEN msgbus_category final : public error_category_t
 {
-	RIWO_DISABLE_COPY_MOVE(msgbus_category);
+	RIWO_DISABLE_COPY_MOVE(msgbus_category)
 
 public:
 	msgbus_category() = default;
