@@ -27,6 +27,12 @@ using riwo::system::process_stdio;
 
 static_assert(riwo::test::canonical_executor_type<riwo::system::process>);
 
+#if defined(__ANDROID__)
+constexpr auto shell_program = "/system/bin/sh";
+#elif defined(__unix__) || defined(__APPLE__)
+constexpr auto shell_program = "/bin/sh";
+#endif
+
 fs::path fixture_command()
 {
 	auto filename = riwo::executable::path().value();
@@ -198,6 +204,8 @@ void child_process_io()
 	riwo::system::process process;
 #if defined(_WIN32)
 	auto started = process.start("cmd.exe", "/C", "echo", "riwo-process-test");
+#elif defined(__ANDROID__)
+	auto started = process.start("/system/bin/echo", "riwo-process-test");
 #else
 	auto started = process.start("/bin/echo", "riwo-process-test");
 #endif
@@ -215,8 +223,8 @@ void child_process_io()
 
 void child_process_completed_single_byte_read()
 {
-#if defined(__unix__)
-	riwo::system::process process("/bin/sh", "-c", "printf x");
+#if defined(__unix__) || defined(__APPLE__)
+	riwo::system::process process(shell_program, "-c", "printf x");
 	RIWO_TEST_CHECK_EQ(process.run(), 0);
 
 	std::array<char,8> output {};
@@ -243,7 +251,7 @@ void child_process_environment_and_channels()
 	auto started = process.start("cmd.exe", "/C",
 		"echo %RIWO_PROCESS_VALUE% & cd & echo stderr-value 1>&2");
 #else
-	auto started = process.start("/bin/sh", "-c",
+	auto started = process.start(shell_program, "-c",
 		"printf '%s\\n' \"$RIWO_PROCESS_VALUE\"; pwd; printf 'stderr-value\\n' >&2");
 #endif
 	RIWO_TEST_CHECK(started);
@@ -262,9 +270,13 @@ void child_process_environment_and_channels()
 		riwo::system::process::exec("cmd.exe /C \"exit 6\"").value_or(-1), 6);
 #else
 	const riwo::system::process::args_t args {"-c", "exit 7"};
-	RIWO_TEST_CHECK_EQ(riwo::system::process::exec("/bin/sh", args).value_or(-1), 7);
+	RIWO_TEST_CHECK_EQ(riwo::system::process::exec(shell_program, args).value_or(-1), 7);
 	RIWO_TEST_CHECK_EQ(
-		riwo::system::process::exec("/bin/sh -c 'exit 6'").value_or(-1), 6);
+		riwo::system::process::exec(std::string(shell_program) + " -c 'exit 6'").value_or(-1), 6);
+	RIWO_TEST_CHECK(process.start(std::string(shell_program) + " -c",
+		"printf '%s' \"$1\"", "sh", "a'b & c"));
+	RIWO_TEST_CHECK_EQ(process.read<std::string>(), "a'b & c");
+	RIWO_TEST_CHECK_EQ(process.join(), 0);
 #endif
 }
 
@@ -277,7 +289,7 @@ void child_process_state_errors()
 #if defined(_WIN32)
 	RIWO_TEST_CHECK(process.start("cmd.exe", "/C", "ping -n 2 127.0.0.1 >nul"));
 #else
-	RIWO_TEST_CHECK(process.start("/bin/sh", "-c", "sleep 0.05"));
+	RIWO_TEST_CHECK(process.start(shell_program, "-c", "sleep 0.05"));
 #endif
 	auto duplicate = process.start();
 	RIWO_TEST_CHECK(not duplicate);
@@ -323,12 +335,15 @@ void child_process_cancel_options()
 
 	auto check = [](cancel_option option, bool remains_joinable)
 	{
-		riwo::io_context_t context;
+		// Terminal cancellation releases the join, but the native monitor
+		// can still post descriptor cleanup after the coroutine completes.
+		auto &context = riwo::io_context();
+		context.restart();
 	#if defined(_WIN32)
 		process_t process(context, "cmd.exe", "/C",
 			"ping -n 6 127.0.0.1 >nul");
 	#else
-		process_t process(context, "/bin/sh", "-c", "sleep 5");
+		process_t process(context, shell_program, "-c", "sleep 5");
 	#endif
 		RIWO_TEST_CHECK(process.start());
 		const auto pid = process.pid();
@@ -363,12 +378,10 @@ void child_process_cancel_options()
 			RIWO_TEST_CHECK(process_t::kill(pid).has_value());
 		}
 
-		// Let the background monitor reap the released child while its executor
-		// is still alive.
+		// Drain ready cancellation handlers. Late monitor cleanup can still
+		// use the process-lifetime context.
 		context.restart();
-		asio::steady_timer cleanup_delay(context, 50ms);
-		cleanup_delay.async_wait([](const std::error_code&) {});
-		context.run();
+		context.poll();
 	};
 
 	check(cancel_option::none, true);

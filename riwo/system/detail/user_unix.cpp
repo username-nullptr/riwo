@@ -1,14 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
 // SPDX-License-Identifier: MIT
 
-#ifdef __unix__
+#if defined(__unix__) || defined(__APPLE__)
 
 #include <riwo/system/user.h>
 
-#include <cerrno>
 #include <cstdlib>
-#include <pwd.h>
+#include <cerrno>
+
 #include <unistd.h>
+#include <pwd.h>
 
 namespace riwo::system
 {
@@ -77,4 +78,4 @@ sys_expected<std::filesystem::path> home_directory() noexcept
 
 } //namespace riwo::system
 
-#endif //__unix__
+#endif //__unix__ || __APPLE__

@@ -29,7 +29,7 @@ namespace riwo::http::v1 { namespace
 		   (spec.type() == body_spec::mode::known_length and spec.length().value_or(0) == 0);
 }
 
-template<class Event>
+template <typename Event>
 [[nodiscard]] event_flow deliver(const protocol_event_handler_t &handler, Event &&event)
 {
 	if( not handler )

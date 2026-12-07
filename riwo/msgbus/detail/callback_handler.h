@@ -84,7 +84,7 @@ callback_handler<Result(Args...)>::operator bool() const noexcept
 	}, m_handler);
 }
 
-template<typename Result, typename...Args>
+template <typename Result, typename...Args>
 callback_type callback_handler<Result(Args...)>::type() const noexcept
 {
 	return std::holds_alternative<async_t>(m_handler) ?

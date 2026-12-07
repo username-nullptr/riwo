@@ -40,7 +40,7 @@ struct produce_result
 namespace concepts
 {
 
-template<class Engine>
+template <typename Engine>
 concept protocol_engine = requires(Engine &engine, const_buffer input,
 	mutable_buffer output, protocol_action_t action, protocol_event_handler_t events)
 {

@@ -7,7 +7,7 @@
 namespace riwo
 {
 
-template <concepts::character CharT, template<typename,typename...> class Container, typename...Args>
+template <concepts::character CharT, template <typename,typename...> typename Container, typename...Args>
 template <concepts::text_p<CharT> Text>
 basic_string_container<CharT,Container,Args...>::string_t
 basic_string_container<CharT,Container,Args...>::join(const Text &splits) const
@@ -42,7 +42,7 @@ basic_string_container<CharT,Container,Args...>::join(const Text &splits) const
 	return result;
 }
 
-template <concepts::character CharT, template<typename,typename...> class Container, typename...Args>
+template <concepts::character CharT, template <typename,typename...> typename Container, typename...Args>
 template <concepts::text_p<CharT> Text>
 auto basic_string_container<CharT,Container,Args...>::
 join(size_t index, size_t length, const Text &splits) const -> string_t
@@ -83,14 +83,14 @@ join(size_t index, size_t length, const Text &splits) const -> string_t
 	return result;
 }
 
-template <concepts::character CharT, template<typename,typename...> class Container, typename...Args>
+template <concepts::character CharT, template <typename,typename...> typename Container, typename...Args>
 template <concepts::text_p<CharT> Text>
 auto basic_string_container<CharT,Container,Args...>::join(size_t index, const Text &splits) const -> string_t
 {
 	return join(index, this->size(), splits);
 }
 
-template <concepts::character CharT, template<typename,typename...> class Container, typename...Args>
+template <concepts::character CharT, template <typename,typename...> typename Container, typename...Args>
 template <typename Iter, concepts::text_p<CharT> Text>
 auto basic_string_container<CharT,Container,Args...>::join(Iter begin, Iter end, const Text &splits)
 	-> string_t requires is_container_iter_v<Iter>
@@ -128,7 +128,7 @@ auto basic_string_container<CharT,Container,Args...>::join(Iter begin, Iter end,
 	return result;
 }
 
-template <concepts::character CharT, template<typename,typename...> class Container, typename...Args>
+template <concepts::character CharT, template <typename,typename...> typename Container, typename...Args>
 template <concepts::text_p<CharT> Text>
 basic_string_container<CharT,Container,Args...>
 basic_string_container<CharT,Container,Args...>::from_string
@@ -163,7 +163,7 @@ basic_string_container<CharT,Container,Args...>::from_string
 
 } //namespace riwo
 
-template <riwo::concepts::character CharT, template<typename,typename...> class Container, typename...Args>
+template <riwo::concepts::character CharT, template <typename,typename...> typename Container, typename...Args>
 struct RIWO_CORE_TAPI std::formatter<riwo::basic_string_container<CharT,Container,Args...>, CharT>
 {
 	auto format(const riwo::basic_string_container<CharT,Container,Args...> &container, auto &context) const

@@ -11,7 +11,7 @@
 namespace riwo::http::detail
 {
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 class RIWO_DECL_HIDDEN connector_adapter final : public connector
 {
 	RIWO_DISABLE_COPY_MOVE(connector_adapter)
@@ -157,13 +157,13 @@ private:
 	transport_connector_ptr m_value {};
 };
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 [[nodiscard]] RIWO_DECL_HIDDEN connector_ptr
 make_connector_adapter(std::shared_ptr<basic_transport_connector<Exec>> connector) {
 	return std::make_shared<connector_adapter<Exec>>(std::move(connector));
 }
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 [[nodiscard]] RIWO_DECL_HIDDEN connector_ptr make_connector_adapter
 (asio::any_io_executor executor, std::shared_ptr<basic_transport_connector<Exec>> connector)
 {

@@ -3,16 +3,19 @@
 
 #include <riwo/system/process.h>
 #include <iostream>
-#include <string>
 
 int main()
 {
 	riwo::system::process child;
+
 #if defined(_WIN32)
 	auto started = child.start("cmd.exe", "/C", "echo", "Hello from Riwo");
-#else
+#elif defined(__ANDROID__)
+	auto started = child.start("/system/bin/echo", "Hello from Riwo");
+#else //_WIN32
 	auto started = child.start("/bin/echo", "Hello from Riwo");
-#endif
+#endif //_WIN32
+
 	if(not started)
 	{
 		std::cerr << "Failed to start child: "

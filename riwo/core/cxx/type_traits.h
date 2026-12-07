@@ -11,7 +11,7 @@ namespace riwo
 
 using size_t  = std::size_t;
 
-template<typename Rep, typename Period>
+template <typename Rep, typename Period>
 using duration = std::chrono::duration<Rep, Period>;
 
 using nanoseconds  = std::chrono::nanoseconds ;
@@ -27,7 +27,7 @@ using weeks  = std::chrono::weeks ;
 using months = std::chrono::months;
 using years  = std::chrono::years ;
 
-template<typename Clock, typename Duration>
+template <typename Clock, typename Duration>
 using time_point = std::chrono::time_point<Clock, Duration>;
 
 template <size_t>

@@ -9,7 +9,7 @@
 namespace riwo::coro
 {
 
-template<size_t Max = std::numeric_limits<size_t>::max()>
+template <size_t Max = std::numeric_limits<size_t>::max()>
 class RIWO_CORO_TAPI basic_semaphore
 {
 	RIWO_DISABLE_COPY_MOVE(basic_semaphore)
@@ -31,19 +31,19 @@ public:
 	size_t release() requires (max_v == 1);
 
 public:
-	template<typename Rep, typename Period>
+	template <typename Rep, typename Period>
 	[[nodiscard]] awaitable<bool> try_acquire_for (
 		concepts::sched auto &&exec, const duration<Rep,Period> &timeout
 	);
-	template<typename Clock, typename Duration>
+	template <typename Clock, typename Duration>
 	[[nodiscard]] awaitable<bool> try_acquire_until (
 		concepts::sched auto &&exec, const time_point<Clock,Duration> &timeout
 	);
-	template<typename Rep, typename Period>
+	template <typename Rep, typename Period>
 	[[nodiscard]] awaitable<bool> try_acquire_for (
 		const duration<Rep,Period> &timeout
 	);
-	template<typename Clock, typename Duration>
+	template <typename Clock, typename Duration>
 	[[nodiscard]] awaitable<bool> try_acquire_until (
 		const time_point<Clock,Duration> &timeout
 	);

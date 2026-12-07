@@ -11,7 +11,7 @@
 namespace riwo::coro
 {
 
-template<size_t Max>
+template <size_t Max>
 class RIWO_CORO_TAPI basic_semaphore<Max>::impl
 {
 	RIWO_DISABLE_COPY_MOVE(impl)
@@ -154,20 +154,20 @@ public:
 	std::deque<wake_up_t::ptr_t> m_wait_queue;
 };
 
-template<size_t Max>
+template <size_t Max>
 basic_semaphore<Max>::basic_semaphore(size_t initial_count) :
 	m_impl(new impl(initial_count))
 {
 
 }
 
-template<size_t Max>
+template <size_t Max>
 basic_semaphore<Max>::~basic_semaphore()
 {
 	delete m_impl;
 }
 
-template<size_t Max>
+template <size_t Max>
 awaitable<void> basic_semaphore<Max>::acquire(concepts::sched auto &&exec)
 {
 	if( try_acquire() )
@@ -183,7 +183,7 @@ awaitable<void> basic_semaphore<Max>::acquire(concepts::sched auto &&exec)
 	co_return ;
 }
 
-template<size_t Max>
+template <size_t Max>
 awaitable<void> basic_semaphore<Max>::acquire()
 {
 	co_return co_await acquire (
@@ -191,26 +191,26 @@ awaitable<void> basic_semaphore<Max>::acquire()
 	);
 }
 
-template<size_t Max>
+template <size_t Max>
 bool basic_semaphore<Max>::try_acquire()
 {
 	return m_impl->try_acquire();
 }
 
-template<size_t Max>
+template <size_t Max>
 size_t basic_semaphore<Max>::release(size_t n) requires (max_v > 1)
 {
 	return m_impl->release(n);
 }
 
-template<size_t Max>
+template <size_t Max>
 size_t basic_semaphore<Max>::release() requires (max_v == 1)
 {
 	return m_impl->release_binary();
 }
 
-template<size_t Max>
-template<typename Rep, typename Period>
+template <size_t Max>
+template <typename Rep, typename Period>
 awaitable<bool> basic_semaphore<Max>::try_acquire_for
 (concepts::sched auto &&exec, const duration<Rep,Period> &timeout)
 {
@@ -219,16 +219,16 @@ awaitable<bool> basic_semaphore<Max>::try_acquire_for
 	);
 }
 
-template<size_t Max>
-template<typename Clock, typename Duration>
+template <size_t Max>
+template <typename Clock, typename Duration>
 awaitable<bool> basic_semaphore<Max>::try_acquire_until
 (concepts::sched auto &&exec, const time_point<Clock,Duration> &timeout)
 {
 	return m_impl->try_acquire_x(std::forward<decltype(exec)>(exec), timeout);
 }
 
-template<size_t Max>
-template<typename Rep, typename Period>
+template <size_t Max>
+template <typename Rep, typename Period>
 awaitable<bool> basic_semaphore<Max>::try_acquire_for(const duration<Rep,Period> &timeout)
 {
 	co_return co_await try_acquire_for (
@@ -236,8 +236,8 @@ awaitable<bool> basic_semaphore<Max>::try_acquire_for(const duration<Rep,Period>
 	);
 }
 
-template<size_t Max>
-template<typename Clock, typename Duration>
+template <size_t Max>
+template <typename Clock, typename Duration>
 awaitable<bool> basic_semaphore<Max>::try_acquire_until(const time_point<Clock,Duration> &timeout)
 {
 	co_return co_await try_acquire_until (
@@ -245,13 +245,13 @@ awaitable<bool> basic_semaphore<Max>::try_acquire_until(const time_point<Clock,D
 	);
 }
 
-template<size_t Max>
+template <size_t Max>
 consteval size_t basic_semaphore<Max>::max() const noexcept
 {
 	return max_v;
 }
 
-template<size_t Max>
+template <size_t Max>
 size_t basic_semaphore<Max>::count() const noexcept
 {
 	return m_impl->m_counter.load(std::memory_order_acquire);

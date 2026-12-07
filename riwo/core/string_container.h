@@ -9,7 +9,7 @@
 namespace riwo { namespace concepts
 {
 
-template <typename T, typename CharT, template<typename,typename...> class Container, typename...Args>
+template <typename T, typename CharT, template <typename,typename...> typename Container, typename...Args>
 concept str_container_iter =
 	std::is_same_v<T, typename Container<std::basic_string<CharT>,Args...>::iterator> or
 	std::is_same_v<T, typename Container<std::basic_string<CharT>,Args...>::const_iterator> or
@@ -18,7 +18,7 @@ concept str_container_iter =
 
 } //namespace concepts
 
-template <concepts::character CharT, template<typename,typename...> class Container, typename...Args>
+template <concepts::character CharT, template <typename,typename...> typename Container, typename...Args>
 class RIWO_CORE_TAPI basic_string_container : public Container<std::basic_string<CharT>,Args...>
 {
 public:

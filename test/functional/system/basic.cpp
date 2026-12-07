@@ -37,7 +37,7 @@ void environment()
 	RIWO_TEST_CHECK(removed and not removed->has_value());
 }
 
-void user()
+void current_user()
 {
 	RIWO_TEST_CHECK(riwo::system::current_user_name());
 	const auto home = riwo::system::home_directory();
@@ -332,7 +332,7 @@ int main(int argc, const char *const argv[])
 {
 	return riwo::test::run(argc, argv, {
 		{"environment", environment},
-		{"user", user},
+		{"user", current_user},
 		{"application directories", application_directories},
 		{"temporary resources", temporary_resources},
 		{"watch directory changes", watch_directory_changes},

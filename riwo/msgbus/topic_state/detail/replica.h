@@ -4,6 +4,7 @@
 #ifndef RIWO_MSGBUS_TOPIC_STATE_DETAIL_REPLICA_H
 #define RIWO_MSGBUS_TOPIC_STATE_DETAIL_REPLICA_H
 
+#include <riwo/msgbus/topic_state/detail/atomic_endpoint.h>
 #include <riwo/msgbus/detail/completion.h>
 
 namespace riwo::msgbus::topic_state { namespace detail
@@ -104,7 +105,7 @@ public:
 	}
 
 private:
-	std::atomic<std::shared_ptr<const endpoint>> m_endpoint {};
+	detail::atomic_endpoint<endpoint> m_endpoint {};
 };
 
 template <core_concepts::exec Exec>

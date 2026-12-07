@@ -52,6 +52,10 @@ if (NOT Riwo_FOUND)
 	return()
 endif ()
 
+if (@UNIX@)
+	find_dependency(Threads)
+endif ()
+
 if (Riwo_ASIO_PROVIDER STREQUAL "BOOST")
 	if (NOT DEFINED Boost_ROOT AND NOT "@RIWO_BOOST_INSTALL_PREFIX@" STREQUAL "")
 		set(Boost_ROOT "@RIWO_BOOST_INSTALL_PREFIX@")

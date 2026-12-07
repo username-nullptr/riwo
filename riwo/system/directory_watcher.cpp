@@ -67,7 +67,7 @@ namespace fs = std::filesystem;
 #endif //__APPLE__
 
 	return entry_metadata_t {
-		metadata.st_dev, metadata.st_ino,
+		static_cast<std::uintmax_t>(metadata.st_dev), static_cast<std::uintmax_t>(metadata.st_ino),
 		static_cast<std::uintmax_t>(metadata.st_size), static_cast<std::uintmax_t>(metadata.st_mode),
 		static_cast<std::uintmax_t>(modified.tv_sec), static_cast<std::uintmax_t>(modified.tv_nsec),
 		static_cast<std::uintmax_t>(changed.tv_sec), static_cast<std::uintmax_t>(changed.tv_nsec)

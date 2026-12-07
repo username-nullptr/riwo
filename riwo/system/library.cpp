@@ -26,7 +26,7 @@ std::vector<fs::path> candidate_names(const fs::path &file_name, const library_o
 
 #elif defined(__APPLE__)
 		names.emplace_back(fs::path(name).concat(".bundle"));
-		names.emplace_back()(fs::path(name).concat(".dylib"));
+		names.emplace_back(fs::path(name).concat(".dylib"));
 
 		if( not options.version.empty() )
 		{

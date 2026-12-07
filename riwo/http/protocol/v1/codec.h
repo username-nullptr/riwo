@@ -50,7 +50,7 @@ struct parsed_response_head
 	bool close_after_message = true;
 };
 
-template<class Head>
+template <typename Head>
 struct head_parse_result
 {
 	size_t consumed = 0;

@@ -3,11 +3,11 @@
 
 #include "global.h"
 
-#ifdef __unix__
+#if defined(__unix__) || defined(__APPLE__)
 # include <csignal>
-# include <sys/types.h>
 # include <unistd.h>
-#elif _WIN32
+# include <sys/types.h>
+#elif defined(_WIN32)
 # include <map>
 #endif //__unix__
 
@@ -21,12 +21,13 @@ const char *version_string()
 
 const char *text_code()
 {
-#ifdef __unix__
+#if defined(__unix__) || defined(__APPLE__)
 	auto lang = std::getenv("LANG");
 	if( not lang or lang[0] == '\0' )
 		return "Unknown";
 	return lang;
-#elif _WIN32
+
+#elif defined(_WIN32)
 	static std::map<UINT, const char*> map
 	{
 		{ 850  , "IBM 850 (Multilingual Latin 1; Western European)" },
@@ -100,11 +101,11 @@ std::thread::id this_thread_id()
 
 void forced_termination()
 {
-#ifdef __unix__
+#if defined(__unix__) || defined(__APPLE__)
 	kill(getpid(), SIGKILL);
-#else
+#elif defined(_WIN32)
 	TerminateProcess(GetCurrentProcess(), static_cast<UINT>(-9));
-#endif
+#endif //__unix__
 	// No return;
 	abort(); // This function is never executed.
 }

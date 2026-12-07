@@ -38,37 +38,37 @@ public:
 	void unlock_shared();
 
 public:
-	template<typename Rep, typename Period>
+	template <typename Rep, typename Period>
 	[[nodiscard]] awaitable<bool> try_lock_for (
 		concepts::sched auto &&exec, const duration<Rep,Period> &timeout
 	);
-	template<typename Clock, typename Duration>
+	template <typename Clock, typename Duration>
 	[[nodiscard]] awaitable<bool> try_lock_until (
 		concepts::sched auto &&exec, const time_point<Clock,Duration> &timeout
 	);
-	template<typename Rep, typename Period>
+	template <typename Rep, typename Period>
 	[[nodiscard]] awaitable<bool> try_lock_for (
 		const duration<Rep,Period> &timeout
 	);
-	template<typename Clock, typename Duration>
+	template <typename Clock, typename Duration>
 	[[nodiscard]] awaitable<bool> try_lock_until (
 		const time_point<Clock,Duration> &timeout
 	);
 
 public:
-	template<typename Rep, typename Period>
+	template <typename Rep, typename Period>
 	[[nodiscard]] awaitable<bool> try_lock_shared_for (
 		concepts::sched auto &&exec, const duration<Rep,Period> &timeout
 	);
-	template<typename Clock, typename Duration>
+	template <typename Clock, typename Duration>
 	[[nodiscard]] awaitable<bool> try_lock_shared_until (
 		concepts::sched auto &&exec, const time_point<Clock,Duration> &timeout
 	);
-	template<typename Rep, typename Period>
+	template <typename Rep, typename Period>
 	[[nodiscard]] awaitable<bool> try_lock_shared_for (
 		const duration<Rep,Period> &timeout
 	);
-	template<typename Clock, typename Duration>
+	template <typename Clock, typename Duration>
 	[[nodiscard]] awaitable<bool> try_lock_shared_until (
 		const time_point<Clock,Duration> &timeout
 	);
@@ -102,19 +102,19 @@ public:
 	void unlock_shared();
 
 public:
-	template<typename Rep, typename Period>
+	template <typename Rep, typename Period>
 	[[nodiscard]] awaitable<bool> try_lock_shared_for (
 		concepts::sched auto &&exec, const duration<Rep,Period> &timeout
 	);
-	template<typename Clock, typename Duration>
+	template <typename Clock, typename Duration>
 	[[nodiscard]] awaitable<bool> try_lock_shared_until (
 		concepts::sched auto &&exec, const time_point<Clock,Duration> &timeout
 	);
-	template<typename Rep, typename Period>
+	template <typename Rep, typename Period>
 	[[nodiscard]] awaitable<bool> try_lock_shared_for (
 		const duration<Rep,Period> &timeout
 	);
-	template<typename Clock, typename Duration>
+	template <typename Clock, typename Duration>
 	[[nodiscard]] awaitable<bool> try_lock_shared_until (
 		const time_point<Clock,Duration> &timeout
 	);

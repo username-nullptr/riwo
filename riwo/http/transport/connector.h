@@ -26,7 +26,7 @@ struct connect_request
 	optional<std::string> local_bind {};
 };
 
-template<core_concepts::exec Exec = asio::any_io_executor>
+template <core_concepts::exec Exec = asio::any_io_executor>
 class RIWO_HTTP_TAPI basic_transport_connector
 {
 	RIWO_DISABLE_COPY_MOVE(basic_transport_connector)

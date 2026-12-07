@@ -7,13 +7,13 @@
 namespace riwo
 {
 
-template <concepts::character CharT, typename Traits, class Alloc>
+template <concepts::character CharT, typename Traits, typename Alloc>
 basic_value<CharT,Traits,Alloc>::basic_value(concepts::value_set<char_t> auto &&arg)
 {
 	set(std::forward<decltype(arg)>(arg));
 }
 
-template <concepts::character CharT, typename Traits, class Alloc>
+template <concepts::character CharT, typename Traits, typename Alloc>
 template <typename Arg0, typename...Args>
 basic_value<CharT,Traits,Alloc>::basic_value
 (format_string<Arg0,Args...> fmt, Arg0 &&arg0, Args&&...args) :

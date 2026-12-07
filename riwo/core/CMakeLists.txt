@@ -56,7 +56,8 @@ if (RIWO_OPENSSL_SUPPORT)
 endif ()
 
 if (UNIX)
-	target_link_libraries(${target_name} PUBLIC pthread)
+	find_package(Threads REQUIRED)
+	target_link_libraries(${target_name} PUBLIC Threads::Threads)
 
 elseif (WIN32)
 	# OpenSSL is an Asio dependency and is linked above. Keep its Windows API

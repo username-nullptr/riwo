@@ -462,7 +462,7 @@ struct streamer<std::map<K,V,Compare,Alloc>>
 	}
 };
 
-template<typename K, typename V, typename Hash, typename Pred, typename Alloc>
+template <typename K, typename V, typename Hash, typename Pred, typename Alloc>
 struct streamer<std::unordered_map<K,V,Hash,Pred,Alloc>>
 {
 	using map_t = std::unordered_map<K,V,Hash,Pred,Alloc>;
@@ -511,7 +511,7 @@ struct streamer<std::unordered_map<K,V,Hash,Pred,Alloc>>
 	}
 };
 
-template<typename T, typename Compare, typename Alloc>
+template <typename T, typename Compare, typename Alloc>
 struct streamer<std::set<T,Compare,Alloc>>
 {
 	using set_t = std::set<T,Compare,Alloc>;
@@ -560,7 +560,7 @@ struct streamer<std::set<T,Compare,Alloc>>
 	}
 };
 
-template<typename T, typename Hash, typename Pred, typename Alloc>
+template <typename T, typename Hash, typename Pred, typename Alloc>
 struct streamer<std::unordered_set<T,Hash,Pred,Alloc>>
 {
 	using set_t = std::unordered_set<T,Hash,Pred,Alloc>;

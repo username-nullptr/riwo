@@ -28,10 +28,13 @@ struct memory_state
 struct memory_stream
 {
 	using executor_type = riwo::io_context_t::executor_type;
-	executor_type executor;
+	std::unique_ptr<executor_type> executor;
 	std::shared_ptr<memory_state> state;
 
-	[[nodiscard]] executor_type get_executor() const noexcept { return executor; }
+	memory_stream(executor_type exec, std::shared_ptr<memory_state> data) :
+		executor(std::make_unique<executor_type>(exec)), state(std::move(data)) {}
+
+	[[nodiscard]] executor_type get_executor() const noexcept { return *executor; }
 	void read_some(riwo::mutable_buffer buffer,
 		asio::any_completion_handler<void(riwo::error_code,size_t)> handler)
 	{
@@ -53,7 +56,7 @@ struct memory_stream
 			state->offset += count;
 			std::move(handler)(riwo::error_code{}, count);
 		};
-		if( state->deferred ) asio::post(executor, std::move(operation));
+		if( state->deferred ) asio::post(get_executor(), std::move(operation));
 		else operation();
 	}
 	void write(riwo::const_buffer buffer,
@@ -72,7 +75,7 @@ struct memory_stream
 				buffer.size());
 			std::move(handler)(riwo::error_code{}, buffer.size());
 		};
-		if( state->deferred ) asio::post(executor, std::move(operation));
+		if( state->deferred ) asio::post(get_executor(), std::move(operation));
 		else operation();
 	}
 	void close(asio::any_completion_handler<void(riwo::error_code)> handler)
@@ -82,7 +85,7 @@ struct memory_stream
 			state->open = false;
 			std::move(handler)(riwo::error_code{});
 		};
-		if( state->deferred ) asio::post(executor, std::move(operation));
+		if( state->deferred ) asio::post(get_executor(), std::move(operation));
 		else operation();
 	}
 	void cancel() noexcept { state->open = false; }
@@ -226,6 +229,7 @@ void byte_stream_erasure()
 	state->input = "input";
 	auto stream = http::make_byte_stream(memory_stream{
 		context.get_executor(), state});
+	RIWO_TEST_CHECK(stream.get_executor() == context.get_executor());
 	RIWO_TEST_CHECK(stream.is_open());
 	RIWO_TEST_CHECK(!stream.capabilities().synchronous);
 	std::array<char,8> input {};

@@ -28,7 +28,7 @@ awaitable<void> mutex::lock(concepts::sched auto &&exec)
 	);
 }
 
-template<typename Rep, typename Period>
+template <typename Rep, typename Period>
 awaitable<bool> mutex::try_lock_for
 (concepts::sched auto &&exec, const duration<Rep,Period> &timeout)
 {
@@ -38,7 +38,7 @@ awaitable<bool> mutex::try_lock_for
 	);
 }
 
-template<typename Clock, typename Duration>
+template <typename Clock, typename Duration>
 awaitable<bool> mutex::try_lock_until
 (concepts::sched auto &&exec, const time_point<Clock,Duration> &timeout)
 {
@@ -53,7 +53,7 @@ awaitable<bool> mutex::try_lock_until
 	);
 }
 
-template<typename Rep, typename Period>
+template <typename Rep, typename Period>
 awaitable<bool> mutex::try_lock_for(const duration<Rep,Period> &timeout)
 {
 	co_return co_await try_lock_for(
@@ -61,7 +61,7 @@ awaitable<bool> mutex::try_lock_for(const duration<Rep,Period> &timeout)
 	);
 }
 
-template<typename Clock, typename Duration>
+template <typename Clock, typename Duration>
 awaitable<bool> mutex::try_lock_until(const time_point<Clock,Duration> &timeout)
 {
 	co_return co_await try_lock_until(
@@ -153,7 +153,7 @@ void unique_lock<Mutex>::unlock()
 }
 
 template <typename Mutex>
-template<typename Rep, typename Period>
+template <typename Rep, typename Period>
 awaitable<bool> unique_lock<Mutex>::try_lock_for
 (concepts::sched auto &&exec, const duration<Rep,Period> &timeout)
 {
@@ -170,7 +170,7 @@ awaitable<bool> unique_lock<Mutex>::try_lock_for
 }
 
 template <typename Mutex>
-template<typename Clock, typename Duration>
+template <typename Clock, typename Duration>
 awaitable<bool> unique_lock<Mutex>::try_lock_until
 (concepts::sched auto &&exec, const time_point<Clock,Duration> &timeout)
 {
@@ -187,7 +187,7 @@ awaitable<bool> unique_lock<Mutex>::try_lock_until
 }
 
 template <typename Mutex>
-template<typename Rep, typename Period>
+template <typename Rep, typename Period>
 awaitable<bool> unique_lock<Mutex>::try_lock_for(const duration<Rep,Period> &timeout)
 {
 	co_return co_await try_lock_for (
@@ -196,7 +196,7 @@ awaitable<bool> unique_lock<Mutex>::try_lock_for(const duration<Rep,Period> &tim
 }
 
 template <typename Mutex>
-template<typename Clock, typename Duration>
+template <typename Clock, typename Duration>
 awaitable<bool> unique_lock<Mutex>::try_lock_until(const time_point<Clock,Duration> &timeout)
 {
 	co_return co_await try_lock_until (

@@ -9,7 +9,7 @@
 namespace riwo
 {
 
-template<typename Rep, typename Period>
+template <typename Rep, typename Period>
 [[nodiscard]] RIWO_CORE_TAPI decltype(auto) get_associated_redirect_time (
 	concepts::any_async_tf_opt_token auto &&token, const duration<Rep,Period> &def_time
 );

@@ -43,8 +43,8 @@ auto from_percent_encoding(concepts::any_string_p auto &&str, char percent)
 		c = input_ptr[i];
 		if( c == static_cast<char_t>(percent) and i + 2 < len )
 		{
-			int a = input_ptr[++i];
-			int b = input_ptr[++i];
+			auto a = static_cast<uint32_t>(input_ptr[++i]);
+			auto b = static_cast<uint32_t>(input_ptr[++i]);
 
 			if( a >= 0x30/*0*/ and a <= 0x39/*9*/ )
 				a -= 0x30/*0*/;

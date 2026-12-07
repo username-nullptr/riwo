@@ -249,7 +249,7 @@ public:
 	sys_expected<optional<record_type>> load() override
 	{
 		std::error_code error {};
-		size_t size = std::filesystem::file_size(m_path, error);
+		const auto size = std::filesystem::file_size(m_path, error);
 
 		if( error == std::errc::no_such_file_or_directory )
 			return optional<record_type>{};
@@ -260,7 +260,7 @@ public:
 		if( size > m_limit )
 			return sys_unexpected(make_error_code(errc::message_too_large));
 
-		record_type record(size);
+		record_type record(static_cast<size_t>(size));
 
 		if( std::ifstream input(m_path, std::ios::binary);
 			not input or (

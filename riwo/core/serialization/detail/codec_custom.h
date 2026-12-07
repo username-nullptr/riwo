@@ -7,19 +7,19 @@
 namespace riwo { namespace concepts
 {
 
-template <class T>
+template <typename T>
 concept streamer_custom_type = requires(T &v) {
 	v.meta_fields();
 };
 
-template <class T>
+template <typename T>
 concept streamer_type = requires(T &v)
 {
 	streamer<T>::encode(v);
 	v = *streamer<T>::decode(std::declval<std::vector<std::byte>>());
 };
 
-template <class T>
+template <typename T>
 concept streamer_type_p = streamer_type<std::remove_cvref_t<T>>;
 
 } //namespace concepts

@@ -42,6 +42,11 @@ set(RIWO_STRESS_SEED 1 CACHE STRING
 )
 if (RIWO_ENABLE_TEST_TSAN)
 	set(riwo_stress_timeout_default 600)
+
+elseif (WIN32 OR RIWO_ENABLE_TEST_SANITIZERS)
+	# Debug Windows text pressure and ASan topic-state convergence can take
+	# longer than 180 seconds at the default scale and repeat count.
+	set(riwo_stress_timeout_default 300)
 else ()
 	set(riwo_stress_timeout_default 180)
 endif ()

@@ -14,7 +14,7 @@ namespace riwo::http::detail
 // transport or connection-composition details.
 struct RIWO_HTTP_API byte_stream_access
 {
-	template<core_concepts::exec Exec>
+	template <core_concepts::exec Exec>
 	[[nodiscard]] static connection_ptr release
 	(basic_byte_stream<Exec> stream, std::vector<std::byte> initial_input, transport_metadata metadata)
 	{

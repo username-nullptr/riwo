@@ -10,7 +10,7 @@
 namespace riwo::http::detail
 {
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 [[nodiscard]] RIWO_HTTP_TAPI
 connection_ptr make_connection(basic_negotiated_transport<Exec> transport)
 {

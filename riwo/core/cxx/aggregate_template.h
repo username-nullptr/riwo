@@ -10,10 +10,10 @@
 namespace riwo
 {
 
-template<typename T, typename... Args>
+template <typename T, typename... Args>
 struct has_tof_args : std::disjunction<std::is_same<T, Args>...> {};
 
-template<typename T, typename... Args>
+template <typename T, typename... Args>
 constexpr bool has_tof_args_v = has_tof_args<T, Args...>::value;
 
 template <typename>
@@ -46,21 +46,21 @@ struct is_contained_in<std::variant<Args...>,T> : has_tof_args<T,Args...> {};
 template <typename T, typename...Args>
 constexpr bool is_contained_in_v = is_contained_in<T,Args...>::value;
 
-template<typename T>
+template <typename T>
 struct remove_repeat;
 
-template<>
+template <>
 struct remove_repeat<std::tuple<>> {
 	using type = std::tuple<>;
 };
 
-template<typename...Args>
+template <typename...Args>
 struct remove_repeat<std::tuple<Args...>>
 {
-	template<typename Tup0, typename Tup1>
+	template <typename Tup0, typename Tup1>
 	struct remove_repeat_helper;
 
-	template<typename FArgs, typename...RArgs, typename...SaveArgs>
+	template <typename FArgs, typename...RArgs, typename...SaveArgs>
 	struct remove_repeat_helper<std::tuple<FArgs, RArgs...>, std::tuple<SaveArgs...>>
 	{
 		using inn_type = std::conditional_t <
@@ -70,7 +70,7 @@ struct remove_repeat<std::tuple<Args...>>
 		using type = remove_repeat_helper<std::tuple<RArgs...>, inn_type>::type;
 	};
 
-	template<typename...SaveArgs>
+	template <typename...SaveArgs>
 	struct remove_repeat_helper<std::tuple<>, std::tuple<SaveArgs...>> {
 		using type = std::tuple<SaveArgs...>;
 	};
@@ -78,13 +78,13 @@ struct remove_repeat<std::tuple<Args...>>
 	using type = remove_repeat_helper<std::tuple<Args...>, std::tuple<>>::type;
 };
 
-template<typename...Args>
+template <typename...Args>
 struct remove_repeat<std::variant<Args...>>
 {
-	template<typename Tup0, typename Tup1>
+	template <typename Tup0, typename Tup1>
 	struct remove_repeat_helper;
 
-	template<typename FArgs, typename...RArgs, typename...SaveArgs>
+	template <typename FArgs, typename...RArgs, typename...SaveArgs>
 	struct remove_repeat_helper<std::variant<FArgs, RArgs...>, std::variant<SaveArgs...>>
 	{
 		using inn_type = std::conditional_t <
@@ -94,7 +94,7 @@ struct remove_repeat<std::variant<Args...>>
 		using type = remove_repeat_helper<std::variant<RArgs...>, inn_type>::type;
 	};
 
-	template<typename...SaveArgs>
+	template <typename...SaveArgs>
 	struct remove_repeat_helper<std::variant<>, std::variant<SaveArgs...>> {
 		using type = std::variant<SaveArgs...>;
 	};
@@ -102,7 +102,7 @@ struct remove_repeat<std::variant<Args...>>
 	using type = remove_repeat_helper<std::variant<Args...>, std::variant<>>::type;
 };
 
-template<typename T>
+template <typename T>
 using remove_repeat_t = remove_repeat<T>::type;
 
 } //namespace riwo

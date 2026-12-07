@@ -7,7 +7,7 @@
 namespace riwo::http
 {
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 auto basic_transport_connector<Exec>::connect_sync(const connect_request &)
 	noexcept -> sys_expected<result_t>
 {

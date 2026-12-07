@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Xiaoqiang <username_nullptr@163.com>
 // SPDX-License-Identifier: MIT
 
-#ifdef __unix__
+#if defined(__unix__) || defined(__APPLE__)
 
 #include <riwo/system/process.h>
 #include <map>
@@ -10,13 +10,16 @@
 #include <fcntl.h>
 
 #include <sys/wait.h>
-#include <wordexp.h>
 #include <csignal>
 #include <pwd.h>
 
 #ifdef __linux__
 #include <sys/prctl.h>
 #endif //__linux__
+
+#ifndef __ANDROID__
+#include <wordexp.h>
+#endif //__ANDROID__
 
 namespace riwo::system::detail { namespace
 {
@@ -39,6 +42,7 @@ using envs_t = std::map<std::string, path_t>;
 	return { std::error_code(errno, std::system_category()) };
 }
 
+#ifndef __ANDROID__
 [[nodiscard]] bool is_shell_assignment(std::string_view word) noexcept
 {
 	const auto equal_pos = word.find('=');
@@ -66,6 +70,7 @@ using envs_t = std::map<std::string, path_t>;
 	}
 	return true;
 }
+#endif //__ANDROID__
 
 [[nodiscard]] bool exit_on_parent_exit(::pid_t parent_pid) noexcept
 {
@@ -1019,10 +1024,14 @@ private:
 		else if( auto shell_name = getenv("SHELL"); shell_name and *shell_name )
 			return {shell_name};
 
+#ifdef __ANDROID__
+		return {"/system/bin/sh"};
+#else //__ANDROID__
 		auto pw = getpwuid(getuid());
 		if( pw and pw->pw_shell and strlen(pw->pw_shell) > 0 )
 			return {pw->pw_shell};
 		return {};
+#endif //__ANDROID__
 	}
 
 public:
@@ -1105,9 +1114,18 @@ void process::set(const path_t &cmd, const std::vector<path_t> &args) const
 		return ;
 
 	auto cmd_str = strtls::trimmed(cmd.string());
-	wordexp_t word {};
 
+#ifdef __ANDROID__
+	// Bionic has no wordexp. Use execvp for a bare program and let the
+	// device's shell handle command strings with quoting or expansion.
+	m_impl->m_is_pipe = cmd_str.find_first_of(" \t\r\n'\"\\$`~*?[<>|;&(){}#!=") != std::string::npos;
+	m_impl->m_cmd = std::move(cmd_str);
+	m_impl->m_args.clear();
+
+#else //__ANDROID__
+	wordexp_t word {};
 	auto res = wordexp(cmd_str.c_str(), &word, 0);
+
 	if( res != 0 )
 	{
 		if( res == WRDE_NOSPACE )
@@ -1147,6 +1165,7 @@ void process::set(const path_t &cmd, const std::vector<path_t> &args) const
 
 	wordfree(&word);
 	m_impl->m_is_pipe = false;
+#endif //__ANDROID__
 
 	for(auto &arg : args)
 		add_arg(arg);
@@ -1159,7 +1178,19 @@ void process::add_arg(const path_t &arg) const
 
 	else if( m_impl->m_is_pipe )
 	{
+#ifdef __ANDROID__
+		m_impl->m_cmd += " '";
+		for(const char character : strtls::trimmed(arg.string()))
+		{
+			if( character == '\'' )
+				m_impl->m_cmd += "'\\''";
+			else
+				m_impl->m_cmd += character;
+		}
+		m_impl->m_cmd += '\'';
+#else
 		m_impl->m_cmd += " " + strtls::trimmed(arg.string());
+#endif //__ANDROID__
 		return ;
 	}
 	// Arguments supplied separately are already tokenized by the caller.  In
@@ -1481,4 +1512,4 @@ sys_expected<uint64_t> process::set_single(const fs::path &path, std::string_vie
 
 } //namespace riwo::system::detail
 
-#endif //__unix__
+#endif //__unix__ || __APPLE__

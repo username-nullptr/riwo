@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
 // SPDX-License-Identifier: MIT
 
-#ifdef __unix__
+#if defined(__unix__) || defined(__APPLE__)
 
 #include <riwo/system/environment.h>
 #include <riwo/core/shared_mutex.h>
@@ -9,7 +9,9 @@
 #include <cerrno>
 #include <cstdlib>
 
-// extern char **environ;
+#ifdef __APPLE__
+# include <crt_externs.h>
+#endif //__APPLE__
 
 namespace riwo::system::environment
 {
@@ -38,9 +40,15 @@ sys_expected<values_t> all() noexcept
 	values_t values {};
 	std::shared_lock lock(g_environment_mutex);
 
-	for(size_t index=0; environ[index]!=nullptr; ++index)
+#ifdef __APPLE__
+	const auto entries = *_NSGetEnviron();
+#else //__APPLE__
+	const auto entries = environ;
+#endif //__APPLE__
+
+	for(auto current = entries; current and *current; ++current)
 	{
-		const std::string item(environ[index]);
+		const std::string item(*current);
 		const auto separator = item.find('=');
 
 		if( separator == std::string::npos )
@@ -74,4 +82,4 @@ sys_expected<> unset(std::string_view name) noexcept
 
 } //namespace riwo::system::environment
 
-#endif //__unix__
+#endif //__unix__ || __APPLE__

@@ -221,7 +221,7 @@ std::basic_string<CharT> ini_strip_comment(std::basic_string_view<CharT> text)
 
 } //namespace detail
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 optional<basic_value<CharT>> basic_ini_keys<CharT,Map,MapArgs...>::read
 (const concepts::text_p<char_t> auto &key) const noexcept
 {
@@ -229,120 +229,120 @@ optional<basic_value<CharT>> basic_ini_keys<CharT,Map,MapArgs...>::read
 	return it == m_keys.end() ? optional<value_t>() : riwo::make_optional(it->second);
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 void basic_ini_keys<CharT,Map,MapArgs...>::write
 	(const concepts::text_p<char_t> auto &key, concepts::value_set<char_t> auto &&new_value) noexcept
 {
 	m_keys[detail::ini_replace<char_t>(key)] = std::forward<decltype(new_value)>(new_value);
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 template <concepts::text_p<CharT> Text>
 optional<basic_value<CharT>> basic_ini_keys<CharT,Map,MapArgs...>::operator[](const Text &key) const noexcept
 {
 	return read(key);
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 template <concepts::text_p<CharT> Text>
 basic_value<CharT> &basic_ini_keys<CharT,Map,MapArgs...>::operator[](const Text &key) noexcept
 {
 	return m_keys[detail::ini_replace<char_t>(key)];
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 auto basic_ini_keys<CharT,Map,MapArgs...>::begin() noexcept -> iterator
 {
 	return m_keys.begin();
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 auto basic_ini_keys<CharT,Map,MapArgs...>::cbegin() const noexcept -> const_iterator
 {
 	return m_keys.cbegin();
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 auto basic_ini_keys<CharT,Map,MapArgs...>::begin() const noexcept -> const_iterator
 {
 	return m_keys.begin();
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 auto basic_ini_keys<CharT,Map,MapArgs...>::end() noexcept -> iterator
 {
 	return m_keys.end();
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 auto basic_ini_keys<CharT,Map,MapArgs...>::cend() const noexcept -> const_iterator
 {
 	return m_keys.cend();
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 auto basic_ini_keys<CharT,Map,MapArgs...>::end() const noexcept -> const_iterator
 {
 	return m_keys.end();
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 auto basic_ini_keys<CharT,Map,MapArgs...>::rbegin() noexcept -> reverse_iterator
 {
 	return m_keys.rbegin();
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 auto basic_ini_keys<CharT,Map,MapArgs...>::crbegin() const noexcept -> const_reverse_iterator
 {
 	return m_keys.crbegin();
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 auto basic_ini_keys<CharT,Map,MapArgs...>::rbegin() const noexcept -> const_reverse_iterator
 {
 	return m_keys.rbegin();
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 auto basic_ini_keys<CharT,Map,MapArgs...>::rend() noexcept -> reverse_iterator
 {
 	return m_keys.rend();
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 auto basic_ini_keys<CharT,Map,MapArgs...>::crend() const noexcept -> const_reverse_iterator
 {
 	return m_keys.crend();
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 auto basic_ini_keys<CharT,Map,MapArgs...>::rend() const noexcept -> const_reverse_iterator
 {
 	return m_keys.rend();
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 template <concepts::text_p<CharT> Text>
 auto basic_ini_keys<CharT,Map,MapArgs...>::find(const Text &key) noexcept -> iterator
 {
 	return m_keys.find(detail::ini_replace<char_t>(key));
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 template <concepts::text_p<CharT> Text>
 auto basic_ini_keys<CharT,Map,MapArgs...>::find(const Text &key) const noexcept -> const_iterator
 {
 	return m_keys.find(detail::ini_replace<char_t>(key));
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 void basic_ini_keys<CharT,Map,MapArgs...>::clear() noexcept
 {
 	m_keys.clear();
 }
 
-template <concepts::character CharT, template <typename,typename,typename...> class Map, typename...MapArgs>
+template <concepts::character CharT, template<typename,typename,typename...> class Map, typename...MapArgs>
 size_t basic_ini_keys<CharT,Map,MapArgs...>::size() const noexcept
 {
 	return m_keys.size();

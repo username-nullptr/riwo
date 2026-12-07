@@ -14,7 +14,7 @@ struct byte_stream_access;
 namespace concepts
 {
 
-template<class Stream>
+template <typename Stream>
 concept byte_stream_model = requires(Stream &stream, mutable_buffer input, const_buffer output,
 	asio::any_completion_handler<void(error_code,size_t)> io_handler_t,
 	asio::any_completion_handler<void(error_code)> close_handler_t)
@@ -32,7 +32,7 @@ concept byte_stream_model = requires(Stream &stream, mutable_buffer input, const
 
 } //namespace concepts
 
-template<core_concepts::exec Exec = asio::any_io_executor>
+template <core_concepts::exec Exec = asio::any_io_executor>
 class RIWO_HTTP_TAPI basic_byte_stream
 {
 	RIWO_DISABLE_COPY(basic_byte_stream)
@@ -45,7 +45,7 @@ public:
 	using close_handler_t = asio::any_completion_handler<void(error_code)>;
 
 public:
-	template<concepts::byte_stream_model Stream>
+	template <concepts::byte_stream_model Stream>
 	explicit basic_byte_stream(Stream stream)
 		requires std::convertible_to<typename Stream::executor_type,executor_t>;
 
@@ -72,7 +72,7 @@ public:
 	[[nodiscard]] executor_t get_executor() const noexcept;
 
 private:
-	template<concepts::byte_stream_model Stream>
+	template <typename Stream>
 	class model;
 
 	class interface;
@@ -88,7 +88,7 @@ private:
 
 using byte_stream = basic_byte_stream<>;
 
-template<concepts::byte_stream_model Stream>
+template <concepts::byte_stream_model Stream>
 [[nodiscard]] RIWO_HTTP_TAPI
 basic_byte_stream<typename Stream::executor_type> make_byte_stream(Stream stream);
 

@@ -58,7 +58,7 @@ awaitable<void> shared_mutex::lock_shared(concepts::sched auto &&exec)
 	);
 }
 
-template<typename Rep, typename Period>
+template <typename Rep, typename Period>
 awaitable<bool> shared_mutex::try_lock_for
 (concepts::sched auto &&exec, const duration<Rep,Period> &timeout)
 {
@@ -68,7 +68,7 @@ awaitable<bool> shared_mutex::try_lock_for
 	);
 }
 
-template<typename Clock, typename Duration>
+template <typename Clock, typename Duration>
 awaitable<bool> shared_mutex::try_lock_until
 (concepts::sched auto &&exec, const time_point<Clock,Duration> &timeout)
 {
@@ -81,7 +81,7 @@ awaitable<bool> shared_mutex::try_lock_until
 	);
 }
 
-template<typename Rep, typename Period>
+template <typename Rep, typename Period>
 awaitable<bool> shared_mutex::try_lock_for(const duration<Rep,Period> &timeout)
 {
 	co_return co_await try_lock_for(
@@ -89,7 +89,7 @@ awaitable<bool> shared_mutex::try_lock_for(const duration<Rep,Period> &timeout)
 	);
 }
 
-template<typename Clock, typename Duration>
+template <typename Clock, typename Duration>
 awaitable<bool> shared_mutex::try_lock_until(const time_point<Clock,Duration> &timeout)
 {
 	co_return co_await try_lock_until(
@@ -97,7 +97,7 @@ awaitable<bool> shared_mutex::try_lock_until(const time_point<Clock,Duration> &t
 	);
 }
 
-template<typename Rep, typename Period>
+template <typename Rep, typename Period>
 awaitable<bool> shared_mutex::try_lock_shared_for
 (concepts::sched auto &&exec, const duration<Rep,Period> &timeout)
 {
@@ -107,7 +107,7 @@ awaitable<bool> shared_mutex::try_lock_shared_for
 	);
 }
 
-template<typename Clock, typename Duration>
+template <typename Clock, typename Duration>
 awaitable<bool> shared_mutex::try_lock_shared_until
 (concepts::sched auto &&exec, const time_point<Clock,Duration> &timeout)
 {
@@ -122,7 +122,7 @@ awaitable<bool> shared_mutex::try_lock_shared_until
 	);
 }
 
-template<typename Rep, typename Period>
+template <typename Rep, typename Period>
 awaitable<bool> shared_mutex::try_lock_shared_for(const duration<Rep,Period> &timeout)
 {
 	co_return co_await try_lock_shared_for (
@@ -130,7 +130,7 @@ awaitable<bool> shared_mutex::try_lock_shared_for(const duration<Rep,Period> &ti
 	);
 }
 
-template<typename Clock, typename Duration>
+template <typename Clock, typename Duration>
 awaitable<bool> shared_mutex::try_lock_shared_until(const time_point<Clock,Duration> &timeout)
 {
 	co_return co_await try_lock_shared_until (
@@ -145,7 +145,7 @@ awaitable<void> shared_lock::lock_shared(concepts::sched auto &&exec)
 	);
 }
 
-template<typename Rep, typename Period>
+template <typename Rep, typename Period>
 awaitable<bool> shared_lock::try_lock_shared_for
 (concepts::sched auto &&exec, const duration<Rep,Period> &timeout)
 {
@@ -155,7 +155,7 @@ awaitable<bool> shared_lock::try_lock_shared_for
 	);
 }
 
-template<typename Clock, typename Duration>
+template <typename Clock, typename Duration>
 awaitable<bool> shared_lock::try_lock_shared_until
 (concepts::sched auto &&exec, const time_point<Clock,Duration> &timeout)
 {
@@ -170,7 +170,7 @@ awaitable<bool> shared_lock::try_lock_shared_until
 	);
 }
 
-template<typename Rep, typename Period>
+template <typename Rep, typename Period>
 awaitable<bool> shared_lock::try_lock_shared_for(const duration<Rep,Period> &timeout)
 {
 	co_return co_await try_lock_shared_for (
@@ -178,7 +178,7 @@ awaitable<bool> shared_lock::try_lock_shared_for(const duration<Rep,Period> &tim
 	);
 }
 
-template<typename Clock, typename Duration>
+template <typename Clock, typename Duration>
 awaitable<bool> shared_lock::try_lock_shared_until(const time_point<Clock,Duration> &timeout)
 {
 	co_return co_await try_lock_shared_until (

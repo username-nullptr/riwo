@@ -10,7 +10,7 @@
 namespace riwo::http
 {
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 class RIWO_HTTP_TAPI basic_byte_stream<Exec>::interface : public connection
 {
 	RIWO_DISABLE_COPY_MOVE(interface)
@@ -141,7 +141,7 @@ private:
 			return {};
 		}
 		std::string_view value(*text);
-		std::string_view address = value;
+		std::string_view address;
 		std::string_view port;
 
 		if( value.starts_with('[') )
@@ -188,8 +188,8 @@ private:
 	size_t m_initial_offset = 0;
 };
 
-template<core_concepts::exec Exec>
-template<concepts::byte_stream_model Stream>
+template <core_concepts::exec Exec>
+template <typename Stream>
 class RIWO_HTTP_TAPI basic_byte_stream<Exec>::model final : public interface
 {
 	RIWO_DISABLE_COPY_MOVE(model)
@@ -283,26 +283,26 @@ private:
 	Stream m_stream;
 };
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 basic_byte_stream<Exec>::basic_byte_stream() noexcept = default;
 
-template<core_concepts::exec Exec>
-template<concepts::byte_stream_model Stream>
+template <core_concepts::exec Exec>
+template <concepts::byte_stream_model Stream>
 basic_byte_stream<Exec>::basic_byte_stream(Stream stream)
-	requires std::convertible_to<typename Stream::executor_type,executor_t> :
-	m_interface(std::make_shared<model<Stream>>(std::move(stream))),
-	m_exec(stream.get_executor())
+	requires std::convertible_to<typename Stream::executor_type,executor_t>
 {
+	m_exec.emplace(stream.get_executor());
+	m_interface = std::make_shared<model<Stream>>(std::move(stream));
 }
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 basic_byte_stream<Exec>::basic_byte_stream(basic_byte_stream &&other) noexcept :
 	m_interface(std::move(other.m_interface)), m_exec(other.m_exec)
 {
 
 }
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 basic_byte_stream<Exec> &basic_byte_stream<Exec>::operator=(basic_byte_stream &&other) noexcept
 {
 	if( this == &other )
@@ -312,10 +312,10 @@ basic_byte_stream<Exec> &basic_byte_stream<Exec>::operator=(basic_byte_stream &&
 	return *this;
 }
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 basic_byte_stream<Exec>::~basic_byte_stream() = default;
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 auto basic_byte_stream<Exec>::get_executor() const noexcept -> executor_t
 {
 	if( m_exec )
@@ -323,7 +323,7 @@ auto basic_byte_stream<Exec>::get_executor() const noexcept -> executor_t
 	std::terminate();
 }
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 void basic_byte_stream<Exec>::read_some(mutable_buffer buffer, io_handler_t handler)
 {
 	if( not m_interface )
@@ -335,7 +335,7 @@ void basic_byte_stream<Exec>::read_some(mutable_buffer buffer, io_handler_t hand
 	m_interface->read_some(buffer, std::move(handler));
 }
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 void basic_byte_stream<Exec>::write(const_buffer buffer, io_handler_t handler)
 {
 	if( not m_interface )
@@ -347,7 +347,7 @@ void basic_byte_stream<Exec>::write(const_buffer buffer, io_handler_t handler)
 	m_interface->write(buffer, std::move(handler));
 }
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 void basic_byte_stream<Exec>::close(close_handler_t handler)
 {
 	if( not m_interface )
@@ -355,20 +355,20 @@ void basic_byte_stream<Exec>::close(close_handler_t handler)
 	m_interface->close(std::move(handler));
 }
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 void basic_byte_stream<Exec>::cancel() noexcept
 {
 	if( m_interface )
 		m_interface->cancel();
 }
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 bool basic_byte_stream<Exec>::is_open() const noexcept
 {
 	return m_interface and m_interface->is_open();
 }
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 size_t basic_byte_stream<Exec>::read_some_sync(mutable_buffer buffer, error_code &error) noexcept
 {
 	if( m_interface )
@@ -377,7 +377,7 @@ size_t basic_byte_stream<Exec>::read_some_sync(mutable_buffer buffer, error_code
 	return 0;
 }
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 size_t basic_byte_stream<Exec>::write_sync(const_buffer buffer, error_code &error) noexcept
 {
 	if( m_interface )
@@ -386,19 +386,19 @@ size_t basic_byte_stream<Exec>::write_sync(const_buffer buffer, error_code &erro
 	return 0;
 }
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 transport_capabilities basic_byte_stream<Exec>::capabilities() const noexcept
 {
 	return m_interface ? m_interface->capabilities() : transport_capabilities{};
 }
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 transport_metadata basic_byte_stream<Exec>::metadata() const
 {
 	return m_interface ? m_interface->metadata() : transport_metadata{};
 }
 
-template<core_concepts::exec Exec>
+template <core_concepts::exec Exec>
 std::shared_ptr<connection> basic_byte_stream<Exec>::release_connection
 (std::vector<std::byte> initial_input, transport_metadata metadata) &&
 {
@@ -410,7 +410,7 @@ std::shared_ptr<connection> basic_byte_stream<Exec>::release_connection
 	return std::move(m_interface);
 }
 
-template<concepts::byte_stream_model Stream>
+template <concepts::byte_stream_model Stream>
 basic_byte_stream<typename Stream::executor_type> make_byte_stream(Stream stream)
 {
 	return basic_byte_stream<typename Stream::executor_type>(std::move(stream));

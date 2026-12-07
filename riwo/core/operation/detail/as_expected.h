@@ -225,7 +225,7 @@ public:
 	}
 };
 
-template <template <typename,typename> class Associator, typename Handler, typename DefaultCandidate>
+template <template <typename,typename> typename Associator, typename Handler, typename DefaultCandidate>
 struct associator<Associator, riwo::detail::as_expected_handler<Handler>, DefaultCandidate> :
 	Associator<Handler,DefaultCandidate>
 {

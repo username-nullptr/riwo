@@ -10,7 +10,7 @@
 namespace riwo::http
 {
 
-template<core_concepts::exec Exec = asio::any_io_executor>
+template <core_concepts::exec Exec = asio::any_io_executor>
 struct basic_negotiated_transport
 {
 	basic_byte_stream<Exec> stream;
