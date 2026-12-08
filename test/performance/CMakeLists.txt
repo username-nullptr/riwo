@@ -23,6 +23,24 @@ endif ()
 
 if (RIWO_BUILD_MSGBUS)
 	add_riwo_performance_test(msgbus msgbus.cpp riwo.msgbus)
+
+	if (WIN32 OR UNIX)
+		add_riwo_performance_test(msgbus.ipc msgbus_ipc.cpp riwo.msgbus
+			--case "IPC local baseline" --case "shared memory IPC performance"
+		)
+		get_directory_property(msgbus_dbus_enabled
+			DIRECTORY "${PROJECT_SOURCE_DIR}/riwo/msgbus" DEFINITION RIWO_MSGBUS_DBUS_ENABLED
+		)
+		if (msgbus_dbus_enabled AND NOT CMAKE_CROSSCOMPILING)
+			find_program(RIWO_TEST_DBUS_RUN_SESSION NAMES dbus-run-session)
+
+			if (RIWO_TEST_DBUS_RUN_SESSION)
+				add_riwo_performance_ctest(msgbus.dbus ${RIWO_TEST_DBUS_RUN_SESSION} --
+					$<TARGET_FILE:riwo.test.performance.msgbus.ipc> --case "D-Bus IPC performance"
+				)
+			endif ()
+		endif ()
+	endif ()
 endif ()
 
 if (RIWO_BUILD_TOOLKIT)

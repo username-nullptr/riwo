@@ -134,6 +134,31 @@ endif ()
 find_package(Python3 3.8 QUIET COMPONENTS Interpreter)
 
 if (Python3_Interpreter_FOUND AND NOT CMAKE_CROSSCOMPILING)
+	if (RIWO_BUILD_MSGBUS AND (WIN32 OR UNIX))
+		add_riwo_test_program(riwo.test.msgbus.ipc-peer msgbus/ipc_peer.cpp riwo.msgbus)
+
+		set(msgbus_ipc_runner
+			${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/msgbus/ipc.py
+			$<TARGET_FILE:riwo.test.msgbus.ipc-peer>
+		)
+		add_riwo_ctest(riwo.msgbus.shm ${msgbus_ipc_runner} shm)
+		configure_riwo_functional_test(riwo.msgbus.shm)
+
+		get_directory_property(msgbus_dbus_enabled
+			DIRECTORY "${PROJECT_SOURCE_DIR}/riwo/msgbus" DEFINITION RIWO_MSGBUS_DBUS_ENABLED
+		)
+		if (msgbus_dbus_enabled)
+			find_program(RIWO_TEST_DBUS_RUN_SESSION NAMES dbus-run-session)
+
+			if (RIWO_TEST_DBUS_RUN_SESSION)
+				add_riwo_ctest(riwo.msgbus.dbus
+					${RIWO_TEST_DBUS_RUN_SESSION} -- ${msgbus_ipc_runner} dbus
+				)
+				configure_riwo_functional_test(riwo.msgbus.dbus)
+			endif ()
+		endif ()
+	endif ()
+
 	if (RIWO_BUILD_HTTP)
 		find_program(RIWO_TEST_HTTP_CURL_EXECUTABLE NAMES curl)
 

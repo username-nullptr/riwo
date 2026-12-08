@@ -56,6 +56,12 @@ if (@UNIX@)
 	find_dependency(Threads)
 endif ()
 
+if (@RIWO_PACKAGE_MSGBUS_NEEDS_DBUS@ AND
+	(NOT Riwo_FIND_COMPONENTS OR "msgbus" IN_LIST Riwo_FIND_COMPONENTS))
+	find_dependency(PkgConfig)
+	pkg_check_modules(RIWO_DBUS REQUIRED IMPORTED_TARGET dbus-1>=1.10)
+endif ()
+
 if (Riwo_ASIO_PROVIDER STREQUAL "BOOST")
 	if (NOT DEFINED Boost_ROOT AND NOT "@RIWO_BOOST_INSTALL_PREFIX@" STREQUAL "")
 		set(Boost_ROOT "@RIWO_BOOST_INSTALL_PREFIX@")

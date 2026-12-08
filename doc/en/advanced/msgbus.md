@@ -2,7 +2,7 @@
 
 [Advanced guide](README.md) · [简体中文](../../zh_CN/advanced/msgbus.md)
 
-Msgbus routes byte messages by domain and topic. One domain owns one backend. The topic-state layer builds replicated values and commit acknowledgement on top of regular endpoints. Use a local participant for in-process routing and separate compatible UDP participants across processes. [Module entry point](../../../riwo/msgbus.h) · [Design](../detail/msgbus.md)
+Msgbus routes byte messages by domain and topic. One domain owns one backend. The topic-state layer builds replicated values and commit acknowledgement on top of regular endpoints. Use a local participant for in-process routing. Across processes, choose UDP, shared memory, or D-Bus. [Module entry point](../../../riwo/msgbus.h) · [Design](../detail/msgbus.md)
 
 ## Open the domain before binding endpoints
 
@@ -32,6 +32,16 @@ The received message carries `message::source`, its ID, and shared immutable byt
 The per-subscription queue defaults are 256 pending messages and 4 MiB. Processing releases a message's space when the callback begins. Use `dropped_messages()` and `domain_options::on_diagnostic` to observe loss and callback failures. The default deadline for a reliable publish is five seconds from actual initiation, measured by a steady clock. A deadline or cancellation can race with transmission. Business processing needs its own acknowledgement.
 
 [Example with local and UDP backends](../../../examples/msgbus/backends.cpp) · [UDP options](../../../riwo/msgbus/backend/udp.h) · [Queue implementation](../detail/msgbus.md#publish-enqueue-deliver)
+
+## Communicate between processes on one host
+
+For shared memory, include `<riwo/msgbus/backend/shm.h>` and call `participant.set_backend(riwo::msgbus::shm::make_backend()).value()` before opening each participant. Use the same domain, `queue_messages`, and `max_payload_bytes`. Windows processes use a named mapping within one session. Unix processes, including macOS, use the same effective user and temporary directory. The Unix mapping file is named `riwo-msgbus-shm-v1-<uid>-<domain>` in that directory. To change the queue configuration, close every participant in the domain before deleting the old mapping file.
+
+The shared-memory queue defaults to 16 messages with a payload limit of 1 MiB per message. A receiver starts reading at the current write position when it begins subscribing. If the ring overwrites unread messages, the receiving domain reports `queue_full` through `on_diagnostic`.
+
+For D-Bus, include `<riwo/msgbus/backend/dbus.h>` and select `riwo::msgbus::dbus::make_backend()`. Use the same domain and session bus on both ends, or select the system bus through `dbus::config::bus` and configure its signal policy. CMake defaults `RIWO_MSGBUS_DBUS_SUPPORT` to `AUTO`, which enables D-Bus on supported Unix platforms with the `dbus-1` development package. Set it to `ON` to require the dependency or `OFF` to disable the backend. Use `dbus::available()` to check build support. The factory returns an empty pointer when support is disabled, and opening the domain checks whether the selected bus is reachable.
+
+Both backends support exact subscriptions and the domain-wide `*` and `#` subscriptions. A successful publish returns `backend_accepted`. Applications can send their own acknowledgement when they need to confirm remote processing. [Shared-memory configuration](../../../riwo/msgbus/backend/shm.h) · [D-Bus configuration](../../../riwo/msgbus/backend/dbus.h)
 
 ## Bridge lossy telemetry into reliable local alerts
 

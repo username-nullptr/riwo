@@ -206,14 +206,8 @@ function(add_riwo_test name source library)
 endfunction()
 
 
-function(add_riwo_stress_test name source library)
-	set(test_target riwo.test.stress.${name})
-	add_riwo_test_program(${test_target} ${source} ${library})
-
-	target_compile_definitions(${test_target} PRIVATE
-		RIWO_STRESS_SCALE=${RIWO_STRESS_SCALE}
-	)
-	add_riwo_ctest(riwo.stress.${name} $<TARGET_FILE:${test_target}>
+function(add_riwo_stress_ctest name)
+	add_riwo_ctest(riwo.stress.${name} ${ARGN}
 		--repeat ${RIWO_STRESS_REPEAT}
 		--seed ${RIWO_STRESS_SEED}
 		--fail-fast
@@ -227,6 +221,26 @@ function(add_riwo_stress_test name source library)
 endfunction()
 
 
+function(add_riwo_stress_test name source library)
+	set(test_target riwo.test.stress.${name})
+	add_riwo_test_program(${test_target} ${source} ${library})
+
+	target_compile_definitions(${test_target} PRIVATE
+		RIWO_STRESS_SCALE=${RIWO_STRESS_SCALE}
+	)
+	add_riwo_stress_ctest(${name} $<TARGET_FILE:${test_target}> ${ARGN})
+endfunction()
+
+
+function(add_riwo_performance_ctest name)
+	add_riwo_ctest(riwo.performance.${name} ${ARGN})
+	set_tests_properties(riwo.performance.${name} PROPERTIES
+		LABELS performance
+		RUN_SERIAL TRUE
+		TIMEOUT ${RIWO_PERFORMANCE_TIMEOUT}
+	)
+endfunction()
+
 function(add_riwo_performance_test name source library)
 	set(test_target riwo.test.performance.${name})
 	add_riwo_test_program(${test_target} ${source} ${library})
@@ -234,13 +248,7 @@ function(add_riwo_performance_test name source library)
 	target_compile_definitions(${test_target} PRIVATE
 		RIWO_PERFORMANCE_SCALE=${RIWO_PERFORMANCE_SCALE}
 	)
-	add_riwo_ctest(riwo.performance.${name} $<TARGET_FILE:${test_target}>)
-
-	set_tests_properties(riwo.performance.${name} PROPERTIES
-		LABELS performance
-		RUN_SERIAL TRUE
-		TIMEOUT ${RIWO_PERFORMANCE_TIMEOUT}
-	)
+	add_riwo_performance_ctest(${name} $<TARGET_FILE:${test_target}> ${ARGN})
 endfunction()
 
 

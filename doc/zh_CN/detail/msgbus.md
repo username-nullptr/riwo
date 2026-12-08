@@ -22,6 +22,8 @@ flowchart TD
     Records -->|订阅状态持有| Queue
     Backend -->|内置实现| Local["local"]
     Backend -->|内置实现| UDP["UDP"]
+    Backend -->|内置实现| SHM["共享内存"]
+    Backend -->|可选实现| DBus["D-Bus"]
 ```
 
 域 strand 串行推进后端启动、发送、订阅注册和关闭。`m_config_mutex` 保护启动配置、启动结果与同步发布者绑定。域内订阅队列共享一个 `queue_group`，其互斥锁保护队列容量、停止标志和取消息的过程。消息回调可能在另一 executor 上执行，调用前释放队列锁。[域状态](../../../riwo/msgbus/detail/domain_state.h) · [端点状态](../../../riwo/msgbus/detail/endpoint_state.h) · [队列状态](../../../riwo/msgbus/detail/queue.h)
@@ -95,16 +97,52 @@ RBU/1 每个分片以 40 字节固定头开始，依次包含签名及版本（4
 
 重组预算同时限制条目数，以及载荷缓冲区与分片到达标记占用的字节数。过期时间从条目创建时开始计算。单个条目完成后立即释放预算，接收计时器会定期移除过期条目。容量不足时，接收端最多每 10 ms 检查一次并回收已过期或至少 100 ms 未收到新分片的条目。配置的重组超时时间更短时使用该时限。重复分片不刷新进展时间。[报文编解码](../../../riwo/msgbus/backend/udp/wire.cpp) · [重组实现](../../../riwo/msgbus/backend/udp/reassembly.cpp)
 
+## 共享内存映射与环形缓冲区
+
+同名域的参加者共同映射一个固定长度的缓冲区。Windows 按域名打开会话内的命名映射和命名互斥量，取得被遗弃的互斥量后仍可检查记录。Unix 在临时目录打开按有效用户和域名区分的文件，用 `flock` 串行访问并以 `MAP_SHARED` 映射。Unix 进程退出时操作系统释放文件锁，映射文件仍留在临时目录。发布端最多等待约 20 ms 获取锁，超时返回 `queue_full`。Windows 读端发现新记录时也加入等待，避免在写入密集时持续错过锁。Unix 读端仍以非阻塞方式尝试获取锁。[Windows 映射](../../../riwo/msgbus/backend/shm/mapping_win.cpp) · [Unix 映射](../../../riwo/msgbus/backend/shm/mapping_unix.cpp)
+
+映射头记录格式标识、槽数、载荷上限和最新提交序号。所有参加者验证同一布局，槽数为二的幂，映射总大小上限为 64 MiB。每槽保存有效标记、32 位序号、Topic 与载荷长度、16 字节消息 ID，以及 Topic 和载荷字节。写端在锁内清除旧标记、填充槽位、恢复有效标记，最后发布最新序号。写端中途退出时，读端用有效标记和期望序号识别已经被破坏的旧槽。发布成功表示记录已提交到映射，回执为 `backend_accepted`。[环形缓冲区实现](../../../riwo/msgbus/backend/shm.cpp)
+
+每个接收域保存自己的读游标，首个订阅注册时将其设为当时的最新序号。Windows 发布端提交后触发域的命名事件。接收端据此提前执行下一次读取，保留计时器以处理合并的唤醒及旧版发布端。Windows 每批最多检查 128 槽，累计复制达到 1 MiB 后让出执行器。Unix 每批最多检查八槽。两端都在锁内复制匹配 Topic 的消息，释放锁后再交给域分派。读端落后超过槽数时，跳到仍可读取的最早槽并报告 `queue_full`。关闭域时先收尾事件等待与计时器，再释放映射。[共享内存后端](../../../riwo/msgbus/backend/shm.cpp) · [轮询计时器](../../../riwo/msgbus/backend/detail/poll_timer.h)
+
+## D-Bus 信号与连接生命周期
+
+每个域启动时打开私有会话或系统总线连接。首个订阅注册时安装按信号类型、接口、路径、成员和域名过滤的匹配规则，此后保留到连接关闭。纯发布连接无需接收同域广播。域内的精确 Topic 和全域订阅由 Riwo 分派。信号使用路径 `/org/riwo/Msgbus`、接口 `org.riwo.Msgbus1` 和成员 `Message`，签名 `ssayay` 依序承载域名、Topic、16 字节消息 ID 和载荷。接收端校验签名、ID 长度、域名、Topic 和载荷大小。发送端在成功提交后直接交付本域，并在接收路径跳过来自本连接的信号。[D-Bus 实现](../../../riwo/msgbus/backend/dbus/dbus_unix.cpp)
+
+发布检查截止时间和出站积压，在 8 MiB 预算内为信号及其封装保留空间，再把信号提交给 libdbus 并尝试非阻塞读写。此时的 `backend_accepted` 确认本地提交。后端查看启用的 `DBusWatch`，只要连接仍可读写就继续排空，即使本次读到的字节还未形成完整信号。每轮最多推进 16 次 I/O、取出 32 条入站消息，达到预算后让出执行器。空闲时按配置间隔轮询。总线断开时报告 `backend_unavailable` 并停止轮询。关闭收尾计时器后释放连接，尚未发送的出站数据可能随连接关闭而丢弃。静态安装包在消费 `Riwo::msgbus` 时通过 pkg-config 解析 libdbus 依赖。[D-Bus 构建选项](../../../riwo/msgbus/CMakeLists.txt) · [安装包配置](../../../cmake/RiwoConfig.cmake.in)
+
+## 后端压力覆盖
+
+启用 `BUILD_TESTING` 与 `RIWO_BUILD_STRESS_TESTS` 后，`riwo.stress.msgbus.shm` 和 `riwo.stress.msgbus.dbus` 用四个并发发送端和两个独立接收域检查二进制载荷、发布回执 ID、各发送端的顺序，以及精确订阅和全域订阅的扇出。共享内存用例另行暂停接收 executor，使写入确定地覆盖环形缓冲区，检查保留记录的顺序、溢出诊断和恢复后的投递。D-Bus 压力用例在启用 D-Bus 且可用 `dbus-run-session` 时注册，运行时创建独立的会话总线。独立进程收发另由 IPC 功能测试覆盖。[压力测试](../../../test/stress/msgbus_ipc.cpp) · [跨进程功能测试](../../../test/functional/msgbus/ipc.py)
+
+回归用例用长轮询间隔检查 Windows 事件唤醒和 D-Bus 大消息的分段读取，并反复关闭、重新注册订阅。传输层覆盖诊断与各应用订阅的队列丢弃计数分别记录。
+
+### 跨进程饱和负载
+
+`riwo.stress.msgbus.shm.load` 和 `riwo.stress.msgbus.dbus.load` 用八个独立进程同时发送 512 B 消息。每轮提交 `40 000 × RIWO_STRESS_SCALE` 条，按 `RIWO_STRESS_REPEAT` 重建环境。一个进程接收数据，其中一个订阅继续处理，另一个暂停回调以压满自己的队列。用例检查收到的二进制载荷、各发送端序号和重复消息，随后从新进程发送恢复探针，要求两个订阅都收到。输出包含提交速率、后端拒绝、已接纳但未交付的消息、订阅丢弃、传输覆盖和恢复耗时。恢复耗时从解除回调暂停起算，包含探针进程启动和排空在途消息的时间。饱和时允许尽力投递丢失，交付比例由报告给出。进程编排需要 Python 3.8 或更新版本。[负载接收与发送端](../../../test/stress/msgbus_ipc_load.cpp) · [进程编排与计数](../../../test/stress/msgbus_ipc_load.py)
+
+### 性能基准
+
+`riwo.performance.msgbus.ipc` 用相同负载测量 local 基线和共享内存，`riwo.performance.msgbus.dbus` 在独立会话总线上测量 D-Bus。共享内存和 D-Bus 测量使用同一进程内的独立 participant，各自走实际映射或总线连接，轮询间隔配置为 1 ms。负载覆盖 64 B、4 KiB、64 KiB，以及单订阅和四订阅扇出。每个窗口完成并校验所有回执 ID 后再发下一窗口。预热后取三轮中用时居中的样本，报告发布量、交付量、交付载荷带宽，以及从发布调用到最后一个订阅回调的 p50、p95 和 p99 延迟。[IPC 性能基准](../../../test/performance/msgbus_ipc.cpp) · [现有 local 和 UDP 基准](../../../test/performance/msgbus.cpp)
+
+启用 `RIWO_BUILD_MSGBUS`、`BUILD_TESTING`、`RIWO_BUILD_STRESS_TESTS` 和 `RIWO_BUILD_PERFORMANCE_TESTS`，以 Release 构建后运行以下测试。用 `RIWO_PERFORMANCE_SCALE` 调整采样规模。D-Bus 项按构建支持和 `dbus-run-session` 的可用性注册。
+
+```sh
+ctest --test-dir build -C Release -V -R 'riwo\.(performance\.msgbus|stress\.msgbus\.(shm|dbus)\.load)'
+```
+
 ## 源码导航
 
-`Riwo::msgbus` 直接依赖 `Riwo::core`，使用其执行器、完成 token、错误传播和字节序转换。[模块构建](../../../riwo/msgbus/CMakeLists.txt)
+`Riwo::msgbus` 使用 `Riwo::core` 提供的执行器、完成 token、错误传播和字节序转换。D-Bus 后端按构建配置链接 libdbus。[模块构建](../../../riwo/msgbus/CMakeLists.txt)
 
 | 位置 | 职责 |
 | --- | --- |
 | [聚合头](../../../riwo/msgbus.h)及 `riwo/msgbus/` 的公开头 | 应用入口、域和端点、简化接口、消息、回调、选项与错误类型。 |
 | [`detail/`](../../../riwo/msgbus/detail/) | 公开句柄的模板实现、地址验证、域与端点状态、队列及操作调度。 |
-| [`backend/`](../../../riwo/msgbus/backend/) | 后端契约、`local` 和 UDP 后端入口。 |
+| [`backend/`](../../../riwo/msgbus/backend/) | 后端契约和各内置后端入口。 |
 | [`backend/udp/`](../../../riwo/msgbus/backend/udp/) | 多播收发、报文编解码与重组。 |
-| [示例](../../../examples/msgbus/)与[功能测试](../../../test/functional/msgbus/) | 演示应用接入，覆盖本地投递、简化接口、异步操作、后端扩展与 UDP。 |
+| [`backend/shm/`](../../../riwo/msgbus/backend/shm/) | Windows 命名映射、Unix 文件映射及进程间锁。 |
+| [`backend/dbus/`](../../../riwo/msgbus/backend/dbus/) | 受支持 Unix 平台的 D-Bus 信号收发。 |
+| [示例](../../../examples/msgbus/)与[功能测试](../../../test/functional/msgbus/) | 演示应用接入，覆盖本地投递、简化接口、异步操作、后端扩展、UDP 和同机 IPC。 |
 
 [Topic 状态同步、提交与存储](msgbus-topic-state.md)

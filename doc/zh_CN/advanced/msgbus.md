@@ -2,7 +2,7 @@
 
 [进阶手册](README.md) · [English](../../en/advanced/msgbus.md)
 
-Msgbus 按域和 Topic 投递字节消息。每个域独占一个后端，Topic 状态层以普通端点为基础增加值复制和提交确认。进程内用共享的 local 域，跨进程使用相容的 UDP 域。 [模块入口](../../../riwo/msgbus.h) · [设计](../detail/msgbus.md)
+Msgbus 按域和 Topic 投递字节消息。每个域独占一个后端，Topic 状态层以普通端点为基础增加值复制和提交确认。进程内用共享的 local 域，跨进程可选 UDP、共享内存或 D-Bus。 [模块入口](../../../riwo/msgbus.h) · [设计](../detail/msgbus.md)
 
 ## 打开域后绑定端点
 
@@ -32,6 +32,16 @@ Msgbus 按域和 Topic 投递字节消息。每个域独占一个后端，Topic 
 每个订阅默认最多 256 条待处理消息及 4 MiB，开始处理消息时释放相应容量。通过 `dropped_messages()` 和 `domain_options::on_diagnostic` 观察丢弃及回调错误。可靠发布默认从实际发起起算五秒截止时间，使用 steady clock。超时或取消可和在途发送发生竞争，业务处理结果需要独立确认。
 
 [Local 与 UDP 示例](../../../examples/msgbus/backends.cpp) · [UDP 配置](../../../riwo/msgbus/backend/udp.h) · [队列实现](../detail/msgbus.md#发布路径与订阅队列)
+
+## 同机跨进程后端
+
+引入 `<riwo/msgbus/backend/shm.h>`，在两端打开 participant 前调用 `participant.set_backend(riwo::msgbus::shm::make_backend()).value()`。两端使用相同域名、`queue_messages` 和 `max_payload_bytes`。Windows 进程在同一会话内使用命名映射。Unix（含 macOS）进程以相同有效用户运行，并使用相同的临时目录。Unix 的映射文件位于该目录，名为 `riwo-msgbus-shm-v1-<uid>-<domain>`。变更队列配置时，先关闭该域的所有进程，再删除旧映射文件。
+
+共享内存默认保留最近 16 条消息，单条载荷上限为 1 MiB。接收进程开始订阅时从当前写入位置继续读取。环形缓冲区覆盖未读消息时，接收域通过 `on_diagnostic` 报告 `queue_full`。
+
+使用 D-Bus 时引入 `<riwo/msgbus/backend/dbus.h>`，并选择 `riwo::msgbus::dbus::make_backend()`。两端使用相同域名并连接同一会话总线，或通过 `dbus::config::bus` 选择系统总线。系统总线需要允许相应信号的策略。CMake 的 `RIWO_MSGBUS_DBUS_SUPPORT` 默认为 `AUTO`，在有 `dbus-1` 开发包的受支持 Unix 平台上启用。也可设为 `ON` 强制检查依赖，或设为 `OFF`。用 `dbus::available()` 检查编译支持，未启用时工厂返回空指针。域打开时还会检查总线是否可用。
+
+两个后端都支持精确订阅及 `*`、`#` 全域订阅，发布成功返回 `backend_accepted`。需要确认远端处理完成时，由应用发送回执。 [共享内存配置](../../../riwo/msgbus/backend/shm.h) · [D-Bus 配置](../../../riwo/msgbus/backend/dbus.h)
 
 ## 将可丢失的采样转成可靠的本地告警
 
