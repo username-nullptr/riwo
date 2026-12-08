@@ -121,7 +121,7 @@ void buffered_limit_recovery_for(http::protocol_requirement requirement,
 	client_config.reply_limits.max_buffered_body = 1024;
 	http::client client(context, client_config);
 
-	std::jthread runner([&] { context.run(); });
+	riwo::jthread runner([&] { context.run(); });
 	try
 	{
 		riwo::error_code error;
@@ -207,7 +207,7 @@ void header_timeout_and_recovery()
 	client_config.retries.max_attempts = 1;
 	http::client client(context, client_config);
 
-	std::jthread runner([&] { context.run(); });
+	riwo::jthread runner([&] { context.run(); });
 	try
 	{
 		riwo::error_code error;

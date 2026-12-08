@@ -6,6 +6,7 @@
 #include <riwo/http/protocol/authentication.h>
 #include <riwo/http/error.h>
 
+#include <riwo/core/jthread.h>
 #include <riwo/core/percent_encoding.h>
 #include <riwo/system/environment.h>
 
@@ -155,7 +156,7 @@ void connect_with_timeout(Socket &socket, const std::vector<asio::ip::tcp::endpo
 	std::atomic finished {false};
 	std::atomic timed_out {false};
 
-	std::jthread watchdog([&]
+	jthread watchdog([&]
 	{
 		const auto deadline = std::chrono::steady_clock::now() + timeout;
 
@@ -191,7 +192,7 @@ void tls_handshake_with_timeout
 	std::atomic finished {false};
 	std::atomic timed_out {false};
 
-	std::jthread watchdog([&]
+	jthread watchdog([&]
 	{
 		const auto deadline = std::chrono::steady_clock::now() + timeout;
 

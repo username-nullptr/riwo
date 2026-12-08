@@ -85,7 +85,7 @@ auto modules::do_init(const string_vector &args, Token &&token)
 	requires init_token_v<Token>
 {
 	using token_t = std::remove_cvref_t<Token>;
-	if constexpr( is_use_future_v<token_t> )
+	if constexpr( is_use_future_v<token_t> or is_sync_opt_token_v<token_t> )
 	{
 		auto result_promise = std::make_shared<std::promise<unexpected>>();
 		auto future = result_promise->get_future();
@@ -94,24 +94,22 @@ auto modules::do_init(const string_vector &args, Token &&token)
 		[promise = std::move(result_promise)](unexpected result) {
 			promise->set_value(std::move(result));
 		});
-		return future;
+		if constexpr( is_sync_opt_token_v<token_t> )
+			return future.get();
+		else
+			return future;
 	}
-	else if constexpr( is_sync_opt_token_v<token_t> )
-		return do_init(args, use_future).get();
-
 	else if constexpr( is_detached_v<token_t> )
 		detail::modules::do_init(args, [](const unexpected&) {});
+
+	else if constexpr( concepts::callable<Token,unexpected> )
+		detail::modules::do_init(args, std::forward<Token>(token));
 	else
 	{
-		if constexpr( concepts::callable<Token,unexpected> )
-			detail::modules::do_init(args, std::forward<Token>(token));
-		else
-		{
-			detail::modules::do_init(args,
-			[func = std::forward<Token>(token)](const unexpected&){
-				func();
-			});
-		}
+		detail::modules::do_init(args,
+		[func = std::forward<Token>(token)](const unexpected&) {
+			func();
+		});
 	}
 }
 

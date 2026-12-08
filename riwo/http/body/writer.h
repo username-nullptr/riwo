@@ -26,8 +26,9 @@ public:
 		core_concepts::match_sched<io_executor_t,executor_t>;
 
 	template <typename Exec0>
-	explicit basic_body_writer(Exec0 &&exec)
-		requires core_concepts::match_sched<Exec0,executor_t>;
+	explicit basic_body_writer(Exec0 &&exec) requires
+		(not std::same_as<std::remove_cvref_t<Exec0>,basic_body_writer>) and
+		core_concepts::match_sched<Exec0,executor_t>;
 
 	explicit basic_body_writer(writer_state_ptr state)
 		requires core_concepts::match_sched<io_executor_t,executor_t>;

@@ -97,6 +97,11 @@ function(make_consumer_configure_command output_variable binary_dir)
 		list(APPEND command "-DCMAKE_TOOLCHAIN_FILE=${TEST_TOOLCHAIN_FILE}")
 	endif ()
 
+	if (TEST_CMAKE_PREFIX_PATH)
+		string(REPLACE ";" "\\;" prefix_path "${TEST_CMAKE_PREFIX_PATH}")
+		list(APPEND command "-DCMAKE_PREFIX_PATH=${prefix_path}")
+	endif ()
+
 	# A project may use a custom vcpkg triplet whose runtime ABI differs from
 	# vcpkg's default triplet.  Keep the nested installed-package consumer on
 	# the same triplet so app-local deployment searches the directory that
@@ -116,7 +121,7 @@ function(make_consumer_configure_command output_variable binary_dir)
 		"-DRIWO_EXPECTED_VERSION=${TEST_VERSION}"
 		"-DRIWO_RUNTIME_DIR=${TEST_INSTALL_PREFIX}/bin"
 	)
-	set(${output_variable} ${command} PARENT_SCOPE)
+	set(${output_variable} "${command}" PARENT_SCOPE)
 endfunction()
 
 make_consumer_configure_command(consumer_configure_command "${TEST_BINARY_DIR}")

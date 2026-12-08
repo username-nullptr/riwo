@@ -11,6 +11,8 @@
 
 #ifdef __APPLE__
 # include <crt_externs.h>
+#else //__APPLE__
+extern "C" char **environ;
 #endif //__APPLE__
 
 namespace riwo::system::environment
@@ -43,7 +45,7 @@ sys_expected<values_t> all() noexcept
 #ifdef __APPLE__
 	const auto entries = *_NSGetEnviron();
 #else //__APPLE__
-	const auto entries = environ;
+	const auto entries = ::environ;
 #endif //__APPLE__
 
 	for(auto current = entries; current and *current; ++current)

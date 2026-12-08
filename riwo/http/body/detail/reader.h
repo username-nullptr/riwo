@@ -119,6 +119,7 @@ basic_body_reader<Exec>::basic_body_reader(detail::body_reader_state_ptr state) 
 template <core_concepts::exec Exec>
 template <typename Exec0>
 basic_body_reader<Exec>::basic_body_reader(Exec0 &&executor) requires
+	(not std::same_as<std::remove_cvref_t<Exec0>,basic_body_reader>) and
 	core_concepts::match_sched<Exec0,executor_t> :
 	basic_body_reader(std::forward<Exec0>(executor), detail::make_body_reader_state())
 {

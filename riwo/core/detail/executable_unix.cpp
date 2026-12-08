@@ -4,20 +4,23 @@
 #if defined(__unix__) || defined(__APPLE__)
 
 #include <riwo/core/executable.h>
-#include <cerrno>
 #include <unistd.h>
+#include <cerrno>
 
 #ifdef __APPLE__
 # include <mach-o/dyld.h>
+#elif defined(__FreeBSD__)
+# include <sys/sysctl.h>
 #endif
 
-namespace riwo::executable
+namespace riwo::executable { namespace
 {
 
-[[nodiscard]] static error_code sys_error(int value = errno)
-{
+[[nodiscard]] error_code sys_error(int value = errno) {
 	return { std::error_code(value, std::system_category()) };
 }
+
+} //namespace
 
 sys_expected<path_t> path() noexcept
 {
@@ -30,6 +33,25 @@ sys_expected<path_t> path() noexcept
 		return sys_error(EINVAL);
 
 	return path_t(buffer.data());
+
+#elif defined(__FreeBSD__)
+	const int query[] {CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1};
+	size_t size = 0;
+
+	if( sysctl(query, 4, nullptr, &size, nullptr, 0) != 0 )
+		return sys_error();
+
+	if( size == 0 )
+		return sys_error(ENOENT);
+
+	std::vector<char> buffer(size);
+	if( sysctl(query, 4, buffer.data(), &size, nullptr, 0) != 0 )
+		return sys_error();
+
+	if( size == 0 or buffer.front() == '\0' )
+		return sys_error(ENOENT);
+
+	return path_t(std::string_view(buffer.data(), size - (buffer[size - 1] == '\0')));
 
 #else //__APPLE__
 	std::vector<char> buffer(1024);

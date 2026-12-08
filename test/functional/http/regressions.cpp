@@ -5,6 +5,7 @@
 
 #include <riwo/http.h>
 #include <riwo/core/asio/asio.h>
+#include <riwo/core/jthread.h>
 
 #include <array>
 #include <string>
@@ -136,7 +137,7 @@ void protocol_regressions()
 		.start();
 
 	const auto port = service.acceptor().local_endpoint().port();
-	std::jthread thread([&] { context.run(); });
+	riwo::jthread thread([&] { context.run(); });
 
 	{
 		riwo::io_context_t client_context;

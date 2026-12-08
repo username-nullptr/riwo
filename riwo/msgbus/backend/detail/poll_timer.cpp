@@ -17,24 +17,6 @@ bool poll_timer::pending() const noexcept
 	return m_pending;
 }
 
-void poll_timer::wait(std::chrono::milliseconds delay, auto next)
-{
-	m_timer.expires_after(delay);
-	m_pending = true;
-
-	m_timer.async_wait([this, next = std::move(next)](error_code error)
-	{
-		m_pending = false;
-		const auto woken = std::exchange(m_woken, false);
-
-		if( m_closed )
-			std::exchange(m_closed,{})(error_code{});
-
-		else if( not error or woken )
-			next();
-	});
-}
-
 void poll_timer::wake()
 {
 	if( m_pending )

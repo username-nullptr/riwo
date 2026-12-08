@@ -97,6 +97,7 @@ requires
 template <core_concepts::exec Exec>
 template <typename Exec0>
 basic_reply<Exec>::basic_reply(Exec0 &&executor) requires
+	(not std::same_as<std::remove_cvref_t<Exec0>,basic_reply>) and
 	core_concepts::match_sched<Exec0,executor_t> :
 	basic_reply(std::forward<Exec0>(executor), protocol::v1_1, {}, detail::make_body_reader_state())
 {

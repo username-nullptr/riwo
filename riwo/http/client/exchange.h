@@ -39,8 +39,9 @@ public:
 
 public:
 	template <typename Exec0>
-	explicit basic_client_exchange(Exec0 &&executor)
-		requires core_concepts::match_sched<Exec0,executor_t>;
+	explicit basic_client_exchange(Exec0 &&executor) requires
+		(not std::same_as<std::remove_cvref_t<Exec0>,basic_client_exchange>) and
+		core_concepts::match_sched<Exec0,executor_t>;
 
 	explicit basic_client_exchange
 	(session_stream_ptr stream, cookie_jar_ptr cookies = {}, url origin = {})

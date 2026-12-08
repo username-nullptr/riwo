@@ -29,6 +29,7 @@ public:
 public:
 	template <typename Exec0>
 	explicit basic_reply(Exec0 &&executor) requires
+		(not std::same_as<std::remove_cvref_t<Exec0>,basic_reply>) and
 		core_concepts::match_sched<Exec0,executor_t>;
 
 	basic_reply(protocol selected_protocol, reply_head head, detail::body_reader_state_ptr body,

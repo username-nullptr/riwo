@@ -201,41 +201,41 @@ void file_lock_across_processes()
 
 void child_process_io()
 {
-	riwo::system::process process;
+	riwo::system::process child;
 #if defined(_WIN32)
-	auto started = process.start("cmd.exe", "/C", "echo", "riwo-process-test");
+	auto started = child.start("cmd.exe", "/C", "echo", "riwo-process-test");
 #elif defined(__ANDROID__)
-	auto started = process.start("/system/bin/echo", "riwo-process-test");
+	auto started = child.start("/system/bin/echo", "riwo-process-test");
 #else
-	auto started = process.start("/bin/echo", "riwo-process-test");
+	auto started = child.start("/bin/echo", "riwo-process-test");
 #endif
 	RIWO_TEST_CHECK(started.has_value());
-	RIWO_TEST_CHECK(process.joinable());
-	RIWO_TEST_CHECK(process.pid() != 0);
-	const auto output = process.read<std::string>();
-	const auto exit_code = process.join();
+	RIWO_TEST_CHECK(child.joinable());
+	RIWO_TEST_CHECK(child.pid() != 0);
+	const auto output = child.read<std::string>();
+	const auto exit_code = child.join();
 	RIWO_TEST_CHECK_EQ(exit_code, 0);
 	RIWO_TEST_CHECK(output.find("riwo-process-test") != std::string::npos);
-	RIWO_TEST_CHECK_EQ(process.state(), riwo::system::process_state::exited);
-	RIWO_TEST_CHECK_EQ(process.exit_code(), 0);
+	RIWO_TEST_CHECK_EQ(child.state(), riwo::system::process_state::exited);
+	RIWO_TEST_CHECK_EQ(child.exit_code(), 0);
 	RIWO_TEST_CHECK(riwo::system::process::self_pid().value_or(0) != 0);
 }
 
 void child_process_completed_single_byte_read()
 {
 #if defined(__unix__) || defined(__APPLE__)
-	riwo::system::process process(shell_program, "-c", "printf x");
-	RIWO_TEST_CHECK_EQ(process.run(), 0);
+	riwo::system::process child(shell_program, "-c", "printf x");
+	RIWO_TEST_CHECK_EQ(child.run(), 0);
 
 	std::array<char,8> output {};
 	std::error_code error;
-	const auto size = process.read(asio::buffer(output), error);
+	const auto size = child.read(asio::buffer(output), error);
 
 	RIWO_TEST_CHECK(not error);
 	RIWO_TEST_CHECK_EQ(size, 1);
 	RIWO_TEST_CHECK_EQ(output[0], 'x');
 
-	RIWO_TEST_CHECK_EQ(process.read(asio::buffer(output), error), 0);
+	RIWO_TEST_CHECK_EQ(child.read(asio::buffer(output), error), 0);
 	RIWO_TEST_CHECK_EQ(error,
 		asio::error::make_error_code(asio::error::eof));
 #endif
@@ -244,25 +244,25 @@ void child_process_completed_single_byte_read()
 void child_process_environment_and_channels()
 {
 	riwo::test::temporary_directory directory;
-	riwo::system::process process;
-	process.set_work_path(directory.path());
-	process.setenv("RIWO_PROCESS_VALUE", "from-child");
+	riwo::system::process child;
+	child.set_work_path(directory.path());
+	child.setenv("RIWO_PROCESS_VALUE", "from-child");
 #if defined(_WIN32)
-	auto started = process.start("cmd.exe", "/C",
+	auto started = child.start("cmd.exe", "/C",
 		"echo %RIWO_PROCESS_VALUE% & cd & echo stderr-value 1>&2");
 #else
-	auto started = process.start(shell_program, "-c",
+	auto started = child.start(shell_program, "-c",
 		"printf '%s\\n' \"$RIWO_PROCESS_VALUE\"; pwd; printf 'stderr-value\\n' >&2");
 #endif
 	RIWO_TEST_CHECK(started);
-	const auto output = process.read<std::string>();
-	const auto errors = process.read_stderr<std::string>();
-	RIWO_TEST_CHECK_EQ(process.join(), 0);
+	const auto output = child.read<std::string>();
+	const auto errors = child.read_stderr<std::string>();
+	RIWO_TEST_CHECK_EQ(child.join(), 0);
 	RIWO_TEST_CHECK(output.find("from-child") != std::string::npos);
 	RIWO_TEST_CHECK(output.find(directory.path().string()) != std::string::npos);
 	RIWO_TEST_CHECK(errors.find("stderr-value") != std::string::npos);
 
-	process.unsetenv("RIWO_PROCESS_VALUE");
+	child.unsetenv("RIWO_PROCESS_VALUE");
 #if defined(_WIN32)
 	const riwo::system::process::args_t args {"/C", "exit", "7"};
 	RIWO_TEST_CHECK_EQ(riwo::system::process::exec("cmd.exe", args).value_or(-1), 7);
@@ -273,46 +273,46 @@ void child_process_environment_and_channels()
 	RIWO_TEST_CHECK_EQ(riwo::system::process::exec(shell_program, args).value_or(-1), 7);
 	RIWO_TEST_CHECK_EQ(
 		riwo::system::process::exec(std::string(shell_program) + " -c 'exit 6'").value_or(-1), 6);
-	RIWO_TEST_CHECK(process.start(std::string(shell_program) + " -c",
+	RIWO_TEST_CHECK(child.start(std::string(shell_program) + " -c",
 		"printf '%s' \"$1\"", "sh", "a'b & c"));
-	RIWO_TEST_CHECK_EQ(process.read<std::string>(), "a'b & c");
-	RIWO_TEST_CHECK_EQ(process.join(), 0);
+	RIWO_TEST_CHECK_EQ(child.read<std::string>(), "a'b & c");
+	RIWO_TEST_CHECK_EQ(child.join(), 0);
 #endif
 }
 
 void child_process_state_errors()
 {
-	riwo::system::process process;
-	RIWO_TEST_CHECK_EQ(process.state(), riwo::system::process_state::idle);
-	RIWO_TEST_CHECK(not process.joinable());
+	riwo::system::process child;
+	RIWO_TEST_CHECK_EQ(child.state(), riwo::system::process_state::idle);
+	RIWO_TEST_CHECK(not child.joinable());
 
 #if defined(_WIN32)
-	RIWO_TEST_CHECK(process.start("cmd.exe", "/C", "ping -n 2 127.0.0.1 >nul"));
+	RIWO_TEST_CHECK(child.start("cmd.exe", "/C", "ping -n 2 127.0.0.1 >nul"));
 #else
-	RIWO_TEST_CHECK(process.start(shell_program, "-c", "sleep 0.05"));
+	RIWO_TEST_CHECK(child.start(shell_program, "-c", "sleep 0.05"));
 #endif
-	auto duplicate = process.start();
+	auto duplicate = child.start();
 	RIWO_TEST_CHECK(not duplicate);
 	RIWO_TEST_CHECK(duplicate.error() == std::errc::device_or_resource_busy);
-	RIWO_TEST_CHECK_THROWS(process.join(1ms), std::system_error);
-	process.kill();
+	RIWO_TEST_CHECK_THROWS(child.join(1ms), std::system_error);
+	child.kill();
 	std::error_code join_error;
-	RIWO_TEST_CHECK_EQ(process.join(join_error), 0);
+	RIWO_TEST_CHECK_EQ(child.join(join_error), 0);
 	RIWO_TEST_CHECK(join_error == std::errc::io_error);
-	RIWO_TEST_CHECK_EQ(process.state(), riwo::system::process_state::crashed);
-	RIWO_TEST_CHECK(process.exit_code() != 0);
-	RIWO_TEST_CHECK(not process.joinable());
+	RIWO_TEST_CHECK_EQ(child.state(), riwo::system::process_state::crashed);
+	RIWO_TEST_CHECK(child.exit_code() != 0);
+	RIWO_TEST_CHECK(not child.joinable());
 }
 
 void child_process_uses_immediate_executor_on_early_error()
 {
 	riwo::io_context_t process_context;
 	riwo::io_context_t completion_context;
-	riwo::system::process process(process_context);
+	riwo::system::process child(process_context);
 
 	bool completed = false;
 	const std::string input = "not-running";
-	process.write(asio::buffer(input),
+	child.write(asio::buffer(input),
 		asio::bind_immediate_executor(completion_context.get_executor(),
 		[&](riwo::error_code error, size_t transferred)
 		{
@@ -340,18 +340,18 @@ void child_process_cancel_options()
 		auto &context = riwo::io_context();
 		context.restart();
 	#if defined(_WIN32)
-		process_t process(context, "cmd.exe", "/C",
+		process_t child(context, "cmd.exe", "/C",
 			"ping -n 6 127.0.0.1 >nul");
 	#else
-		process_t process(context, shell_program, "-c", "sleep 5");
+		process_t child(context, shell_program, "-c", "sleep 5");
 	#endif
-		RIWO_TEST_CHECK(process.start());
-		const auto pid = process.pid();
+		RIWO_TEST_CHECK(child.start());
+		const auto pid = child.pid();
 		riwo::error_code run_error;
 		auto completed = asio::co_spawn(context,
 		[&]() -> riwo::awaitable<void>
 		{
-			co_await process.join(asio::redirect_error (
+			co_await child.join(asio::redirect_error (
 				riwo::use_awaitable, run_error
 			));
 		}, asio::use_future);
@@ -360,17 +360,17 @@ void child_process_cancel_options()
 		timer.async_wait([&](const std::error_code &error)
 		{
 			if( not error )
-				process.cancel(option);
+				child.cancel(option);
 		});
 		context.run();
 		completed.get();
 
 		RIWO_TEST_CHECK(run_error);
-		RIWO_TEST_CHECK_EQ(process.joinable(), remains_joinable);
+		RIWO_TEST_CHECK_EQ(child.joinable(), remains_joinable);
 		if( remains_joinable )
 		{
-			RIWO_TEST_CHECK_EQ(process.state(), process_t::state_t::running);
-			process.cancel(cancel_option::kill);
+			RIWO_TEST_CHECK_EQ(child.state(), process_t::state_t::running);
+			child.cancel(cancel_option::kill);
 		}
 		else if( option == cancel_option::detach )
 		{

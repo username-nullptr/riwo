@@ -8,6 +8,8 @@
 
 #include "detail/poll_timer.h"
 #include "shm/mapping.h"
+
+#include <atomic>
 #include <set>
 
 namespace riwo::msgbus::shm { namespace
@@ -36,7 +38,33 @@ constexpr bool wait_for_read_lock_v = false;
 
 constexpr auto confirmed_v = acknowledgement::backend_accepted;
 
+#if !defined(__cpp_lib_atomic_ref) && (defined(__GNUC__) || defined(__clang__))
+// Keep the mapped representation identical when the standard library lacks atomic_ref.
+class RIWO_DECL_HIDDEN shared_counter_t
+{
+public:
+	static constexpr size_t required_alignment_v = alignof(uint32_t);
+	static constexpr bool is_always_lock_free_v = __atomic_always_lock_free(sizeof(uint32_t), nullptr);
+
+	explicit shared_counter_t(uint32_t &value) noexcept :
+		m_value(value) {}
+
+	[[nodiscard]] uint32_t load() const noexcept {
+		return __atomic_load_n(&m_value, __ATOMIC_SEQ_CST);
+	}
+	void store(uint32_t value) const noexcept {
+		__atomic_store_n(&m_value, value, __ATOMIC_SEQ_CST);
+	}
+	uint32_t exchange(uint32_t value) const noexcept {
+		return __atomic_exchange_n(&m_value, value, __ATOMIC_SEQ_CST);
+	}
+
+private:
+	uint32_t &m_value;
+};
+#else //
 using shared_counter_t = std::atomic_ref<uint32_t>;
+#endif //
 
 static_assert(shared_counter_t::is_always_lock_free);
 

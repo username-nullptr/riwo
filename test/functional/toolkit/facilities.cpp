@@ -256,6 +256,24 @@ void configuration_boundaries()
 	}
 	RIWO_TEST_CHECK_EQ(environment_reads, 0U);
 
+	config_field real_field{.key = "limits/real", .type = config_type::real};
+	for(const auto &[text, value] : {std::pair{"+1.25e2", 125.0}, std::pair{"-.5", -0.5},
+		std::pair{"4.9406564584124654e-324", std::numeric_limits<double>::denorm_min()},
+		std::pair{"0e-999", 0.0}})
+	{
+		real_field.default_value = text;
+		const auto real = resolve_config(std::span(&real_field, 1));
+		RIWO_TEST_CHECK(real);
+		RIWO_TEST_CHECK_EQ(std::get<double>(real->at(real_field.key).value), value);
+	}
+	for(const char *text : {"++1", " 1", "1,5", "1.5 ", "1e+", "1e309", "1e-999", "0x1p2"})
+	{
+		real_field.default_value = text;
+		const auto real = resolve_config(std::span(&real_field, 1));
+		riwo::test::check(not real, text);
+		RIWO_TEST_CHECK_EQ(real.error().front().code, config_error_code::invalid_type);
+	}
+
 	const config_field invalid_schema[] = {
 		{.key = "limits/duplicate", .default_value = "first"},
 		{.key = "limits/duplicate", .default_value = "second"},

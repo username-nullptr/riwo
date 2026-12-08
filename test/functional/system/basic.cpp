@@ -5,6 +5,7 @@
 #include "scoped_environment.h"
 
 #include <riwo/system.h>
+#include <riwo/core/jthread.h>
 
 #include <fstream>
 #include <future>
@@ -206,7 +207,7 @@ void watch_directory_sync()
 	RIWO_TEST_CHECK(not error);
 	RIWO_TEST_CHECK_EQ(removed.at(0).kind, directory_change_kind::removed);
 
-	std::jthread writer([&] {
+	riwo::jthread writer([&] {
 		std::this_thread::sleep_for(10ms);
 		std::ofstream(file) << "recreated";
 	});

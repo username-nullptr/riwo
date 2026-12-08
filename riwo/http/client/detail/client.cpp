@@ -855,7 +855,7 @@ struct send_operation : std::enable_shared_from_this<send_operation>
 				redirect_source->cancel();
 
 				redirect_source->rewind (
-				[owner = self->owner, next = std::move(next), completion = std::move(self->handler)]
+				[client_owner = self->owner, next = std::move(next), completion = std::move(self->handler)]
 				(error_code rewind_error) mutable
 				{
 					if( rewind_error )
@@ -863,7 +863,7 @@ struct send_operation : std::enable_shared_from_this<send_operation>
 						std::move(completion)(rewind_error, send_result{});
 						return ;
 					}
-					owner->send(std::move(next), std::move(completion));
+					client_owner->send(std::move(next), std::move(completion));
 				});
 			});
 		}
@@ -899,7 +899,7 @@ struct send_operation : std::enable_shared_from_this<send_operation>
 					return ;
 				}
 				source->rewind(
-				[owner = owner, next = std::move(next), completion = std::move(handler)]
+				[client_owner = owner, next = std::move(next), completion = std::move(handler)]
 				(error_code rewind_error) mutable
 				{
 					if( rewind_error )
@@ -907,7 +907,7 @@ struct send_operation : std::enable_shared_from_this<send_operation>
 						std::move(completion)(rewind_error, send_result{});
 						return ;
 					}
-					owner->send(std::move(*next), std::move(completion));
+					client_owner->send(std::move(*next), std::move(completion));
 				});
 				return ;
 			}

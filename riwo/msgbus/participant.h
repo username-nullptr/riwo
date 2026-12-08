@@ -41,9 +41,10 @@ public:
 	) requires
 		riwo::concepts::match_sched<io_executor_t, executor_t>;
 
-	template <core_concepts::sched Exec0>
-	explicit basic_participant(Exec0 &&exec, domain_options options = {})
-		requires riwo::concepts::match_sched<Exec0, executor_t>;
+	template <typename Exec0>
+	explicit basic_participant(Exec0 &&exec, domain_options options = {}) requires
+		(not std::same_as<std::remove_cvref_t<Exec0>, basic_participant>) and
+		core_concepts::sched<Exec0> and riwo::concepts::match_sched<Exec0, executor_t>;
 
 	explicit basic_participant(domain_options options = {})
 		requires riwo::concepts::match_sched<io_executor_t, executor_t>;

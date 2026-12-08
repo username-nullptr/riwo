@@ -63,9 +63,10 @@ basic_participant<Exec>::basic_participant
 }
 
 template <riwo::concepts::exec Exec>
-template <core_concepts::sched Exec0>
-basic_participant<Exec>::basic_participant(Exec0 &&exec, domain_options options)
-	requires riwo::concepts::match_sched<Exec0, executor_t> :
+template <typename Exec0>
+basic_participant<Exec>::basic_participant(Exec0 &&exec, domain_options options) requires
+	(not std::same_as<std::remove_cvref_t<Exec0>, basic_participant>) and
+	core_concepts::sched<Exec0> and riwo::concepts::match_sched<Exec0, executor_t> :
 	basic_participant(std::forward<Exec0>(exec), default_domain(), std::move(options))
 {
 

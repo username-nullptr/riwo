@@ -6,6 +6,7 @@
 #include <riwo/websocket.h>
 
 #include <riwo/core/asio/asio.h>
+#include <riwo/core/jthread.h>
 #include <memory>
 #include <string>
 #include <thread>
@@ -631,7 +632,7 @@ void upgrade_rejection_preserved()
 	service.start();
 
 	const auto port = service.acceptor().local_endpoint().port();
-	std::jthread server_thread([&] { context.run(); });
+	riwo::jthread server_thread([&] { context.run(); });
 	const auto response = rejection_response(port);
 	// Server state transitions must stay on the executor that owns them.  Keep
 	// stop and io_context::stop in one queued handler so the socket cannot be

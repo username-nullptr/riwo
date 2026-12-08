@@ -214,6 +214,7 @@ basic_server_exchange<Exec>::basic_server_exchange
 template <core_concepts::exec Exec>
 template <typename Exec0>
 basic_server_exchange<Exec>::basic_server_exchange(Exec0 &&executor) requires
+	(not std::same_as<std::remove_cvref_t<Exec0>,basic_server_exchange>) and
 	core_concepts::match_sched<Exec0,executor_t> :
 	basic_server_exchange(std::forward<Exec0>(executor), {}, {})
 {

@@ -660,6 +660,8 @@ endif ()
 if (NOT RIWO_BUILD_FUZZ_TESTS)
 	# Use the common launcher so sanitizer process settings (notably TSan's
 	# setarch -R personality) are inherited by the nested consumer CTest.
+	string(REPLACE ";" "\\;" riwo_consumer_prefix_path "${CMAKE_PREFIX_PATH}")
+
 	add_riwo_ctest(riwo.cmake.install-consumer
 		${CMAKE_COMMAND}
 		"-DTEST_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/consumer"
@@ -677,6 +679,7 @@ if (NOT RIWO_BUILD_FUZZ_TESTS)
 		"-DTEST_MT=${CMAKE_MT}"
 		"-DTEST_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}"
 		"-DTEST_VCPKG_TARGET_TRIPLET=${VCPKG_TARGET_TRIPLET}"
+		"-DTEST_CMAKE_PREFIX_PATH=${riwo_consumer_prefix_path}"
 		"-DTEST_BUILD_TYPE=${CMAKE_BUILD_TYPE}"
 		"-DTEST_CONFIGURATION=${riwo_consumer_configuration}"
 		"-DTEST_VERSION=${PROJECT_VERSION}"

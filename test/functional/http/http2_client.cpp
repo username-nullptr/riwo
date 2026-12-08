@@ -5,6 +5,7 @@
 #include "nghttp2_compat.h"
 
 #include <riwo/http.h>
+#include <riwo/core/jthread.h>
 #include <array>
 #include <map>
 #include <thread>
@@ -265,7 +266,7 @@ void prior_knowledge_body_and_trailers()
 		{asio::ip::address_v4::loopback(), 0});
 	peer_state state;
 	state.response_body.assign(192 * 1024, 'r');
-	std::jthread server([&] { run_peer(acceptor, state); });
+	riwo::jthread server([&] { run_peer(acceptor, state); });
 
 	http::client_config config;
 	config.protocols.requirement = http::protocol_requirement::v2;
@@ -303,7 +304,7 @@ void multiplexed_async_requests()
 		{asio::ip::address_v4::loopback(), 0});
 	peer_state state;
 	state.expected_streams = 2;
-	std::jthread server([&] { run_peer(acceptor, state); });
+	riwo::jthread server([&] { run_peer(acceptor, state); });
 
 	http::client_config config;
 	config.protocols.requirement = http::protocol_requirement::v2;
@@ -345,7 +346,7 @@ void reset_and_goaway_errors()
 			{asio::ip::address_v4::loopback(), 0});
 		peer_state state;
 		state.action = action;
-		std::jthread server([&] { run_peer(acceptor, state); });
+		riwo::jthread server([&] { run_peer(acceptor, state); });
 		http::client_config config;
 		config.protocols.requirement =
 			http::protocol_requirement::v2;
@@ -368,7 +369,7 @@ void refused_stream_retries_async()
 		{asio::ip::address_v4::loopback(), 0});
 	peer_state state;
 	state.action = peer_state::behavior::reset_once;
-	std::jthread server([&] { run_peer(acceptor, state); });
+	riwo::jthread server([&] { run_peer(acceptor, state); });
 	http::client_config config;
 	config.protocols.requirement =
 		http::protocol_requirement::v2;
@@ -403,7 +404,7 @@ void redirect_rewinds_replayable_source()
 	peer_state state;
 	state.action = peer_state::behavior::redirect_once;
 	state.expected_streams = 2;
-	std::jthread server([&] { run_peer(acceptor, state); });
+	riwo::jthread server([&] { run_peer(acceptor, state); });
 	http::client_config config;
 	config.protocols.requirement =
 		http::protocol_requirement::v2;

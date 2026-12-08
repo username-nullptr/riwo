@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 cmake_minimum_required(VERSION 3.15)
-project(riwo_package_probe NONE)
+project(riwo_package_probe LANGUAGES CXX)
 
 if (NOT PROBE_COMPONENT)
 	message(FATAL_ERROR "PROBE_COMPONENT is required.")

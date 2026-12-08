@@ -181,11 +181,11 @@ public:
 		(auto handler) mutable
 		{
 			// Lazy tokens become pending only when they are actually initiated.
-			const auto generation = self ? self->get_generation() : 0;
+			const auto ticket = self ? self->get_generation() : 0;
 
 			riwo::detail::initiate_expected<Timed,changes_t>(exec,
-			[self = std::move(self), generation]() mutable {
-				return co_wait(std::move(self), generation);
+			[self = std::move(self), ticket]() mutable {
+				return co_wait(std::move(self), ticket);
 			},
 			timeout, std::move(handler));
 		},

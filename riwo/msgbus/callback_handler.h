@@ -41,19 +41,25 @@ public:
 	template <typename Handler>
 	static constexpr bool is_handler_v = []
 	{
-		if constexpr( std::same_as<std::remove_cvref_t<Handler>, callback_handler> or
-			not concepts::callback_for<Handler, Args...> )
+		if constexpr( std::same_as<std::remove_cvref_t<Handler>, callback_handler> )
 			return false;
-
-		else if constexpr( std::is_void_v<Result> )
-			return true;
+		// Some compilers are unable to handle logical short-circuiting during
+		// the compilation process correctly.
 		else
 		{
-			using return_t = std::invoke_result_t<std::decay_t<Handler>&, Args...>;
-			if constexpr( is_awaitable_v<return_t> )
-				return std::is_convertible_v<awaitable_ret_t<return_t>, Result>;
+			if constexpr( not concepts::callback_for<Handler, Args...> )
+				return false;
+
+			else if constexpr( std::is_void_v<Result> )
+				return true;
 			else
-				return std::is_convertible_v<return_t, Result>;
+			{
+				using return_t = std::invoke_result_t<std::decay_t<Handler>&, Args...>;
+				if constexpr( is_awaitable_v<return_t> )
+					return std::is_convertible_v<awaitable_ret_t<return_t>, Result>;
+				else
+					return std::is_convertible_v<return_t, Result>;
+			}
 		}
 	}();
 
@@ -81,9 +87,15 @@ class RIWO_MSGBUS_TAPI callback_handler : public callback_handler<void(Args...)>
 
 public:
 	template <typename Handler>
-	static constexpr bool is_handler_v =
-		not std::same_as<std::remove_cvref_t<Handler>, callback_handler> and
-		base_t::template is_handler_v<Handler>;
+	static constexpr bool is_handler_v = []
+	{
+		// Some compilers are unable to handle logical short-circuiting during
+		// the compilation process correctly.
+		if constexpr( std::same_as<std::remove_cvref_t<Handler>, callback_handler> )
+			return false;
+		else
+			return base_t::template is_handler_v<Handler>;
+	}();
 
 	callback_handler() = default;
 	callback_handler(std::nullptr_t handler) noexcept;

@@ -33,9 +33,10 @@ public:
 	explicit basic_domain(const core_concepts::text_p<char> auto &dom, domain_options options = {})
 		requires core_concepts::match_sched<io_executor_t, executor_t>;
 
-	template <core_concepts::sched Exec0>
-	explicit basic_domain(Exec0 &&exec, domain_options options = {})
-		requires core_concepts::match_sched<Exec0, executor_t>;
+	template <typename Exec0>
+	explicit basic_domain(Exec0 &&exec, domain_options options = {}) requires
+		(not std::same_as<std::remove_cvref_t<Exec0>, basic_domain>) and
+		core_concepts::sched<Exec0> and core_concepts::match_sched<Exec0, executor_t>;
 
 	explicit basic_domain(domain_options options = {})
 		requires core_concepts::match_sched<io_executor_t, executor_t>;

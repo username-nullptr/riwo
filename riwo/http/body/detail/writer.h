@@ -116,6 +116,7 @@ basic_body_writer<Exec>::basic_body_writer(detail::body_writer_state_ptr state) 
 template <core_concepts::exec Exec>
 template <typename Exec0>
 basic_body_writer<Exec>::basic_body_writer(Exec0 &&exec) requires
+	(not std::same_as<std::remove_cvref_t<Exec0>,basic_body_writer>) and
 	core_concepts::match_sched<Exec0,executor_t> :
 	basic_body_writer(std::forward<Exec0>(exec), detail::make_body_writer_state())
 {

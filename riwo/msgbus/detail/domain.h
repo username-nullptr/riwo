@@ -211,9 +211,10 @@ basic_domain<Exec>::basic_domain(const core_concepts::text_p<char> auto &dom, do
 }
 
 template <core_concepts::exec Exec>
-template <core_concepts::sched Exec0>
-basic_domain<Exec>::basic_domain(Exec0 &&exec, domain_options options)
-	requires core_concepts::match_sched<Exec0, executor_t> :
+template <typename Exec0>
+basic_domain<Exec>::basic_domain(Exec0 &&exec, domain_options options) requires
+	(not std::same_as<std::remove_cvref_t<Exec0>, basic_domain>) and
+	core_concepts::sched<Exec0> and core_concepts::match_sched<Exec0, executor_t> :
 	basic_domain(std::forward<Exec0>(exec), default_domain(), std::move(options))
 {
 

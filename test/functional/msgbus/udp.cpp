@@ -33,7 +33,8 @@ std::string legacy_fragment(const rb::udp::config &options, char id, char index,
 	return packet;
 }
 
-asio::awaitable<void> wait_until(asio::io_context &io, auto ready)
+asio::awaitable<void> wait_until(asio::io_context &io, auto ready,
+	std::source_location location = std::source_location::current())
 {
 	asio::steady_timer timer(io);
 	const auto deadline = std::chrono::steady_clock::now() + 2s;
@@ -42,7 +43,7 @@ asio::awaitable<void> wait_until(asio::io_context &io, auto ready)
 		timer.expires_after(2ms);
 		co_await timer.async_wait(use_awaitable);
 	}
-	RIWO_TEST_CHECK(ready());
+	riwo::test::check(ready(), "UDP event arrived before the deadline", location);
 }
 
 asio::awaitable<void> udp_roundtrip(asio::io_context &io, std::vector<rb::message> &received,
@@ -184,15 +185,14 @@ asio::awaitable<void> udp_legacy_receive(asio::io_context &io, std::vector<rb::m
 	send(sender, last);
 	send(sender, legacy_fragment(options, 'a', 1, "schema", "zz"));
 	send(sender, legacy_fragment(options, 'a', 0, "other", "abc"));
-	co_await wait_until(io, [&] { return diagnostics.size() >= 4; });
-	RIWO_TEST_CHECK_EQ(diagnostics.size(), std::size_t{4});
-	RIWO_TEST_CHECK(diagnostics.back().error == rb::errc::invalid_message);
-	RIWO_TEST_CHECK(received.empty());
-
+	// Queue the competing sender before waiting for diagnostics. Yielding here
+	// can let the partial assembly become eligible for idle reclamation.
 	send(other_sender, first);
 	co_await wait_until(io, [&] { return diagnostics.size() >= 5; });
 	RIWO_TEST_CHECK_EQ(diagnostics.size(), std::size_t{5});
+	RIWO_TEST_CHECK(diagnostics[3].error == rb::errc::invalid_message);
 	RIWO_TEST_CHECK(diagnostics.back().error == rb::errc::reassembly_limit);
+	RIWO_TEST_CHECK(received.empty());
 	rb::message_id id{};
 	id.front() = std::byte{'a'};
 	for(std::size_t i = 3; i < 5; ++i) {
@@ -219,6 +219,12 @@ asio::awaitable<void> udp_legacy_receive(asio::io_context &io, std::vector<rb::m
 	// A duplicate fragment does not keep a stalled assembly in the full table.
 	const auto stalled = legacy_fragment(options, 'd', 0, "schema", "abc");
 	send(sender, stalled);
+	// Wait until the receiver has processed the queued fragment before timing
+	// its idle period. A malformed datagram from the same sender marks that point.
+	send(sender, "RBU");
+	co_await wait_until(io, [&] { return diagnostics.size() >= 7; });
+	RIWO_TEST_CHECK_EQ(diagnostics.size(), std::size_t{7});
+	RIWO_TEST_CHECK(diagnostics.back().error == rb::errc::invalid_message);
 	asio::steady_timer quiet(io, 150ms);
 	co_await quiet.async_wait(use_awaitable);
 	send(sender, stalled);
@@ -227,7 +233,7 @@ asio::awaitable<void> udp_legacy_receive(asio::io_context &io, std::vector<rb::m
 	co_await wait_until(io, [&] { return received.size() >= 3; });
 	co_await receiver.close(use_awaitable);
 	RIWO_TEST_CHECK_EQ(received.size(), std::size_t{3});
-	RIWO_TEST_CHECK_EQ(diagnostics.size(), std::size_t{6});
+	RIWO_TEST_CHECK_EQ(diagnostics.size(), std::size_t{7});
 	RIWO_TEST_CHECK(received[1].id.front() == std::byte{'c'} and received[1].text() == "abcde");
 	RIWO_TEST_CHECK(received[2].id.front() == std::byte{'e'} and received[2].text() == "abcde");
 }

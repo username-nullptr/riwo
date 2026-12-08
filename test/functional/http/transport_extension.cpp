@@ -29,16 +29,16 @@ struct memory_stream
 {
 	using executor_type = riwo::io_context_t::executor_type;
 	std::unique_ptr<executor_type> executor;
-	std::shared_ptr<memory_state> state;
+	std::shared_ptr<memory_state> storage;
 
 	memory_stream(executor_type exec, std::shared_ptr<memory_state> data) :
-		executor(std::make_unique<executor_type>(exec)), state(std::move(data)) {}
+		executor(std::make_unique<executor_type>(exec)), storage(std::move(data)) {}
 
 	[[nodiscard]] executor_type get_executor() const noexcept { return *executor; }
 	void read_some(riwo::mutable_buffer buffer,
 		asio::any_completion_handler<void(riwo::error_code,size_t)> handler)
 	{
-		auto operation = [state = state, buffer,
+		auto operation = [state = storage, buffer,
 			handler = std::move(handler)]() mutable
 		{
 			if( state->read_error )
@@ -56,13 +56,13 @@ struct memory_stream
 			state->offset += count;
 			std::move(handler)(riwo::error_code{}, count);
 		};
-		if( state->deferred ) asio::post(get_executor(), std::move(operation));
+		if( storage->deferred ) asio::post(get_executor(), std::move(operation));
 		else operation();
 	}
 	void write(riwo::const_buffer buffer,
 		asio::any_completion_handler<void(riwo::error_code,size_t)> handler)
 	{
-		auto operation = [state = state, buffer,
+		auto operation = [state = storage, buffer,
 			handler = std::move(handler)]() mutable
 		{
 			if( state->write_error )
@@ -75,21 +75,21 @@ struct memory_stream
 				buffer.size());
 			std::move(handler)(riwo::error_code{}, buffer.size());
 		};
-		if( state->deferred ) asio::post(get_executor(), std::move(operation));
+		if( storage->deferred ) asio::post(get_executor(), std::move(operation));
 		else operation();
 	}
 	void close(asio::any_completion_handler<void(riwo::error_code)> handler)
 	{
-		auto operation = [state = state,
+		auto operation = [state = storage,
 			handler = std::move(handler)]() mutable {
 			state->open = false;
 			std::move(handler)(riwo::error_code{});
 		};
-		if( state->deferred ) asio::post(get_executor(), std::move(operation));
+		if( storage->deferred ) asio::post(get_executor(), std::move(operation));
 		else operation();
 	}
-	void cancel() noexcept { state->open = false; }
-	[[nodiscard]] bool is_open() const noexcept { return state->open; }
+	void cancel() noexcept { storage->open = false; }
+	[[nodiscard]] bool is_open() const noexcept { return storage->open; }
 	[[nodiscard]] http::transport_metadata metadata() const {
 		return {.remote_endpoint = "127.0.0.1:8080"};
 	}

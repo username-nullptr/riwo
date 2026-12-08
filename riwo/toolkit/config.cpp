@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 #include "config.h"
+#include <charconv>
 #include <cmath>
+#include <locale>
 #include <set>
+#include <sstream>
 
 namespace riwo::toolkit { namespace
 {
@@ -17,15 +20,37 @@ template <typename Number>
 	if( text.front() == '+' )
 	{
 		text.remove_prefix(1);
-		if( text.empty() or text.front() == '-' )
+		if( text.empty() or text.front() == '-' or text.front() == '+' )
 			return std::nullopt;
 	}
 	Number number {};
 	const auto end = text.data() + text.size();
 
-	if( auto result = std::from_chars(text.data(), end, number);
-		result.ec != std::errc() or result.ptr != end )
-		return std::nullopt;
+	if constexpr( requires { std::from_chars(text.data(), end, number); } )
+	{
+		if( auto result = std::from_chars(text.data(), end, number);
+			result.ec != std::errc() or result.ptr != end )
+			return std::nullopt;
+	}
+	else
+	{
+		if( text.find_first_not_of("0123456789.eE+-") != std::string_view::npos )
+			return std::nullopt;
+
+		std::istringstream stream{std::string(text)};
+		stream.imbue(std::locale::classic());
+		stream >> std::noskipws >> number;
+
+		// libc++ can report ERANGE for a value that is representable as a subnormal.
+		if( not stream.eof() or (stream.fail() and std::fpclassify(number) != FP_SUBNORMAL) )
+			return std::nullopt;
+
+		// Some standard libraries round an out-of-range decimal to zero without
+		// setting failbit. A zero significand is still valid with any exponent.
+		if( auto significand = text.substr(0, text.find_first_of("eE"));
+			number == 0 and significand.find_first_of("123456789") != std::string_view::npos )
+			return std::nullopt;
+	}
 	return number;
 }
 

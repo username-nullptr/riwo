@@ -28,15 +28,21 @@ class Peer:
             self.lines.put(line.strip())
         self.lines.put(None)
 
-    def expect(self, status, deadline):
+    def poll(self, status, deadline):
         try:
             line = self.lines.get(timeout=max(0, deadline - time.monotonic()))
         except queue.Empty:
-            raise RuntimeError(f"{self.name} timed out waiting for {status}") from None
+            return None
         fields = line.split() if line else []
         if not fields or fields[0] != status:
             raise RuntimeError(f"{self.name} expected {status}, got {line!r}")
         return fields[1:]
+
+    def expect(self, status, deadline):
+        fields = self.poll(status, deadline)
+        if fields is None:
+            raise RuntimeError(f"{self.name} timed out waiting for {status}")
+        return fields
 
     def send(self, command):
         self.process.stdin.write(command + "\n")
@@ -94,14 +100,23 @@ def run(args, seed):
 
         receiver.send("DRAIN")
         receiver.expect("DRAINED", time.monotonic() + 10)
-        probe = subprocess.run(command("probe", 0), env=environment, capture_output=True, text=True, timeout=10)
-        if probe.returncode:
-            raise RuntimeError(f"Recovery probe failed: {probe.stderr}")
-        delivered, stalled, active_drops, stalled_drops, overruns, recovery_ms = map(
-            int, receiver.expect("RECEIVED", time.monotonic() + 45)
-        )
+        deadline = time.monotonic() + 45
+        received = None
+        probes = 0
+        # A best-effort probe can be dropped while the broker or subscriber
+        # still has a backlog. Observe recovery at both subscriptions.
+        while received is None and (remaining := deadline - time.monotonic()) > 0:
+            probe = subprocess.run(command("probe", 0), env=environment, capture_output=True, text=True,
+                                   timeout=min(remaining, 10))
+            if probe.returncode:
+                raise RuntimeError(f"Recovery probe failed: {probe.stderr}")
+            probes += 1
+            received = receiver.poll("RECEIVED", min(deadline, time.monotonic() + 0.25))
+        if received is None:
+            received = receiver.expect("RECEIVED", deadline)
+        delivered, stalled, active_drops, stalled_drops, overruns, recovery_ms = map(int, received)
         receiver.finish()
-        if not 0 < delivered <= accepted - active_drops or not 0 < stalled <= accepted - stalled_drops:
+        if not 0 < delivered <= accepted - active_drops or not 0 < stalled <= accepted + probes - stalled_drops:
             raise RuntimeError(
                 f"Inconsistent delivery counts: accepted={accepted}, active={delivered}/{active_drops}, "
                 f"stalled={stalled}/{stalled_drops}"
@@ -112,7 +127,7 @@ def run(args, seed):
             f"{accepted} accepted, {rejected} rejected ({rejected / offered:.2%}), "
             f"{delivered} active deliveries ({(accepted - delivered) / accepted:.2%} accepted undelivered), "
             f"{stalled} stalled deliveries, subscription drops active={active_drops} stalled={stalled_drops}, "
-            f"transport overruns={overruns}, recovery={recovery_ms} ms",
+            f"transport overruns={overruns}, recovery={recovery_ms} ms ({probes} probes)",
             flush=True,
         )
 

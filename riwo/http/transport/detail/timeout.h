@@ -98,7 +98,7 @@ template <typename Operation, typename Cancel>
 
 	if( timeout )
 	{
-		watchdog = std::jthread (
+		watchdog = jthread (
 		[&state, timeout = *timeout, cancel = std::move(cancel)]() mutable
 		{
 			std::unique_lock lock(state.mutex);
@@ -120,7 +120,7 @@ template <typename Operation, typename Cancel>
 		if( watchdog.joinable() )
 			watchdog.join();
 	};
-	size_t size = 0;
+	size_t size;
 	try {
 		size = operation();
 	}
