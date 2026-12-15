@@ -7,6 +7,7 @@
 namespace
 {
 
+// docs:begin msgbus.publish-subscribe.flow
 namespace rb = riwo::msgbus;
 
 [[nodiscard]] riwo::awaitable<void> run(asio::io_context &io)
@@ -52,6 +53,7 @@ namespace rb = riwo::msgbus;
 	co_await default_bus.close(riwo::use_awaitable);
 	co_await control_bus.close(riwo::use_awaitable);
 }
+// docs:end msgbus.publish-subscribe.flow
 
 } //namespace
 

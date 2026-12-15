@@ -1,0 +1,10 @@
+{
+  "contract_version": 1,
+  "component": "core",
+  "reviewed_headers": [
+    "riwo/core/serialization/codec.h",
+    "riwo/core/serialization/endian.h"
+  ],
+  "candidate_count": 29,
+  "dispositions": []
+}

@@ -1,0 +1,12 @@
+{
+  "contract_version": 1,
+  "component": "core",
+  "reviewed_headers": [
+    "riwo/core/url.h",
+    "riwo/core/percent_encoding.h",
+    "riwo/core/wildcard.h",
+    "riwo/core/sys_expected.h"
+  ],
+  "candidate_count": 47,
+  "dispositions": []
+}

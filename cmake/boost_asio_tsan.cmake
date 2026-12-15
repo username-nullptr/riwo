@@ -8,7 +8,7 @@ function(riwo_enable_boost_asio_tsan_headers boost_headers_target)
 	get_target_property(boost_include_dirs ${boost_headers_target}
 		INTERFACE_INCLUDE_DIRECTORIES
 	)
-	foreach(directory IN LISTS boost_include_dirs)
+	foreach (directory IN LISTS boost_include_dirs)
 		if (EXISTS "${directory}/${relative_header}")
 			set(source_header "${directory}/${relative_header}")
 			break()

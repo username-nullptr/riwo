@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 #include <riwo/core/value.h>
-
 #include <iostream>
 
 int main()
 {
+	// docs:begin core.value.convert-and-format
 	riwo::value text = "42";
 	riwo::value integer = 42;
 	riwo::value decimal = 3.5;
@@ -28,6 +28,7 @@ int main()
 
 	std::cout << "Invalid conversion has value: "
 		<< std::boolalpha << static_cast<bool>(conversion) << '\n';
+	// docs:end core.value.convert-and-format
 
 	return 0;
 }

@@ -3,9 +3,8 @@
 
 #include <riwo/coro.h>
 #include <iostream>
-#include <chrono>
-#include <future>
 
+// docs:begin coro.basics.await-and-resume
 int main()
 {
 	using namespace std::chrono_literals;
@@ -27,7 +26,8 @@ int main()
 		std::cout << "Moved to worker thread " << riwo::this_thread_id() << '\n';
 
 		riwo::exit();
-		co_return;
+		co_return ;
 	});
 	return riwo::exec();
 }
+// docs:end coro.basics.await-and-resume

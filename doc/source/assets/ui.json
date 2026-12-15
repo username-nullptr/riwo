@@ -1,0 +1,73 @@
+{
+  "en": {
+    "header": "Header", "declaration": "Declaration",
+    "overloads": "Other overloads", "members": "Members", "seeAlso": "See also",
+    "apiGroups": {
+      "class": "Classes", "struct": "Structures", "union": "Unions", "alias": "Type aliases",
+      "enum": "Enumerations", "enumerator": "Enumeration values", "concept": "Concepts",
+      "constructor": "Constructors", "destructor": "Destructors", "member-function": "Member functions",
+      "function": "Functions", "constant": "Constants", "field": "Data members", "macro": "Macros"
+    },
+    "apiKinds": {
+      "class": "Class", "struct": "Structure", "union": "Union", "alias": "Type alias",
+      "enum": "Enumeration", "enumerator": "Enumeration value", "concept": "Concept",
+      "constructor": "Constructor", "destructor": "Destructor", "member-function": "Member function",
+      "function": "Function", "constant": "Constant", "field": "Data member", "macro": "Macro"
+    },
+    "theme": "Color theme", "dark": "Dark", "light": "Light",
+    "docs": "Documentation", "home": "Documentation home", "skip": "Skip to content",
+    "search": "Search documentation", "emptySearch": "No matching pages", "failedSearch": "Search unavailable",
+    "language": "Language", "unavailable": "Translation pending · language home",
+    "versions": "Documentation versions", "navigation": "Browse documentation",
+    "landingIntro": "Riwo is a modular C++20 library for asynchronous execution, networking and system services.",
+    "docEntries": "Documentation guides and reference", "getStarted": "Get started", "browseTopics": "Browse by topic",
+    "startDescription": "Install Riwo with CMake and build your first Core application.",
+    "examplesDescription": "Find a runnable program by module, with build commands and source code.",
+    "apiDescription": "Find a public API by module and open its detailed reference.",
+    "toc": "On this page", "breadcrumbs": "Breadcrumbs", "previous": "Previous", "next": "Next",
+    "copy": "Copy code", "copied": "Copied", "copyFailed": "Select code to copy",
+    "notFound": "Page not found", "empty": "This language has no published pages yet.",
+    "build": "Building examples", "websocket": "WebSocket examples",
+    "buildHelp": "From the repository root, configure an example build, then build the [Core execution example]({{page:core.execution}}).",
+    "socketHelp": "Enable the [HTTP]({{page:module.http}}) and [WebSocket]({{page:module.websocket}}) modules to build the local [echo server]({{page:websocket.example.server}}) and [client]({{page:websocket.example.echo}}).",
+    "Concepts": "Concepts", "Tutorials": "Tutorials", "Examples": "Examples", "API Reference": "API reference", "API Index": "API index",
+    "article": "Concept", "tutorial": "Tutorial", "example": "Example", "api": "API reference",
+    "draft": "Draft", "review": "In review", "outdated": "Needs review", "published": "Published"
+  },
+  "zh-CN": {
+    "header": "头文件", "declaration": "声明",
+    "overloads": "其他重载", "members": "成员", "seeAlso": "相关文档",
+    "apiGroups": {
+      "class": "类", "struct": "结构体", "union": "联合体", "alias": "类型别名",
+      "enum": "枚举类型", "enumerator": "枚举值", "concept": "概念",
+      "constructor": "构造函数", "destructor": "析构函数", "member-function": "成员函数",
+      "function": "自由函数", "constant": "常量", "field": "数据成员", "macro": "宏"
+    },
+    "apiKinds": {
+      "class": "类", "struct": "结构体", "union": "联合体", "alias": "类型别名",
+      "enum": "枚举类型", "enumerator": "枚举值", "concept": "概念",
+      "constructor": "构造函数", "destructor": "析构函数", "member-function": "成员函数",
+      "function": "自由函数", "constant": "常量", "field": "数据成员", "macro": "宏"
+    },
+    "theme": "颜色主题", "dark": "深色", "light": "浅色",
+    "docs": "文档", "home": "文档首页", "skip": "跳转到正文",
+    "search": "搜索文档", "emptySearch": "没有匹配的页面", "failedSearch": "搜索暂不可用",
+    "language": "语言", "unavailable": "译文待发布 · 转到语言首页",
+    "versions": "文档版本", "navigation": "浏览文档",
+    "landingIntro": "Riwo 是一个模块化 C++20 库，提供异步执行、网络通信和系统服务。",
+    "docEntries": "使用指南与参考", "getStarted": "开始使用", "browseTopics": "按主题浏览",
+    "startDescription": "使用 CMake 安装 Riwo，构建第一个 Core 应用。",
+    "examplesDescription": "按模块查找可运行的示例，查看构建命令和源代码。",
+    "apiDescription": "按模块查找公开 API 并打开详细参考。",
+    "Getting Started": "快速入门", "Build System": "构建系统", "Modules": "模块",
+    "toc": "本页目录", "breadcrumbs": "面包屑导航", "previous": "上一篇", "next": "下一篇",
+    "copy": "复制代码", "copied": "已复制", "copyFailed": "请选取代码复制",
+    "notFound": "找不到页面", "empty": "此语言目前还没有已发布的页面。",
+    "build": "构建示例", "websocket": "WebSocket 示例",
+    "buildHelp": "在仓库根目录配置示例构建，然后构建 [Core 任务调度示例]({{page:core.execution}})。",
+    "socketHelp": "启用 [HTTP]({{page:module.http}}) 和 [WebSocket]({{page:module.websocket}}) 模块，即可构建本地[回显服务端]({{page:websocket.example.server}})和[客户端]({{page:websocket.example.echo}})。",
+    "Concepts": "概念", "Tutorials": "教程", "Examples": "示例", "API Reference": "API 参考", "API Index": "API 索引",
+    "article": "概念", "tutorial": "教程", "example": "示例", "api": "API 参考",
+    "draft": "草稿", "review": "审核中", "outdated": "待复核", "published": "已发布"
+  }
+}

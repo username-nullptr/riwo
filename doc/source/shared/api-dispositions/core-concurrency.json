@@ -1,0 +1,837 @@
+{
+  "contract_version": 1,
+  "component": "core",
+  "reviewed_headers": [
+    "riwo/core/atomic_mutex.h",
+    "riwo/core/lock_free_queue.h",
+    "riwo/core/shared_mutex.h"
+  ],
+  "candidate_count": 89,
+  "dispositions": [
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "enum",
+      "scope": "riwo",
+      "name": "atomic_mutex_policy",
+      "signature": "enum class atomic_mutex_policy",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.atomic-mutex-policy"
+    },
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "enumerator",
+      "scope": "riwo::atomic_mutex_policy",
+      "name": "balanced",
+      "signature": "balanced",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.atomic-mutex-policy",
+      "reason": "The mutex policy and behavior sections cover the waiting strategy selected by this enumerator."
+    },
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "enumerator",
+      "scope": "riwo::atomic_mutex_policy",
+      "name": "low_latency",
+      "signature": "low_latency",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.atomic-mutex-policy",
+      "reason": "The mutex policy and behavior sections cover the waiting strategy selected by this enumerator."
+    },
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "enumerator",
+      "scope": "riwo::atomic_mutex_policy",
+      "name": "spin",
+      "signature": "spin = low_latency",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.atomic-mutex-policy",
+      "reason": "The mutex policy and behavior sections cover the waiting strategy selected by this enumerator."
+    },
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "class",
+      "scope": "riwo",
+      "name": "basic_atomic_mutex",
+      "signature": "template<atomic_mutex_policy = atomic_mutex_policy::balanced> class RIWO_CORE_VAPI basic_atomic_mutex",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-atomic-mutex"
+    },
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "alias",
+      "scope": "riwo::basic_atomic_mutex",
+      "name": "native_handle_t",
+      "signature": "using native_handle_t = std::atomic_uint32_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.atomic-mutex-native-handle-type"
+    },
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "function",
+      "scope": "riwo::basic_atomic_mutex",
+      "name": "basic_atomic_mutex",
+      "signature": "basic_atomic_mutex() = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.atomic-mutex-constructor"
+    },
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "function",
+      "scope": "riwo::basic_atomic_mutex",
+      "name": "~basic_atomic_mutex",
+      "signature": "~basic_atomic_mutex() = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.atomic-mutex-destructor"
+    },
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "function",
+      "scope": "riwo::basic_atomic_mutex",
+      "name": "lock",
+      "signature": "void lock() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.atomic-mutex-lock"
+    },
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "function",
+      "scope": "riwo::basic_atomic_mutex",
+      "name": "try_lock",
+      "signature": "[[nodiscard]] bool try_lock() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.atomic-mutex-try-lock"
+    },
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "function",
+      "scope": "riwo::basic_atomic_mutex",
+      "name": "unlock",
+      "signature": "void unlock() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.atomic-mutex-unlock"
+    },
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "function",
+      "scope": "riwo::basic_atomic_mutex",
+      "name": "native_handle",
+      "signature": "[[nodiscard]] native_handle_t& native_handle() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.atomic-mutex-native-handle"
+    },
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "atomic_mutex",
+      "signature": "using atomic_mutex = basic_atomic_mutex<>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.atomic-mutex-alias"
+    },
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "spin_mutex",
+      "signature": "using spin_mutex = basic_atomic_mutex<atomic_mutex_policy::low_latency>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.spin-mutex-alias"
+    },
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "basic_atomic_unique_lock",
+      "signature": "template<atomic_mutex_policy Policy = atomic_mutex_policy::balanced> using basic_atomic_unique_lock = std::unique_lock<basic_atomic_mutex<Policy>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-atomic-unique-lock"
+    },
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "atomic_unique_lock",
+      "signature": "using atomic_unique_lock = basic_atomic_unique_lock<>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.atomic-unique-lock"
+    },
+    {
+      "header": "riwo/core/atomic_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "spin_unique_lock",
+      "signature": "using spin_unique_lock = basic_atomic_unique_lock<atomic_mutex_policy::low_latency>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.spin-unique-lock"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "class",
+      "scope": "riwo",
+      "name": "lock_free_queue_base",
+      "signature": "template<concepts::copy_or_move_constructible T, typename Derived> class RIWO_CORE_TAPI lock_free_queue_base",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.lock-free-queue-base"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue_base",
+      "name": "force_enqueue",
+      "signature": "void force_enqueue(element_t&& data);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-force-enqueue-move"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue_base",
+      "name": "force_enqueue",
+      "signature": "void force_enqueue(const element_t& data) requires concepts::copy_constructible<element_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-force-enqueue-copy"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue_base",
+      "name": "force_emplace",
+      "signature": "template<typename...Args> size_t force_emplace(Args&&...args) requires concepts::constructible<element_t, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-force-emplace"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "enum",
+      "scope": "riwo",
+      "name": "queue_type",
+      "signature": "enum class queue_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-type-enum"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "enumerator",
+      "scope": "riwo::queue_type",
+      "name": "linked",
+      "signature": "linked",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-type-enum",
+      "reason": "The queue type and behavior sections describe the storage strategy this enumerator selects."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "enumerator",
+      "scope": "riwo::queue_type",
+      "name": "circular",
+      "signature": "circular",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-type-enum",
+      "reason": "The queue type and behavior sections describe the storage strategy this enumerator selects."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "class",
+      "scope": "riwo",
+      "name": "lock_free_queue",
+      "signature": "template<concepts::copy_or_move_constructible T, queue_type DS = queue_type::circular, size_t N = 0> class RIWO_CORE_TAPI lock_free_queue;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.lock-free-queue-type"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "class",
+      "scope": "riwo",
+      "name": "lock_free_queue",
+      "signature": "template<concepts::copy_or_move_constructible T, size_t N> class RIWO_CORE_TAPI lock_free_queue<T, queue_type::linked, N> : public lock_free_queue_base<T, lock_free_queue<T, queue_type::linked, N>>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.lock-free-queue-type",
+      "reason": "The primary queue reference describes this storage specialization and its logical capacity and lifecycle contracts."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "set_capacity",
+      "signature": "void set_capacity(size_t size) requires(capacity_v==0);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.linked-queue-set-capacity"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "class",
+      "scope": "riwo",
+      "name": "lock_free_queue",
+      "signature": "template<concepts::copy_or_move_constructible T, size_t N> class RIWO_CORE_TAPI lock_free_queue<T, queue_type::circular, N> : public lock_free_queue_base<T, lock_free_queue<T, queue_type::circular, N>>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.lock-free-queue-type",
+      "reason": "The primary queue reference describes this storage specialization and its logical capacity and lifecycle contracts."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "alias",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "element_t",
+      "signature": "using element_t = T;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-element-type"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "constant",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "capacity_v",
+      "signature": "static constexpr size_t capacity_v = N;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-static-capacity-value"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "capacity",
+      "signature": "[[nodiscard]] static consteval size_t capacity() noexcept requires(capacity_v>0);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-fixed-capacity"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "lock_free_queue",
+      "signature": "explicit lock_free_queue(size_t capacity) requires(capacity_v==0);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-initial-capacity-constructor"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "lock_free_queue",
+      "signature": "lock_free_queue();",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-default-constructor"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "~lock_free_queue",
+      "signature": "~lock_free_queue();",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-destructor"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "lock_free_queue",
+      "signature": "lock_free_queue(lock_free_queue&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-move-constructor"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "operator =",
+      "signature": "lock_free_queue& operator = (lock_free_queue&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-move-assignment"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "enqueue",
+      "signature": "bool enqueue(element_t&& data);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-enqueue-move"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "enqueue",
+      "signature": "bool enqueue(const element_t& data) requires concepts::copy_constructible<element_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-enqueue-copy"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "emplace",
+      "signature": "template<typename...Args> bool emplace(Args&&...args) requires concepts::constructible<element_t, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-emplace"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "dequeue",
+      "signature": "optional<element_t> dequeue();",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-dequeue-optional"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "dequeue",
+      "signature": "bool dequeue(element_t& data);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-dequeue-output"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "empty",
+      "signature": "[[nodiscard]] bool empty() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-empty"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "full",
+      "signature": "[[nodiscard]] bool full() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-full"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "size",
+      "signature": "[[nodiscard]] size_t size() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-size"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "capacity",
+      "signature": "[[nodiscard]] size_t capacity() const noexcept requires(capacity_v==0);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-runtime-capacity"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "set_capacity",
+      "signature": "void set_capacity(size_t size) requires(capacity_v==0);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-set-capacity"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::circular, N>",
+      "name": "compact",
+      "signature": "bool compact() requires(capacity_v==0);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.queue-compact"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "linked_lock_free_queue",
+      "signature": "template<concepts::copy_or_move_constructible T, size_t N = 0> using linked_lock_free_queue = lock_free_queue<T, queue_type::linked, N>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.linked-queue-alias"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "circular_lock_free_queue",
+      "signature": "template<concepts::copy_or_move_constructible T, size_t N = 0> using circular_lock_free_queue = lock_free_queue<T, queue_type::circular, N>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.circular-queue-alias"
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "alias",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "element_t",
+      "signature": "using element_t = T;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-element-type",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "constant",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "capacity_v",
+      "signature": "static constexpr size_t capacity_v = N;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-static-capacity-value",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "capacity",
+      "signature": "[[nodiscard]] static consteval size_t capacity() noexcept requires(capacity_v>0);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-fixed-capacity",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "lock_free_queue",
+      "signature": "explicit lock_free_queue(size_t capacity) requires(capacity_v==0);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-initial-capacity-constructor",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "lock_free_queue",
+      "signature": "lock_free_queue();",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-default-constructor",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "~lock_free_queue",
+      "signature": "~lock_free_queue();",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-destructor",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "lock_free_queue",
+      "signature": "lock_free_queue(lock_free_queue&& other) noexcept;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-move-constructor",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "operator =",
+      "signature": "lock_free_queue& operator = (lock_free_queue&& other) noexcept;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-move-assignment",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "enqueue",
+      "signature": "bool enqueue(element_t&& data);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-enqueue-move",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "enqueue",
+      "signature": "bool enqueue(const element_t& data) requires concepts::copy_constructible<element_t>;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-enqueue-copy",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "emplace",
+      "signature": "template<typename...Args> bool emplace(Args&&...args) requires concepts::constructible<element_t, Args...>;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-emplace",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "dequeue",
+      "signature": "optional<element_t> dequeue();",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-dequeue-optional",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "dequeue",
+      "signature": "bool dequeue(element_t& data);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-dequeue-output",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "empty",
+      "signature": "[[nodiscard]] bool empty() const noexcept;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-empty",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "full",
+      "signature": "[[nodiscard]] bool full() const noexcept;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-full",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "size",
+      "signature": "[[nodiscard]] size_t size() const noexcept;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-size",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/lock_free_queue.h",
+      "kind": "function",
+      "scope": "riwo::lock_free_queue<T, queue_type::linked, N>",
+      "name": "capacity",
+      "signature": "[[nodiscard]] size_t capacity() const noexcept requires(capacity_v==0);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.queue-runtime-capacity",
+      "reason": "The corresponding operation documents both linked and circular queue forms. Strategy-specific defaults and progress limits are covered in the queue behavior section."
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "shared_mutex",
+      "signature": "using shared_mutex = std::shared_mutex;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.shared-mutex-alias"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "shared_timed_mutex",
+      "signature": "using shared_timed_mutex = std::shared_timed_mutex;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.shared-timed-mutex"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "shared_shared_lock",
+      "signature": "using shared_shared_lock = std::shared_lock<shared_mutex>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.shared-shared-lock"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "shared_shared_timed_lock",
+      "signature": "using shared_shared_timed_lock = std::shared_lock<shared_timed_mutex>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.shared-shared-timed-lock"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "shared_unique_lock",
+      "signature": "using shared_unique_lock = std::unique_lock<shared_mutex>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.shared-unique-lock"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "shared_unique_timed_lock",
+      "signature": "using shared_unique_timed_lock = std::unique_lock<shared_timed_mutex>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.shared-unique-timed-lock"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "class",
+      "scope": "riwo",
+      "name": "basic_atomic_shared_mutex",
+      "signature": "template<atomic_mutex_policy = atomic_mutex_policy::balanced> class RIWO_CORE_VAPI basic_atomic_shared_mutex",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-atomic-shared-mutex"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "function",
+      "scope": "riwo::basic_atomic_shared_mutex",
+      "name": "basic_atomic_shared_mutex",
+      "signature": "basic_atomic_shared_mutex() = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.atomic-shared-mutex-constructor"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "function",
+      "scope": "riwo::basic_atomic_shared_mutex",
+      "name": "~basic_atomic_shared_mutex",
+      "signature": "~basic_atomic_shared_mutex() = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.atomic-shared-mutex-destructor"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "function",
+      "scope": "riwo::basic_atomic_shared_mutex",
+      "name": "lock",
+      "signature": "void lock() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.shared-mutex-lock"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "function",
+      "scope": "riwo::basic_atomic_shared_mutex",
+      "name": "try_lock",
+      "signature": "[[nodiscard]] bool try_lock() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.shared-mutex-try-lock"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "function",
+      "scope": "riwo::basic_atomic_shared_mutex",
+      "name": "unlock",
+      "signature": "void unlock() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.shared-mutex-unlock"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "function",
+      "scope": "riwo::basic_atomic_shared_mutex",
+      "name": "lock_shared",
+      "signature": "void lock_shared() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.shared-mutex-lock-shared"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "function",
+      "scope": "riwo::basic_atomic_shared_mutex",
+      "name": "try_lock_shared",
+      "signature": "[[nodiscard]] bool try_lock_shared() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.shared-mutex-try-lock-shared"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "function",
+      "scope": "riwo::basic_atomic_shared_mutex",
+      "name": "unlock_shared",
+      "signature": "void unlock_shared() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.shared-mutex-unlock-shared"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "atomic_shared_mutex",
+      "signature": "using atomic_shared_mutex = basic_atomic_shared_mutex<>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.atomic-shared-mutex-alias"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "spin_shared_mutex",
+      "signature": "using spin_shared_mutex = basic_atomic_shared_mutex<atomic_mutex_policy::low_latency>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.spin-shared-mutex"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "basic_atomic_shared_lock",
+      "signature": "template<atomic_mutex_policy Policy = atomic_mutex_policy::balanced> using basic_atomic_shared_lock = std::shared_lock<basic_atomic_shared_mutex<Policy>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-atomic-shared-lock"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "basic_atomic_shared_unique_lock",
+      "signature": "template<atomic_mutex_policy Policy = atomic_mutex_policy::balanced> using basic_atomic_shared_unique_lock = std::unique_lock<basic_atomic_shared_mutex<Policy>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-atomic-shared-unique-lock"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "atomic_shared_lock",
+      "signature": "using atomic_shared_lock = basic_atomic_shared_lock<>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.atomic-shared-lock"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "atomic_shared_unique_lock",
+      "signature": "using atomic_shared_unique_lock = basic_atomic_shared_unique_lock<>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.atomic-shared-unique-lock"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "spin_shared_lock",
+      "signature": "using spin_shared_lock = basic_atomic_shared_lock<atomic_mutex_policy::low_latency>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.spin-shared-lock"
+    },
+    {
+      "header": "riwo/core/shared_mutex.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "spin_shared_unique_lock",
+      "signature": "using spin_shared_unique_lock = basic_atomic_shared_unique_lock<atomic_mutex_policy::low_latency>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.spin-shared-unique-lock"
+    }
+  ]
+}

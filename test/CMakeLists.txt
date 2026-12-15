@@ -15,17 +15,17 @@ endif ()
 # reproduce that environment. Preserve the values seen by the successful
 # outer configure so nested configure tests use the same compiler toolchain.
 if (MSVC)
-	foreach(variable INCLUDE LIB LIBPATH)
+	foreach (variable INCLUDE LIB LIBPATH)
 		if (NOT "$ENV{${variable}}" STREQUAL "")
 			set(RIWO_MSVC_TEST_${variable} "$ENV{${variable}}"
 				CACHE INTERNAL "MSVC environment for nested CMake tests" FORCE
 			)
 		endif ()
-	endforeach()
+	endforeach ()
 endif ()
 
 function(configure_riwo_ctest_environment test_name)
-	foreach(variable INCLUDE LIB LIBPATH)
+	foreach (variable INCLUDE LIB LIBPATH)
 		if (RIWO_MSVC_TEST_${variable})
 			string(REPLACE ";" "\\;" environment_value
 				"${RIWO_MSVC_TEST_${variable}}"
@@ -34,7 +34,7 @@ function(configure_riwo_ctest_environment test_name)
 				"${variable}=${environment_value}"
 			)
 		endif ()
-	endforeach()
+	endforeach ()
 endfunction()
 
 # GCC's ThreadSanitizer cannot reserve its shadow-memory layout with the more
@@ -66,17 +66,18 @@ endif ()
 
 function(add_riwo_ctest test_name)
 	add_test(NAME ${test_name} COMMAND ${RIWO_TEST_LAUNCHER} ${ARGN})
+
 	# CTest may be launched from an environment whose PATH contains another
 	# MinGW distribution.  Put the runtime matching CMAKE_CXX_COMPILER first for
 	# every suite, not just the functional tests, so DLL resolution is stable.
-	if (CMAKE_VERSION VERSION_GREATER_EQUAL 3.22 AND riwo_gnu_runtime_dir)
+	if (riwo_gnu_runtime_dir)
 		set_property(TEST ${test_name} APPEND PROPERTY
 			ENVIRONMENT_MODIFICATION
 			"PATH=path_list_prepend:${riwo_gnu_runtime_dir}"
 		)
 	endif ()
-	if (CMAKE_VERSION VERSION_GREATER_EQUAL 3.22 AND
-		riwo_msvc_sanitizer_runtime_dir)
+
+	if (riwo_msvc_sanitizer_runtime_dir)
 		set_property(TEST ${test_name} APPEND PROPERTY
 			ENVIRONMENT_MODIFICATION
 			"PATH=path_list_prepend:${riwo_msvc_sanitizer_runtime_dir}"
@@ -85,10 +86,10 @@ function(add_riwo_ctest test_name)
 endfunction()
 
 
-if(CMAKE_COMPILER_IS_GNUCXX)
+if (CMAKE_COMPILER_IS_GNUCXX)
 	include(CheckCXXCompilerFlag)
 	check_cxx_compiler_flag("-Wa,-mbig-obj" RIWO_TEST_GNU_BIG_OBJ)
-endif()
+endif ()
 
 
 # Build a test program without necessarily registering it as a standalone
@@ -283,4 +284,8 @@ endif ()
 
 if (RIWO_BUILD_CMAKE_TESTS)
 	add_subdirectory(cmake)
+endif ()
+
+if (RIWO_BUILD_DOCS)
+	add_subdirectory(doc)
 endif ()

@@ -24,7 +24,7 @@ set(Riwo_msgbus_FOUND @RIWO_BUILD_MSGBUS@)
 set(Riwo_toolkit_FOUND @RIWO_BUILD_TOOLKIT@)
 
 set(_riwo_missing_components)
-foreach(_riwo_component IN LISTS Riwo_FIND_COMPONENTS)
+foreach (_riwo_component IN LISTS Riwo_FIND_COMPONENTS)
 	if (NOT DEFINED Riwo_${_riwo_component}_FOUND)
 		set(Riwo_${_riwo_component}_FOUND FALSE)
 	endif ()
@@ -33,7 +33,7 @@ foreach(_riwo_component IN LISTS Riwo_FIND_COMPONENTS)
 		Riwo_FIND_REQUIRED_${_riwo_component})
 		list(APPEND _riwo_missing_components ${_riwo_component})
 	endif ()
-endforeach()
+endforeach ()
 
 if (_riwo_missing_components)
 	list(JOIN _riwo_missing_components ", " _riwo_missing_components_text)
@@ -152,13 +152,13 @@ if (@RIWO_PACKAGE_HTTP_NEEDS_NGHTTP2@ AND NOT TARGET Riwo::http_nghttp2 AND (
 
 	if (Riwo_HTTP_NGHTTP2_PROVIDER STREQUAL "config")
 		find_dependency(nghttp2 CONFIG)
-		foreach(_riwo_candidate
+		foreach (_riwo_candidate
 			nghttp2::nghttp2 nghttp2::nghttp2_static nghttp2::nghttp2_shared)
 			if (TARGET ${_riwo_candidate})
 				set(_riwo_http_nghttp2_target ${_riwo_candidate})
 				break()
 			endif ()
-		endforeach()
+		endforeach ()
 
 	elseif (Riwo_HTTP_NGHTTP2_PROVIDER STREQUAL "pkg-config")
 		find_dependency(PkgConfig)
@@ -269,14 +269,14 @@ endif ()
 include("${CMAKE_CURRENT_LIST_DIR}/RiwoTargets.cmake")
 
 # Preserve the source-tree target names for consumers that already use them.
-foreach(_riwo_component core system crypto coro http websocket msgbus toolkit)
+foreach (_riwo_component core system crypto coro http websocket msgbus toolkit)
 	if (TARGET Riwo::${_riwo_component} AND NOT TARGET riwo.${_riwo_component})
 		add_library(riwo.${_riwo_component} INTERFACE IMPORTED)
 		set_property(TARGET riwo.${_riwo_component} PROPERTY
 			INTERFACE_LINK_LIBRARIES Riwo::${_riwo_component}
 		)
 	endif ()
-endforeach()
+endforeach ()
 
 unset(_riwo_component)
 unset(_riwo_missing_components)

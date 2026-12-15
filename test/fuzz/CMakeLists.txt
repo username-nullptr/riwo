@@ -134,7 +134,7 @@ function(add_riwo_fuzzer module name source library)
 endfunction()
 
 
-foreach(target riwo.core riwo.crypto riwo.coro riwo.http riwo.websocket riwo.toolkit)
+foreach (target riwo.core riwo.crypto riwo.coro riwo.http riwo.websocket riwo.toolkit)
 	if (TARGET ${target})
 		if (MSVC)
 			target_compile_options(${target} PRIVATE
@@ -163,7 +163,7 @@ foreach(target riwo.core riwo.crypto riwo.coro riwo.http riwo.websocket riwo.too
 			target_link_options(${target} PRIVATE -fsanitize=address,undefined)
 		endif ()
 	endif ()
-endforeach()
+endforeach ()
 
 
 add_riwo_fuzzer(core url core_url.cpp riwo.core

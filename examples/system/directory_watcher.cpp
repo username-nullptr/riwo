@@ -11,6 +11,7 @@ try
 	using namespace std::chrono_literals;
 	using namespace riwo::system;
 
+	// docs:begin system.directory-watcher.waits
 	const auto scratch = temp_directory::create();
 	riwo::sys_expected_loc_throw(scratch, "Create watched directory");
 
@@ -24,7 +25,7 @@ try
 	// Synchronous waits scan without running the I/O context.
 	for(const auto &[kind, path] : watcher->wait(2s))
 	{
-		if (kind == directory_change_kind::created)
+		if( kind == directory_change_kind::created )
 			std::cout << "Created: " << path << '\n';
 	}
 	// The asynchronous wait completes on the watcher's context.
@@ -37,6 +38,7 @@ try
 		if( kind == directory_change_kind::removed )
 			std::cout << "Removed: " << path << '\n';
 	}
+	// docs:end system.directory-watcher.waits
 	return 0;
 }
 catch (const std::exception &exception)

@@ -67,8 +67,8 @@ elseif (WIN32)
 		target_link_libraries(${target_name} PUBLIC
 			ws2_32 wsock32 bcrypt crypt32 ole32 shell32 uuid
 		)
-	endif()
-endif()
+	endif ()
+endif ()
 
 if (RIWO_IO_URING_SUPPORT)
 	find_path(LIBURING_INCLUDE_DIR NAMES liburing.h)

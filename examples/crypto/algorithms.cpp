@@ -4,6 +4,7 @@
 #include <riwo/crypto.h>
 #include <iostream>
 
+// docs:begin crypto.algorithms.hash-and-verify
 int main()
 {
 	using namespace riwo::crypto;
@@ -51,3 +52,4 @@ int main()
 	std::cout << "UUID: " << uuid::generate().to_string() << '\n';
 	return 0;
 }
+// docs:end crypto.algorithms.hash-and-verify

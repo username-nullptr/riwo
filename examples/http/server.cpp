@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: MIT
 
 #include "common.h"
-#include <algorithm>
 #include <iostream>
 
 namespace
@@ -55,10 +54,12 @@ try
 	.on_request<http::method::get>("/hello/{name}",
 	[](http::server_exchange &exchange) -> riwo::awaitable<void>
 	{
+		// docs:begin http.server.hello-route
 		const auto tags = exchange.query_parameters().find_all("tag");
 		co_await respond_text(exchange, std::format("Hello, {}! ({} tags)\n",
 			exchange.path_parameter("name").value_or("anonymous"), tags.size()
 		));
+		// docs:end http.server.hello-route
 	})
 	.on_request<http::method::post>("/echo",
 	[](http::server_exchange &exchange) -> riwo::awaitable<void>

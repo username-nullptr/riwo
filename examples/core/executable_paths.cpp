@@ -15,8 +15,10 @@ void print_result(std::string_view label, const riwo::sys_expected<T> &result)
 
 int main()
 {
+	// docs:begin core.executable-paths.resolve
 	print_result("Executable", riwo::executable::path());
 	print_result("Executable directory", riwo::executable::directory());
 	print_result("Resolved path", riwo::executable::resolve("config/app.ini"));
+	// docs:end core.executable-paths.resolve
 	return 0;
 }

@@ -9,6 +9,7 @@ namespace http = riwo::http;
 int main(int argc, const char *argv[])
 try
 {
+	// docs:begin http.client.forward-proxy
 	const std::string target = argc > 1 ?
 		argv[1] : "http://127.0.0.1:8080/hello/Proxy";
 
@@ -35,6 +36,7 @@ try
 
 	std::cout << "HTTP status: " << reply.status().code() << '\n';
 	std::cout << http::example::body_text(reply.buffered_body());
+	// docs:end http.client.forward-proxy
 	return 0;
 }
 catch(const std::exception &exception)

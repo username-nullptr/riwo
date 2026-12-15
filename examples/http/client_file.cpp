@@ -9,6 +9,7 @@ namespace http = riwo::http;
 int main(int argc, const char *argv[])
 try
 {
+	// docs:begin http.client.file-transfer
 	if( argc < 2 )
 	{
 		std::cerr << "Usage: client_file <upload-file> [download-file] "
@@ -90,6 +91,7 @@ try
 			<< "] -> " << partial.status().code() << ", "
 			<< body.size() << " bytes\n";
 	}
+	// docs:end http.client.file-transfer
 	return 0;
 }
 catch(const std::exception &exception)

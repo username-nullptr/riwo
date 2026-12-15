@@ -32,22 +32,24 @@ public:
 
 	void accept(accept_handler_t handler)
 	{
+		// docs:begin http.server-acceptor.tracing
 		auto socket = std::make_shared<socket_t>(m_acceptor.get_executor());
 
 		m_acceptor.async_accept(*socket,
-		[socket, handler = std::move(handler)](riwo::error_code error) mutable
+		[socket, on_accept = std::move(handler)](riwo::error_code error) mutable
 		{
 			if( error )
 			{
-				std::move(handler)(error, accepted_t{});
-				return;
+				std::move(on_accept)(error, accepted_t{});
+				return ;
 			}
 			std::cout << "Accepted " << socket->remote_endpoint() << '\n';
 
-			std::move(handler)(riwo::error_code{}, accepted_t (
+			std::move(on_accept)(riwo::error_code{}, accepted_t (
 				std::in_place_type<socket_t>, std::move(*socket)
 			));
 		});
+		// docs:end http.server-acceptor.tracing
 	}
 
 	void cancel() noexcept

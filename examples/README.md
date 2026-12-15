@@ -1,6 +1,8 @@
 # Riwo V2 examples
 
-[English user guide](../doc/en/README.md) · [简体中文入门手册](../doc/zh_CN/README.md)
+Find examples by module, CMake target and source file in the [English example catalog](../doc/source/en/examples/catalog.md) or [简体中文示例目录](../doc/source/zh-CN/examples/catalog.md).
+
+For the searchable tutorials and API references, follow the [manual build guide](../doc/README.md).
 
 ## Build and locate examples
 
@@ -24,7 +26,7 @@ Build a single example with
 The commands below use single-config paths. For a Windows shared build, add
 `<build>/output/bin` or the corresponding configuration subdirectory to
 `PATH`. Use the executable's `.exe` name on Windows. The
-[advanced build guide](../doc/en/advanced/build.md) describes optional features.
+[first Core application tutorial](../doc/source/en/getting-started/first-core-application.md) shows how to configure and build an example.
 
 For the local HTTP and WebSocket pairs, include `127.0.0.1` in `NO_PROXY` or
 `no_proxy` if your environment sets a proxy.
@@ -156,7 +158,7 @@ settings, which require working IPv4 multicast between endpoints.
 
 Requires `RIWO_BUILD_HTTP=ON`. The examples cover high-level use, streaming,
 files, offline engines, and custom transports. HTTP/2 cases require a build
-with `RIWO_HTTP_HTTP2_SUPPORT=1`.
+with `RIWO_HTTP2_SUPPORT=ON` or `AUTO` when nghttp2 is available.
 
 | Program | Demonstrates | Arguments / default |
 | --- | --- | --- |
@@ -253,7 +255,7 @@ Or, when HTTP/2 support is compiled in, use Extended CONNECT:
 
 The echo pair uses the same stream API for both handshakes. For WSS, enable
 OpenSSL and configure a TLS listener and a trusted client policy. See the
-[WebSocket advanced guide](../doc/en/advanced/websocket.md).
+[WebSocket echo tutorial](../doc/source/en/websocket/echo.md).
 
 ## Toolkit
 

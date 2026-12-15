@@ -1,0 +1,2948 @@
+{
+  "contract_version": 1,
+  "component": "websocket",
+  "reviewed_headers": [
+    "riwo/websocket/client.h",
+    "riwo/websocket/ctrl_payload.h",
+    "riwo/websocket/cxx/attributes.h",
+    "riwo/websocket/cxx/concepts.h",
+    "riwo/websocket/cxx/configs.h",
+    "riwo/websocket/error.h",
+    "riwo/websocket/protocol/generator.h",
+    "riwo/websocket/protocol/handshake.h",
+    "riwo/websocket/protocol/parser.h",
+    "riwo/websocket/protocol/types.h",
+    "riwo/websocket/retry.h",
+    "riwo/websocket/server.h",
+    "riwo/websocket/stream.h",
+    "riwo/websocket/types.h"
+  ],
+  "candidate_count": 523,
+  "dispositions": [
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::connect_request",
+      "name": "connect_request",
+      "signature": "connect_request() = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.connect-request.default"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::connect_request",
+      "name": "connect_request",
+      "signature": "explicit connect_request(url endpoint_value);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.connect-request.endpoint-constructor"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_open_diagnostics",
+      "name": "executor_type",
+      "signature": "using executor_type = Exec;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.open-diagnostics.executor-type"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_open_diagnostics",
+      "name": "executor_t",
+      "signature": "using executor_t = executor_type;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.open-diagnostics.executor-t"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_client",
+      "name": "executor_type",
+      "signature": "using executor_type = Exec;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.executor-type"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_client",
+      "name": "executor_t",
+      "signature": "using executor_t = executor_type;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.executor-t"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_client",
+      "name": "config_t",
+      "signature": "using config_t = client_config;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.config-t"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_client",
+      "name": "stream_t",
+      "signature": "using stream_t = basic_stream<executor_type>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.stream-t"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_client",
+      "name": "connect_request_t",
+      "signature": "using connect_request_t = connect_request;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.connect-request-t"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_client",
+      "name": "http_client_t",
+      "signature": "using http_client_t = http::basic_client<executor_type>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.http-client-t"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_client",
+      "name": "diagnostics_t",
+      "signature": "using diagnostics_t = basic_open_diagnostics<executor_type>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.diagnostics-t"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "constant",
+      "scope": "riwo::websocket::basic_client",
+      "name": "open_token_v",
+      "signature": "template<typename Token> static constexpr bool open_token_v = core_concepts::dis_detached_tf_opt_token<Token, error_code, stream_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.open-token-v"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_client",
+      "name": "pending_open_count",
+      "signature": "[[nodiscard]] size_t pending_open_count() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.pending-open-count"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_client",
+      "name": "config",
+      "signature": "[[nodiscard]] config_t config() const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.config"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_client",
+      "name": "cookie_store",
+      "signature": "[[nodiscard]] http::cookie_jar_ptr cookie_store() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.cookie-store"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_client",
+      "name": "get_executor",
+      "signature": "[[nodiscard]] executor_type get_executor() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.get-executor"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_client",
+      "name": "cancel",
+      "signature": "basic_client& cancel() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.cancel"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_client",
+      "name": "basic_client",
+      "signature": "basic_client() requires core_concepts::match_sched<io_executor_t, executor_type>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.default"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_client",
+      "name": "basic_client",
+      "signature": "explicit basic_client(config_t config) requires core_concepts::match_sched<io_executor_t, executor_type>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.constructor-config"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_client",
+      "name": "basic_client",
+      "signature": "template<typename Exec0> explicit basic_client(Exec0&& executor, config_t config = {}) requires(not std::same_as<std::remove_cvref_t<Exec0>, basic_client> and core_concepts::match_sched<Exec0, executor_type>);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.constructor-executor"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_client",
+      "name": "basic_client",
+      "signature": "explicit basic_client(http_client_t&& http_client, config_t config = {});",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.constructor-http-client"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_client",
+      "name": "basic_client",
+      "signature": "basic_client(basic_client&&) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.move-constructor"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_client",
+      "name": "operator =",
+      "signature": "basic_client& operator = (basic_client&&) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.move-assignment"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_client",
+      "name": "~basic_client",
+      "signature": "~basic_client();",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.destructor"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_client",
+      "name": "open",
+      "signature": "template<typename Token = use_sync_t>[[nodiscard]] auto open(connect_request_t request, Token&& token = {}) requires open_token_v<Token>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.open-request"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_client",
+      "name": "open",
+      "signature": "template<typename Token = use_sync_t>[[nodiscard]] auto open(url endpoint, Token&& token = {}) requires open_token_v<Token>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.open-endpoint"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_client",
+      "name": "http_client",
+      "signature": "[[nodiscard]] const http_client_t& http_client() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.http-client-const"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_client",
+      "name": "http_client",
+      "signature": "[[nodiscard]] http_client_t& http_client() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.client.http-client-mutable"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket",
+      "name": "open",
+      "signature": "template<core_concepts::exec Exec, core_concepts::dis_detached_tf_opt_token<error_code, basic_stream<Exec>> Token = use_sync_t>[[nodiscard]] RIWO_WEBSOCKET_TAPI auto open(http::basic_client<Exec>& http_client, connect_request request, Token&& token = {});",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.open.http-request"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket",
+      "name": "open",
+      "signature": "template<core_concepts::exec Exec, core_concepts::dis_detached_tf_opt_token<error_code, basic_stream<Exec>> Token = use_sync_t>[[nodiscard]] RIWO_WEBSOCKET_TAPI auto open(http::basic_client<Exec>& http_client, connect_request request, basic_open_diagnostics<Exec>& diagnostics, Token&& token = {});",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.open.http-request-diagnostics"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket",
+      "name": "open",
+      "signature": "template<core_concepts::exec Exec, core_concepts::dis_detached_tf_opt_token<error_code, basic_stream<Exec>> Token = use_sync_t>[[nodiscard]] RIWO_WEBSOCKET_TAPI auto open(http::basic_client<Exec>& http_client, url endpoint, Token&& token = {});",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.open.http-endpoint"
+    },
+    {
+      "header": "riwo/websocket/client.h",
+      "kind": "function",
+      "scope": "riwo::websocket",
+      "name": "open",
+      "signature": "template<core_concepts::exec Exec, core_concepts::dis_detached_tf_opt_token<error_code, basic_stream<Exec>> Token = use_sync_t>[[nodiscard]] RIWO_WEBSOCKET_TAPI auto open(http::basic_client<Exec>& http_client, url endpoint, basic_open_diagnostics<Exec>& diagnostics, Token&& token = {});",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.open.http-endpoint-diagnostics"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "storage_type",
+      "signature": "using storage_type = std::vector<std::byte>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.storage-type"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "value_type",
+      "signature": "using value_type = storage_type::value_type;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.value-type"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "clear",
+      "signature": "void clear() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.clear"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "resize",
+      "signature": "void resize(size_t size);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.resize"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "empty",
+      "signature": "[[nodiscard]] bool empty() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.empty"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "size",
+      "signature": "[[nodiscard]] size_t size() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.size"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "text",
+      "signature": "[[nodiscard]] std::string_view text() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.text"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "as_mutable_buffer",
+      "signature": "[[nodiscard]] mutable_buffer as_mutable_buffer() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.as-mutable-buffer"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "as_const_buffer",
+      "signature": "[[nodiscard]] const_buffer as_const_buffer() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.as-const-buffer"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "ctrl_payload",
+      "signature": "ctrl_payload() = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.default"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "ctrl_payload",
+      "signature": "explicit ctrl_payload(storage_type payload) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.constructor-storage"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "ctrl_payload",
+      "signature": "explicit ctrl_payload(std::string_view payload);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.constructor-string-view"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "ctrl_payload",
+      "signature": "explicit ctrl_payload(const char* payload);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.constructor-c-string"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "ctrl_payload",
+      "signature": "explicit ctrl_payload(const const_buffer& payload);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.constructor-buffer"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "ctrl_payload",
+      "signature": "explicit ctrl_payload(std::span<const std::byte> payload);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.constructor-span"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "assign",
+      "signature": "ctrl_payload& assign(std::string_view payload);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.assign-string-view"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "assign",
+      "signature": "ctrl_payload& assign(const char* payload);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.assign-c-string"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "assign",
+      "signature": "ctrl_payload& assign(const const_buffer& payload);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.assign-buffer"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "assign",
+      "signature": "ctrl_payload& assign(std::span<const std::byte> payload);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.assign-span"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "operator =",
+      "signature": "ctrl_payload& operator = (std::string_view payload);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.assign-operator-string-view"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "operator =",
+      "signature": "ctrl_payload& operator = (const char* payload);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.assign-operator-c-string"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "data",
+      "signature": "[[nodiscard]] std::byte* data() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.data-mutable"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "data",
+      "signature": "[[nodiscard]] const std::byte* data() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.data-const"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "bytes",
+      "signature": "[[nodiscard]] std::span<std::byte> bytes() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.bytes-mutable"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "bytes",
+      "signature": "[[nodiscard]] std::span<const std::byte> bytes() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.bytes-const"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "storage",
+      "signature": "[[nodiscard]] storage_type& storage() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.storage-mutable"
+    },
+    {
+      "header": "riwo/websocket/ctrl_payload.h",
+      "kind": "function",
+      "scope": "riwo::websocket::ctrl_payload",
+      "name": "storage",
+      "signature": "[[nodiscard]] const storage_type& storage() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.ctrl-payload.storage-const"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::retry_open_event",
+      "name": "opening",
+      "signature": "opening",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-event.opening"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::retry_open_event",
+      "name": "waiting",
+      "signature": "waiting",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-event.waiting"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::retry_open_context",
+      "name": "attempt",
+      "signature": "size_t attempt = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-context.attempt"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::retry_open_context",
+      "name": "error",
+      "signature": "error_code error {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-context.error"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::retry_open_context",
+      "name": "endpoint",
+      "signature": "url endpoint {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-context.endpoint"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::retry_open_context",
+      "name": "http_status",
+      "signature": "optional<http::status> http_status {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-context.http-status"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::retry_open_decision",
+      "name": "retry",
+      "signature": "bool retry = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-decision.retry"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::retry_open_decision",
+      "name": "delay",
+      "signature": "std::chrono::milliseconds delay {0};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-decision.delay"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "function",
+      "scope": "riwo::websocket::retry_open_decision",
+      "name": "stop",
+      "signature": "[[nodiscard]] static retry_open_decision stop() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-decision.stop"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "function",
+      "scope": "riwo::websocket::retry_open_decision",
+      "name": "retry_after",
+      "signature": "[[nodiscard]] static retry_open_decision retry_after(std::chrono::milliseconds delay) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-decision.retry-after"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::retry_open_options",
+      "name": "initial_delay",
+      "signature": "std::chrono::milliseconds initial_delay {500};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-options.initial-delay"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::retry_open_options",
+      "name": "max_delay",
+      "signature": "std::chrono::milliseconds max_delay {30000};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-options.max-delay"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::retry_open_options",
+      "name": "multiplier",
+      "signature": "double multiplier = 2.0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-options.multiplier"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::retry_open_options",
+      "name": "jitter",
+      "signature": "double jitter = 0.2;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-options.jitter"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::retry_open_options",
+      "name": "max_attempts",
+      "signature": "size_t max_attempts = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-options.max-attempts"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::retry_open_options",
+      "name": "decide",
+      "signature": "retry_open_decider decide {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-options.decide"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::retry_open_options",
+      "name": "observe",
+      "signature": "retry_open_observer observe {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-options.observe"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_retry_open_result",
+      "name": "executor_type",
+      "signature": "using executor_type = Exec;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-result.executor-type"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_retry_open_result",
+      "name": "executor_t",
+      "signature": "using executor_t = executor_type;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-result.executor-t"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_retry_open_result",
+      "name": "stream_t",
+      "signature": "using stream_t = basic_stream<executor_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-result.stream-t"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_retry_open_result",
+      "name": "diagnostics_t",
+      "signature": "using diagnostics_t = basic_open_diagnostics<executor_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-result.diagnostics-t"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_retry_open_result",
+      "name": "basic_retry_open_result",
+      "signature": "explicit basic_retry_open_result(executor_t exec);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-result.basic-retry-open-result"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_retry_open_result",
+      "name": "get_executor",
+      "signature": "[[nodiscard]] executor_t get_executor() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-result.get-executor"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::basic_retry_open_result",
+      "name": "stream",
+      "signature": "stream_t stream;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-result.stream"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::basic_retry_open_result",
+      "name": "attempts",
+      "signature": "size_t attempts = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-result.attempts"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::basic_retry_open_result",
+      "name": "diagnostics",
+      "signature": "diagnostics_t diagnostics {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-result.diagnostics"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "field",
+      "scope": "riwo::websocket::basic_retry_open_result",
+      "name": "last_failure",
+      "signature": "retry_open_context last_failure {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-result.last-failure"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "alias",
+      "scope": "riwo::websocket",
+      "name": "retry_open_result",
+      "signature": "using retry_open_result = basic_retry_open_result<>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-result.alias"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "concept",
+      "scope": "riwo::websocket::concepts",
+      "name": "retry_open_request_factory",
+      "signature": "template<typename Func> concept retry_open_request_factory = []() consteval->bool {if constexpr(not std::invocable<std::remove_reference_t<Func>&, const retry_open_context&>) return false;else {using return_t = std::invoke_result_t<std::remove_reference_t<Func>&, const retry_open_context&>;if constexpr(is_awaitable_v<return_t>) return std::same_as<awaitable_ret_t<return_t>, connect_request>;else return std::same_as<return_t, connect_request>;}}();",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-open.request-factory"
+    },
+    {
+      "header": "riwo/websocket/retry.h",
+      "kind": "concept",
+      "scope": "riwo::websocket::concepts",
+      "name": "retry_open_token",
+      "signature": "template<typename Exec, typename Token> concept retry_open_token = core_concepts::exec<Exec> and core_concepts::async_tf_opt_token<Token, error_code, basic_retry_open_result<Exec>> and not is_detached_v<token_unbound_t<Token>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.retry-open.token"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::stream_config",
+      "name": "max_frame_size",
+      "signature": "size_t max_frame_size = 16*1024*1024;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream-config.max-frame-size"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::stream_config",
+      "name": "max_message_size",
+      "signature": "size_t max_message_size = 16*1024*1024;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream-config.max-message-size"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::stream_config",
+      "name": "max_queued_write_bytes",
+      "signature": "size_t max_queued_write_bytes = 64*1024*1024;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream-config.max-queued-write-bytes"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::stream_config",
+      "name": "max_queued_write_operations",
+      "signature": "size_t max_queued_write_operations = 64;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream-config.max-queued-write-operations"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::stream_config",
+      "name": "read_buffer_size",
+      "signature": "size_t read_buffer_size = 16*1024;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream-config.read-buffer-size"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::stream_config",
+      "name": "write_fragment_size",
+      "signature": "size_t write_fragment_size = 16*1024;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream-config.write-fragment-size"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::stream_config",
+      "name": "ping_interval",
+      "signature": "std::chrono::milliseconds ping_interval {5000};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream-config.ping-interval"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::stream_config",
+      "name": "pong_timeout_retries",
+      "signature": "size_t pong_timeout_retries = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream-config.pong-timeout-retries"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::stream_config",
+      "name": "close_timeout",
+      "signature": "std::chrono::milliseconds close_timeout {5000};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream-config.close-timeout"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::stream_config",
+      "name": "compression",
+      "signature": "compression_config compression {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream-config.compression"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::compression_config",
+      "name": "min_message_size",
+      "signature": "size_t min_message_size = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.compression-config.min-message-size"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::compression_config",
+      "name": "level",
+      "signature": "int level = -1;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.compression-config.level"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::compression_config",
+      "name": "compress_text",
+      "signature": "bool compress_text = true;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.compression-config.compress-text"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::compression_config",
+      "name": "compress_binary",
+      "signature": "bool compress_binary = true;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.compression-config.compress-binary"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::compression_mode",
+      "name": "automatic",
+      "signature": "automatic",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.compression-mode.automatic"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::compression_mode",
+      "name": "enabled",
+      "signature": "enabled",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.compression-mode.enabled"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::compression_mode",
+      "name": "disabled",
+      "signature": "disabled",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.compression-mode.disabled"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::write_options",
+      "name": "compression",
+      "signature": "compression_mode compression = compression_mode::automatic;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.write-options.compression"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::message_type",
+      "name": "text",
+      "signature": "text = 0x1",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.message-type.text"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::message_type",
+      "name": "binary",
+      "signature": "binary = 0x2",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.message-type.binary"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::connection_state",
+      "name": "idle",
+      "signature": "idle",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.connection-state.idle"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::connection_state",
+      "name": "open",
+      "signature": "open",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.connection-state.open"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::connection_state",
+      "name": "closing",
+      "signature": "closing",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.connection-state.closing"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::connection_state",
+      "name": "closed",
+      "signature": "closed",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.connection-state.closed"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::connection_state",
+      "name": "failed",
+      "signature": "failed",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.connection-state.failed"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::close_info",
+      "name": "code",
+      "signature": "optional<uint16_t> code {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-info.code"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::close_info",
+      "name": "reason",
+      "signature": "std::string reason {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-info.reason"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::close_info",
+      "name": "clean",
+      "signature": "bool clean = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-info.clean"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::basic_message",
+      "name": "type",
+      "signature": "message_type type = message_type::binary;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.message.type"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::basic_message",
+      "name": "body",
+      "signature": "Buffer body {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.message.body"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::basic_data_frame",
+      "name": "type",
+      "signature": "message_type type = message_type::binary;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.data-frame.type"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::basic_data_frame",
+      "name": "body",
+      "signature": "Buffer body {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.data-frame.body"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::basic_data_frame",
+      "name": "continuation",
+      "signature": "bool continuation = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.data-frame.continuation"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::basic_data_frame",
+      "name": "fin",
+      "signature": "bool fin = true;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.data-frame.fin"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::message_chunk",
+      "name": "type",
+      "signature": "message_type type = message_type::binary;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.message-chunk.type"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::message_chunk",
+      "name": "body",
+      "signature": "const_buffer body {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.message-chunk.body"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::message_chunk",
+      "name": "offset",
+      "signature": "size_t offset = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.message-chunk.offset"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::message_chunk",
+      "name": "first",
+      "signature": "bool first = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.message-chunk.first"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::message_chunk",
+      "name": "last",
+      "signature": "bool last = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.message-chunk.last"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::message_info",
+      "name": "type",
+      "signature": "message_type type = message_type::binary;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.message-info.type"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::message_info",
+      "name": "size",
+      "signature": "size_t size = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.message-info.size"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::adopt_options",
+      "name": "stream_role",
+      "signature": "role stream_role = role::client;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.adopt-options.stream-role"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::adopt_options",
+      "name": "pending_data",
+      "signature": "std::vector<std::byte> pending_data {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.adopt-options.pending-data"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::adopt_options",
+      "name": "negotiated_subprotocol",
+      "signature": "std::string negotiated_subprotocol {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.adopt-options.negotiated-subprotocol"
+    },
+    {
+      "header": "riwo/websocket/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::adopt_options",
+      "name": "negotiated_extensions",
+      "signature": "std::vector<extension> negotiated_extensions {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.adopt-options.negotiated-extensions"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::request_info",
+      "name": "method",
+      "signature": "http::method method {http::method::get};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.request-info.method"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::request_info",
+      "name": "version",
+      "signature": "http::protocol version {http::protocol::v1_1};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.request-info.version"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::request_info",
+      "name": "target",
+      "signature": "std::string target {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.request-info.target"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::request_info",
+      "name": "path",
+      "signature": "std::string path {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.request-info.path"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::request_info",
+      "name": "request_headers",
+      "signature": "http::fields request_headers {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.request-info.request-headers"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::request_info",
+      "name": "query_parameters",
+      "signature": "parameter_map query_parameters {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.request-info.query-parameters"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::request_info",
+      "name": "path_arguments",
+      "signature": "parameter_map path_arguments {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.request-info.path-arguments"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::request_info",
+      "name": "remote_endpoint",
+      "signature": "asio::ip::tcp::endpoint remote_endpoint {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.request-info.remote-endpoint"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::request_info",
+      "name": "local_endpoint",
+      "signature": "asio::ip::tcp::endpoint local_endpoint {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.request-info.local-endpoint"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::request_info",
+      "name": "remote_address",
+      "signature": "std::string remote_address {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.request-info.remote-address"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::request_info",
+      "name": "remote_port",
+      "signature": "uint16_t remote_port = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.request-info.remote-port"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_rejection",
+      "name": "status",
+      "signature": "http::status status {http::status::forbidden};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-rejection.status"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_rejection",
+      "name": "headers",
+      "signature": "http::fields headers {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-rejection.headers"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_rejection",
+      "name": "body",
+      "signature": "std::string body {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-rejection.body"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "stream",
+      "signature": "stream_config stream {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.stream"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "handshake_timeout",
+      "signature": "std::chrono::milliseconds handshake_timeout {30000};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.handshake-timeout"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "supported_subprotocols",
+      "signature": "std::vector<std::string> supported_subprotocols {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.supported-subprotocols"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "supported_extensions",
+      "signature": "std::vector<extension> supported_extensions {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.supported-extensions"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "response_headers",
+      "signature": "http::fields response_headers {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.response-headers"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "require_subprotocol",
+      "signature": "bool require_subprotocol = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.require-subprotocol"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "request_validator_t",
+      "signature": "using request_validator_t = std::function<upgrade_validation_result(const request_info&)>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.request-validator-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "origin_validator_t",
+      "signature": "using origin_validator_t = std::function<upgrade_validation_result(optional<std::string_view>)>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.origin-validator-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "async_request_validator_t",
+      "signature": "using async_request_validator_t = std::function<awaitable<upgrade_validation_result>(const request_info&)>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.async-request-validator-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "async_origin_validator_t",
+      "signature": "using async_origin_validator_t = std::function<awaitable<upgrade_validation_result>(optional<std::string>)>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.async-origin-validator-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "subprotocol_selector_t",
+      "signature": "using subprotocol_selector_t = std::function<optional<std::string>(const request_info&, std::span<const std::string>)>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.subprotocol-selector-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "extension_selector_t",
+      "signature": "using extension_selector_t = std::function<std::vector<extension>(const request_info&, std::span<const extension>)>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.extension-selector-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "async_subprotocol_selector_t",
+      "signature": "using async_subprotocol_selector_t = std::function<awaitable<optional<std::string>>(const request_info&, std::span<const std::string>)>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.async-subprotocol-selector-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "async_extension_selector_t",
+      "signature": "using async_extension_selector_t = std::function<awaitable<std::vector<extension>>(const request_info&, std::span<const extension>)>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.async-extension-selector-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "request_validator",
+      "signature": "request_validator_t request_validator {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.request-validator"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "origin_validator",
+      "signature": "origin_validator_t origin_validator {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.origin-validator"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "async_request_validator",
+      "signature": "async_request_validator_t async_request_validator {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.async-request-validator"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "async_origin_validator",
+      "signature": "async_origin_validator_t async_origin_validator {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.async-origin-validator"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "subprotocol_selector",
+      "signature": "subprotocol_selector_t subprotocol_selector {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.subprotocol-selector"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "extension_selector",
+      "signature": "extension_selector_t extension_selector {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.extension-selector"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "async_subprotocol_selector",
+      "signature": "async_subprotocol_selector_t async_subprotocol_selector {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.async-subprotocol-selector"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_options",
+      "name": "async_extension_selector",
+      "signature": "async_extension_selector_t async_extension_selector {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-options.async-extension-selector"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_result",
+      "name": "subprotocol",
+      "signature": "std::string subprotocol {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-result.subprotocol"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::upgrade_result",
+      "name": "extensions",
+      "signature": "std::vector<extension> extensions {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.upgrade-result.extensions"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_accept_result",
+      "name": "executor_type",
+      "signature": "using executor_type = Exec;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.accept-result.executor-type"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_accept_result",
+      "name": "executor_t",
+      "signature": "using executor_t = executor_type;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.accept-result.executor-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_accept_result",
+      "name": "stream_t",
+      "signature": "using stream_t = basic_stream<Exec>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.accept-result.stream-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::basic_accept_result",
+      "name": "stream",
+      "signature": "stream_t stream {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.accept-result.stream"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::basic_accept_result",
+      "name": "request",
+      "signature": "request_info request {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.accept-result.request"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "field",
+      "scope": "riwo::websocket::basic_accept_result",
+      "name": "handshake",
+      "signature": "upgrade_result handshake {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.accept-result.handshake"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_accept_result",
+      "name": "basic_accept_result",
+      "signature": "basic_accept_result(stream_t value, request_info request_value, upgrade_result handshake_value = {});",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.accept-result.constructor-metadata"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_accept_result",
+      "name": "basic_accept_result",
+      "signature": "explicit basic_accept_result(stream_t value);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.accept-result.constructor-stream"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_accept_result",
+      "name": "basic_accept_result",
+      "signature": "template<typename Exec0> explicit basic_accept_result(Exec0&& executor) requires core_concepts::match_sched<Exec0, Exec>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.accept-result.constructor-executor"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "executor_type",
+      "signature": "using executor_type = Exec;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.executor-type"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "executor_t",
+      "signature": "using executor_t = executor_type;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.executor-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "service_executor_t",
+      "signature": "using service_executor_t = ServiceExec;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.service-executor-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "stream_t",
+      "signature": "using stream_t = basic_stream<service_executor_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.stream-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "config_t",
+      "signature": "using config_t = server_config;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.config-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "upgrade_options_t",
+      "signature": "using upgrade_options_t = upgrade_options;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.upgrade-options-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "upgrade_result_t",
+      "signature": "using upgrade_result_t = upgrade_result;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.upgrade-result-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "request_info_t",
+      "signature": "using request_info_t = request_info;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.request-info-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "accept_result_t",
+      "signature": "using accept_result_t = basic_accept_result<service_executor_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.accept-result-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "http_server_t",
+      "signature": "using http_server_t = http::basic_server<executor_t, service_executor_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.http-server-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "http_config_t",
+      "signature": "using http_config_t = http_server_t::config_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.http-config-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "context_t",
+      "signature": "using context_t = http_server_t::context_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.context-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "negotiated_transport_t",
+      "signature": "using negotiated_transport_t = http_server_t::negotiated_transport_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.negotiated-transport-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "acceptor_wrap_t",
+      "signature": "using acceptor_wrap_t = http_server_t::acceptor_wrap_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.acceptor-wrap-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "endpoint_wrapper_t",
+      "signature": "using endpoint_wrapper_t = http_server_t::endpoint_wrapper_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.endpoint-wrapper-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "server_error_handler_t",
+      "signature": "using server_error_handler_t = http_server_t::server_error_handler_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.server-error-handler-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_server",
+      "name": "service_error_handler_t",
+      "signature": "using service_error_handler_t = http_server_t::service_error_handler_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.service-error-handler-t"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "constant",
+      "scope": "riwo::websocket::basic_server",
+      "name": "accept_token_v",
+      "signature": "template<typename Token> static constexpr bool accept_token_v = core_concepts::dis_detached_tf_opt_token<Token, error_code, accept_result_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.accept-token-v"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "constant",
+      "scope": "riwo::websocket::basic_server",
+      "name": "connection_handler_v",
+      "signature": "template<typename Func> static constexpr bool connection_handler_v = requires(Func&& func, accept_result_t value) { {std::forward<Func>(func)(std::move(value))}->core_concepts::awaitable;requires std::same_as<awaitable_ret_t<decltype(std::forward<Func>(func)(std::move(value)))>, void>;};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.connection-handler-v"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_server",
+      "name": "~basic_server",
+      "signature": "~basic_server();",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.destroy-basic-server"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_server",
+      "name": "basic_server",
+      "signature": "basic_server() requires(core_concepts::match_sched<io_executor_t, executor_t> and core_concepts::match_sched<executor_t, service_executor_t>);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.constructor-default"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_server",
+      "name": "basic_server",
+      "signature": "explicit basic_server(acceptor_wrap_t&& acceptor, config_t config = {}) requires core_concepts::match_sched<executor_t, service_executor_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.constructor-acceptor"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_server",
+      "name": "basic_server",
+      "signature": "template<typename ServiceExec0> basic_server(acceptor_wrap_t&& acceptor, ServiceExec0&& service_executor, config_t config = {}) requires core_concepts::match_sched<ServiceExec0, service_executor_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.constructor-service-executor"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket",
+      "name": "basic_tcp_server",
+      "signature": "template<core_concepts::exec Exec = asio::any_io_executor> using basic_tcp_server = basic_server<Exec>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.basic-tcp-alias"
+    },
+    {
+      "header": "riwo/websocket/server.h",
+      "kind": "alias",
+      "scope": "riwo::websocket",
+      "name": "tcp_server",
+      "signature": "using tcp_server = basic_tcp_server<>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.server.tcp-alias"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "executor_type",
+      "signature": "using executor_type = Exec;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.executor-type"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "executor_t",
+      "signature": "using executor_t = executor_type;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.executor-t"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "config_t",
+      "signature": "using config_t = stream_config;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.config-t"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "close_frame_t",
+      "signature": "using close_frame_t = close_frame;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.close-frame-t"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "close_info_t",
+      "signature": "using close_info_t = close_info;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.close-info-t"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "ctrl_payload_t",
+      "signature": "using ctrl_payload_t = ctrl_payload;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.ctrl-payload-t"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "closed_callback_t",
+      "signature": "using closed_callback_t = closed_callback;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.closed-callback-t"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "message_chunk_t",
+      "signature": "using message_chunk_t = message_chunk;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.message-chunk-t"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "message_info_t",
+      "signature": "using message_info_t = message_info;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.message-info-t"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "adopt_options_t",
+      "signature": "using adopt_options_t = adopt_options;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.adopt-options-t"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "connection_t",
+      "signature": "using connection_t = http::basic_duplex_channel<executor_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.connection-t"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "connection_ptr",
+      "signature": "using connection_ptr = std::shared_ptr<connection_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.connection-ptr"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "recv_buf",
+      "signature": "template<typename Buffer> using recv_buf = basic_message<Buffer>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.recv-buf"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "alias",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "body_type",
+      "signature": "using body_type = message_type;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.body-type"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "constant",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "task_token_v",
+      "signature": "template<typename Token, typename...Args> static constexpr bool task_token_v = core_concepts::dis_detached_tf_opt_token<Token, error_code, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.task-token-v"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "constant",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "completion_token_v",
+      "signature": "template<typename Token, typename...Args> static constexpr bool completion_token_v = core_concepts::tf_opt_token<Token, error_code, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.completion-token-v"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "constant",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "control_callback_v",
+      "signature": "template<typename Func> static constexpr bool control_callback_v = std::invocable<std::remove_reference_t<Func>&, ctrl_payload_t&>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.control-callback-v"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "~basic_stream",
+      "signature": "~basic_stream();",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.destroy-basic-stream"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "basic_stream",
+      "signature": "basic_stream() requires core_concepts::match_sched<io_executor_t, executor_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.constructor-default"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "basic_stream",
+      "signature": "explicit basic_stream(config_t config) requires core_concepts::match_sched<io_executor_t, executor_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.constructor-config"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "basic_stream",
+      "signature": "template<typename Exec0> explicit basic_stream(Exec0&& exec, config_t config = {}) requires(not std::same_as<std::remove_cvref_t<Exec0>, basic_stream> and core_concepts::match_sched<Exec0, executor_t>);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.constructor-executor"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "basic_stream",
+      "signature": "basic_stream(basic_stream&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.move-constructor"
+    },
+    {
+      "header": "riwo/websocket/stream.h",
+      "kind": "function",
+      "scope": "riwo::websocket::basic_stream",
+      "name": "operator =",
+      "signature": "basic_stream& operator = (basic_stream&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.move-assignment"
+    },
+    {
+      "header": "riwo/websocket/protocol/generator.h",
+      "kind": "field",
+      "scope": "riwo::websocket::encoded_frame_header",
+      "name": "storage",
+      "signature": "std::array<std::byte, 14> storage {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.encoded-frame-header.storage"
+    },
+    {
+      "header": "riwo/websocket/protocol/generator.h",
+      "kind": "field",
+      "scope": "riwo::websocket::encoded_frame_header",
+      "name": "size",
+      "signature": "uint8_t size = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.encoded-frame-header.size"
+    },
+    {
+      "header": "riwo/websocket/protocol/generator.h",
+      "kind": "field",
+      "scope": "riwo::websocket::encoded_close_payload",
+      "name": "storage",
+      "signature": "std::array<std::byte, 125> storage {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.encoded-close-payload.storage"
+    },
+    {
+      "header": "riwo/websocket/protocol/generator.h",
+      "kind": "field",
+      "scope": "riwo::websocket::encoded_close_payload",
+      "name": "size",
+      "signature": "uint8_t size = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.encoded-close-payload.size"
+    },
+    {
+      "header": "riwo/websocket/protocol/handshake.h",
+      "kind": "field",
+      "scope": "riwo::websocket::opening_request",
+      "name": "key",
+      "signature": "std::string key {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.opening-request.key"
+    },
+    {
+      "header": "riwo/websocket/protocol/handshake.h",
+      "kind": "field",
+      "scope": "riwo::websocket::opening_request",
+      "name": "subprotocols",
+      "signature": "std::vector<std::string> subprotocols {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.opening-request.subprotocols"
+    },
+    {
+      "header": "riwo/websocket/protocol/handshake.h",
+      "kind": "field",
+      "scope": "riwo::websocket::opening_request",
+      "name": "extensions",
+      "signature": "std::vector<extension> extensions {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.opening-request.extensions"
+    },
+    {
+      "header": "riwo/websocket/protocol/handshake.h",
+      "kind": "field",
+      "scope": "riwo::websocket::opening_response",
+      "name": "subprotocol",
+      "signature": "optional<std::string> subprotocol {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.opening-response.subprotocol"
+    },
+    {
+      "header": "riwo/websocket/protocol/handshake.h",
+      "kind": "field",
+      "scope": "riwo::websocket::opening_response",
+      "name": "extensions",
+      "signature": "std::vector<extension> extensions {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.opening-response.extensions"
+    },
+    {
+      "header": "riwo/websocket/protocol/parser.h",
+      "kind": "field",
+      "scope": "riwo::websocket::frame_parse_result",
+      "name": "consumed",
+      "signature": "size_t consumed = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.frame-parse-result.consumed"
+    },
+    {
+      "header": "riwo/websocket/protocol/parser.h",
+      "kind": "field",
+      "scope": "riwo::websocket::frame_parse_result",
+      "name": "payload",
+      "signature": "mutable_buffer payload {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.frame-parse-result.payload"
+    },
+    {
+      "header": "riwo/websocket/protocol/parser.h",
+      "kind": "field",
+      "scope": "riwo::websocket::frame_parse_result",
+      "name": "payload_offset",
+      "signature": "uint64_t payload_offset = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.frame-parse-result.payload-offset"
+    },
+    {
+      "header": "riwo/websocket/protocol/parser.h",
+      "kind": "field",
+      "scope": "riwo::websocket::frame_parse_result",
+      "name": "header_ready",
+      "signature": "bool header_ready = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.frame-parse-result.header-ready"
+    },
+    {
+      "header": "riwo/websocket/protocol/parser.h",
+      "kind": "field",
+      "scope": "riwo::websocket::frame_parse_result",
+      "name": "frame_finished",
+      "signature": "bool frame_finished = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.frame-parse-result.frame-finished"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::role",
+      "name": "client",
+      "signature": "client",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.role.client"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::role",
+      "name": "server",
+      "signature": "server",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.role.server"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::reserved_bit",
+      "name": "rsv1",
+      "signature": "rsv1 = 0x04",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.reserved-bit.rsv1"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::reserved_bit",
+      "name": "rsv2",
+      "signature": "rsv2 = 0x02",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.reserved-bit.rsv2"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::reserved_bit",
+      "name": "rsv3",
+      "signature": "rsv3 = 0x01",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.reserved-bit.rsv3"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::extension_parameter",
+      "name": "name",
+      "signature": "std::string name {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.extension-parameter.name"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::extension_parameter",
+      "name": "value",
+      "signature": "optional<std::string> value {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.extension-parameter.value"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::extension",
+      "name": "name",
+      "signature": "std::string name {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.extension.name"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::extension",
+      "name": "parameters",
+      "signature": "std::vector<extension_parameter> parameters {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.extension.parameters"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::permessage_deflate_options",
+      "name": "server_no_context_takeover",
+      "signature": "bool server_no_context_takeover = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.permessage-deflate-options.server-no-context-takeover"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::permessage_deflate_options",
+      "name": "client_no_context_takeover",
+      "signature": "bool client_no_context_takeover = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.permessage-deflate-options.client-no-context-takeover"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::permessage_deflate_options",
+      "name": "server_max_window_bits",
+      "signature": "optional<uint8_t> server_max_window_bits {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.permessage-deflate-options.server-max-window-bits"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::permessage_deflate_options",
+      "name": "client_max_window_bits",
+      "signature": "optional<uint8_t> client_max_window_bits {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.permessage-deflate-options.client-max-window-bits"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::permessage_deflate_options",
+      "name": "offer_client_max_window_bits",
+      "signature": "bool offer_client_max_window_bits = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.permessage-deflate-options.offer-client-max-window-bits"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::frame_codec_config",
+      "name": "local_role",
+      "signature": "role local_role = role::client;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.frame-codec-config.local-role"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::frame_codec_config",
+      "name": "max_frame_size",
+      "signature": "uint64_t max_frame_size = 16*1024*1024;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.frame-codec-config.max-frame-size"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::frame_codec_config",
+      "name": "allowed_rsv",
+      "signature": "reserved_bits allowed_rsv {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.frame-codec-config.allowed-rsv"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::opcode",
+      "name": "continuation",
+      "signature": "continuation = 0x0",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.opcode.continuation"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::opcode",
+      "name": "text",
+      "signature": "text = 0x1",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.opcode.text"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::opcode",
+      "name": "binary",
+      "signature": "binary = 0x2",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.opcode.binary"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::opcode",
+      "name": "close",
+      "signature": "close = 0x8",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.opcode.close"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::opcode",
+      "name": "ping",
+      "signature": "ping = 0x9",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.opcode.ping"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::opcode",
+      "name": "pong",
+      "signature": "pong = 0xA",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.opcode.pong"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::close_code",
+      "name": "normal_closure",
+      "signature": "normal_closure = 1000",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-code.normal-closure"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::close_code",
+      "name": "going_away",
+      "signature": "going_away = 1001",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-code.going-away"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::close_code",
+      "name": "protocol_error",
+      "signature": "protocol_error = 1002",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-code.protocol-error"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::close_code",
+      "name": "unsupported_data",
+      "signature": "unsupported_data = 1003",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-code.unsupported-data"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::close_code",
+      "name": "invalid_payload",
+      "signature": "invalid_payload = 1007",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-code.invalid-payload"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::close_code",
+      "name": "policy_violation",
+      "signature": "policy_violation = 1008",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-code.policy-violation"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::close_code",
+      "name": "message_too_big",
+      "signature": "message_too_big = 1009",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-code.message-too-big"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::close_code",
+      "name": "mandatory_extension",
+      "signature": "mandatory_extension = 1010",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-code.mandatory-extension"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::close_code",
+      "name": "internal_error",
+      "signature": "internal_error = 1011",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-code.internal-error"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::close_code",
+      "name": "service_restart",
+      "signature": "service_restart = 1012",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-code.service-restart"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::close_code",
+      "name": "try_again_later",
+      "signature": "try_again_later = 1013",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-code.try-again-later"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::close_code",
+      "name": "bad_gateway",
+      "signature": "bad_gateway = 1014",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-code.bad-gateway"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::close_frame",
+      "name": "code",
+      "signature": "uint16_t code = static_cast<uint16_t>(close_code::normal_closure);",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-frame.code"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::close_frame",
+      "name": "reason",
+      "signature": "std::string reason {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-frame.reason"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "function",
+      "scope": "riwo::websocket::close_frame",
+      "name": "close_frame",
+      "signature": "close_frame() = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-frame.construct-default"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::close_payload_view",
+      "name": "code",
+      "signature": "optional<uint16_t> code {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-payload-view.code"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::close_payload_view",
+      "name": "reason",
+      "signature": "std::string_view reason {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.close-payload-view.reason"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::masking_key",
+      "name": "bytes",
+      "signature": "std::array<std::byte, 4> bytes {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.masking-key.bytes"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "function",
+      "scope": "riwo::websocket::masking_key",
+      "name": "operator==",
+      "signature": "[[nodiscard]] bool operator==(const masking_key&) const noexcept = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.masking-key.operator-assign"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::frame_header",
+      "name": "fin",
+      "signature": "bool fin = true;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.frame-header.fin"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::frame_header",
+      "name": "rsv",
+      "signature": "reserved_bits rsv {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.frame-header.rsv"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::frame_header",
+      "name": "op",
+      "signature": "opcode op = opcode::binary;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.frame-header.op"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::frame_header",
+      "name": "payload_size",
+      "signature": "uint64_t payload_size = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.frame-header.payload-size"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "field",
+      "scope": "riwo::websocket::frame_header",
+      "name": "mask",
+      "signature": "optional<masking_key> mask {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.frame-header.mask"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::protocol_errc",
+      "name": "reserved_opcode",
+      "signature": "reserved_opcode = 1",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.protocol-errc.reserved-opcode"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::protocol_errc",
+      "name": "unexpected_rsv",
+      "signature": "unexpected_rsv",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.protocol-errc.unexpected-rsv"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::protocol_errc",
+      "name": "unexpected_mask",
+      "signature": "unexpected_mask",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.protocol-errc.unexpected-mask"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::protocol_errc",
+      "name": "missing_mask",
+      "signature": "missing_mask",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.protocol-errc.missing-mask"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::protocol_errc",
+      "name": "noncanonical_length",
+      "signature": "noncanonical_length",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.protocol-errc.noncanonical-length"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::protocol_errc",
+      "name": "invalid_64bit_length",
+      "signature": "invalid_64bit_length",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.protocol-errc.invalid-64bit-length"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::protocol_errc",
+      "name": "fragmented_control_frame",
+      "signature": "fragmented_control_frame",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.protocol-errc.fragmented-control-frame"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::protocol_errc",
+      "name": "ctrl_payload_too_large",
+      "signature": "ctrl_payload_too_large",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.protocol-errc.ctrl-payload-too-large"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::protocol_errc",
+      "name": "frame_too_large",
+      "signature": "frame_too_large",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.protocol-errc.frame-too-large"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::protocol_errc",
+      "name": "invalid_close_payload",
+      "signature": "invalid_close_payload",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.protocol-errc.invalid-close-payload"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::protocol_errc",
+      "name": "invalid_utf8",
+      "signature": "invalid_utf8",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.protocol-errc.invalid-utf8"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::protocol_errc",
+      "name": "unexpected_continuation",
+      "signature": "unexpected_continuation",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.protocol-errc.unexpected-continuation"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::protocol_errc",
+      "name": "data_during_fragmentation",
+      "signature": "data_during_fragmentation",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.protocol-errc.data-during-fragmentation"
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::protocol_errc",
+      "name": "invalid_compressed_payload",
+      "signature": "invalid_compressed_payload",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.protocol-errc.invalid-compressed-payload"
+    },
+    {
+      "header": "riwo/websocket/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::websocket::concepts",
+      "name": "buffer",
+      "signature": "template<typename T> concept buffer = riwo::concepts::buffer<T> and not riwo::concepts::array_buffer<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.stream.buffer-concept"
+    },
+    {
+      "header": "riwo/websocket/cxx/configs.h",
+      "kind": "constant",
+      "scope": "riwo::websocket",
+      "name": "permessage_deflate_available_v",
+      "signature": "constexpr bool permessage_deflate_available_v = RIWO_WEBSOCKET_ZLIB_SUPPORT;",
+      "disposition": "indexed",
+      "entity_id": "riwo.websocket.permessage-deflate.available"
+    },
+    {
+      "header": "riwo/websocket/cxx/attributes.h",
+      "kind": "macro",
+      "name": "RIWO_WEBSOCKET_API",
+      "signature": "#define RIWO_WEBSOCKET_API",
+      "conditions": [
+        "RIWO_BUILD_STATIC"
+      ],
+      "disposition": "excluded",
+      "reason": "Build-specific visibility annotation used to compile and link the WebSocket library. The public declarations and CMake target document the supported ABI surface."
+    },
+    {
+      "header": "riwo/websocket/cxx/attributes.h",
+      "kind": "macro",
+      "name": "RIWO_WEBSOCKET_API",
+      "signature": "#define RIWO_WEBSOCKET_API  RIWO_DECL_EXPORT",
+      "conditions": [
+        "!(RIWO_BUILD_STATIC) && (defined(RIWO_WEBSOCKET_SHARED))",
+        "defined(riwo_websocket_EXPORTS)"
+      ],
+      "disposition": "excluded",
+      "reason": "Build-specific visibility annotation used to compile and link the WebSocket library. The public declarations and CMake target document the supported ABI surface."
+    },
+    {
+      "header": "riwo/websocket/cxx/attributes.h",
+      "kind": "macro",
+      "name": "RIWO_WEBSOCKET_API",
+      "signature": "#define RIWO_WEBSOCKET_API  RIWO_DECL_IMPORT",
+      "conditions": [
+        "!(RIWO_BUILD_STATIC) && (defined(RIWO_WEBSOCKET_SHARED))",
+        "!(defined(riwo_websocket_EXPORTS))"
+      ],
+      "disposition": "excluded",
+      "reason": "Build-specific visibility annotation used to compile and link the WebSocket library. The public declarations and CMake target document the supported ABI surface."
+    },
+    {
+      "header": "riwo/websocket/cxx/attributes.h",
+      "kind": "macro",
+      "name": "RIWO_WEBSOCKET_API",
+      "signature": "#define RIWO_WEBSOCKET_API",
+      "conditions": [
+        "!((RIWO_BUILD_STATIC) || (defined(RIWO_WEBSOCKET_SHARED)))"
+      ],
+      "disposition": "excluded",
+      "reason": "Build-specific visibility annotation used to compile and link the WebSocket library. The public declarations and CMake target document the supported ABI surface."
+    },
+    {
+      "header": "riwo/websocket/cxx/attributes.h",
+      "kind": "macro",
+      "name": "RIWO_WEBSOCKET_VAPI",
+      "signature": "#define RIWO_WEBSOCKET_VAPI  RIWO_CORE_VAPI",
+      "disposition": "excluded",
+      "reason": "Build-specific visibility annotation used to compile and link the WebSocket library. The public declarations and CMake target document the supported ABI surface."
+    },
+    {
+      "header": "riwo/websocket/cxx/attributes.h",
+      "kind": "macro",
+      "name": "RIWO_WEBSOCKET_TAPI",
+      "signature": "#define RIWO_WEBSOCKET_TAPI  RIWO_CORE_TAPI",
+      "disposition": "excluded",
+      "reason": "Build-specific visibility annotation used to compile and link the WebSocket library. The public declarations and CMake target document the supported ABI surface."
+    },
+    {
+      "header": "riwo/websocket/cxx/concepts.h",
+      "kind": "alias",
+      "scope": "riwo::websocket",
+      "name": "core_concepts",
+      "signature": "namespace core_concepts = riwo::concepts;",
+      "disposition": "excluded",
+      "reason": "Namespace shorthand for riwo::concepts in public template implementation and declaration spelling. It adds no WebSocket concept; use riwo::concepts or the WebSocket-specific constraints documented separately."
+    },
+    {
+      "header": "riwo/websocket/cxx/configs.h",
+      "kind": "macro",
+      "name": "RIWO_WEBSOCKET_ZLIB_SUPPORT",
+      "signature": "#cmakedefine01 RIWO_WEBSOCKET_ZLIB_SUPPORT",
+      "conditions": [
+        "!defined(RIWO_WEBSOCKET_ZLIB_SUPPORT)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.websocket.permessage-deflate.available",
+      "reason": "The generated macro mirrors the installed SDK's CMake compression switch. The permessage-deflate availability entry describes its C++ constant and build relationship."
+    },
+    {
+      "header": "riwo/websocket/error.h",
+      "kind": "macro",
+      "name": "RIWO_WEBSOCKET_ERRC_TABLE",
+      "signature": "#define RIWO_WEBSOCKET_ERRC_TABLE  X_MACRO( handshake_rejected       ,  1 , \"WebSocket handshake rejected\"      )  X_MACRO( invalid_upgrade          ,  2 , \"Invalid WebSocket upgrade\"         )  X_MACRO( invalid_accept_key       ,  3 , \"Invalid WebSocket accept key\"      )  X_MACRO( unsupported_version      ,  4 , \"Unsupported WebSocket version\"     )  X_MACRO( unsupported_subprotocol  ,  5 , \"Unsupported WebSocket subprotocol\" )  X_MACRO( unsupported_extension    ,  6 , \"Unsupported WebSocket extension\"   )  X_MACRO( redirect_limit_exceeded  ,  7 , \"WebSocket redirect limit exceeded\" )  X_MACRO( insecure_redirect        ,  8 , \"Insecure WebSocket redirect\"       )  X_MACRO( message_too_big          ,  9 , \"WebSocket message too big\"         )  X_MACRO( write_queue_full         , 10 , \"WebSocket write queue full\"        )  X_MACRO( already_open             , 11 , \"WebSocket stream already open\"     )  X_MACRO( not_open                 , 12 , \"WebSocket stream is not open\"      )  X_MACRO( closing                  , 13 , \"WebSocket stream is closing\"       )  X_MACRO( closed                   , 14 , \"WebSocket stream is closed\"        )",
+      "disposition": "excluded",
+      "reason": "Preprocessor implementation of the WebSocket error enum. Use the public enum members."
+    },
+    {
+      "header": "riwo/websocket/error.h",
+      "kind": "macro",
+      "name": "X_MACRO",
+      "signature": "#define X_MACRO(e,v,d)",
+      "disposition": "excluded",
+      "reason": "Preprocessor implementation of the WebSocket error enum. Use the public enum members."
+    },
+    {
+      "header": "riwo/websocket/error.h",
+      "kind": "enumerator",
+      "scope": "riwo::websocket::errc",
+      "name": "RIWO_WEBSOCKET_ERRC_TABLE",
+      "signature": "RIWO_WEBSOCKET_ERRC_TABLE",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.websocket.errc",
+      "reason": "The scanner sees the enum-table invocation as one enumerator. The enum entry documents its expanded public members."
+    },
+    {
+      "header": "riwo/websocket/error.h",
+      "kind": "struct",
+      "name": "std::is_error_code_enum",
+      "signature": "template<> struct std::is_error_code_enum<riwo::websocket::errc> : true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.websocket.errc",
+      "reason": "Conditional trait specialization supports conversion to the configured standard or Boost error-code type. Its public effect is documented with the owning enum."
+    },
+    {
+      "header": "riwo/websocket/error.h",
+      "kind": "struct",
+      "name": "boost::system::is_error_code_enum",
+      "signature": "template<> struct boost::system::is_error_code_enum<riwo::websocket::errc> : std::true_type",
+      "conditions": [
+        "RIWO_USING_BOOST_ASIO"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.websocket.errc",
+      "reason": "Conditional trait specialization supports conversion to the configured standard or Boost error-code type. Its public effect is documented with the owning enum."
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "macro-use",
+      "scope": "riwo::websocket",
+      "name": "RIWO_DECLARE_FLAGS",
+      "signature": "RIWO_DECLARE_FLAGS(reserved_bits, reserved_bit);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.websocket.reserved-bit",
+      "reason": "Core flags macros generate the public reserved_bits alias and its bitwise operators. The protocol reference describes combining reserved_bit flags."
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "macro-use",
+      "scope": "riwo::websocket",
+      "name": "RIWO_DECLARE_OPERATORS_FOR_FLAGS",
+      "signature": "RIWO_DECLARE_OPERATORS_FOR_FLAGS(reserved_bits);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.websocket.reserved-bit",
+      "reason": "Core flags macros generate the public reserved_bits alias and its bitwise operators. The protocol reference describes combining reserved_bit flags."
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "struct",
+      "name": "std::is_error_code_enum",
+      "signature": "template<> struct std::is_error_code_enum<riwo::websocket::protocol_errc> : true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.websocket.protocol-errc",
+      "reason": "Conditional trait specialization supports conversion to the configured standard or Boost error-code type. Its public effect is documented with the owning enum."
+    },
+    {
+      "header": "riwo/websocket/protocol/types.h",
+      "kind": "struct",
+      "name": "boost::system::is_error_code_enum",
+      "signature": "template<> struct boost::system::is_error_code_enum<riwo::websocket::protocol_errc> : std::true_type",
+      "conditions": [
+        "RIWO_USING_BOOST_ASIO"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.websocket.protocol-errc",
+      "reason": "Conditional trait specialization supports conversion to the configured standard or Boost error-code type. Its public effect is documented with the owning enum."
+    }
+  ]
+}

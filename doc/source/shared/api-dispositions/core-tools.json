@@ -1,0 +1,240 @@
+{
+  "contract_version": 1,
+  "component": "core",
+  "reviewed_headers": [
+    "riwo/core/cxx/aggregate_template.h",
+    "riwo/core/cxx/tools.h",
+    "riwo/core/cxx/operators.h"
+  ],
+  "candidate_count": 55,
+  "dispositions": [
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "struct",
+      "name": "is_tuple",
+      "scope": "riwo",
+      "signature": "template<typename...Args> struct is_tuple<std::tuple<Args...>> : std::true_type",
+      "disposition": "documented-under",
+      "reason": "The primary trait describes recognition of the corresponding standard aggregate specialization.",
+      "parent_entity_id": "riwo.core.aggregate-types.is-tuple"
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "struct",
+      "name": "is_variant",
+      "scope": "riwo",
+      "signature": "template<typename...Args> struct is_variant<std::variant<Args...>> : std::true_type",
+      "disposition": "documented-under",
+      "reason": "The primary trait describes recognition of the corresponding standard aggregate specialization.",
+      "parent_entity_id": "riwo.core.aggregate-types.is-variant"
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "struct",
+      "name": "is_contained_in",
+      "scope": "riwo",
+      "signature": "template<typename T, typename...Args> struct is_contained_in<std::tuple<Args...>, T> : has_tof_args<T, Args...>",
+      "disposition": "documented-under",
+      "reason": "The primary trait describes recognition of the corresponding standard aggregate specialization.",
+      "parent_entity_id": "riwo.core.aggregate-types.is-contained-in"
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "struct",
+      "name": "is_contained_in",
+      "scope": "riwo",
+      "signature": "template<typename T, typename...Args> struct is_contained_in<std::variant<Args...>, T> : has_tof_args<T, Args...>",
+      "disposition": "documented-under",
+      "reason": "The primary trait describes recognition of the corresponding standard aggregate specialization.",
+      "parent_entity_id": "riwo.core.aggregate-types.is-contained-in"
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "struct",
+      "name": "remove_repeat",
+      "scope": "riwo",
+      "signature": "template<> struct remove_repeat<std::tuple<>>",
+      "disposition": "documented-under",
+      "reason": "The remove_repeat contract covers the empty and nonempty tuple and variant specializations and their resulting type.",
+      "parent_entity_id": "riwo.core.aggregate-types.remove-repeat"
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "alias",
+      "name": "type",
+      "scope": "riwo::remove_repeat<std::tuple<>>",
+      "signature": "using type = std::tuple<>;",
+      "disposition": "documented-under",
+      "reason": "The remove_repeat contract covers the empty and nonempty tuple and variant specializations and their resulting type.",
+      "parent_entity_id": "riwo.core.aggregate-types.remove-repeat"
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "struct",
+      "name": "remove_repeat",
+      "scope": "riwo",
+      "signature": "template<typename...Args> struct remove_repeat<std::tuple<Args...>>",
+      "disposition": "documented-under",
+      "reason": "The remove_repeat contract covers the empty and nonempty tuple and variant specializations and their resulting type.",
+      "parent_entity_id": "riwo.core.aggregate-types.remove-repeat"
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "struct",
+      "name": "remove_repeat_helper",
+      "scope": "riwo::remove_repeat<std::tuple<Args...>>",
+      "signature": "template<typename Tup0, typename Tup1> struct remove_repeat_helper;",
+      "disposition": "excluded",
+      "reason": "Recursive accumulator used only to implement remove_repeat. The public input and result are described by remove_repeat_t."
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "struct",
+      "name": "remove_repeat_helper",
+      "scope": "riwo::remove_repeat<std::tuple<Args...>>",
+      "signature": "template<typename FArgs, typename...RArgs, typename...SaveArgs> struct remove_repeat_helper<std::tuple<FArgs, RArgs...>, std::tuple<SaveArgs...>>",
+      "disposition": "excluded",
+      "reason": "Recursive accumulator used only to implement remove_repeat. The public input and result are described by remove_repeat_t."
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "alias",
+      "name": "inn_type",
+      "scope": "riwo::remove_repeat<std::tuple<Args...>>::remove_repeat_helper<std::tuple<FArgs, RArgs...>, std::tuple<SaveArgs...>>",
+      "signature": "using inn_type = std::conditional_t<has_tof_args_v<FArgs, SaveArgs...>, std::tuple<SaveArgs...>, std::tuple<FArgs, SaveArgs...>>;",
+      "disposition": "excluded",
+      "reason": "Recursive accumulator used only to implement remove_repeat. The public input and result are described by remove_repeat_t."
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "alias",
+      "name": "type",
+      "scope": "riwo::remove_repeat<std::tuple<Args...>>::remove_repeat_helper<std::tuple<FArgs, RArgs...>, std::tuple<SaveArgs...>>",
+      "signature": "using type = remove_repeat_helper<std::tuple<RArgs...>, inn_type>::type;",
+      "disposition": "excluded",
+      "reason": "Recursive accumulator used only to implement remove_repeat. The public input and result are described by remove_repeat_t."
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "struct",
+      "name": "remove_repeat_helper",
+      "scope": "riwo::remove_repeat<std::tuple<Args...>>",
+      "signature": "template<typename...SaveArgs> struct remove_repeat_helper<std::tuple<>, std::tuple<SaveArgs...>>",
+      "disposition": "excluded",
+      "reason": "Recursive accumulator used only to implement remove_repeat. The public input and result are described by remove_repeat_t."
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "alias",
+      "name": "type",
+      "scope": "riwo::remove_repeat<std::tuple<Args...>>::remove_repeat_helper<std::tuple<>, std::tuple<SaveArgs...>>",
+      "signature": "using type = std::tuple<SaveArgs...>;",
+      "disposition": "excluded",
+      "reason": "Recursive accumulator used only to implement remove_repeat. The public input and result are described by remove_repeat_t."
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "alias",
+      "name": "type",
+      "scope": "riwo::remove_repeat<std::tuple<Args...>>",
+      "signature": "using type = remove_repeat_helper<std::tuple<Args...>, std::tuple<>>::type;",
+      "disposition": "documented-under",
+      "reason": "The remove_repeat contract covers the empty and nonempty tuple and variant specializations and their resulting type.",
+      "parent_entity_id": "riwo.core.aggregate-types.remove-repeat"
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "struct",
+      "name": "remove_repeat",
+      "scope": "riwo",
+      "signature": "template<typename...Args> struct remove_repeat<std::variant<Args...>>",
+      "disposition": "documented-under",
+      "reason": "The remove_repeat contract covers the empty and nonempty tuple and variant specializations and their resulting type.",
+      "parent_entity_id": "riwo.core.aggregate-types.remove-repeat"
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "struct",
+      "name": "remove_repeat_helper",
+      "scope": "riwo::remove_repeat<std::variant<Args...>>",
+      "signature": "template<typename Tup0, typename Tup1> struct remove_repeat_helper;",
+      "disposition": "excluded",
+      "reason": "Recursive accumulator used only to implement remove_repeat. The public input and result are described by remove_repeat_t."
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "struct",
+      "name": "remove_repeat_helper",
+      "scope": "riwo::remove_repeat<std::variant<Args...>>",
+      "signature": "template<typename FArgs, typename...RArgs, typename...SaveArgs> struct remove_repeat_helper<std::variant<FArgs, RArgs...>, std::variant<SaveArgs...>>",
+      "disposition": "excluded",
+      "reason": "Recursive accumulator used only to implement remove_repeat. The public input and result are described by remove_repeat_t."
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "alias",
+      "name": "inn_type",
+      "scope": "riwo::remove_repeat<std::variant<Args...>>::remove_repeat_helper<std::variant<FArgs, RArgs...>, std::variant<SaveArgs...>>",
+      "signature": "using inn_type = std::conditional_t<has_tof_args_v<FArgs, SaveArgs...>, std::variant<SaveArgs...>, std::variant<FArgs, SaveArgs...>>;",
+      "disposition": "excluded",
+      "reason": "Recursive accumulator used only to implement remove_repeat. The public input and result are described by remove_repeat_t."
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "alias",
+      "name": "type",
+      "scope": "riwo::remove_repeat<std::variant<Args...>>::remove_repeat_helper<std::variant<FArgs, RArgs...>, std::variant<SaveArgs...>>",
+      "signature": "using type = remove_repeat_helper<std::variant<RArgs...>, inn_type>::type;",
+      "disposition": "excluded",
+      "reason": "Recursive accumulator used only to implement remove_repeat. The public input and result are described by remove_repeat_t."
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "struct",
+      "name": "remove_repeat_helper",
+      "scope": "riwo::remove_repeat<std::variant<Args...>>",
+      "signature": "template<typename...SaveArgs> struct remove_repeat_helper<std::variant<>, std::variant<SaveArgs...>>",
+      "disposition": "excluded",
+      "reason": "Recursive accumulator used only to implement remove_repeat. The public input and result are described by remove_repeat_t."
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "alias",
+      "name": "type",
+      "scope": "riwo::remove_repeat<std::variant<Args...>>::remove_repeat_helper<std::variant<>, std::variant<SaveArgs...>>",
+      "signature": "using type = std::variant<SaveArgs...>;",
+      "disposition": "excluded",
+      "reason": "Recursive accumulator used only to implement remove_repeat. The public input and result are described by remove_repeat_t."
+    },
+    {
+      "header": "riwo/core/cxx/aggregate_template.h",
+      "kind": "alias",
+      "name": "type",
+      "scope": "riwo::remove_repeat<std::variant<Args...>>",
+      "signature": "using type = remove_repeat_helper<std::variant<Args...>, std::variant<>>::type;",
+      "disposition": "documented-under",
+      "reason": "The remove_repeat contract covers the empty and nonempty tuple and variant specializations and their resulting type.",
+      "parent_entity_id": "riwo.core.aggregate-types.remove-repeat"
+    },
+    {
+      "header": "riwo/core/cxx/tools.h",
+      "kind": "struct",
+      "name": "crtp_derived",
+      "scope": "riwo",
+      "signature": "template<typename Base> struct crtp_derived<void, Base>",
+      "disposition": "documented-under",
+      "reason": "The public trait explains the void fallback specialization.",
+      "parent_entity_id": "riwo.core.type-tools.crtp-derived"
+    },
+    {
+      "header": "riwo/core/cxx/tools.h",
+      "kind": "alias",
+      "name": "type",
+      "scope": "riwo::crtp_derived<void, Base>",
+      "signature": "using type = Base;",
+      "disposition": "documented-under",
+      "reason": "The type alias reference covers the Base selection in the void specialization.",
+      "parent_entity_id": "riwo.core.type-tools.crtp-derived-type"
+    }
+  ]
+}

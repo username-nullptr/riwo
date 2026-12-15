@@ -1,0 +1,135 @@
+{
+  "contract_version": 1,
+  "statuses": [
+    "draft",
+    "review",
+    "published",
+    "outdated"
+  ],
+  "status_transitions": {
+    "draft": [
+      "review"
+    ],
+    "review": [
+      "draft",
+      "published"
+    ],
+    "published": [
+      "outdated"
+    ],
+    "outdated": [
+      "draft"
+    ]
+  },
+  "page_types": {
+    "article": {
+      "required_fields": [
+        "topic"
+      ],
+      "required_sections": [
+        "overview",
+        "behavior",
+        "related"
+      ]
+    },
+    "tutorial": {
+      "required_fields": [
+        "learning_objectives",
+        "prerequisites"
+      ],
+      "required_sections": [
+        "before-you-start",
+        "steps",
+        "verify",
+        "troubleshooting"
+      ]
+    },
+    "example": {
+      "required_fields": [
+        "example_id"
+      ],
+      "required_sections": [
+        "what-it-does",
+        "build-and-run",
+        "control-flow"
+      ]
+    },
+    "api": {
+      "required_fields": [
+        "entities"
+      ],
+      "required_sections": [
+        "declarations",
+        "behavior",
+        "errors",
+        "related"
+      ]
+    }
+  },
+  "api_kinds": {
+    "function": [
+      "signature"
+    ],
+    "type": [
+      "signature"
+    ],
+    "alias": [
+      "signature"
+    ],
+    "enumeration": [
+      "signature"
+    ],
+    "constant": [
+      "signature"
+    ],
+    "concept": [
+      "signature"
+    ],
+    "field": [
+      "signature"
+    ],
+    "macro": [
+      "signature"
+    ]
+  },
+  "api_required_fields": [
+    "entity_id",
+    "kind",
+    "anchor",
+    "qualified_name",
+    "module",
+    "header",
+    "component",
+    "target",
+    "signature",
+    "since",
+    "threading",
+    "ownership",
+    "errors",
+    "cancellation",
+    "related",
+    "probe",
+    "status",
+    "page_id",
+    "localizations"
+  ],
+  "example_required_fields": [
+    "id",
+    "page_id",
+    "module",
+    "target",
+    "source",
+    "kind",
+    "dependencies",
+    "platforms",
+    "related_api",
+    "related_pages",
+    "localizations"
+  ],
+  "example_kinds": [
+    "console",
+    "gui",
+    "service",
+    "test"
+  ]
+}

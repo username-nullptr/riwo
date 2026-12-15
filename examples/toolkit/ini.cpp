@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 #include <riwo/toolkit/ini.h>
-#include <filesystem>
 #include <iostream>
 
 int main(int argc, const char *argv[])
 {
+	// docs:begin toolkit.ini.load-sync
 	const std::filesystem::path path = argc > 1 ?
 		argv[1] : "riwo-example.ini";
 
@@ -14,7 +14,7 @@ int main(int argc, const char *argv[])
 	std::error_code error;
 
 	config.load_or(error);
-	if(error)
+	if( error )
 	{
 		std::cerr << "Load failed: " << error.message() << '\n';
 		return 1;
@@ -24,7 +24,7 @@ int main(int argc, const char *argv[])
 	config.write("features/logging", true);
 
 	config.sync(error);
-	if(error)
+	if( error )
 	{
 		std::cerr << "Save failed: " << error.message() << '\n';
 		return 1;
@@ -35,5 +35,6 @@ int main(int argc, const char *argv[])
 	std::cout << "Saved " << path << '\n';
 	std::cout << "Server: " << (host ? host->to_string() : "missing") << ':'
 			<< (port ? port->to_int().value_or(0) : 0) << '\n';
+	// docs:end toolkit.ini.load-sync
 	return 0;
 }

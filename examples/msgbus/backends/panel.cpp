@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "modules.h"
+#include <riwo/core/cxx/exception.h>
 #include <iostream>
 
 namespace telemetry_example { namespace
@@ -41,7 +42,7 @@ riwo::awaitable<void> panel::wait()
 		(void)co_await m_arrival.async_wait(riwo::as_expected(riwo::use_awaitable));
 	}
 	if( not std::ranges::equal(m_displayed, expected_alarms) )
-		throw std::runtime_error("Expected raised and cleared alarms at the panel");
+		riwo::runtime_error::loc_throw("Expected raised and cleared alarms at the panel");
 }
 
 } //namespace telemetry_example

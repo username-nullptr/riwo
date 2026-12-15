@@ -119,7 +119,7 @@ elseif (CMAKE_CXX_COMPILER_ID MATCHES "MSVC")
 	add_definitions(-D_CRT_SECURE_NO_WARNINGS -D_WIN32_WINNT=0x0A00)
 	add_compile_options(/Zc:preprocessor /bigobj)
 
-else()
+else ()
 	message(STATUS "Unknow compiler: " ${CMAKE_CXX_COMPILER_ID} " (" ${CMAKE_CXX_COMPILER_VERSION} ").")
 endif ()
 
@@ -178,7 +178,7 @@ else ()
 
 	set(IS_CPP posix)
 	set(install_dir lib)
-endif()
+endif ()
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

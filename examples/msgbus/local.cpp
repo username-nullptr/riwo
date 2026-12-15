@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: MIT
 
 #include "local/modules.h"
+#include <riwo/core/cxx/exception.h>
 #include <riwo/core/jthread.h>
 #include <iostream>
 
 int main()
 try {
+	// docs:begin msgbus.local.workflow
 	asio::io_context io;
 	auto work = asio::make_work_guard(io);
 
@@ -31,12 +33,13 @@ try {
 
 	if( dashboard.done.wait_for(workshop::timeout) != std::future_status::ready or
 		audit.done.wait_for(workshop::timeout) != std::future_status::ready )
-		throw std::runtime_error("Timed out waiting for dashboard and audit tasks");
+		riwo::runtime_error::loc_throw("Timed out waiting for dashboard and audit tasks");
 
 	dashboard.done.get();
 	audit.done.get();
 
 	bus.close();
+	// docs:end msgbus.local.workflow
 	return 0;
 }
 catch (const std::exception &error)

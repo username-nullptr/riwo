@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: MIT
 
 #include <riwo/toolkit/modules.h>
-#include <algorithm>
 #include <iostream>
 
 RIWO_TOOLKIT_MODULE_INIT (

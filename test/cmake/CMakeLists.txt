@@ -107,10 +107,10 @@ endfunction()
 
 # Exercise the Coroutines/HTTP/WebSocket/Toolkit matrix. The expected result is
 # calculated independently from the validation code in cmake/options.cmake.
-foreach(coro OFF ON)
-	foreach(http OFF ON)
-		foreach(websocket OFF ON)
-			foreach(toolkit OFF ON)
+foreach (coro OFF ON)
+	foreach (http OFF ON)
+		foreach (websocket OFF ON)
+			foreach (toolkit OFF ON)
 				set(case_name
 					"modules-c${coro}-h${http}-w${websocket}-t${toolkit}"
 				)
@@ -151,10 +151,10 @@ foreach(coro OFF ON)
 						COMPONENTS ${case_components}
 					)
 				endif ()
-			endforeach()
-		endforeach()
-	endforeach()
-endforeach()
+			endforeach ()
+		endforeach ()
+	endforeach ()
+endforeach ()
 
 add_riwo_configure_case(system-disabled SUCCESS
 	OPTIONS
@@ -629,24 +629,24 @@ if (RIWO_BUILD_CRYPTO)
 	list(APPEND riwo_consumer_components crypto)
 endif ()
 
-foreach(component system coro http websocket msgbus toolkit)
+foreach (component system coro http websocket msgbus toolkit)
 	string(TOUPPER "${component}" component_upper)
 
 	if (RIWO_BUILD_${component_upper})
 		list(APPEND riwo_consumer_components ${component})
 	endif ()
 
-endforeach()
+endforeach ()
 
 string(JOIN "," riwo_consumer_components_arg ${riwo_consumer_components})
 set(riwo_missing_component unknown)
 
-foreach(component crypto system coro http websocket msgbus toolkit)
+foreach (component crypto system coro http websocket msgbus toolkit)
 	if (NOT component IN_LIST riwo_consumer_components)
 		set(riwo_missing_component ${component})
 		break()
 	endif ()
-endforeach()
+endforeach ()
 
 if (CMAKE_CONFIGURATION_TYPES)
 	set(riwo_consumer_configuration "$<CONFIG>")

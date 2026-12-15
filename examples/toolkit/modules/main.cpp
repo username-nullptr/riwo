@@ -6,6 +6,7 @@
 
 int main(int argc, const char *argv[])
 {
+	// docs:begin toolkit.modules.lifecycle
 	using riwo::toolkit::modules;
 	if( argc > 2 or (argc == 2 and std::string_view(argv[1]) != "--fail-api") )
 	{
@@ -42,5 +43,6 @@ int main(int argc, const char *argv[])
 		return 1;
 
 	std::cout << "All modules stopped\n";
+	// docs:end toolkit.modules.lifecycle
 	return 0;
 }

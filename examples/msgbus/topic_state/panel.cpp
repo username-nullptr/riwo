@@ -2,16 +2,17 @@
 // SPDX-License-Identifier: MIT
 
 #include "modules.h"
+#include <riwo/core/cxx/exception.h>
 #include <syncstream>
 #include <iostream>
 
 namespace topic_state_example { namespace
 {
 
-unsigned percent(const ts::value_t &value) {
+std::uint32_t percent(const ts::value_t &value) {
 	if( value.empty() )
-		throw std::out_of_range("Fan speed is missing");
-	return std::to_integer<unsigned>(value.bytes().front());
+		riwo::out_of_range::loc_throw("Fan speed is missing");
+	return std::to_integer<std::uint32_t>(value.bytes().front());
 }
 
 void print_commit(const ts::commit_result &result)
@@ -77,12 +78,12 @@ void run_panel(rb::participant &bus, const std::string &id)
 			if( line.starts_with("set ") )
 			{
 				const auto input = std::string_view(line).substr(4);
-				unsigned value = 0;
+				std::uint32_t value = 0;
 
 				const auto end = input.data() + input.size();
 				if( const auto [next, error] = std::from_chars(input.data(), end, value);
 					error != std::errc{} or next != end or value > max_speed )
-					throw std::runtime_error("Enter a speed between 0 and 100");
+					riwo::runtime_error::loc_throw("Enter a speed between 0 and 100");
 
 				panel.set(encode_speed(value).bytes()).value();
 				std::osyncstream(std::cout) << "Local draft " << value << '%' << std::endl;
@@ -94,7 +95,7 @@ void run_panel(rb::participant &bus, const std::string &id)
 			{
 				const auto view = panel.snapshot();
 				if( not view.has_draft or not view.confirmed )
-					throw std::runtime_error("A draft and a confirmed revision are required");
+					riwo::runtime_error::loc_throw("A draft and a confirmed revision are required");
 
 				panel.rebase(view.value.value().bytes(), view.confirmed->version()).value();
 				std::osyncstream(std::cout) << "Draft rebased. Use commit to submit it." << std::endl;

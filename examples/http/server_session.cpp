@@ -19,6 +19,7 @@ try
 	.on_request<http::method::get>("/session",
 	[](http::server_exchange &exchange) -> riwo::awaitable<void>
 	{
+		// docs:begin http.server-session.visit-counter
 		auto session = exchange.session();
 		const auto visits = session->attribute_as<int>("visits").value_or(0) + 1;
 
@@ -33,6 +34,7 @@ try
 			std::format("Session ID: {}\nVisits: {}\n", session->id(), visits),
 			riwo::use_awaitable
 		);
+		// docs:end http.server-session.visit-counter
 	})
 	.on_server_error([](riwo::error_code error)
 	{

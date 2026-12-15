@@ -1,0 +1,66 @@
+{
+  "contract_version": 1,
+  "component": "crypto",
+  "reviewed_headers": [
+    "riwo/crypto.h",
+    "riwo/crypto/base64.h",
+    "riwo/crypto/global.h",
+    "riwo/crypto/hmac_sha256.h",
+    "riwo/crypto/secure_random.h",
+    "riwo/crypto/sha1.h",
+    "riwo/crypto/sha256.h",
+    "riwo/crypto/uuid.h"
+  ],
+  "candidate_count": 99,
+  "dispositions": [
+    {
+      "header": "riwo/crypto/global.h",
+      "conditions": [
+        "RIWO_BUILD_STATIC"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CRYPTO_API",
+      "signature": "#define RIWO_CRYPTO_API",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/crypto/global.h",
+      "conditions": [
+        "!(RIWO_BUILD_STATIC) && (defined(riwo_crypto_EXPORTS))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CRYPTO_API",
+      "signature": "#define RIWO_CRYPTO_API RIWO_DECL_EXPORT",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/crypto/global.h",
+      "conditions": [
+        "!((RIWO_BUILD_STATIC) || (defined(riwo_crypto_EXPORTS)))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CRYPTO_API",
+      "signature": "#define RIWO_CRYPTO_API RIWO_DECL_IMPORT",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/crypto/global.h",
+      "kind": "macro",
+      "name": "RIWO_CRYPTO_VAPI",
+      "signature": "#define RIWO_CRYPTO_VAPI RIWO_CORE_VAPI",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/crypto/global.h",
+      "kind": "macro",
+      "name": "RIWO_CRYPTO_TAPI",
+      "signature": "#define RIWO_CRYPTO_TAPI RIWO_CORE_TAPI",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    }
+  ]
+}

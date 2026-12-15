@@ -5,6 +5,7 @@
 #include <riwo/system/process.h>
 #include <iostream>
 
+// docs:begin system.process_capture.parent
 int main(int argc, char *argv[])
 try
 {
@@ -33,13 +34,14 @@ try
 		<< "Child stderr: " << result->stderr_data
 		<< "Child exit code: " << result->exit_code << '\n';
 
-	if (result->stdout_truncated or result->stderr_truncated)
+	if( result->stdout_truncated or result->stderr_truncated )
 		std::cout << "Captured output was truncated\n";
 
 	return result->exit_code;
 }
-catch (const std::exception &exception)
+catch(const std::exception &exception)
 {
 	std::cerr << exception.what() << '\n';
 	return 1;
 }
+// docs:end system.process_capture.parent

@@ -36,7 +36,7 @@ public:
 		if( not m_state->open or m_state->offset == m_state->response.size() )
 		{
 			std::move(handler)(asio::error::eof, 0);
-			return;
+			return ;
 		}
 		const auto count = std::min (
 			buffer.size(), m_state->response.size() - m_state->offset
@@ -89,12 +89,12 @@ public:
 	void connect(http::connect_request, connect_handler_t handler) override
 	{
 		asio::post(m_exec,
-		[executor = m_exec, state = m_state, handler = std::move(handler)]() mutable
+		[executor = m_exec, state = m_state, on_connect = std::move(handler)]() mutable
 		{
 			state->open = true;
 			state->offset = 0;
 
-			std::move(handler)(riwo::error_code{}, result_t
+			std::move(on_connect)(riwo::error_code{}, result_t
 			{
 				http::make_byte_stream(scripted_stream(executor, std::move(state))),
 				http::protocol::v1_1, {}, {}
@@ -115,6 +115,7 @@ private:
 
 int main()
 {
+	// docs:begin http.transport.scripted-client
 	auto state = std::make_shared<scripted_state>();
 	state->response =
 		"HTTP/1.1 200 OK\r\n"
@@ -148,4 +149,5 @@ int main()
 	});
 	riwo::io_context().run();
 	return result;
+	// docs:end http.transport.scripted-client
 }

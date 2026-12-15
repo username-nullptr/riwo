@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
 // SPDX-License-Identifier: MIT
 
+#include <riwo/core/cxx/exception.h>
 #include <riwo/websocket.h>
 #include <iostream>
 
@@ -20,7 +21,7 @@ namespace ws = riwo::websocket;
 		return http::protocol_requirement::v2;
 
 #endif //RIWO_HTTP_HTTP2_SUPPORT
-	throw std::invalid_argument (
+	riwo::invalid_argument::loc_throw (
 		"protocol must be http1"
 #if RIWO_HTTP_HTTP2_SUPPORT
 		" or http2"
@@ -60,6 +61,7 @@ try
 	ws::client client(context, config);
 
 	ws::connect_request request;
+	// docs:begin websocket.client.text-roundtrip
 	request.endpoint = endpoint;
 	request.subprotocols = {"riwo.echo.v1"};
 
@@ -72,6 +74,7 @@ try
 
 	stream.write_text("hello from websocket");
 	auto response = stream.read<std::string>();
+	// docs:end websocket.client.text-roundtrip
 
 	std::cout << "Connected with "
 		<< protocol_name(diagnostics.selected_protocol.value()) << '\n'

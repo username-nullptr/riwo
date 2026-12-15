@@ -4,6 +4,7 @@
 #ifndef RIWO_EXAMPLES_HTTP_COMMON_H
 #define RIWO_EXAMPLES_HTTP_COMMON_H
 
+#include <riwo/core/cxx/exception.h>
 #include <riwo/http.h>
 
 namespace riwo::http::example
@@ -19,7 +20,7 @@ namespace riwo::http::example
 	if( value == "http2" )
 		return protocol_requirement::v2;
 #endif
-	throw std::invalid_argument (
+	riwo::invalid_argument::loc_throw (
 		"protocol must be auto, http1"
 #if RIWO_HTTP_HTTP2_SUPPORT
 		" or http2"

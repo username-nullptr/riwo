@@ -3,10 +3,10 @@
 
 include(CMakeParseArguments)
 
-if(CMAKE_COMPILER_IS_GNUCXX)
+if (CMAKE_COMPILER_IS_GNUCXX)
 	include(CheckCXXCompilerFlag)
 	check_cxx_compiler_flag("-Wa,-mbig-obj" RIWO_EXAMPLE_GNU_BIG_OBJ)
-endif()
+endif ()
 
 
 function(riwo_add_example category name)
@@ -17,9 +17,9 @@ function(riwo_add_example category name)
 	cmake_parse_arguments(EXAMPLE
 		"${options}" "${one_value_args}" "${multi_value_args}" ${ARGN}
 	)
-	if(NOT EXAMPLE_SOURCES)
+	if (NOT EXAMPLE_SOURCES)
 		set(EXAMPLE_SOURCES "${category}/${name}.cpp")
-	endif()
+	endif ()
 
 	set(target "riwo.example.${category}.${name}")
 	add_executable(${target} ${EXAMPLE_SOURCES})
@@ -96,14 +96,14 @@ endif ()
 
 # HTTP
 if (RIWO_BUILD_HTTP)
-	foreach(name client client_sync client_awaitable client_cookies client_file
+	foreach (name client client_sync client_awaitable client_cookies client_file
 		proxy_client protocol server server_acceptor server_aop server_file
 		server_session transport)
 		riwo_add_example(http ${name}
 			SOURCES http/${name}.cpp
 			LIBRARIES riwo.http
 		)
-	endforeach()
+	endforeach ()
 
 	if (RIWO_OPENSSL_SUPPORT)
 		riwo_add_example(http https_server

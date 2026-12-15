@@ -6,6 +6,7 @@
 
 int main()
 {
+	// docs:begin system.process.start-read-join
 	riwo::system::process child;
 
 #if defined(_WIN32)
@@ -16,7 +17,7 @@ int main()
 	auto started = child.start("/bin/echo", "Hello from Riwo");
 #endif //_WIN32
 
-	if(not started)
+	if( not started )
 	{
 		std::cerr << "Failed to start child: "
 			<< started.error().message() << '\n';
@@ -33,5 +34,6 @@ int main()
 	catch(const std::exception &exception) {
 		std::cerr << "Child-process I/O failed: " << exception.what() << '\n';
 	}
+	// docs:end system.process.start-read-join
 	return 1;
 }

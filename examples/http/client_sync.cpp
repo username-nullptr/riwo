@@ -14,6 +14,7 @@ int main(int argc, const char *argv[])
 	http::client client;
 	riwo::error_code error;
 
+	// docs:begin http.client.sync-get
 	auto reply = client.get(url, error);
 	if( error )
 	{
@@ -28,5 +29,6 @@ int main(int argc, const char *argv[])
 	}
 	std::cout << "HTTP status: " << reply.status().code() << '\n';
 	std::cout << http::example::body_text(body);
+	// docs:end http.client.sync-get
 	return 0;
 }

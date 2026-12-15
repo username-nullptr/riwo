@@ -1,0 +1,50 @@
+{
+  "contract_version": 1,
+  "component": "core",
+  "reviewed_headers": [
+    "riwo/core/execution.h",
+    "riwo/core/asio/type_traits.h"
+  ],
+  "candidate_count": 57,
+  "dispositions": [
+    {
+      "header": "riwo/core/asio/type_traits.h",
+      "conditions": [
+        "RIWO_USING_BOOST_ASIO"
+      ],
+      "kind": "alias",
+      "name": "error_code",
+      "scope": "riwo",
+      "signature": "using error_code = boost::system::error_code;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.error-code",
+      "reason": "The same public name has a provider-dependent declaration. The reference includes the Boost.Asio and standalone Asio forms."
+    },
+    {
+      "header": "riwo/core/asio/type_traits.h",
+      "conditions": [
+        "RIWO_USING_BOOST_ASIO"
+      ],
+      "kind": "alias",
+      "name": "error_category_t",
+      "scope": "riwo",
+      "signature": "using error_category_t = boost::system::error_category;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.error-category",
+      "reason": "The same public name has a provider-dependent declaration. The reference includes the Boost.Asio and standalone Asio forms."
+    },
+    {
+      "header": "riwo/core/asio/type_traits.h",
+      "conditions": [
+        "RIWO_USING_BOOST_ASIO"
+      ],
+      "kind": "alias",
+      "name": "system_category",
+      "scope": "riwo",
+      "signature": "using boost::system::system_category;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.system-category",
+      "reason": "The same public name has a provider-dependent declaration. The reference includes the Boost.Asio and standalone Asio forms."
+    }
+  ]
+}

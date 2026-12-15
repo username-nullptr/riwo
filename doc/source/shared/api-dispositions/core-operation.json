@@ -1,0 +1,166 @@
+{
+  "contract_version": 1,
+  "component": "core",
+  "reviewed_headers": [
+    "riwo/core/operation/as_expected.h",
+    "riwo/core/operation/error_code_adapter.h",
+    "riwo/core/operation/redirect_time.h",
+    "riwo/core/operation/token_concepts.h",
+    "riwo/core/operation/token_tools.h",
+    "riwo/core/operation/token_traits.h",
+    "riwo/core/operation/tokens.h"
+  ],
+  "candidate_count": 169,
+  "dispositions": [
+    {
+      "header": "riwo/core/operation/as_expected.h",
+      "kind": "struct",
+      "name": "is_as_expected",
+      "scope": "riwo",
+      "signature": "template<typename T> struct is_as_expected<as_expected_t<T>> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.operation.as-expected.is-as-expected",
+      "reason": "The primary trait reference describes the true specialization for as_expected_t."
+    },
+    {
+      "header": "riwo/core/operation/as_expected.h",
+      "kind": "struct",
+      "name": "is_use_sync",
+      "scope": "riwo",
+      "signature": "template<typename Token> struct is_use_sync<as_expected_t<Token>> : is_use_sync<Token>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.operation.traits.is-use-sync",
+      "reason": "This specialization forwards synchronous-token recognition to the wrapped token. The completion-token trait reference documents it."
+    },
+    {
+      "header": "riwo/core/operation/token_traits.h",
+      "kind": "struct",
+      "name": "is_use_future",
+      "scope": "riwo",
+      "signature": "template<typename Allocator> struct is_use_future<asio::use_future_t<Allocator>> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.operation.traits.is-use-future",
+      "reason": "The primary trait reference describes this recognized token specialization."
+    },
+    {
+      "header": "riwo/core/operation/token_traits.h",
+      "kind": "struct",
+      "name": "is_use_future",
+      "scope": "riwo",
+      "signature": "template<typename Allocator> struct is_use_future<detail::std_error_token_t<asio::use_future_t<Allocator>>> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.operation.traits.is-use-future",
+      "reason": "The primary trait reference describes this recognized token specialization."
+    },
+    {
+      "header": "riwo/core/operation/token_traits.h",
+      "kind": "struct",
+      "name": "is_detached",
+      "scope": "riwo",
+      "signature": "template<> struct is_detached<detached_t> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.operation.traits.is-detached",
+      "reason": "The primary trait reference describes this recognized token specialization."
+    },
+    {
+      "header": "riwo/core/operation/token_traits.h",
+      "kind": "struct",
+      "name": "is_deferred",
+      "scope": "riwo",
+      "signature": "template<> struct is_deferred<deferred_t> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.operation.traits.is-deferred",
+      "reason": "The primary trait reference describes this recognized token specialization."
+    },
+    {
+      "header": "riwo/core/operation/token_traits.h",
+      "kind": "struct",
+      "name": "is_use_sync",
+      "scope": "riwo",
+      "signature": "template<> struct is_use_sync<use_sync_t> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.operation.traits.is-use-sync",
+      "reason": "The primary trait reference describes this recognized token specialization."
+    },
+    {
+      "header": "riwo/core/operation/token_traits.h",
+      "kind": "struct",
+      "name": "is_use_sync",
+      "scope": "riwo",
+      "signature": "template<typename Token> struct is_use_sync<asio::as_tuple_t<Token>> : is_use_sync<Token>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.operation.traits.is-use-sync",
+      "reason": "The primary trait reference describes this recognized token specialization."
+    },
+    {
+      "header": "riwo/core/operation/token_traits.h",
+      "kind": "struct",
+      "name": "is_use_awaitable",
+      "scope": "riwo",
+      "signature": "template<concepts::exec Exec> struct is_use_awaitable<detail::std_error_token_t<asio::use_awaitable_t<Exec>>> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.operation.traits.is-use-awaitable",
+      "reason": "The primary trait reference describes this recognized token specialization."
+    },
+    {
+      "header": "riwo/core/operation/token_traits.h",
+      "kind": "struct",
+      "name": "is_use_awaitable",
+      "scope": "riwo",
+      "signature": "template<concepts::exec Exec> struct is_use_awaitable<asio::use_awaitable_t<Exec>> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.operation.traits.is-use-awaitable",
+      "reason": "The primary trait reference describes this recognized token specialization."
+    },
+    {
+      "header": "riwo/core/operation/token_traits.h",
+      "kind": "struct",
+      "name": "is_redirect_error",
+      "scope": "riwo",
+      "signature": "template<typename Token> struct is_redirect_error<redirect_error_t<Token>> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.operation.traits.is-redirect-error",
+      "reason": "The primary trait reference describes this recognized token specialization."
+    },
+    {
+      "header": "riwo/core/operation/token_traits.h",
+      "kind": "struct",
+      "name": "is_cancellation_slot_binder",
+      "scope": "riwo",
+      "signature": "template<typename Token, typename CancellationSlot> struct is_cancellation_slot_binder<cancellation_slot_binder<Token, CancellationSlot>> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.operation.traits.is-cancellation-slot-binder",
+      "reason": "The primary trait reference describes this recognized token specialization."
+    },
+    {
+      "header": "riwo/core/operation/token_traits.h",
+      "kind": "struct",
+      "name": "is_redirect_time",
+      "scope": "riwo",
+      "signature": "template<typename Token> struct is_redirect_time<redirect_time_t<Token>> : is_any_async_opt_token<Token>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.operation.traits.is-redirect-time",
+      "reason": "The primary trait reference describes this recognized token specialization."
+    },
+    {
+      "header": "riwo/core/operation/token_traits.h",
+      "kind": "struct",
+      "name": "is_as_tuple",
+      "scope": "riwo",
+      "signature": "template<typename Token> struct is_as_tuple<asio::as_tuple_t<Token>> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.operation.traits.is-as-tuple",
+      "reason": "The primary trait reference describes this recognized token specialization."
+    },
+    {
+      "header": "riwo/core/operation/token_traits.h",
+      "kind": "struct",
+      "name": "is_as_tuple",
+      "scope": "riwo",
+      "signature": "template<> struct is_as_tuple<asio::partial_as_tuple> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.operation.traits.is-as-tuple",
+      "reason": "The primary trait reference describes this recognized token specialization."
+    }
+  ]
+}

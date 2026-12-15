@@ -6,6 +6,7 @@
 
 int main()
 {
+	// docs:begin toolkit.observer.trigger
 	using observer_t = riwo::toolkit::observer<void(int)>;
 	constexpr std::uint64_t observer_id = 1001;
 
@@ -19,5 +20,6 @@ int main()
 	riwo::post([] {
 		observer_t::trigger<0>(observer_id, 42);
 	});
+	// docs:end toolkit.observer.trigger
 	return riwo::exec();
 }

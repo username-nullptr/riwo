@@ -1,0 +1,1187 @@
+{
+  "contract_version": 1,
+  "component": "http",
+  "reviewed_headers": [
+    "riwo/http/protocol/method.h",
+    "riwo/http/protocol/status.h",
+    "riwo/http/version.h"
+  ],
+  "candidate_count": 121,
+  "dispositions": [
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "class",
+      "scope": "riwo::http",
+      "name": "method",
+      "signature": "class RIWO_HTTP_API method",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "get",
+      "signature": "get",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "head",
+      "signature": "head",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "post",
+      "signature": "post",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "put",
+      "signature": "put",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "patch",
+      "signature": "patch",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "delete_",
+      "signature": "delete_",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "options",
+      "signature": "options",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "trace",
+      "signature": "trace",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "connect",
+      "signature": "connect",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "Get",
+      "signature": "Get = get",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The compatibility spelling appears with the canonical spelling in the complete declaration."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "Head",
+      "signature": "Head = head",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The compatibility spelling appears with the canonical spelling in the complete declaration."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "Post",
+      "signature": "Post = post",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The compatibility spelling appears with the canonical spelling in the complete declaration."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "Put",
+      "signature": "Put = put",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The compatibility spelling appears with the canonical spelling in the complete declaration."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "Patch",
+      "signature": "Patch = patch",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The compatibility spelling appears with the canonical spelling in the complete declaration."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "Delete",
+      "signature": "Delete = delete_",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The compatibility spelling appears with the canonical spelling in the complete declaration."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "Options",
+      "signature": "Options = options",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The compatibility spelling appears with the canonical spelling in the complete declaration."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "Trace",
+      "signature": "Trace = trace",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The compatibility spelling appears with the canonical spelling in the complete declaration."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::method::well_known",
+      "name": "Connect",
+      "signature": "Connect = connect",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.method.well-known",
+      "reason": "The compatibility spelling appears with the canonical spelling in the complete declaration."
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "enum",
+      "scope": "riwo::http::method",
+      "name": "well_known",
+      "signature": "enum well_known",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method.well-known"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "function",
+      "scope": "riwo::http::method",
+      "name": "method",
+      "signature": "method(well_known value) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method.from-enumerator"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "function",
+      "scope": "riwo::http::method",
+      "name": "method",
+      "signature": "explicit method(core_concepts::string_p<char> auto&& token);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method.from-token"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "function",
+      "scope": "riwo::http::method",
+      "name": "method",
+      "signature": "method(core_concepts::string_p<char> auto&& token, method_properties properties);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method.from-properties"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "function",
+      "scope": "riwo::http::method",
+      "name": "method",
+      "signature": "method(const method& other) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method.copy"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "function",
+      "scope": "riwo::http::method",
+      "name": "operator =",
+      "signature": "method& operator = (const method& other) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method.copy-assign"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "function",
+      "scope": "riwo::http::method",
+      "name": "method",
+      "signature": "method(method&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method.move"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "function",
+      "scope": "riwo::http::method",
+      "name": "operator =",
+      "signature": "method& operator = (method&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method.move-assign"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "function",
+      "scope": "riwo::http::method",
+      "name": "text",
+      "signature": "[[nodiscard]] std::string_view text() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method.text"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "function",
+      "scope": "riwo::http::method",
+      "name": "known",
+      "signature": "[[nodiscard]] optional<well_known> known() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method.known"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "function",
+      "scope": "riwo::http::method",
+      "name": "is_safe",
+      "signature": "[[nodiscard]] bool is_safe() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method.is-safe"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "function",
+      "scope": "riwo::http::method",
+      "name": "is_idempotent",
+      "signature": "[[nodiscard]] bool is_idempotent() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method.is-idempotent"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "operator==",
+      "signature": "friend RIWO_HTTP_API bool operator==(const method& lhs, const method& rhs) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method.equals"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "method_properties",
+      "signature": "struct method_properties",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method-properties"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "field",
+      "scope": "riwo::http::method_properties",
+      "name": "safe",
+      "signature": "bool safe = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method-properties.safe"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "field",
+      "scope": "riwo::http::method_properties",
+      "name": "idempotent",
+      "signature": "bool idempotent = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method-properties.idempotent"
+    },
+    {
+      "header": "riwo/http/protocol/method.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "operator==",
+      "signature": "friend constexpr bool operator==(const method_properties&, const method_properties&) noexcept = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.method-properties.equals"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "class",
+      "scope": "riwo::http",
+      "name": "status",
+      "signature": "class RIWO_HTTP_API status",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "continue_upload",
+      "signature": "continue_upload = 100",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "switching_protocols",
+      "signature": "switching_protocols = 101",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "processing",
+      "signature": "processing = 102",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "early_hints",
+      "signature": "early_hints = 103",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "ok",
+      "signature": "ok = 200",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "created",
+      "signature": "created = 201",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "accepted",
+      "signature": "accepted = 202",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "non_authoritative_info",
+      "signature": "non_authoritative_info = 203",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "no_content",
+      "signature": "no_content = 204",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "reset_content",
+      "signature": "reset_content = 205",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "partial_content",
+      "signature": "partial_content = 206",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "multi_status",
+      "signature": "multi_status = 207",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "already_reported",
+      "signature": "already_reported = 208",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "im_used",
+      "signature": "im_used = 226",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "multiple_choices",
+      "signature": "multiple_choices = 300",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "moved_permanently",
+      "signature": "moved_permanently = 301",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "found",
+      "signature": "found = 302",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "see_other",
+      "signature": "see_other = 303",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "not_modified",
+      "signature": "not_modified = 304",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "use_proxy",
+      "signature": "use_proxy = 305",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "temporary_redirect",
+      "signature": "temporary_redirect = 307",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "permanent_redirect",
+      "signature": "permanent_redirect = 308",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "bad_request",
+      "signature": "bad_request = 400",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "unauthorized",
+      "signature": "unauthorized = 401",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "payment_required",
+      "signature": "payment_required = 402",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "forbidden",
+      "signature": "forbidden = 403",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "not_found",
+      "signature": "not_found = 404",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "method_not_allowed",
+      "signature": "method_not_allowed = 405",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "not_acceptable",
+      "signature": "not_acceptable = 406",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "proxy_auth_required",
+      "signature": "proxy_auth_required = 407",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "request_timeout",
+      "signature": "request_timeout = 408",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "conflict",
+      "signature": "conflict = 409",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "gone",
+      "signature": "gone = 410",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "length_required",
+      "signature": "length_required = 411",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "precondition_failed",
+      "signature": "precondition_failed = 412",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "content_too_large",
+      "signature": "content_too_large = 413",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "uri_too_long",
+      "signature": "uri_too_long = 414",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "unsupported_media_type",
+      "signature": "unsupported_media_type = 415",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "range_not_satisfiable",
+      "signature": "range_not_satisfiable = 416",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "expectation_failed",
+      "signature": "expectation_failed = 417",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "im_a_teapot",
+      "signature": "im_a_teapot = 418",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "misdirected_request",
+      "signature": "misdirected_request = 421",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "unprocessable_content",
+      "signature": "unprocessable_content = 422",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "locked",
+      "signature": "locked = 423",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "failed_dependency",
+      "signature": "failed_dependency = 424",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "too_early",
+      "signature": "too_early = 425",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "upgrade_required",
+      "signature": "upgrade_required = 426",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "precondition_required",
+      "signature": "precondition_required = 428",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "too_many_requests",
+      "signature": "too_many_requests = 429",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "headers_too_large",
+      "signature": "headers_too_large = 431",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "legal_restriction",
+      "signature": "legal_restriction = 451",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "internal_server_error",
+      "signature": "internal_server_error = 500",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "not_implemented",
+      "signature": "not_implemented = 501",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "bad_gateway",
+      "signature": "bad_gateway = 502",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "service_unavailable",
+      "signature": "service_unavailable = 503",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "gateway_timeout",
+      "signature": "gateway_timeout = 504",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "unsupported_version",
+      "signature": "unsupported_version = 505",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "variant_also_negotiates",
+      "signature": "variant_also_negotiates = 506",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "insufficient_storage",
+      "signature": "insufficient_storage = 507",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "loop_detected",
+      "signature": "loop_detected = 508",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "not_extended",
+      "signature": "not_extended = 510",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::status::well_known",
+      "name": "network_auth_required",
+      "signature": "network_auth_required = 511",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.status.well-known",
+      "reason": "The complete enumeration declaration presents this named value."
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "enum",
+      "scope": "riwo::http::status",
+      "name": "well_known",
+      "signature": "enum well_known : uint16_t",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status.well-known"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "function",
+      "scope": "riwo::http::status",
+      "name": "status",
+      "signature": "status(well_known value) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status.from-enumerator"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "function",
+      "scope": "riwo::http::status",
+      "name": "status",
+      "signature": "explicit status(uint16_t code);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status.from-code"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "function",
+      "scope": "riwo::http::status",
+      "name": "status",
+      "signature": "status(const status&) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status.copy"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "function",
+      "scope": "riwo::http::status",
+      "name": "operator =",
+      "signature": "status& operator = (const status&) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status.copy-assign"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "function",
+      "scope": "riwo::http::status",
+      "name": "status",
+      "signature": "status(status&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status.move"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "function",
+      "scope": "riwo::http::status",
+      "name": "operator =",
+      "signature": "status& operator = (status&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status.move-assign"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "function",
+      "scope": "riwo::http::status",
+      "name": "enum_code",
+      "signature": "[[nodiscard]] well_known enum_code() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status.enum-code"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "function",
+      "scope": "riwo::http::status",
+      "name": "code",
+      "signature": "[[nodiscard]] uint16_t code() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status.code"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "function",
+      "scope": "riwo::http::status",
+      "name": "text",
+      "signature": "[[nodiscard]] std::string_view text() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status.text"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "function",
+      "scope": "riwo::http::status",
+      "name": "allows_body",
+      "signature": "[[nodiscard]] bool allows_body() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status.allows-body"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "function",
+      "scope": "riwo::http::status",
+      "name": "operator well_known",
+      "signature": "operator well_known() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status.to-enumerator"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "function",
+      "scope": "riwo::http::status",
+      "name": "operator uint16_t",
+      "signature": "operator uint16_t() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status.to-code"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "operator==",
+      "signature": "friend RIWO_HTTP_API bool operator==(status lhs, well_known rhs) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status.equals-enumerator"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "operator==",
+      "signature": "friend RIWO_HTTP_API bool operator==(well_known lhs, status rhs) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status.enumerator-equals"
+    },
+    {
+      "header": "riwo/http/protocol/status.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "operator==",
+      "signature": "friend RIWO_HTTP_API bool operator==(status lhs, status rhs) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.status.equals-status"
+    },
+    {
+      "header": "riwo/http/version.h",
+      "kind": "enum",
+      "scope": "riwo::http",
+      "name": "protocol",
+      "signature": "enum class protocol",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol"
+    },
+    {
+      "header": "riwo/http/version.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::protocol",
+      "name": "v1_0",
+      "signature": "v1_0",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.v1-0"
+    },
+    {
+      "header": "riwo/http/version.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::protocol",
+      "name": "v1_1",
+      "signature": "v1_1",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.v1-1"
+    },
+    {
+      "header": "riwo/http/version.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::protocol",
+      "name": "v1",
+      "signature": "v1 = v1_1",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.v1"
+    },
+    {
+      "header": "riwo/http/version.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::protocol",
+      "name": "v2_0",
+      "signature": "v2_0",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.v2-0"
+    },
+    {
+      "header": "riwo/http/version.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::protocol",
+      "name": "v2",
+      "signature": "v2 = v2_0",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.v2"
+    }
+  ]
+}

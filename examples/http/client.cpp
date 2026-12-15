@@ -9,6 +9,7 @@ namespace http = riwo::http;
 int main(int argc, const char *argv[])
 try
 {
+	// docs:begin http.client.buffered-and-streaming
 	const std::string base = argc > 1 ?
 		argv[1] : "http://127.0.0.1:8080";
 
@@ -56,6 +57,7 @@ try
 		<< "Automatically decoded body bytes: "
 		<< large.buffered_body().size() << '\n';
 #endif //RIWO_HTTP_ZLIB_SUPPORT
+	// docs:end http.client.buffered-and-streaming
 	return 0;
 }
 catch(const std::exception &exception)

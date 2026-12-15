@@ -19,6 +19,7 @@ try
 		<< "Cache: " << paths->cache << '\n'
 		<< "State: " << paths->state << '\n';
 
+	// docs:begin system.files.temporary-and-lock
 	// Keep the demo's files in a temporary directory owned by this scope.
 	const auto scratch = temp_directory::create();
 	riwo::sys_expected_loc_throw(scratch, "Create temporary directory");
@@ -43,6 +44,7 @@ try
 	output.close();
 
 	std::cout << "Wrote " << file->path() << " while holding " << lock_path << '\n';
+	// docs:end system.files.temporary-and-lock
 	return 0;
 }
 catch (const std::exception &exception)

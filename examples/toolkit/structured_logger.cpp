@@ -7,6 +7,7 @@
 
 int main(int argc, const char *const argv[])
 {
+	// docs:begin toolkit.structured-logger.context
 	using riwo::toolkit::logger;
 	auto &log = logger::instance("requests");
 
@@ -40,5 +41,6 @@ int main(int argc, const char *const argv[])
 	});
 	io.run();
 	log.flush();
+	// docs:end toolkit.structured-logger.context
 	return 0;
 }

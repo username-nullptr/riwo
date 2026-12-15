@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2024-2026 Xiaoqiang <username_nullptr@163.com>
 # SPDX-License-Identifier: MIT
 
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.23)
 
 set(MAJOR_VERSION 2)
 set(MINOR_VERSION 0)
@@ -38,7 +38,7 @@ include(CTest)
 
 if (CMAKE_BUILD_TYPE AND (CMAKE_BUILD_TYPE STREQUAL "Debug"))
 	add_definitions(-DRIWO_DEBUG)
-endif()
+endif ()
 
 include_directories(.)
 add_subdirectory(riwo)
@@ -49,13 +49,17 @@ add_subdirectory(riwo)
 # empty target names in RiwoConfig.cmake.
 include(provider)
 
-if (BUILD_TESTING)
-	add_subdirectory(test)
-endif()
-
 if (RIWO_BUILD_EXAMPLES)
 	add_subdirectory(examples)
-endif()
+endif ()
+
+if (RIWO_BUILD_DOCS)
+	add_subdirectory(doc)
+endif ()
+
+if (BUILD_TESTING)
+	add_subdirectory(test)
+endif ()
 
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES riwo.h)
 install(FILES riwo.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})

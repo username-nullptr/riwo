@@ -13,6 +13,7 @@ int main()
 	if( auto home = riwo::system::home_directory(); home )
 		std::cout << "Home directory: " << *home << '\n';
 
+	// docs:begin system.environment.set-read-unset
 	constexpr auto name = "RIWO_SYSTEM_EXAMPLE";
 	if( auto result = riwo::system::environment::set(name, "available"); not result )
 	{
@@ -26,5 +27,6 @@ int main()
 		std::cout << name << ": " << **value << '\n';
 	}
 	riwo::ignore_unused(riwo::system::environment::unset(name));
+	// docs:end system.environment.set-read-unset
 	return 0;
 }

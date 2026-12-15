@@ -1,0 +1,150 @@
+{
+  "contract_version": 1,
+  "component": "core",
+  "reviewed_headers": [
+    "riwo/core/cxx/exception.h"
+  ],
+  "candidate_count": 39,
+  "dispositions": [
+    {
+      "header": "riwo/core/cxx/exception.h",
+      "kind": "alias",
+      "name": "runtime_error",
+      "scope": "riwo::runtime_error",
+      "signature": "using std::runtime_error::runtime_error;",
+      "disposition": "documented-under",
+      "reason": "The using declaration imports the base constructors described in the exception class entry.",
+      "parent_entity_id": "riwo.core.exceptions.runtime-error"
+    },
+    {
+      "header": "riwo/core/cxx/exception.h",
+      "kind": "function",
+      "name": "~runtime_error",
+      "scope": "riwo::runtime_error",
+      "signature": "~runtime_error() noexcept override = default;",
+      "disposition": "documented-under",
+      "reason": "The defaulted noexcept destructor is documented with the exception class.",
+      "parent_entity_id": "riwo.core.exceptions.runtime-error"
+    },
+    {
+      "header": "riwo/core/cxx/exception.h",
+      "kind": "alias",
+      "name": "invalid_argument",
+      "scope": "riwo::invalid_argument",
+      "signature": "using std::invalid_argument::invalid_argument;",
+      "disposition": "documented-under",
+      "reason": "The using declaration imports the base constructors described in the exception class entry.",
+      "parent_entity_id": "riwo.core.exceptions.invalid-argument"
+    },
+    {
+      "header": "riwo/core/cxx/exception.h",
+      "kind": "function",
+      "name": "~invalid_argument",
+      "scope": "riwo::invalid_argument",
+      "signature": "~invalid_argument() noexcept override = default;",
+      "disposition": "documented-under",
+      "reason": "The defaulted noexcept destructor is documented with the exception class.",
+      "parent_entity_id": "riwo.core.exceptions.invalid-argument"
+    },
+    {
+      "header": "riwo/core/cxx/exception.h",
+      "kind": "alias",
+      "name": "logic_error",
+      "scope": "riwo::logic_error",
+      "signature": "using std::logic_error::logic_error;",
+      "disposition": "documented-under",
+      "reason": "The using declaration imports the base constructors described in the exception class entry.",
+      "parent_entity_id": "riwo.core.exceptions.logic-error"
+    },
+    {
+      "header": "riwo/core/cxx/exception.h",
+      "kind": "function",
+      "name": "~logic_error",
+      "scope": "riwo::logic_error",
+      "signature": "~logic_error() noexcept override = default;",
+      "disposition": "documented-under",
+      "reason": "The defaulted noexcept destructor is documented with the exception class.",
+      "parent_entity_id": "riwo.core.exceptions.logic-error"
+    },
+    {
+      "header": "riwo/core/cxx/exception.h",
+      "kind": "alias",
+      "name": "length_error",
+      "scope": "riwo::length_error",
+      "signature": "using std::length_error::length_error;",
+      "disposition": "documented-under",
+      "reason": "The using declaration imports the base constructors described in the exception class entry.",
+      "parent_entity_id": "riwo.core.exceptions.length-error"
+    },
+    {
+      "header": "riwo/core/cxx/exception.h",
+      "kind": "function",
+      "name": "~length_error",
+      "scope": "riwo::length_error",
+      "signature": "~length_error() noexcept override = default;",
+      "disposition": "documented-under",
+      "reason": "The defaulted noexcept destructor is documented with the exception class.",
+      "parent_entity_id": "riwo.core.exceptions.length-error"
+    },
+    {
+      "header": "riwo/core/cxx/exception.h",
+      "kind": "alias",
+      "name": "out_of_range",
+      "scope": "riwo::out_of_range",
+      "signature": "using std::out_of_range::out_of_range;",
+      "disposition": "documented-under",
+      "reason": "The using declaration imports the base constructors described in the exception class entry.",
+      "parent_entity_id": "riwo.core.exceptions.out-of-range"
+    },
+    {
+      "header": "riwo/core/cxx/exception.h",
+      "kind": "function",
+      "name": "~out_of_range",
+      "scope": "riwo::out_of_range",
+      "signature": "~out_of_range() noexcept override = default;",
+      "disposition": "documented-under",
+      "reason": "The defaulted noexcept destructor is documented with the exception class.",
+      "parent_entity_id": "riwo.core.exceptions.out-of-range"
+    },
+    {
+      "header": "riwo/core/cxx/exception.h",
+      "kind": "alias",
+      "name": "system_error",
+      "scope": "riwo::system_error",
+      "signature": "using std::system_error::system_error;",
+      "disposition": "documented-under",
+      "reason": "The using declaration imports the base constructors described in the exception class entry.",
+      "parent_entity_id": "riwo.core.exceptions.system-error"
+    },
+    {
+      "header": "riwo/core/cxx/exception.h",
+      "kind": "function",
+      "name": "~system_error",
+      "scope": "riwo::system_error",
+      "signature": "~system_error() noexcept override = default;",
+      "disposition": "documented-under",
+      "reason": "The defaulted noexcept destructor is documented with the exception class.",
+      "parent_entity_id": "riwo.core.exceptions.system-error"
+    },
+    {
+      "header": "riwo/core/cxx/exception.h",
+      "kind": "alias",
+      "name": "filesystem_error",
+      "scope": "riwo::filesystem_error",
+      "signature": "using std::filesystem::filesystem_error::filesystem_error;",
+      "disposition": "documented-under",
+      "reason": "The using declaration imports the base constructors described in the exception class entry.",
+      "parent_entity_id": "riwo.core.exceptions.filesystem-error"
+    },
+    {
+      "header": "riwo/core/cxx/exception.h",
+      "kind": "function",
+      "name": "~filesystem_error",
+      "scope": "riwo::filesystem_error",
+      "signature": "~filesystem_error() noexcept override = default;",
+      "disposition": "documented-under",
+      "reason": "The defaulted noexcept destructor is documented with the exception class.",
+      "parent_entity_id": "riwo.core.exceptions.filesystem-error"
+    }
+  ]
+}

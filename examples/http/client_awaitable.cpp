@@ -8,6 +8,7 @@ namespace http = riwo::http;
 
 int main(int argc, const char *argv[])
 {
+	// docs:begin http.client.awaitable-get
 	const std::string url = argc > 1 ?
 		argv[1] : "http://127.0.0.1:8080/hello/Riwo";
 
@@ -31,5 +32,6 @@ int main(int argc, const char *argv[])
 		riwo::exit(result);
 	});
 	riwo::io_context().run();
+	// docs:end http.client.awaitable-get
 	return result;
 }

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
 # SPDX-License-Identifier: MIT
 
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.23)
 project(riwo_install_consumer LANGUAGES CXX)
 
 if (RIWO_REQUEST_MISSING_COMPONENT)
@@ -51,14 +51,14 @@ if (WIN32 AND RIWO_RUNTIME_DIR)
 		get_filename_component(compiler_runtime_dir
 			"${CMAKE_CXX_COMPILER}" DIRECTORY
 		)
-		foreach(runtime_name
+		foreach (runtime_name
 			libstdc++-6.dll
 			libgcc_s_seh-1.dll
 			libgcc_s_dw2-1.dll
 			libgcc_s_sjlj-1.dll
 			libwinpthread-1.dll
 		)
-			execute_process(
+			execute_process (
 				COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=${runtime_name}
 				OUTPUT_VARIABLE runtime_path
 				OUTPUT_STRIP_TRAILING_WHITESPACE
@@ -67,17 +67,20 @@ if (WIN32 AND RIWO_RUNTIME_DIR)
 			if (NOT IS_ABSOLUTE "${runtime_path}" OR NOT EXISTS "${runtime_path}")
 				set(runtime_path "${compiler_runtime_dir}/${runtime_name}")
 			endif ()
+
 			if (IS_ABSOLUTE "${runtime_path}" AND EXISTS "${runtime_path}")
 				list(APPEND riwo_runtime_dlls "${runtime_path}")
 			endif ()
-		endforeach()
+
+		endforeach ()
+
 		list(REMOVE_DUPLICATES riwo_runtime_dlls)
 	endif ()
 endif ()
 
+
 function(add_riwo_consumer_runtime_test target)
-	# Keep compatibility with CMake 3.15, which predates TARGET_RUNTIME_DLLS and
-	# CTest's ENVIRONMENT_MODIFICATION property.
+	# Place the matching Riwo and compiler runtimes beside the consumer.
 	if (riwo_runtime_dlls)
 		add_custom_command(TARGET ${target} POST_BUILD
 			COMMAND ${CMAKE_COMMAND} -E copy_if_different
@@ -89,7 +92,8 @@ function(add_riwo_consumer_runtime_test target)
 	add_test(NAME ${target} COMMAND $<TARGET_FILE:${target}>)
 endfunction()
 
-foreach(component IN LISTS riwo_components)
+
+foreach (component IN LISTS riwo_components)
 	if (NOT Riwo_${component}_FOUND)
 		message(FATAL_ERROR "Component '${component}' was not reported as found.")
 	endif ()
@@ -118,7 +122,8 @@ foreach(component IN LISTS riwo_components)
 	list(APPEND riwo_expected_definitions
 		"RIWO_CONSUME_${component_upper}=1"
 	)
-endforeach()
+endforeach ()
+
 
 add_executable(riwo_consumer_source_targets main.cpp)
 target_compile_features(riwo_consumer_source_targets PRIVATE cxx_std_20)

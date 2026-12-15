@@ -1,0 +1,624 @@
+{
+  "contract_version": 1,
+  "component": "core",
+  "reviewed_headers": [
+    "riwo/core/asio/asio.h",
+    "riwo/core/cxx/attributes.h",
+    "riwo/core/cxx/configs.h",
+    "riwo/core/cxx/cplusplus.h",
+    "riwo/core/global.h",
+    "riwo/core/static_registration.h"
+  ],
+  "candidate_count": 90,
+  "dispositions": [
+    {
+      "header": "riwo/core/asio/asio.h",
+      "conditions": [
+        "RIWO_USING_BOOST_ASIO",
+        "BOOST_ASIO_VERSION < 103600"
+      ],
+      "kind": "macro",
+      "name": "RIWO_ASIO_LEGACY_AWAITABLE_CONTEXT",
+      "signature": "#define RIWO_ASIO_LEGACY_AWAITABLE_CONTEXT 1",
+      "disposition": "excluded",
+      "reason": "The library selects an internal awaitable context adapter by provider version. Consumer code uses the configured Asio target."
+    },
+    {
+      "header": "riwo/core/asio/asio.h",
+      "conditions": [
+        "RIWO_USING_BOOST_ASIO",
+        "!(BOOST_ASIO_VERSION < 103600)"
+      ],
+      "kind": "macro",
+      "name": "RIWO_ASIO_LEGACY_AWAITABLE_CONTEXT",
+      "signature": "#define RIWO_ASIO_LEGACY_AWAITABLE_CONTEXT 0",
+      "disposition": "excluded",
+      "reason": "The library selects an internal awaitable context adapter by provider version. Consumer code uses the configured Asio target."
+    },
+    {
+      "header": "riwo/core/asio/asio.h",
+      "conditions": [
+        "!(RIWO_USING_BOOST_ASIO) && (ASIO_VERSION < 103600)"
+      ],
+      "kind": "macro",
+      "name": "RIWO_ASIO_LEGACY_AWAITABLE_CONTEXT",
+      "signature": "#define RIWO_ASIO_LEGACY_AWAITABLE_CONTEXT 1",
+      "disposition": "excluded",
+      "reason": "The library selects an internal awaitable context adapter by provider version. Consumer code uses the configured Asio target."
+    },
+    {
+      "header": "riwo/core/asio/asio.h",
+      "conditions": [
+        "!((RIWO_USING_BOOST_ASIO) || (ASIO_VERSION < 103600))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_ASIO_LEGACY_AWAITABLE_CONTEXT",
+      "signature": "#define RIWO_ASIO_LEGACY_AWAITABLE_CONTEXT 0",
+      "disposition": "excluded",
+      "reason": "The library selects an internal awaitable context adapter by provider version. Consumer code uses the configured Asio target."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "defined(_MSC_VER)"
+      ],
+      "kind": "macro",
+      "name": "RIWO_DECL_EXPORT",
+      "signature": "#define RIWO_DECL_EXPORT  __declspec(dllexport)",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "defined(_MSC_VER)"
+      ],
+      "kind": "macro",
+      "name": "RIWO_DECL_IMPORT",
+      "signature": "#define RIWO_DECL_IMPORT  __declspec(dllimport)",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "defined(_MSC_VER)"
+      ],
+      "kind": "macro",
+      "name": "RIWO_DECL_HIDDEN",
+      "signature": "#define RIWO_DECL_HIDDEN",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "defined(_MSC_VER)"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CXX_ATTR_USED",
+      "signature": "#define RIWO_CXX_ATTR_USED    __declspec(used)",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "defined(_MSC_VER)"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CXX_ATTR_UNUSED",
+      "signature": "#define RIWO_CXX_ATTR_UNUSED  __declspec(unused)",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "defined(_MSC_VER)"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CXX_ATTR_WEAK",
+      "signature": "#define RIWO_CXX_ATTR_WEAK              __declspec(weak)",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "defined(_MSC_VER)"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CXX_ATTR_WEAKREF",
+      "signature": "#define RIWO_CXX_ATTR_WEAKREF(_symbol)",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "defined(_MSC_VER)"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CXX_ATTR_NOVTABLE",
+      "signature": "#define RIWO_CXX_ATTR_NOVTABLE  __declspec(novtable)",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!(defined(_MSC_VER)) && (defined(__GNUC__))",
+        "defined(__MINGW32__)"
+      ],
+      "kind": "macro",
+      "name": "RIWO_DECL_EXPORT",
+      "signature": "#define RIWO_DECL_EXPORT  __declspec(dllexport)",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!(defined(_MSC_VER)) && (defined(__GNUC__))",
+        "defined(__MINGW32__)"
+      ],
+      "kind": "macro",
+      "name": "RIWO_DECL_IMPORT",
+      "signature": "#define RIWO_DECL_IMPORT  __declspec(dllimport)",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!(defined(_MSC_VER)) && (defined(__GNUC__))",
+        "defined(__MINGW32__)"
+      ],
+      "kind": "macro",
+      "name": "RIWO_DECL_HIDDEN",
+      "signature": "#define RIWO_DECL_HIDDEN",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!(defined(_MSC_VER)) && (defined(__GNUC__))",
+        "!(defined(__MINGW32__))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_DECL_EXPORT",
+      "signature": "#define RIWO_DECL_EXPORT  __attribute__((visibility(\"default\")))",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!(defined(_MSC_VER)) && (defined(__GNUC__))",
+        "!(defined(__MINGW32__))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_DECL_IMPORT",
+      "signature": "#define RIWO_DECL_IMPORT",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!(defined(_MSC_VER)) && (defined(__GNUC__))",
+        "!(defined(__MINGW32__))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_DECL_HIDDEN",
+      "signature": "#define RIWO_DECL_HIDDEN  __attribute__((visibility(\"hidden\")))",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!(defined(_MSC_VER)) && (defined(__GNUC__))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CXX_ATTR_USED",
+      "signature": "#define RIWO_CXX_ATTR_USED    __attribute__((used))",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!(defined(_MSC_VER)) && (defined(__GNUC__))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CXX_ATTR_UNUSED",
+      "signature": "#define RIWO_CXX_ATTR_UNUSED  __attribute__((unused))",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!(defined(_MSC_VER)) && (defined(__GNUC__))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CXX_ATTR_WEAK",
+      "signature": "#define RIWO_CXX_ATTR_WEAK              __attribute__((weak))",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!(defined(_MSC_VER)) && (defined(__GNUC__))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CXX_ATTR_WEAKREF",
+      "signature": "#define RIWO_CXX_ATTR_WEAKREF(_symbol)",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!(defined(_MSC_VER)) && (defined(__GNUC__))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_GNU_ATTR_INIT",
+      "signature": "#define RIWO_GNU_ATTR_INIT  __attribute__((constructor))",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!(defined(_MSC_VER)) && (defined(__GNUC__))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_GNU_ATTR_EXIT",
+      "signature": "#define RIWO_GNU_ATTR_EXIT  __attribute__((destructor))",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!(defined(_MSC_VER)) && (defined(__GNUC__))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CXX_ATTR_NOVTABLE",
+      "signature": "#define RIWO_CXX_ATTR_NOVTABLE  __attribute__(novtable)",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!((defined(_MSC_VER)) || (defined(__GNUC__)))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_DECL_EXPORT",
+      "signature": "#define RIWO_DECL_EXPORT",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!((defined(_MSC_VER)) || (defined(__GNUC__)))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_DECL_IMPORT",
+      "signature": "#define RIWO_DECL_IMPORT",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!((defined(_MSC_VER)) || (defined(__GNUC__)))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_DECL_HIDDEN",
+      "signature": "#define RIWO_DECL_HIDDEN",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!((defined(_MSC_VER)) || (defined(__GNUC__)))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CXX_ATTR_USED",
+      "signature": "#define RIWO_CXX_ATTR_USED",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!((defined(_MSC_VER)) || (defined(__GNUC__)))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CXX_ATTR_UNUSED",
+      "signature": "#define RIWO_CXX_ATTR_UNUSED",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!((defined(_MSC_VER)) || (defined(__GNUC__)))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CXX_ATTR_WEAK",
+      "signature": "#define RIWO_CXX_ATTR_WEAK",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!((defined(_MSC_VER)) || (defined(__GNUC__)))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CXX_ATTR_WEAKREF",
+      "signature": "#define RIWO_CXX_ATTR_WEAKREF(_symbol)",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!((defined(_MSC_VER)) || (defined(__GNUC__)))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CXX_ATTR_NOVTABLE",
+      "signature": "#define RIWO_CXX_ATTR_NOVTABLE",
+      "disposition": "excluded",
+      "reason": "Compiler-specific spelling for SDK visibility or code-generation attributes. Its expansion is part of the target ABI configuration."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "RIWO_BUILD_STATIC"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CORE_API",
+      "signature": "#define RIWO_CORE_API",
+      "disposition": "excluded",
+      "reason": "Internal Riwo Core linkage annotation provided by the component target."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!(RIWO_BUILD_STATIC) && (defined(riwo_core_EXPORTS))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CORE_API",
+      "signature": "#define RIWO_CORE_API  RIWO_DECL_EXPORT",
+      "disposition": "excluded",
+      "reason": "Internal Riwo Core linkage annotation provided by the component target."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "conditions": [
+        "!((RIWO_BUILD_STATIC) || (defined(riwo_core_EXPORTS)))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CORE_API",
+      "signature": "#define RIWO_CORE_API  RIWO_DECL_IMPORT",
+      "disposition": "excluded",
+      "reason": "Internal Riwo Core linkage annotation provided by the component target."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "kind": "macro",
+      "name": "RIWO_CORE_VAPI",
+      "signature": "#define RIWO_CORE_VAPI",
+      "disposition": "excluded",
+      "reason": "Internal Riwo Core linkage annotation provided by the component target."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "kind": "macro",
+      "name": "RIWO_CORE_TAPI",
+      "signature": "#define RIWO_CORE_TAPI",
+      "disposition": "excluded",
+      "reason": "Internal Riwo Core linkage annotation provided by the component target."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "kind": "macro",
+      "name": "C_VIRTUAL_FUNC",
+      "signature": "#define C_VIRTUAL_FUNC             RIWO_CXX_ATTR_WEAK",
+      "disposition": "excluded",
+      "reason": "Low-level weak-symbol annotation used for platform linkage."
+    },
+    {
+      "header": "riwo/core/cxx/attributes.h",
+      "kind": "macro",
+      "name": "C_VIRTUAL_SYMBOL",
+      "signature": "#define C_VIRTUAL_SYMBOL(_symbol)",
+      "disposition": "excluded",
+      "reason": "Low-level weak-symbol annotation used for platform linkage."
+    },
+    {
+      "header": "riwo/core/cxx/configs.h",
+      "conditions": [
+        "RIWO_USING_BOOST_ASIO",
+        "!defined(BOOST_ASIO_HEADER_ONLY) &&  \t!defined(BOOST_ASIO_SEPARATE_COMPILATION) && !defined(BOOST_ASIO_DYN_LINK)",
+        "RIWO_BUILD_STATIC"
+      ],
+      "kind": "macro",
+      "name": "BOOST_ASIO_SEPARATE_COMPILATION",
+      "signature": "#define BOOST_ASIO_SEPARATE_COMPILATION 1",
+      "disposition": "excluded",
+      "reason": "Provider-owned Asio compile/link setting selected by the SDK for consistent linkage across components."
+    },
+    {
+      "header": "riwo/core/cxx/configs.h",
+      "conditions": [
+        "RIWO_USING_BOOST_ASIO",
+        "!defined(BOOST_ASIO_HEADER_ONLY) &&  \t!defined(BOOST_ASIO_SEPARATE_COMPILATION) && !defined(BOOST_ASIO_DYN_LINK)",
+        "!(RIWO_BUILD_STATIC)"
+      ],
+      "kind": "macro",
+      "name": "BOOST_ASIO_DYN_LINK",
+      "signature": "#define BOOST_ASIO_DYN_LINK 1",
+      "disposition": "excluded",
+      "reason": "Provider-owned Asio compile/link setting selected by the SDK for consistent linkage across components."
+    },
+    {
+      "header": "riwo/core/cxx/configs.h",
+      "conditions": [
+        "!(RIWO_USING_BOOST_ASIO)",
+        "!defined(ASIO_HEADER_ONLY) &&  \t!defined(ASIO_SEPARATE_COMPILATION) && !defined(ASIO_DYN_LINK)",
+        "RIWO_BUILD_STATIC"
+      ],
+      "kind": "macro",
+      "name": "ASIO_SEPARATE_COMPILATION",
+      "signature": "#define ASIO_SEPARATE_COMPILATION 1",
+      "disposition": "excluded",
+      "reason": "Provider-owned Asio compile/link setting selected by the SDK for consistent linkage across components."
+    },
+    {
+      "header": "riwo/core/cxx/configs.h",
+      "conditions": [
+        "!(RIWO_USING_BOOST_ASIO)",
+        "!defined(ASIO_HEADER_ONLY) &&  \t!defined(ASIO_SEPARATE_COMPILATION) && !defined(ASIO_DYN_LINK)",
+        "!(RIWO_BUILD_STATIC)"
+      ],
+      "kind": "macro",
+      "name": "ASIO_DYN_LINK",
+      "signature": "#define ASIO_DYN_LINK 1",
+      "disposition": "excluded",
+      "reason": "Provider-owned Asio compile/link setting selected by the SDK for consistent linkage across components."
+    },
+    {
+      "header": "riwo/core/cxx/configs.h",
+      "conditions": [
+        "RIWO_IO_URING_SUPPORT",
+        "RIWO_USING_BOOST_ASIO"
+      ],
+      "kind": "macro",
+      "name": "BOOST_ASIO_HAS_IO_URING",
+      "signature": "#define BOOST_ASIO_HAS_IO_URING  1",
+      "disposition": "excluded",
+      "reason": "Provider-owned Asio switch derived from RIWO_IO_URING_SUPPORT."
+    },
+    {
+      "header": "riwo/core/cxx/configs.h",
+      "conditions": [
+        "RIWO_IO_URING_SUPPORT",
+        "!(RIWO_USING_BOOST_ASIO)"
+      ],
+      "kind": "macro",
+      "name": "ASIO_HAS_IO_URING",
+      "signature": "#define ASIO_HAS_IO_URING  1",
+      "disposition": "excluded",
+      "reason": "Provider-owned Asio switch derived from RIWO_IO_URING_SUPPORT."
+    },
+    {
+      "header": "riwo/core/cxx/cplusplus.h",
+      "conditions": [
+        "!(defined(_MSC_VER))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CPLUSPLUS",
+      "signature": "#define RIWO_CPLUSPLUS  __cplusplus",
+      "disposition": "documented-under",
+      "reason": "The RIWO_CPLUSPLUS entry documents the non-MSVC language macro.",
+      "parent_entity_id": "riwo.core.cpp-macros.language"
+    },
+    {
+      "header": "riwo/core/cxx/cplusplus.h",
+      "conditions": [
+        "!((RIWO_CPLUSPLUS < 202002L) || (RIWO_CPLUSPLUS < 202307L)) && (RIWO_CPLUSPLUS < 202600L)"
+      ],
+      "kind": "macro",
+      "name": "RIWO_STD_CXX",
+      "signature": "#define RIWO_STD_CXX 23",
+      "disposition": "documented-under",
+      "reason": "The language selector entry covers the C++23 range.",
+      "parent_entity_id": "riwo.core.cpp-macros.dialect"
+    },
+    {
+      "header": "riwo/core/cxx/cplusplus.h",
+      "conditions": [
+        "!(((RIWO_CPLUSPLUS < 202002L) || (RIWO_CPLUSPLUS < 202307L)) || (RIWO_CPLUSPLUS < 202600L))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_STD_CXX",
+      "signature": "#define RIWO_STD_CXX 2b",
+      "disposition": "documented-under",
+      "reason": "The language selector entry documents the experimental range.",
+      "parent_entity_id": "riwo.core.cpp-macros.dialect"
+    },
+    {
+      "header": "riwo/core/cxx/cplusplus.h",
+      "kind": "macro",
+      "name": "RIWO_SHARP_IMPL",
+      "signature": "#define RIWO_SHARP_IMPL(a)",
+      "disposition": "documented-under",
+      "reason": "Stringification implementation used by RIWO_SHARP.",
+      "parent_entity_id": "riwo.core.cpp-macros.sharp"
+    },
+    {
+      "header": "riwo/core/cxx/cplusplus.h",
+      "kind": "macro",
+      "name": "RIWO_CAT_IMPL",
+      "signature": "#define RIWO_CAT_IMPL(a,b)",
+      "disposition": "documented-under",
+      "reason": "Token-pasting implementation used by RIWO_CAT.",
+      "parent_entity_id": "riwo.core.cpp-macros.cat"
+    },
+    {
+      "header": "riwo/core/cxx/cplusplus.h",
+      "conditions": [
+        "!defined(ASIO_HAS_CHRONO)"
+      ],
+      "kind": "macro",
+      "name": "ASIO_HAS_CHRONO",
+      "signature": "#define ASIO_HAS_CHRONO",
+      "disposition": "excluded",
+      "reason": "Provider-owned Asio compatibility setting."
+    },
+    {
+      "header": "riwo/core/cxx/cplusplus.h",
+      "conditions": [
+        "!defined(SPDLOG_USE_STD_FORMAT)"
+      ],
+      "kind": "macro",
+      "name": "SPDLOG_USE_STD_FORMAT",
+      "signature": "#define SPDLOG_USE_STD_FORMAT",
+      "disposition": "excluded",
+      "reason": "Provider-owned logging implementation setting."
+    },
+    {
+      "header": "riwo/core/static_registration.h",
+      "kind": "macro",
+      "name": "RIWO_AUTO_FUNC_NAME",
+      "signature": "#define RIWO_AUTO_FUNC_NAME  RIWO_AUTO_XX_NAME(__riwo_auto_xx_name_)",
+      "disposition": "documented-under",
+      "reason": "Line-number-based local helper name used by the default registration macro.",
+      "parent_entity_id": "riwo.core.cpp-macros.default-registration"
+    },
+    {
+      "header": "riwo/core/static_registration.h",
+      "conditions": [
+        "!(defined(_MSC_VER))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_REGISTRATION",
+      "signature": "#define RIWO_REGISTRATION  \tRIWO_GNU_ATTR_INIT static void RIWO_AUTO_XX_NAME(__riwo_auto_register_)()",
+      "disposition": "documented-under",
+      "reason": "The registration entry explains both the MSVC and GNU-style implementations.",
+      "parent_entity_id": "riwo.core.cpp-macros.registration"
+    }
+  ]
+}

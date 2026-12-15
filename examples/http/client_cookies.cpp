@@ -39,6 +39,7 @@ void print_cookie(const http::cookie_entry &cookie)
 int main(int argc, const char *argv[])
 try
 {
+	// docs:begin http.client.cookies-and-redirect
 	const std::string base = argc > 1 ?
 		argv[1] : "http://127.0.0.1:8080";
 
@@ -58,6 +59,7 @@ try
 
 	for(const auto &cookie : store->entries())
 		print_cookie(cookie);
+	// docs:end http.client.cookies-and-redirect
 	return 0;
 }
 catch(const std::exception &exception)

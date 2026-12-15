@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
 # SPDX-License-Identifier: MIT
 
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.23)
 project(riwo_package_probe LANGUAGES CXX)
 
 if (NOT PROBE_COMPONENT)

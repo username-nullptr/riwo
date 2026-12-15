@@ -2,9 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include <riwo/http/protocol.h>
-#include <array>
 #include <iostream>
-#include <system_error>
 
 namespace
 {
@@ -14,6 +12,7 @@ namespace http = riwo::http;
 template <http::concepts::protocol_engine From, http::concepts::protocol_engine To, typename Handler>
 size_t pump(From &from, To &to, Handler &&events)
 {
+	// docs:begin http.protocol.engine-pump
 	std::array<std::byte,128> buffer {};
 	size_t transferred = 0;
 
@@ -45,6 +44,7 @@ size_t pump(From &from, To &to, Handler &&events)
 		if( produced->produced == 0 )
 			break;
 	}
+	// docs:end http.protocol.engine-pump
 	return transferred;
 }
 
@@ -61,6 +61,7 @@ void round_trip(std::string_view name, Client client, Server server)
 	.set_header("Accept", "text/plain")
 	.add_cookie("example", "request");
 
+	// docs:begin http.protocol.request-response-events
 	auto submitted = client.submit(http::open_request_action {
 		.stream = 1,
 		.head = std::move(request),
@@ -124,6 +125,7 @@ void round_trip(std::string_view name, Client client, Server server)
 	}
 	if( status != http::status::ok )
 		riwo::runtime_error::loc_throw("client did not receive the response");
+	// docs:end http.protocol.request-response-events
 
 	std::cout << name << ": " << request_bytes << " request bytes, "
 		<< response_bytes << " response bytes, status " << status
@@ -135,6 +137,7 @@ void round_trip(std::string_view name, Client client, Server server)
 int main()
 try
 {
+	// docs:begin http.protocol.engine-round-trip
 	round_trip("HTTP/1.1",
 		http::v1::connection_engine ({
 			.role = http::protocol_role::client,
@@ -155,6 +158,7 @@ try
 		})
 	);
 #endif
+	// docs:end http.protocol.engine-round-trip
 	return 0;
 }
 catch(const std::exception &exception)

@@ -1,0 +1,68 @@
+{
+  "contract_version": 1,
+  "component": "system",
+  "reviewed_headers": [
+    "riwo/system.h",
+    "riwo/system/directory_watcher.h",
+    "riwo/system/environment.h",
+    "riwo/system/file_lock.h",
+    "riwo/system/global.h",
+    "riwo/system/library.h",
+    "riwo/system/paths.h",
+    "riwo/system/process.h",
+    "riwo/system/temporary.h",
+    "riwo/system/user.h"
+  ],
+  "candidate_count": 184,
+  "dispositions": [
+    {
+      "header": "riwo/system/global.h",
+      "conditions": [
+        "RIWO_BUILD_STATIC"
+      ],
+      "kind": "macro",
+      "name": "RIWO_SYSTEM_API",
+      "signature": "#define RIWO_SYSTEM_API",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/system/global.h",
+      "conditions": [
+        "!(RIWO_BUILD_STATIC) && (defined(riwo_system_EXPORTS))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_SYSTEM_API",
+      "signature": "#define RIWO_SYSTEM_API RIWO_DECL_EXPORT",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/system/global.h",
+      "conditions": [
+        "!((RIWO_BUILD_STATIC) || (defined(riwo_system_EXPORTS)))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_SYSTEM_API",
+      "signature": "#define RIWO_SYSTEM_API RIWO_DECL_IMPORT",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/system/global.h",
+      "kind": "macro",
+      "name": "RIWO_SYSTEM_VAPI",
+      "signature": "#define RIWO_SYSTEM_VAPI RIWO_CORE_VAPI",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/system/global.h",
+      "kind": "macro",
+      "name": "RIWO_SYSTEM_TAPI",
+      "signature": "#define RIWO_SYSTEM_TAPI RIWO_CORE_TAPI",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    }
+  ]
+}

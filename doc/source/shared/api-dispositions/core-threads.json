@@ -1,0 +1,101 @@
+{
+  "contract_version": 1,
+  "component": "core",
+  "reviewed_headers": [
+    "riwo/core/jthread.h"
+  ],
+  "candidate_count": 63,
+  "dispositions": [
+    {
+      "header": "riwo/core/jthread.h",
+      "conditions": [
+        "!defined(RIWO_HAS_STD_JTHREAD)",
+        "!(defined(__cpp_lib_jthread) && __cpp_lib_jthread >= 201911L)"
+      ],
+      "kind": "macro",
+      "name": "RIWO_HAS_STD_JTHREAD",
+      "signature": "#define RIWO_HAS_STD_JTHREAD  0",
+      "disposition": "documented-under",
+      "reason": "The feature test entry specifies both the standard library and fallback cases.",
+      "parent_entity_id": "riwo.core.jthread.has-std-jthread"
+    },
+    {
+      "header": "riwo/core/jthread.h",
+      "conditions": [
+        "RIWO_HAS_STD_JTHREAD"
+      ],
+      "kind": "alias",
+      "name": "jthread",
+      "scope": "riwo",
+      "signature": "using std::jthread;",
+      "disposition": "documented-under",
+      "reason": "The feature-selected standard library name and the corresponding fallback declaration share one reference.",
+      "parent_entity_id": "riwo.core.jthread.jthread"
+    },
+    {
+      "header": "riwo/core/jthread.h",
+      "conditions": [
+        "RIWO_HAS_STD_JTHREAD"
+      ],
+      "kind": "alias",
+      "name": "nostopstate",
+      "scope": "riwo",
+      "signature": "using std::nostopstate;",
+      "disposition": "documented-under",
+      "reason": "The feature-selected standard library name and the corresponding fallback declaration share one reference.",
+      "parent_entity_id": "riwo.core.stop-source.nostopstate"
+    },
+    {
+      "header": "riwo/core/jthread.h",
+      "conditions": [
+        "RIWO_HAS_STD_JTHREAD"
+      ],
+      "kind": "alias",
+      "name": "nostopstate_t",
+      "scope": "riwo",
+      "signature": "using std::nostopstate_t;",
+      "disposition": "documented-under",
+      "reason": "The feature-selected standard library name and the corresponding fallback declaration share one reference.",
+      "parent_entity_id": "riwo.core.stop-source.nostopstate-type"
+    },
+    {
+      "header": "riwo/core/jthread.h",
+      "conditions": [
+        "RIWO_HAS_STD_JTHREAD"
+      ],
+      "kind": "alias",
+      "name": "stop_callback",
+      "scope": "riwo",
+      "signature": "using std::stop_callback;",
+      "disposition": "documented-under",
+      "reason": "The feature-selected standard library name and the corresponding fallback declaration share one reference.",
+      "parent_entity_id": "riwo.core.stop-callback.stop-callback"
+    },
+    {
+      "header": "riwo/core/jthread.h",
+      "conditions": [
+        "RIWO_HAS_STD_JTHREAD"
+      ],
+      "kind": "alias",
+      "name": "stop_source",
+      "scope": "riwo",
+      "signature": "using std::stop_source;",
+      "disposition": "documented-under",
+      "reason": "The feature-selected standard library name and the corresponding fallback declaration share one reference.",
+      "parent_entity_id": "riwo.core.stop-source.stop-source"
+    },
+    {
+      "header": "riwo/core/jthread.h",
+      "conditions": [
+        "RIWO_HAS_STD_JTHREAD"
+      ],
+      "kind": "alias",
+      "name": "stop_token",
+      "scope": "riwo",
+      "signature": "using std::stop_token;",
+      "disposition": "documented-under",
+      "reason": "The feature-selected standard library name and the corresponding fallback declaration share one reference.",
+      "parent_entity_id": "riwo.core.stop-token.stop-token"
+    }
+  ]
+}

@@ -1,0 +1,2956 @@
+{
+  "contract_version": 1,
+  "component": "core",
+  "reviewed_headers": [
+    "riwo/core/cxx/concepts.h",
+    "riwo/core/cxx/container_concepts.h",
+    "riwo/core/cxx/string_concepts.h",
+    "riwo/core/cxx/stream_concepts.h",
+    "riwo/core/cxx/memory_concepts.h",
+    "riwo/core/cxx/type_traits.h",
+    "riwo/core/cxx/function_traits.h"
+  ],
+  "candidate_count": 315,
+  "dispositions": [
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "is_float",
+      "signature": "template<typename T> using is_float = std::is_floating_point<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.is-float"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_float_v",
+      "signature": "template<typename T> constexpr bool is_float_v = is_float<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.is-float-v"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "is_bool",
+      "signature": "template<typename T> using is_bool = std::is_same<T, bool>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.is-bool"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_bool_v",
+      "signature": "template<typename T> constexpr bool is_bool_v = is_bool<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.is-bool-v"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "is_dsame",
+      "signature": "template<typename T0, typename T1> using is_dsame = std::is_same<std::decay_t<T0>, T1>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.is-dsame"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_dsame_v",
+      "signature": "template<typename T0, typename T1> constexpr bool is_dsame_v = is_dsame<std::decay_t<T0>, T1>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.is-dsame-v"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_time_point",
+      "signature": "template<typename T> struct is_time_point : std::false_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.is-time-point"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_time_point",
+      "signature": "template<typename Clock, typename Duration> struct is_time_point<std::chrono::time_point<Clock, Duration>> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.concepts.is-time-point",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_time_point."
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_time_point_v",
+      "signature": "template<typename T> constexpr bool is_time_point_v = is_time_point<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.is-time-point-v"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_duration",
+      "signature": "template<typename T> struct is_duration : std::false_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.is-duration"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_duration",
+      "signature": "template<typename Rep, typename Period> struct is_duration<std::chrono::duration<Rep, Period>> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.concepts.is-duration",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_duration."
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_duration_v",
+      "signature": "template<typename T> constexpr bool is_duration_v = is_duration<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.is-duration-v"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_time",
+      "signature": "template<typename T> struct is_time : std::disjunction<is_time_point<T>, is_duration<T>>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.is-time"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_time_v",
+      "signature": "template<typename T> constexpr bool is_time_v = is_time<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.is-time-v"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "arithmetic",
+      "signature": "template<typename T> concept arithmetic = std::is_arithmetic_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-arithmetic"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "arithmetic_p",
+      "signature": "template<typename T> concept arithmetic_p = arithmetic<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-arithmetic-p"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "integral",
+      "signature": "template<typename T> concept integral = std::integral<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-integral"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "integral_p",
+      "signature": "template<typename T> concept integral_p = integral<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-integral-p"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "floating",
+      "signature": "template<typename T> concept floating = std::floating_point<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-floating"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "floating_p",
+      "signature": "template<typename T> concept floating_p = floating<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-floating-p"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "enumerate",
+      "signature": "template<typename T> concept enumerate = std::is_enum_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-enumerate"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "enumerate_p",
+      "signature": "template<typename T> concept enumerate_p = enumerate<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-enumerate-p"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "pointer",
+      "signature": "template<typename T> concept pointer = std::is_pointer_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-pointer"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "pointer_p",
+      "signature": "template<typename T> concept pointer_p = pointer<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-pointer-p"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "rvalue_reference",
+      "signature": "template<typename T> concept rvalue_reference = std::is_rvalue_reference_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-rvalue-reference"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "trivial",
+      "signature": "template<typename T> concept trivial = std::is_trivial_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-trivial"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "trivially_constructible",
+      "signature": "template<typename T> concept trivially_constructible = std::is_trivially_constructible_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-trivially-constructible"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "trivially_destructible",
+      "signature": "template<typename T> concept trivially_destructible = std::is_trivially_destructible_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-trivially-destructible"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "trivially_copy_constructible",
+      "signature": "template<typename T> concept trivially_copy_constructible = std::is_trivially_copy_constructible_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-trivially-copy-constructible"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "trivially_copyable",
+      "signature": "template<typename T> concept trivially_copyable = std::is_trivially_copyable_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-trivially-copyable"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "trivially_assignable",
+      "signature": "template<typename T, typename U> concept trivially_assignable = std::is_trivially_assignable_v<T, U>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-trivially-assignable"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "trivially_copy_assignable",
+      "signature": "template<typename T> concept trivially_copy_assignable = std::is_trivially_copy_assignable_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-trivially-copy-assignable"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "function",
+      "signature": "template<typename Func> concept function = is_function_v<Func>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-function"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "void_function",
+      "signature": "template<typename T> concept void_function = is_void_func_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-void-function"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "callable",
+      "signature": "template<typename Func, typename...Args> concept callable = requires(Func&& func, Args&&...args) {func(std::forward<Args>(args)...);};",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-callable"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "callable_ret",
+      "signature": "template<typename Func, typename Res, typename...Args> concept callable_ret = requires(Func&& func, Args&&...args) { {func(std::forward<Args>(args)...)}->std::same_as<Res>;};",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-callable-ret"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "callable_noret",
+      "signature": "template<typename Func, typename Res, typename...Args> concept callable_noret = requires(Func&& func, Args&&...args) {requires not std::is_same_v<decltype(func(std::forward<Args>(args)...)), Res>;};",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-callable-noret"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "callable_void",
+      "signature": "template<typename Func, typename...Args> concept callable_void = callable_ret<Func, void, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-callable-void"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "callable_novoid",
+      "signature": "template<typename Func, typename...Args> concept callable_novoid = requires(Func&& func, Args&&...args) {requires not std::is_void_v<decltype(func(std::forward<Args>(args)...))>;};",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-callable-novoid"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "std_func_temp",
+      "signature": "template<typename Func> concept std_func_temp = requires(Func* func) {std::function<Func>(func);};",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-std-func-temp"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "constructible",
+      "signature": "template<typename Struct, typename...Args> concept constructible = std::constructible_from<Struct, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-constructible"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "assignable",
+      "signature": "template<typename L, typename R> concept assignable = std::assignable_from<L, R>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-assignable"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "copyable",
+      "signature": "template<typename T> concept copyable = std::copyable<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-copyable"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "copy_constructible",
+      "signature": "template<typename T> concept copy_constructible = std::copy_constructible<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-copy-constructible"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "movable",
+      "signature": "template<typename T> concept movable = std::movable<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-movable"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "move_constructible",
+      "signature": "template<typename T> concept move_constructible = std::move_constructible<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-move-constructible"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "copymovable",
+      "signature": "template<typename T> concept copymovable = copyable<T> and movable<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-copymovable"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "copymove_constructible",
+      "signature": "template<typename T> concept copymove_constructible = copy_constructible<T> and move_constructible<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-copymove-constructible"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "copy_or_movable",
+      "signature": "template<typename T> concept copy_or_movable = copyable<T> or movable<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-copy-or-movable"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "copy_or_move_constructible",
+      "signature": "template<typename T> concept copy_or_move_constructible = copy_constructible<T> or move_constructible<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-copy-or-move-constructible"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "optional_value",
+      "signature": "template<typename T> concept optional_value = copy_or_move_constructible<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-optional-value"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "optional_value_p",
+      "signature": "template<typename T> concept optional_value_p = optional_value<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-optional-value-p"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "base_of",
+      "signature": "template<typename T, typename Base> concept base_of = std::is_base_of_v<Base, T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-base-of"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "all_types",
+      "signature": "template<typename T, typename...Args> concept all_types = std::conjunction_v<std::is_same<T, std::remove_cvref_t<Args>>...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-all-types"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "time_point",
+      "signature": "template<typename T> concept time_point = is_time_point_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-time-point"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "time_point_p",
+      "signature": "template<typename T> concept time_point_p = time_point<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-time-point-p"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "duration",
+      "signature": "template<typename T> concept duration = is_duration_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-duration"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "duration_p",
+      "signature": "template<typename T> concept duration_p = duration<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-duration-p"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "time",
+      "signature": "template<typename T> concept time = is_time_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-time"
+    },
+    {
+      "header": "riwo/core/cxx/concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "time_p",
+      "signature": "template<typename T> concept time_p = time<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.concepts.concepts-time-p"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_iterator",
+      "signature": "template<typename T, typename Iter> struct is_iterator",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.is-iterator"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "constant",
+      "scope": "riwo::is_iterator",
+      "name": "value",
+      "signature": "static constexpr bool value = requires(decltype(std::declval<Iter>()) begin, decltype(std::declval<Iter>()) end) {++begin==--end;T {* begin};T {* end};};",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.is-iterator-value"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_iterator_v",
+      "signature": "template<typename T, typename Iter> constexpr bool is_iterator_v = is_iterator<T, Iter>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.is-iterator-v"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_any_iterator",
+      "signature": "template<typename Iter> struct is_any_iterator",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.is-any-iterator"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "constant",
+      "scope": "riwo::is_any_iterator",
+      "name": "value",
+      "signature": "static constexpr bool value = requires(decltype(std::declval<Iter>()) begin, decltype(std::declval<Iter>()) end) {++begin==--end;* begin;* end;};",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.is-any-iterator-value"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_any_iterator_v",
+      "signature": "template<typename Iter> constexpr bool is_any_iterator_v = is_any_iterator<Iter>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.is-any-iterator-v"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "iterator",
+      "signature": "template<typename T, typename Iter> concept iterator = is_iterator_v<T, Iter>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.concepts-iterator"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "iterator_p",
+      "signature": "template<typename T, typename Iter> concept iterator_p = iterator<std::remove_cvref_t<T>, Iter>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.concepts-iterator-p"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "any_iterator",
+      "signature": "template<typename Iter> concept any_iterator = is_any_iterator_v<Iter>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.concepts-any-iterator"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "any_iterator_p",
+      "signature": "template<typename Iter> concept any_iterator_p = any_iterator<std::remove_cvref_t<Iter>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.concepts-any-iterator-p"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "get_iterator",
+      "signature": "template<typename> struct get_iterator;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.get-iterator"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "get_iterator",
+      "signature": "template<concepts::any_iterator T> struct get_iterator<T>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.container.get-iterator",
+      "reason": "The selection rule and result for this specialization are described with riwo::get_iterator."
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "alias",
+      "scope": "riwo::get_iterator<T>",
+      "name": "type",
+      "signature": "using type = T;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.get-iterator-iterator-type"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "get_iterator",
+      "signature": "template<typename T, size_t N> struct get_iterator<T[N]>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.container.get-iterator",
+      "reason": "The selection rule and result for this specialization are described with riwo::get_iterator."
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "alias",
+      "scope": "riwo::get_iterator<T[N]>",
+      "name": "type",
+      "signature": "using type = decltype(std::declval<T[N]>()+1);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.get-iterator-bounded-array-type"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "get_iterator",
+      "signature": "template<typename T> struct get_iterator<T[]>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.container.get-iterator",
+      "reason": "The selection rule and result for this specialization are described with riwo::get_iterator."
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "alias",
+      "scope": "riwo::get_iterator<T[]>",
+      "name": "type",
+      "signature": "using type = decltype(std::declval<T[]>()+1);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.get-iterator-unbounded-array-type"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "get_iterator",
+      "signature": "template<typename T, size_t N> struct get_iterator<T(&)[N]> : get_iterator<T[N]>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.container.get-iterator",
+      "reason": "The selection rule and result for this specialization are described with riwo::get_iterator."
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "get_iterator",
+      "signature": "template<typename T> struct get_iterator<T(&)[]> : get_iterator<T[]>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.container.get-iterator",
+      "reason": "The selection rule and result for this specialization are described with riwo::get_iterator."
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "get_iterator_t",
+      "signature": "template<typename T> using get_iterator_t = get_iterator<T>::type;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.get-iterator-t"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "can_get_iterator",
+      "signature": "template<typename> struct can_get_iterator : std::false_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.can-get-iterator"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "can_get_iterator",
+      "signature": "template<concepts::any_iterator T> struct can_get_iterator<T> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.container.can-get-iterator",
+      "reason": "The selection rule and result for this specialization are described with riwo::can_get_iterator."
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "can_get_iterator",
+      "signature": "template<typename T, size_t N> struct can_get_iterator<T[N]> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.container.can-get-iterator",
+      "reason": "The selection rule and result for this specialization are described with riwo::can_get_iterator."
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "can_get_iterator",
+      "signature": "template<typename T> struct can_get_iterator<T[]> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.container.can-get-iterator",
+      "reason": "The selection rule and result for this specialization are described with riwo::can_get_iterator."
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "can_get_iterator",
+      "signature": "template<typename T, size_t N> struct can_get_iterator<T(&)[N]> : can_get_iterator<T[N]>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.container.can-get-iterator",
+      "reason": "The selection rule and result for this specialization are described with riwo::can_get_iterator."
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "can_get_iterator",
+      "signature": "template<typename T> struct can_get_iterator<T(&)[]> : can_get_iterator<T[]>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.container.can-get-iterator",
+      "reason": "The selection rule and result for this specialization are described with riwo::can_get_iterator."
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "can_get_iterator_v",
+      "signature": "template<typename T> constexpr bool can_get_iterator_v = can_get_iterator<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.can-get-iterator-v"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "can_get_type_iterator",
+      "signature": "template<typename, typename> struct can_get_type_iterator : std::false_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.can-get-type-iterator"
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "can_get_type_iterator",
+      "signature": "template<typename T, concepts::iterator<T> Iter> struct can_get_type_iterator<T, Iter> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.container.can-get-type-iterator",
+      "reason": "The selection rule and result for this specialization are described with riwo::can_get_type_iterator."
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "can_get_type_iterator",
+      "signature": "template<typename T, size_t N> struct can_get_type_iterator<T, T[N]> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.container.can-get-type-iterator",
+      "reason": "The selection rule and result for this specialization are described with riwo::can_get_type_iterator."
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "can_get_type_iterator",
+      "signature": "template<typename T> struct can_get_type_iterator<T, T[]> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.container.can-get-type-iterator",
+      "reason": "The selection rule and result for this specialization are described with riwo::can_get_type_iterator."
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "can_get_type_iterator",
+      "signature": "template<typename T, size_t N> struct can_get_type_iterator<T, T(&)[N]> : can_get_type_iterator<T, T[N]>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.container.can-get-type-iterator",
+      "reason": "The selection rule and result for this specialization are described with riwo::can_get_type_iterator."
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "can_get_type_iterator",
+      "signature": "template<typename T> struct can_get_type_iterator<T, T(&)[]> : can_get_type_iterator<T, T[]>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.container.can-get-type-iterator",
+      "reason": "The selection rule and result for this specialization are described with riwo::can_get_type_iterator."
+    },
+    {
+      "header": "riwo/core/cxx/container_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "can_get_type_iterator_v",
+      "signature": "template<typename T, typename Iter> constexpr bool can_get_type_iterator_v = can_get_type_iterator<T, Iter>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.container.can-get-type-iterator-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "is_char",
+      "signature": "template<typename T> using is_char = std::is_same<T, char>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-char"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_char_v",
+      "signature": "template<typename T> constexpr bool is_char_v = is_char<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-char-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "is_wchar",
+      "signature": "template<typename T> using is_wchar = std::is_same<T, wchar_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-wchar"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_wchar_v",
+      "signature": "template<typename T> constexpr bool is_wchar_v = is_wchar<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-wchar-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "is_char8",
+      "signature": "template<typename T> using is_char8 = std::is_same<T, char8_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-char8"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_char8_v",
+      "signature": "template<typename T> constexpr bool is_char8_v = is_char8<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-char8-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "is_char16",
+      "signature": "template<typename T> using is_char16 = std::is_same<T, char16_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-char16"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_char16_v",
+      "signature": "template<typename T> constexpr bool is_char16_v = is_char16<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-char16-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "is_char32",
+      "signature": "template<typename T> using is_char32 = std::is_same<T, char32_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-char32"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_char32_v",
+      "signature": "template<typename T> constexpr bool is_char32_v = is_char32<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-char32-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_any_char",
+      "signature": "template<typename T> struct is_any_char",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-any-char"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo::is_any_char",
+      "name": "value",
+      "signature": "static constexpr bool value = is_char_v<T> or is_wchar_v<T> or is_char8_v<T> or is_char16_v<T> or is_char32_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-any-char-value"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_any_char_v",
+      "signature": "template<typename T> constexpr bool is_any_char_v = is_any_char<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-any-char-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "character",
+      "signature": "template<typename T> concept character = is_char_v<T> or is_wchar_v<T> or is_char8_v<T> or is_char16_v<T> or is_char32_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.concepts-character"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "character_p",
+      "signature": "template<typename T> concept character_p = character<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.concepts-character-p"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_char_array",
+      "signature": "template<concepts::character, typename> struct is_char_array : std::false_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-char-array"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_char_array",
+      "signature": "template<concepts::character CharT, size_t N> struct is_char_array<CharT, CharT[N]> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.string.is-char-array",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_char_array."
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_char_array",
+      "signature": "template<concepts::character CharT> struct is_char_array<CharT, CharT[]> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.string.is-char-array",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_char_array."
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_char_array",
+      "signature": "template<concepts::character CharT, size_t N> struct is_char_array<CharT, CharT(&)[N]> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.string.is-char-array",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_char_array."
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_char_array",
+      "signature": "template<concepts::character CharT> struct is_char_array<CharT, CharT(&)[]> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.string.is-char-array",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_char_array."
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_char_array_v",
+      "signature": "template<concepts::character CharT, typename T> constexpr bool is_char_array_v = is_char_array<CharT, T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-char-array-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_any_char_array",
+      "signature": "template<typename T> struct is_any_char_array : std::disjunction<is_char_array<char, T>, is_char_array<wchar_t, T>, is_char_array<char8_t, T>, is_char_array<char16_t, T>, is_char_array<char32_t, T>>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-any-char-array"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_any_char_array_v",
+      "signature": "template<typename T> constexpr bool is_any_char_array_v = is_any_char_array<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-any-char-array-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_std_string",
+      "signature": "template<typename, concepts::character> struct is_std_string : std::false_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-std-string"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_std_string",
+      "signature": "template<concepts::character CharT, typename...Args> struct is_std_string<std::basic_string<CharT, Args...>, CharT> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.string.is-std-string",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_std_string."
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_std_string_v",
+      "signature": "template<typename T, concepts::character CharT> constexpr bool is_std_string_v = is_std_string<T, CharT>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-std-string-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_any_std_string",
+      "signature": "template<typename T> struct is_any_std_string : std::disjunction<is_std_string<T, char>, is_std_string<T, wchar_t>, is_std_string<T, char8_t>, is_std_string<T, char16_t>, is_std_string<T, char32_t>>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-any-std-string"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_any_std_string_v",
+      "signature": "template<typename T> constexpr bool is_any_std_string_v = is_any_std_string<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-any-std-string-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_std_string_view",
+      "signature": "template<typename, concepts::character> struct is_std_string_view : std::false_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-std-string-view"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_std_string_view",
+      "signature": "template<concepts::character CharT, typename...Args> struct is_std_string_view<std::basic_string_view<CharT, Args...>, CharT> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.string.is-std-string-view",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_std_string_view."
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_std_string_view_v",
+      "signature": "template<typename T, concepts::character CharT> constexpr bool is_std_string_view_v = is_std_string_view<T, CharT>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-std-string-view-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_any_std_string_view",
+      "signature": "template<typename T> struct is_any_std_string_view : std::disjunction<is_std_string_view<T, char>, is_std_string_view<T, wchar_t>, is_std_string_view<T, char8_t>, is_std_string_view<T, char16_t>, is_std_string_view<T, char32_t>>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-any-std-string-view"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_any_std_string_view_v",
+      "signature": "template<typename T> constexpr bool is_any_std_string_view_v = is_any_std_string_view<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-any-std-string-view-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_string",
+      "signature": "template<typename T, concepts::character CharT> struct is_string",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-string"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo::is_string",
+      "name": "value",
+      "signature": "static constexpr bool value = is_std_string_v<T, CharT> or is_std_string_view_v<T, CharT> or std::is_same_v<T, const CharT*> or std::is_same_v<T, CharT*> or is_char_array_v<CharT, std::remove_const_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-string-value"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_string_v",
+      "signature": "template<typename T, concepts::character CharT> constexpr bool is_string_v = is_string<T, CharT>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-string-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_any_string",
+      "signature": "template<typename T> struct is_any_string : std::disjunction<is_string<T, char>, is_string<T, wchar_t>, is_string<T, char8_t>, is_string<T, char16_t>, is_string<T, char32_t>>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-any-string"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_any_string_v",
+      "signature": "template<typename T> constexpr bool is_any_string_v = is_any_string<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-any-string-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_text",
+      "signature": "template<typename T, concepts::character CharT> struct is_text : std::disjunction<std::is_same<T, CharT>, is_string<T, CharT>>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-text"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_text_v",
+      "signature": "template<typename T, concepts::character CharT> constexpr bool is_text_v = is_text<T, CharT>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-text-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_any_text",
+      "signature": "template<typename T> struct is_any_text : std::disjunction<is_text<T, char>, is_text<T, wchar_t>, is_text<T, char8_t>, is_text<T, char16_t>, is_text<T, char32_t>>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-any-text"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_any_text_v",
+      "signature": "template<typename T> constexpr bool is_any_text_v = is_any_text<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.is-any-text-v"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "string",
+      "signature": "template<typename T, typename CharT> concept string = is_string_v<T, CharT>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.concepts-string"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "string_p",
+      "signature": "template<typename T, typename CharT> concept string_p = string<std::remove_cvref_t<T>, CharT>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.concepts-string-p"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "any_string",
+      "signature": "template<typename T> concept any_string = is_any_string_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.concepts-any-string"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "any_string_p",
+      "signature": "template<typename T> concept any_string_p = any_string<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.concepts-any-string-p"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "text",
+      "signature": "template<typename T, typename CharT> concept text = is_text_v<T, CharT>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.concepts-text"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "text_p",
+      "signature": "template<typename T, typename CharT> concept text_p = text<std::remove_cvref_t<T>, CharT>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.concepts-text-p"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "any_text",
+      "signature": "template<typename T> concept any_text = is_any_text_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.concepts-any-text"
+    },
+    {
+      "header": "riwo/core/cxx/string_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "any_text_p",
+      "signature": "template<typename T> concept any_text_p = any_text<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.string.concepts-any-text-p"
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_fstream",
+      "signature": "template<typename, concepts::character> struct is_fstream : std::false_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.stream.is-fstream"
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_fstream",
+      "signature": "template<concepts::character CharT> struct is_fstream<std::basic_fstream<CharT>, CharT> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.stream.is-fstream",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_fstream."
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_fstream_v",
+      "signature": "template<typename T, concepts::character CharT> constexpr bool is_fstream_v = is_fstream<T, CharT>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.stream.is-fstream-v"
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_any_fstream",
+      "signature": "template<typename T> struct is_any_fstream : std::disjunction<is_fstream<T, char>, is_fstream<T, wchar_t>, is_fstream<T, char8_t>, is_fstream<T, char16_t>, is_fstream<T, char32_t>>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.stream.is-any-fstream"
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_any_fstream_v",
+      "signature": "template<typename T> constexpr bool is_any_fstream_v = is_any_fstream<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.stream.is-any-fstream-v"
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_ofstream",
+      "signature": "template<typename, concepts::character> struct is_ofstream : std::false_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.stream.is-ofstream"
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_ofstream",
+      "signature": "template<concepts::character CharT> struct is_ofstream<std::basic_ofstream<CharT>, CharT> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.stream.is-ofstream",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_ofstream."
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_ofstream_v",
+      "signature": "template<typename T, concepts::character CharT> constexpr bool is_ofstream_v = is_ofstream<T, CharT>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.stream.is-ofstream-v"
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_any_ofstream",
+      "signature": "template<typename T> struct is_any_ofstream : std::disjunction<is_ofstream<T, char>, is_ofstream<T, wchar_t>, is_ofstream<T, char8_t>, is_ofstream<T, char16_t>, is_ofstream<T, char32_t>>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.stream.is-any-ofstream"
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_any_ofstream_v",
+      "signature": "template<typename T> constexpr bool is_any_ofstream_v = is_any_ofstream<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.stream.is-any-ofstream-v"
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_ifstream",
+      "signature": "template<typename, concepts::character> struct is_ifstream : std::false_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.stream.is-ifstream"
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_ifstream",
+      "signature": "template<concepts::character CharT> struct is_ifstream<std::basic_ifstream<CharT>, CharT> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.stream.is-ifstream",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_ifstream."
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_ifstream_v",
+      "signature": "template<typename T, concepts::character CharT> constexpr bool is_ifstream_v = is_ifstream<T, CharT>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.stream.is-ifstream-v"
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_any_ifstream",
+      "signature": "template<typename T> struct is_any_ifstream : std::disjunction<is_ifstream<T, char>, is_ifstream<T, wchar_t>, is_ifstream<T, char8_t>, is_ifstream<T, char16_t>, is_ifstream<T, char32_t>>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.stream.is-any-ifstream"
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_any_ifstream_v",
+      "signature": "template<typename T> constexpr bool is_any_ifstream_v = is_any_ifstream<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.stream.is-any-ifstream-v"
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "fstream",
+      "signature": "template<typename T, typename CharT> concept fstream = is_fstream_v<T, CharT> or is_ofstream_v<T, CharT> or is_ifstream_v<T, CharT>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.stream.concepts-fstream"
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "fstream_p",
+      "signature": "template<typename T, typename CharT> concept fstream_p = fstream<std::remove_reference_t<T>, CharT>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.stream.concepts-fstream-p"
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "any_fstream",
+      "signature": "template<typename T> concept any_fstream = fstream<T, char> or fstream<T, wchar_t> or fstream<T, char8_t> or fstream<T, char16_t> or fstream<T, char32_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.stream.concepts-any-fstream"
+    },
+    {
+      "header": "riwo/core/cxx/stream_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "any_fstream_p",
+      "signature": "template<typename T> concept any_fstream_p = any_fstream<std::remove_reference_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.stream.concepts-any-fstream-p"
+    },
+    {
+      "header": "riwo/core/cxx/memory_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_shared_ptr",
+      "signature": "template<typename> struct is_shared_ptr : std::false_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.memory.is-shared-ptr"
+    },
+    {
+      "header": "riwo/core/cxx/memory_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_shared_ptr",
+      "signature": "template<typename T> struct is_shared_ptr<std::shared_ptr<T>> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.memory.is-shared-ptr",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_shared_ptr."
+    },
+    {
+      "header": "riwo/core/cxx/memory_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_shared_ptr_v",
+      "signature": "template<typename T> constexpr bool is_shared_ptr_v = is_shared_ptr<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.memory.is-shared-ptr-v"
+    },
+    {
+      "header": "riwo/core/cxx/memory_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_unique_ptr",
+      "signature": "template<typename> struct is_unique_ptr : std::false_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.memory.is-unique-ptr"
+    },
+    {
+      "header": "riwo/core/cxx/memory_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_unique_ptr",
+      "signature": "template<typename T> struct is_unique_ptr<std::unique_ptr<T>> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.memory.is-unique-ptr",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_unique_ptr."
+    },
+    {
+      "header": "riwo/core/cxx/memory_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_unique_ptr_v",
+      "signature": "template<typename T> constexpr bool is_unique_ptr_v = is_unique_ptr<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.memory.is-unique-ptr-v"
+    },
+    {
+      "header": "riwo/core/cxx/memory_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_weak_ptr",
+      "signature": "template<typename> struct is_weak_ptr : std::false_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.memory.is-weak-ptr"
+    },
+    {
+      "header": "riwo/core/cxx/memory_concepts.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_weak_ptr",
+      "signature": "template<typename T> struct is_weak_ptr<std::weak_ptr<T>> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.memory.is-weak-ptr",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_weak_ptr."
+    },
+    {
+      "header": "riwo/core/cxx/memory_concepts.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_weak_ptr_v",
+      "signature": "template<typename T> constexpr bool is_weak_ptr_v = is_weak_ptr<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.memory.is-weak-ptr-v"
+    },
+    {
+      "header": "riwo/core/cxx/memory_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "shared_ptr",
+      "signature": "template<typename T> concept shared_ptr = is_shared_ptr_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.memory.concepts-shared-ptr"
+    },
+    {
+      "header": "riwo/core/cxx/memory_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "shared_ptr_p",
+      "signature": "template<typename T> concept shared_ptr_p = is_shared_ptr_v<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.memory.concepts-shared-ptr-p"
+    },
+    {
+      "header": "riwo/core/cxx/memory_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "unique_ptr",
+      "signature": "template<typename T> concept unique_ptr = is_unique_ptr_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.memory.concepts-unique-ptr"
+    },
+    {
+      "header": "riwo/core/cxx/memory_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "unique_ptr_p",
+      "signature": "template<typename T> concept unique_ptr_p = is_unique_ptr_v<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.memory.concepts-unique-ptr-p"
+    },
+    {
+      "header": "riwo/core/cxx/memory_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "weak_ptr",
+      "signature": "template<typename T> concept weak_ptr = is_weak_ptr_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.memory.concepts-weak-ptr"
+    },
+    {
+      "header": "riwo/core/cxx/memory_concepts.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "weak_ptr_p",
+      "signature": "template<typename T> concept weak_ptr_p = is_weak_ptr_v<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.memory.concepts-weak-ptr-p"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "size_t",
+      "signature": "using size_t = std::size_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.size-t"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "duration",
+      "signature": "template<typename Rep, typename Period> using duration = std::chrono::duration<Rep, Period>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.duration"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "nanoseconds",
+      "signature": "using nanoseconds = std::chrono::nanoseconds;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.nanoseconds"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "microseconds",
+      "signature": "using microseconds = std::chrono::microseconds;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.microseconds"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "milliseconds",
+      "signature": "using milliseconds = std::chrono::milliseconds;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.milliseconds"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "seconds",
+      "signature": "using seconds = std::chrono::seconds;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.seconds"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "minutes",
+      "signature": "using minutes = std::chrono::minutes;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.minutes"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "hours",
+      "signature": "using hours = std::chrono::hours;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.hours"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "days",
+      "signature": "using days = std::chrono::days;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.days"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "weeks",
+      "signature": "using weeks = std::chrono::weeks;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.weeks"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "months",
+      "signature": "using months = std::chrono::months;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.months"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "years",
+      "signature": "using years = std::chrono::years;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.years"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "time_point",
+      "signature": "template<typename Clock, typename Duration> using time_point = std::chrono::time_point<Clock, Duration>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.time-point"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "byte_type",
+      "signature": "template<size_t> struct byte_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.byte-type"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "byte_type",
+      "signature": "template<> struct byte_type<1>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.type-traits.byte-type",
+      "reason": "The selection rule and result for this specialization are described with riwo::byte_type."
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo::byte_type<1>",
+      "name": "unsigned_t",
+      "signature": "using unsigned_t = uint8_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.byte-type-1-unsigned-t"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo::byte_type<1>",
+      "name": "signed_t",
+      "signature": "using signed_t = int8_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.byte-type-1-signed-t"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "byte_type",
+      "signature": "template<> struct byte_type<2>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.type-traits.byte-type",
+      "reason": "The selection rule and result for this specialization are described with riwo::byte_type."
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo::byte_type<2>",
+      "name": "unsigned_t",
+      "signature": "using unsigned_t = uint16_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.byte-type-2-unsigned-t"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo::byte_type<2>",
+      "name": "signed_t",
+      "signature": "using signed_t = int16_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.byte-type-2-signed-t"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "byte_type",
+      "signature": "template<> struct byte_type<4>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.type-traits.byte-type",
+      "reason": "The selection rule and result for this specialization are described with riwo::byte_type."
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo::byte_type<4>",
+      "name": "unsigned_t",
+      "signature": "using unsigned_t = uint32_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.byte-type-4-unsigned-t"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo::byte_type<4>",
+      "name": "signed_t",
+      "signature": "using signed_t = int32_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.byte-type-4-signed-t"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "byte_type",
+      "signature": "template<> struct byte_type<8>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.type-traits.byte-type",
+      "reason": "The selection rule and result for this specialization are described with riwo::byte_type."
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo::byte_type<8>",
+      "name": "unsigned_t",
+      "signature": "using unsigned_t = uint64_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.byte-type-8-unsigned-t"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo::byte_type<8>",
+      "name": "signed_t",
+      "signature": "using signed_t = int64_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.byte-type-8-signed-t"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "byte_unsigned_t",
+      "signature": "template<size_t N> using byte_unsigned_t = byte_type<N>::unsigned_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.byte-unsigned-t"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "byte_signed_t",
+      "signature": "template<size_t N> using byte_signed_t = byte_type<N>::signed_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.byte-signed-t"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "sizeof_type",
+      "signature": "template<typename T> struct sizeof_type : byte_type<sizeof(T)>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.sizeof-type"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "constant",
+      "scope": "riwo::sizeof_type",
+      "name": "bytes",
+      "signature": "static constexpr size_t bytes = sizeof(T);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.sizeof-type-bytes"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "uintptr_t",
+      "signature": "using uintptr_t = sizeof_type<void*>::unsigned_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.uintptr-t"
+    },
+    {
+      "header": "riwo/core/cxx/type_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "intptr_t",
+      "signature": "using intptr_t = sizeof_type<void*>::signed_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.type-traits.intptr-t"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_function_ptr",
+      "signature": "template<typename T> struct is_function_ptr",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.is-function-ptr"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::is_function_ptr",
+      "name": "value",
+      "signature": "static constexpr bool value = std::is_pointer_v<T> and std::is_function_v<std::remove_pointer_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.is-function-ptr-value"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_function_ptr_v",
+      "signature": "template<typename T> constexpr bool is_function_ptr_v = is_function_ptr<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.is-function-ptr-v"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "operator_call_helper",
+      "signature": "struct operator_call_helper",
+      "disposition": "excluded",
+      "reason": "Implementation scaffolding used by function-object detection. Its user-facing result is documented under riwo::is_functor."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "function",
+      "scope": "riwo::operator_call_helper",
+      "name": "operator()",
+      "signature": "void operator()(...);",
+      "disposition": "excluded",
+      "reason": "Implementation scaffolding used by function-object detection. Its user-facing result is documented under riwo::is_functor."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "helper_composed",
+      "signature": "template<typename T> struct helper_composed : T, operator_call_helper",
+      "disposition": "excluded",
+      "reason": "Implementation scaffolding used by function-object detection. Its user-facing result is documented under riwo::is_functor."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "member_function_holder",
+      "signature": "template<void(operator_call_helper::*)(...)> struct member_function_holder",
+      "disposition": "excluded",
+      "reason": "Implementation scaffolding used by function-object detection. Its user-facing result is documented under riwo::is_functor."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_functor_impl",
+      "signature": "template<typename, typename = member_function_holder<& operator_call_helper::operator()>> struct is_functor_impl : std::true_type",
+      "disposition": "excluded",
+      "reason": "Implementation scaffolding used by function-object detection. Its user-facing result is documented under riwo::is_functor."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_functor_impl",
+      "signature": "template<typename T> struct is_functor_impl<T, member_function_holder<& helper_composed<T>::operator()>> : std::false_type",
+      "disposition": "excluded",
+      "reason": "Implementation scaffolding used by function-object detection. Its user-facing result is documented under riwo::is_functor."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_functor",
+      "signature": "template<typename T> struct is_functor : std::conditional_t<std::is_class_v<T>, is_functor_impl<T>, std::false_type>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.is-functor"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_functor",
+      "signature": "template<typename R, typename...Args> struct is_functor<R(*)(Args...)> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.is-functor",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_functor."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_functor",
+      "signature": "template<typename R, typename...Args> struct is_functor<R(&)(Args...)> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.is-functor",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_functor."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_functor",
+      "signature": "template<typename R, typename...Args> struct is_functor<R(*)(Args...) noexcept> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.is-functor",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_functor."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_functor",
+      "signature": "template<typename R, typename...Args> struct is_functor<R(&)(Args...) noexcept> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.is-functor",
+      "reason": "The selection rule and result for this specialization are described with riwo::is_functor."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_functor_v",
+      "signature": "template<typename T> constexpr bool is_functor_v = is_functor<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.is-functor-v"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename T> struct function_traits : function_traits<decltype(& T::operator())>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.function-traits"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits",
+      "name": "type",
+      "signature": "using type = T;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.function-traits-type"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits_base",
+      "signature": "template<typename R, typename...Args> struct function_traits_base",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.function-traits-base"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits_base",
+      "name": "arg_count",
+      "signature": "static constexpr std::size_t arg_count = sizeof...(Args);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.function-traits-base-arg-count"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits_base",
+      "name": "base_type",
+      "signature": "using base_type = R(Args...);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.function-traits-base-base-type"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits_base",
+      "name": "return_type",
+      "signature": "using return_type = R;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.function-traits-base-return-type"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits_base",
+      "name": "arg_types",
+      "signature": "using arg_types = std::tuple<Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.function-traits-base-arg-types"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo::function_traits_base",
+      "name": "arg_type",
+      "signature": "template<size_t N> requires(N<arg_count) struct arg_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.function-traits-base-arg-type"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits_base::arg_type",
+      "name": "type",
+      "signature": "using type = std::tuple_element_t<N, arg_types>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.function-traits-base-arg-type-type"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits_base",
+      "name": "arg_type_t",
+      "signature": "template<size_t N> requires(N<arg_count) using arg_type_t = arg_type<N>::type;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.function-traits-base-arg-type-t"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits_base",
+      "name": "pointer_type",
+      "signature": "using pointer_type = R(*)(Args...);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.function-traits-base-pointer-type"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits_base",
+      "name": "call_type",
+      "signature": "using call_type = R(Args...);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.function-traits-base-call-type"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename...Args> struct function_traits<R(Args...)> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(Args...)>",
+      "name": "type",
+      "signature": "using type = R(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(Args...)>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = false;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename...Args> struct function_traits<R(*)(Args...)> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(*)(Args...)>",
+      "name": "type",
+      "signature": "using type = R(*)(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(*)(Args...)>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = false;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename...Args> struct function_traits<R(&)(Args...)> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(&)(Args...)>",
+      "name": "type",
+      "signature": "using type = R(&)(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(&)(Args...)>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = false;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename C, typename...Args> struct function_traits<R(C::*)(Args...)> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(C::*)(Args...)>",
+      "name": "type",
+      "signature": "using type = R(C::*)(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(C::*)(Args...)>",
+      "name": "class_t",
+      "signature": "using class_t = C;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.function-traits-class-t"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(C::*)(Args...)>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = true;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename...Args> struct function_traits<R(Args...) noexcept> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(Args...) noexcept>",
+      "name": "type",
+      "signature": "using type = R(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(Args...) noexcept>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = false;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename...Args> struct function_traits<R(*)(Args...) noexcept> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(*)(Args...) noexcept>",
+      "name": "type",
+      "signature": "using type = R(*)(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(*)(Args...) noexcept>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = false;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename...Args> struct function_traits<R(&)(Args...) noexcept> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(&)(Args...) noexcept>",
+      "name": "type",
+      "signature": "using type = R(&)(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(&)(Args...) noexcept>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = false;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename C, typename...Args> struct function_traits<R(C::*)(Args...) noexcept> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(C::*)(Args...) noexcept>",
+      "name": "type",
+      "signature": "using type = R(C::*)(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(C::*)(Args...) noexcept>",
+      "name": "class_t",
+      "signature": "using class_t = C;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-class-t",
+      "reason": "The function traits reference describes how class_t behaves for this function form at riwo::function_traits<R(C::*)(Args...)>::class_t."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(C::*)(Args...) noexcept>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = true;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename...Args> struct function_traits<R(Args...) const> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(Args...) const>",
+      "name": "type",
+      "signature": "using type = R(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(Args...) const>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = false;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename C, typename...Args> struct function_traits<R(C::*)(Args...) const> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(C::*)(Args...) const>",
+      "name": "type",
+      "signature": "using type = R(C::*)(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(C::*)(Args...) const>",
+      "name": "class_t",
+      "signature": "using class_t = C;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-class-t",
+      "reason": "The function traits reference describes how class_t behaves for this function form at riwo::function_traits<R(C::*)(Args...)>::class_t."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(C::*)(Args...) const>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = true;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename...Args> struct function_traits<R(Args...) volatile> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(Args...) volatile>",
+      "name": "type",
+      "signature": "using type = R(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(Args...) volatile>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = false;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename C, typename...Args> struct function_traits<R(C::*)(Args...) volatile> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(C::*)(Args...) volatile>",
+      "name": "type",
+      "signature": "using type = R(C::*)(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(C::*)(Args...) volatile>",
+      "name": "class_t",
+      "signature": "using class_t = C;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-class-t",
+      "reason": "The function traits reference describes how class_t behaves for this function form at riwo::function_traits<R(C::*)(Args...)>::class_t."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(C::*)(Args...) volatile>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = true;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename...Args> struct function_traits<R(Args...) const noexcept> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(Args...) const noexcept>",
+      "name": "type",
+      "signature": "using type = R(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(Args...) const noexcept>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = false;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename C, typename...Args> struct function_traits<R(C::*)(Args...) const noexcept> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(C::*)(Args...) const noexcept>",
+      "name": "type",
+      "signature": "using type = R(C::*)(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(C::*)(Args...) const noexcept>",
+      "name": "class_t",
+      "signature": "using class_t = C;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-class-t",
+      "reason": "The function traits reference describes how class_t behaves for this function form at riwo::function_traits<R(C::*)(Args...)>::class_t."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(C::*)(Args...) const noexcept>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = true;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename...Args> struct function_traits<R(Args...) volatile noexcept> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(Args...) volatile noexcept>",
+      "name": "type",
+      "signature": "using type = R(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(Args...) volatile noexcept>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = false;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename C, typename...Args> struct function_traits<R(C::*)(Args...) volatile noexcept> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(C::*)(Args...) volatile noexcept>",
+      "name": "type",
+      "signature": "using type = R(C::*)(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(C::*)(Args...) volatile noexcept>",
+      "name": "class_t",
+      "signature": "using class_t = C;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-class-t",
+      "reason": "The function traits reference describes how class_t behaves for this function form at riwo::function_traits<R(C::*)(Args...)>::class_t."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(C::*)(Args...) volatile noexcept>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = true;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename...Args> struct function_traits<R(Args...) const volatile> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(Args...) const volatile>",
+      "name": "type",
+      "signature": "using type = R(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(Args...) const volatile>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = false;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename C, typename...Args> struct function_traits<R(C::*)(Args...) const volatile> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(C::*)(Args...) const volatile>",
+      "name": "type",
+      "signature": "using type = R(C::*)(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(C::*)(Args...) const volatile>",
+      "name": "class_t",
+      "signature": "using class_t = C;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-class-t",
+      "reason": "The function traits reference describes how class_t behaves for this function form at riwo::function_traits<R(C::*)(Args...)>::class_t."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(C::*)(Args...) const volatile>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = true;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename...Args> struct function_traits<R(Args...) const volatile noexcept> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(Args...) const volatile noexcept>",
+      "name": "type",
+      "signature": "using type = R(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(Args...) const volatile noexcept>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = false;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename R, typename C, typename...Args> struct function_traits<R(C::*)(Args...) const volatile noexcept> : function_traits_base<R, Args...>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(C::*)(Args...) const volatile noexcept>",
+      "name": "type",
+      "signature": "using type = R(C::*)(Args...);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-type",
+      "reason": "The function traits reference describes how type behaves for this function form at riwo::function_traits::type."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::function_traits<R(C::*)(Args...) const volatile noexcept>",
+      "name": "class_t",
+      "signature": "using class_t = C;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-class-t",
+      "reason": "The function traits reference describes how class_t behaves for this function form at riwo::function_traits<R(C::*)(Args...)>::class_t."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::function_traits<R(C::*)(Args...) const volatile noexcept>",
+      "name": "is_member_func",
+      "signature": "static constexpr bool is_member_func = true;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits-is-member-func",
+      "reason": "The function traits reference describes how is_member_func behaves for this function form at riwo::function_traits::is_member_func."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "function_traits",
+      "signature": "template<typename T> struct function_traits<std::function<T>> : function_traits<T>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.cxx.function-traits.function-traits",
+      "reason": "The selection rule and result for this specialization are described with riwo::function_traits."
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "param_types",
+      "signature": "template<typename F, std::size_t Index> struct param_types",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.param-types"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo::param_types",
+      "name": "type",
+      "signature": "using type = std::tuple_element_t<Index, typename function_traits<F>::arg_types>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.param-types-type"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "param_types_t",
+      "signature": "template<typename F, std::size_t Index> using param_types_t = param_types<F, Index>::type;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.param-types-t"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_function",
+      "signature": "template<typename F> struct is_function : std::disjunction<std::is_member_function_pointer<F>, std::is_function<F>, is_functor<F>>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.is-function"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_function_v",
+      "signature": "template<typename F> constexpr bool is_function_v = is_function<F>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.is-function-v"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "is_void_func",
+      "signature": "template<typename F> struct is_void_func",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.is-void-func"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo::is_void_func",
+      "name": "value",
+      "signature": "static constexpr bool value = []() consteval->bool {if constexpr(is_function_v<F>) return detail::is_void_func_helper_v<F>;else return false;}();",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.is-void-func-value"
+    },
+    {
+      "header": "riwo/core/cxx/function_traits.h",
+      "kind": "constant",
+      "scope": "riwo",
+      "name": "is_void_func_v",
+      "signature": "template<typename F> constexpr bool is_void_func_v = is_void_func<F>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.cxx.function-traits.is-void-func-v"
+    }
+  ]
+}

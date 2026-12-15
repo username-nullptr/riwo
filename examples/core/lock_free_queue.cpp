@@ -4,11 +4,10 @@
 #include <riwo/core/lock_free_queue.h>
 #include <riwo/core/jthread.h>
 #include <iostream>
-#include <atomic>
-#include <thread>
 
 int main()
 {
+	// docs:begin core.lock-free-queue.producer-consumer
 	constexpr int item_count = 100;
 	riwo::lock_free_queue<int,riwo::queue_type::circular,32> queue;
 
@@ -19,7 +18,7 @@ int main()
 	{
 		for(int value = 0; value < item_count; ++value)
 		{
-			while(not queue.enqueue(value))
+			while( not queue.enqueue(value) )
 				std::this_thread::yield();
 		}
 		producer_done = true;
@@ -27,9 +26,9 @@ int main()
 
 	riwo::jthread consumer([&]
 	{
-		while(not producer_done or not queue.empty())
+		while( not producer_done or not queue.empty() )
 		{
-			if(queue.dequeue())
+			if( queue.dequeue() )
 				++consumed;
 			else
 				std::this_thread::yield();
@@ -39,5 +38,6 @@ int main()
 	consumer.join();
 
 	std::cout << "Consumed " << consumed << " items\n";
+	// docs:end core.lock-free-queue.producer-consumer
 	return consumed == item_count ? 0 : 1;
 }

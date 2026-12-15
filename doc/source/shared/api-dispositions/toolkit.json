@@ -1,0 +1,227 @@
+{
+  "contract_version": 1,
+  "component": "toolkit",
+  "reviewed_headers": [
+    "riwo/toolkit.h",
+    "riwo/toolkit/args_parser.h",
+    "riwo/toolkit/config.h",
+    "riwo/toolkit/global.h",
+    "riwo/toolkit/ini.h",
+    "riwo/toolkit/logger.h",
+    "riwo/toolkit/modules.h",
+    "riwo/toolkit/observer.h",
+    "riwo/toolkit/signal_slot.h"
+  ],
+  "candidate_count": 359,
+  "dispositions": [
+    {
+      "header": "riwo/toolkit/config.h",
+      "kind": "enumerator",
+      "name": "text",
+      "scope": "riwo::toolkit::config_type",
+      "signature": "text",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.toolkit.config-type",
+      "reason": "The owning enum reference includes the allowed value and describes its meaning."
+    },
+    {
+      "header": "riwo/toolkit/config.h",
+      "kind": "enumerator",
+      "name": "boolean",
+      "scope": "riwo::toolkit::config_type",
+      "signature": "boolean",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.toolkit.config-type",
+      "reason": "The owning enum reference includes the allowed value and describes its meaning."
+    },
+    {
+      "header": "riwo/toolkit/config.h",
+      "kind": "enumerator",
+      "name": "integer",
+      "scope": "riwo::toolkit::config_type",
+      "signature": "integer",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.toolkit.config-type",
+      "reason": "The owning enum reference includes the allowed value and describes its meaning."
+    },
+    {
+      "header": "riwo/toolkit/config.h",
+      "kind": "enumerator",
+      "name": "real",
+      "scope": "riwo::toolkit::config_type",
+      "signature": "real",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.toolkit.config-type",
+      "reason": "The owning enum reference includes the allowed value and describes its meaning."
+    },
+    {
+      "header": "riwo/toolkit/config.h",
+      "kind": "enumerator",
+      "name": "default_value",
+      "scope": "riwo::toolkit::config_source",
+      "signature": "default_value",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.toolkit.config-source",
+      "reason": "The owning enum reference includes the allowed value and describes its meaning."
+    },
+    {
+      "header": "riwo/toolkit/config.h",
+      "kind": "enumerator",
+      "name": "ini_file",
+      "scope": "riwo::toolkit::config_source",
+      "signature": "ini_file",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.toolkit.config-source",
+      "reason": "The owning enum reference includes the allowed value and describes its meaning."
+    },
+    {
+      "header": "riwo/toolkit/config.h",
+      "kind": "enumerator",
+      "name": "environment",
+      "scope": "riwo::toolkit::config_source",
+      "signature": "environment",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.toolkit.config-source",
+      "reason": "The owning enum reference includes the allowed value and describes its meaning."
+    },
+    {
+      "header": "riwo/toolkit/config.h",
+      "kind": "enumerator",
+      "name": "command_line",
+      "scope": "riwo::toolkit::config_source",
+      "signature": "command_line",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.toolkit.config-source",
+      "reason": "The owning enum reference includes the allowed value and describes its meaning."
+    },
+    {
+      "header": "riwo/toolkit/config.h",
+      "kind": "enumerator",
+      "name": "invalid_field",
+      "scope": "riwo::toolkit::config_error_code",
+      "signature": "invalid_field",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.toolkit.config-error-code",
+      "reason": "The owning enum reference includes the allowed value and describes its meaning."
+    },
+    {
+      "header": "riwo/toolkit/config.h",
+      "kind": "enumerator",
+      "name": "missing",
+      "scope": "riwo::toolkit::config_error_code",
+      "signature": "missing",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.toolkit.config-error-code",
+      "reason": "The owning enum reference includes the allowed value and describes its meaning."
+    },
+    {
+      "header": "riwo/toolkit/config.h",
+      "kind": "enumerator",
+      "name": "invalid_type",
+      "scope": "riwo::toolkit::config_error_code",
+      "signature": "invalid_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.toolkit.config-error-code",
+      "reason": "The owning enum reference includes the allowed value and describes its meaning."
+    },
+    {
+      "header": "riwo/toolkit/config.h",
+      "kind": "enumerator",
+      "name": "out_of_range",
+      "scope": "riwo::toolkit::config_error_code",
+      "signature": "out_of_range",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.toolkit.config-error-code",
+      "reason": "The owning enum reference includes the allowed value and describes its meaning."
+    },
+    {
+      "header": "riwo/toolkit/config.h",
+      "kind": "enumerator",
+      "name": "source_error",
+      "scope": "riwo::toolkit::config_error_code",
+      "signature": "source_error",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.toolkit.config-error-code",
+      "reason": "The owning enum reference includes the allowed value and describes its meaning."
+    },
+    {
+      "header": "riwo/toolkit/global.h",
+      "conditions": [
+        "RIWO_BUILD_STATIC"
+      ],
+      "kind": "macro",
+      "name": "RIWO_TOOLKIT_API",
+      "signature": "#define RIWO_TOOLKIT_API",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/toolkit/global.h",
+      "conditions": [
+        "!(RIWO_BUILD_STATIC) && (defined(riwo_toolkit_EXPORTS))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_TOOLKIT_API",
+      "signature": "#define RIWO_TOOLKIT_API  RIWO_DECL_EXPORT",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/toolkit/global.h",
+      "conditions": [
+        "!((RIWO_BUILD_STATIC) || (defined(riwo_toolkit_EXPORTS)))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_TOOLKIT_API",
+      "signature": "#define RIWO_TOOLKIT_API  RIWO_DECL_IMPORT",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/toolkit/global.h",
+      "kind": "macro",
+      "name": "RIWO_TOOLKIT_VAPI",
+      "signature": "#define RIWO_TOOLKIT_VAPI",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/toolkit/global.h",
+      "kind": "macro",
+      "name": "RIWO_TOOLKIT_TAPI",
+      "signature": "#define RIWO_TOOLKIT_TAPI",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/toolkit/ini.h",
+      "access": "protected",
+      "kind": "field",
+      "name": "m_keys",
+      "scope": "riwo::toolkit::basic_ini_keys",
+      "signature": "map_t m_keys;",
+      "disposition": "excluded",
+      "reason": "Protected backing map of basic_ini_keys. The key access and mutation contract is documented through its member functions."
+    },
+    {
+      "header": "riwo/toolkit/ini.h",
+      "access": "protected",
+      "kind": "class",
+      "name": "impl",
+      "scope": "riwo::toolkit::basic_ini",
+      "signature": "class impl;",
+      "disposition": "excluded",
+      "reason": "Protected implementation type or storage for basic_ini. Applications use the INI operations and executor accessors."
+    },
+    {
+      "header": "riwo/toolkit/ini.h",
+      "access": "protected",
+      "kind": "field",
+      "name": "m_impl",
+      "scope": "riwo::toolkit::basic_ini",
+      "signature": "std::shared_ptr<impl> m_impl;",
+      "disposition": "excluded",
+      "reason": "Protected implementation type or storage for basic_ini. Applications use the INI operations and executor accessors."
+    }
+  ]
+}

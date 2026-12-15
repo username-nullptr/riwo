@@ -29,7 +29,7 @@ file(GLOB_RECURSE riwo_http_protocol_sources CONFIGURE_DEPENDS
 	"${CMAKE_CURRENT_SOURCE_DIR}/protocol/*.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/protocol/*.h"
 )
-foreach(source IN LISTS riwo_http_protocol_sources)
+foreach (source IN LISTS riwo_http_protocol_sources)
 	file(STRINGS "${source}" forbidden_layer_includes REGEX
 		"^[ \t]*#[ \t]*include[ \t]*[<\"]riwo/http/(body|client|server|session|transport)/"
 	)
@@ -39,7 +39,7 @@ foreach(source IN LISTS riwo_http_protocol_sources)
 			"${source}: ${forbidden_layer_includes}"
 		)
 	endif ()
-endforeach()
+endforeach ()
 
 unset(forbidden_layer_includes)
 unset(riwo_http_protocol_sources)

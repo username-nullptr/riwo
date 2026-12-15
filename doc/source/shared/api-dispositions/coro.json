@@ -1,0 +1,86 @@
+{
+  "contract_version": 1,
+  "component": "coro",
+  "reviewed_headers": [
+    "riwo/coro.h",
+    "riwo/coro/condition_variable.h",
+    "riwo/coro/global.h",
+    "riwo/coro/mutex.h",
+    "riwo/coro/semaphore.h",
+    "riwo/coro/shared_mutex.h",
+    "riwo/coro/utils.h"
+  ],
+  "candidate_count": 138,
+  "dispositions": [
+    {
+      "header": "riwo/coro/global.h",
+      "conditions": [
+        "RIWO_BUILD_STATIC"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CORO_API",
+      "signature": "#define RIWO_CORO_API",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/coro/global.h",
+      "conditions": [
+        "!(RIWO_BUILD_STATIC) && (defined(RIWO_CORO_SHARED))",
+        "defined(riwo_coro_EXPORTS)"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CORO_API",
+      "signature": "#define RIWO_CORO_API  RIWO_DECL_EXPORT",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/coro/global.h",
+      "conditions": [
+        "!(RIWO_BUILD_STATIC) && (defined(RIWO_CORO_SHARED))",
+        "!(defined(riwo_coro_EXPORTS))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CORO_API",
+      "signature": "#define RIWO_CORO_API  RIWO_DECL_IMPORT",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/coro/global.h",
+      "conditions": [
+        "!((RIWO_BUILD_STATIC) || (defined(RIWO_CORO_SHARED)))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_CORO_API",
+      "signature": "#define RIWO_CORO_API",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/coro/global.h",
+      "kind": "macro",
+      "name": "RIWO_CORO_VAPI",
+      "signature": "#define RIWO_CORO_VAPI  RIWO_CORE_VAPI",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/coro/global.h",
+      "kind": "macro",
+      "name": "RIWO_CORO_TAPI",
+      "signature": "#define RIWO_CORO_TAPI  RIWO_CORE_TAPI",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/coro/utils.h",
+      "kind": "using-directive",
+      "name": "asio::experimental::awaitable_operators",
+      "signature": "using namespace asio::experimental::awaitable_operators;",
+      "disposition": "excluded",
+      "reason": "This using-directive imports third-party overloads and declares no Riwo symbol. The coroutine utilities reference describes the lookup effect and provider."
+    }
+  ]
+}

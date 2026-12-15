@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 #include <riwo/toolkit/logger.h>
-#include <filesystem>
 #include <iostream>
 
 int main(int argc, const char *argv[])
 {
+	// docs:begin toolkit.logger.configure
 	const std::filesystem::path log_directory = argc > 1 ?
 		argv[1] : "./logs";
 
@@ -28,5 +28,6 @@ int main(int argc, const char *argv[])
 	riwo_toolkit_clog_info("network", "Named logger: request {}", 42);
 
 	std::cout << "Logs are written below " << log_directory << '\n';
+	// docs:end toolkit.logger.configure
 	return 0;
 }

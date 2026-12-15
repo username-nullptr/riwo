@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "modules.h"
+#include <riwo/core/cxx/exception.h>
 #include <syncstream>
 #include <iostream>
 
@@ -10,15 +11,15 @@ namespace topic_state_example { namespace
 
 using namespace std::chrono_literals;
 
-ts::view wait_for_speed(ts::replica &panel, ts::version revision, unsigned expected)
+ts::view wait_for_speed(ts::replica &panel, ts::version revision, std::uint32_t expected)
 {
 	auto applied = panel.wait_applied(revision, riwo::use_future);
 	if( applied.wait_for(5s) != std::future_status::ready )
-		throw std::runtime_error("Timed out waiting for an applied fan speed");
+		riwo::runtime_error::loc_throw("Timed out waiting for an applied fan speed");
 
 	auto view = applied.get();
 	if( not view.confirmed or view.confirmed->actual != encode_speed(expected) )
-		throw std::runtime_error("Unexpected applied fan speed");
+		riwo::runtime_error::loc_throw("Unexpected applied fan speed");
 	return view;
 }
 
@@ -39,7 +40,7 @@ void run_local_demo(rb::participant &bus)
 
 	const auto first = a.commit();
 	if( first.status != ts::commit_status::committed )
-		throw std::runtime_error("Panel A could not commit");
+		riwo::runtime_error::loc_throw("Panel A could not commit");
 
 	// Panel B receives the applied revision remotely while its draft stays local.
 	const auto incoming = wait_for_speed(b, first.version, 45);
@@ -47,7 +48,7 @@ void run_local_demo(rb::participant &bus)
 
 	const auto conflict = b.commit();
 	if( conflict.status != ts::commit_status::conflict or b.get() != encode_speed(60) )
-		throw std::runtime_error("Expected a conflict with the 60% draft retained");
+		riwo::runtime_error::loc_throw("Expected a conflict with the 60% draft retained");
 
 	std::osyncstream(std::cout) << "[panel-b] conflict, kept 60% draft\n";
 
@@ -56,7 +57,7 @@ void run_local_demo(rb::participant &bus)
 
 	const auto second = b.commit();
 	if( second.status != ts::commit_status::committed )
-		throw std::runtime_error("Panel B could not commit its rebased draft");
+		riwo::runtime_error::loc_throw("Panel B could not commit its rebased draft");
 
 	print_snapshot("panel-a", wait_for_speed(a, second.version, 60).confirmed.value());
 
@@ -64,7 +65,7 @@ void run_local_demo(rb::participant &bus)
 	const auto latest = late.refresh();
 
 	if( latest.confirmed.value().version() != second.version or latest.value != encode_speed(60) )
-		throw std::runtime_error("Late panel did not receive the current configuration");
+		riwo::runtime_error::loc_throw("Late panel did not receive the current configuration");
 
 	print_snapshot("late-panel", latest.confirmed.value());
 	late.close();

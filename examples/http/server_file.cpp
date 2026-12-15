@@ -33,6 +33,7 @@ try
 	service
 	.bind({riwo::ip_type::v4, port})
 
+	// docs:begin http.server-file.routes
 	.on_request<http::method::get>("/download",
 	[download_name = download_file.filename()](http::server_exchange &exchange) -> riwo::awaitable<void>
 	{
@@ -66,6 +67,7 @@ try
 		std::cerr << "Server error: " << error.message() << '\n';
 		return true;
 	})
+	// docs:end http.server-file.routes
 	.start();
 
 	std::cout << "Listening on http://127.0.0.1:" << port << '\n'

@@ -8,6 +8,7 @@
 
 int main(int argc, const char *argv[])
 try {
+	// docs:begin msgbus.topic-state.roles
 	namespace example = topic_state_example;
 	const std::string_view role = argc > 1 ? argv[1] : "local";
 
@@ -41,6 +42,7 @@ try {
 		example::run_panel(bus, argv[2]);
 
 	bus.close();
+	// docs:end msgbus.topic-state.roles
 	return 0;
 }
 catch (const std::exception &error)

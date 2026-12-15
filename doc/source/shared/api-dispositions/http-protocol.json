@@ -1,0 +1,4642 @@
+{
+  "contract_version": 1,
+  "component": "http",
+  "reviewed_headers": [
+    "riwo/http/cxx/attributes.h",
+    "riwo/http/cxx/concepts.h",
+    "riwo/http/cxx/configs.h",
+    "riwo/http/error.h",
+    "riwo/http/protocol/policy.h",
+    "riwo/http/protocol/limits.h",
+    "riwo/http/timeout.h",
+    "riwo/http/protocol/body_spec.h",
+    "riwo/http/protocol/capabilities.h",
+    "riwo/http/protocol/engine.h",
+    "riwo/http/protocol/event.h",
+    "riwo/http/protocol/authentication.h",
+    "riwo/http/protocol/compression.h",
+    "riwo/http/protocol/conditional.h",
+    "riwo/http/protocol/multipart.h",
+    "riwo/http/protocol/parameters.h",
+    "riwo/http/protocol/range.h",
+    "riwo/http/protocol/request_head.h",
+    "riwo/http/protocol/response_head.h",
+    "riwo/http/protocol/duplex_channel.h",
+    "riwo/http/protocol/v1/codec.h",
+    "riwo/http/protocol/v1/engine.h",
+    "riwo/http/protocol/v2/config.h",
+    "riwo/http/protocol/v2/engine.h",
+    "riwo/http/protocol/v2/extension.h"
+  ],
+  "candidate_count": 498,
+  "dispositions": [
+    {
+      "header": "riwo/http/cxx/attributes.h",
+      "kind": "macro",
+      "name": "RIWO_HTTP_API",
+      "signature": "#define RIWO_HTTP_API",
+      "conditions": [
+        "RIWO_BUILD_STATIC"
+      ],
+      "disposition": "excluded",
+      "reason": "The static-library branch removes the visibility annotation; it is a linkage implementation macro."
+    },
+    {
+      "header": "riwo/http/cxx/attributes.h",
+      "kind": "macro",
+      "name": "RIWO_HTTP_API",
+      "signature": "#define RIWO_HTTP_API  RIWO_DECL_EXPORT",
+      "conditions": [
+        "!(RIWO_BUILD_STATIC) && (defined(riwo_http_EXPORTS))"
+      ],
+      "disposition": "excluded",
+      "reason": "This branch selects symbol export while building Riwo HTTP itself; consumers do not select the branch."
+    },
+    {
+      "header": "riwo/http/cxx/attributes.h",
+      "kind": "macro",
+      "name": "RIWO_HTTP_API",
+      "signature": "#define RIWO_HTTP_API  RIWO_DECL_IMPORT",
+      "conditions": [
+        "!((RIWO_BUILD_STATIC) || (defined(riwo_http_EXPORTS)))"
+      ],
+      "disposition": "excluded",
+      "reason": "This branch marks DLL imports for consumers automatically via the installed header."
+    },
+    {
+      "header": "riwo/http/cxx/attributes.h",
+      "kind": "macro",
+      "name": "RIWO_HTTP_VAPI",
+      "signature": "#define RIWO_HTTP_VAPI  RIWO_CORE_VAPI",
+      "disposition": "excluded",
+      "reason": "Inherited Core visibility annotation for variables, used by library declarations."
+    },
+    {
+      "header": "riwo/http/cxx/attributes.h",
+      "kind": "macro",
+      "name": "RIWO_HTTP_TAPI",
+      "signature": "#define RIWO_HTTP_TAPI  RIWO_CORE_TAPI",
+      "disposition": "excluded",
+      "reason": "Inherited Core visibility annotation for templates, used by library declarations."
+    },
+    {
+      "header": "riwo/http/cxx/concepts.h",
+      "kind": "alias",
+      "scope": "riwo::http",
+      "name": "core_concepts",
+      "signature": "namespace core_concepts = riwo::concepts;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.core-concepts"
+    },
+    {
+      "header": "riwo/http/cxx/configs.h",
+      "kind": "macro",
+      "name": "RIWO_HTTP_SUPPORT",
+      "signature": "#define RIWO_HTTP_SUPPORT 1",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.riwo-http-support"
+    },
+    {
+      "header": "riwo/http/cxx/configs.h",
+      "kind": "macro",
+      "name": "RIWO_HTTP_HTTP2_SUPPORT",
+      "signature": "#cmakedefine01 RIWO_HTTP_HTTP2_SUPPORT",
+      "conditions": [
+        "!defined(RIWO_HTTP_HTTP2_SUPPORT)"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.riwo-http-http2-support"
+    },
+    {
+      "header": "riwo/http/cxx/configs.h",
+      "kind": "macro",
+      "name": "RIWO_HTTP_NGHTTP2_USE_MODERN_API",
+      "signature": "#cmakedefine01 RIWO_HTTP_NGHTTP2_USE_MODERN_API",
+      "conditions": [
+        "!defined(RIWO_HTTP_NGHTTP2_USE_MODERN_API)"
+      ],
+      "disposition": "excluded",
+      "reason": "Selects the nghttp2 API variant for Riwo's implementation after dependency detection. It is not a consumer configuration contract."
+    },
+    {
+      "header": "riwo/http/cxx/configs.h",
+      "kind": "macro",
+      "name": "RIWO_HTTP_ZLIB_SUPPORT",
+      "signature": "#cmakedefine01 RIWO_HTTP_ZLIB_SUPPORT",
+      "conditions": [
+        "!defined(RIWO_HTTP_ZLIB_SUPPORT)"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.riwo-http-zlib-support"
+    },
+    {
+      "header": "riwo/http/cxx/configs.h",
+      "kind": "constant",
+      "scope": "riwo::http",
+      "name": "http2_available_v",
+      "signature": "constexpr bool http2_available_v = RIWO_HTTP_HTTP2_SUPPORT;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.http2-available"
+    },
+    {
+      "header": "riwo/http/cxx/configs.h",
+      "kind": "constant",
+      "scope": "riwo::http",
+      "name": "gzip_available_v",
+      "signature": "constexpr bool gzip_available_v = RIWO_HTTP_ZLIB_SUPPORT;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.gzip-available"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "macro",
+      "name": "RIWO_HTTP_ERRC_TABLE",
+      "signature": "#define RIWO_HTTP_ERRC_TABLE  X_MACRO( invalid_method,              1, \"Invalid HTTP method\"                )  X_MACRO( invalid_status,              2, \"Invalid HTTP status\"                )  X_MACRO( invalid_target,              3, \"Invalid HTTP request target\"        )  X_MACRO( invalid_field_name,          4, \"Invalid HTTP field name\"            )  X_MACRO( invalid_field_value,         5, \"Invalid HTTP field value\"           )  X_MACRO( invalid_trailer,             6, \"Invalid HTTP trailer\"               )  X_MACRO( header_limit_exceeded,       7, \"HTTP header limit exceeded\"         )  X_MACRO( body_length_mismatch,        8, \"HTTP body length mismatch\"          )  X_MACRO( body_not_allowed,            9, \"HTTP body is not allowed\"           )  X_MACRO( request_body_closed,        10, \"HTTP request body is closed\"        )  X_MACRO( operation_in_progress,      11, \"HTTP operation already in progress\" )  X_MACRO( operation_not_permitted,    12, \"HTTP operation not permitted\"       )  X_MACRO( buffer_limit_exceeded,      13, \"HTTP buffer limit exceeded\"         )  X_MACRO( negotiation_failed,         14, \"HTTP protocol negotiation failed\"   )  X_MACRO( connection_protocol_error,  15, \"HTTP connection protocol error\"     )  X_MACRO( stream_protocol_error,      16, \"HTTP stream protocol error\"         )  X_MACRO( operation_not_supported,    17, \"HTTP operation not supported\"       )  X_MACRO( invalid_cookie,             18, \"Invalid HTTP cookie\"                )  X_MACRO( unexpected_eof,             19, \"Unexpected end of HTTP input\"       )  X_MACRO( invalid_protocol_action,    20, \"Invalid HTTP protocol action\"       )",
+      "disposition": "excluded",
+      "reason": "Internal X-macro table used to generate errc values and their message strings."
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "enum",
+      "scope": "riwo::http",
+      "name": "errc",
+      "signature": "enum class errc",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.errc"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "macro",
+      "name": "X_MACRO",
+      "signature": "#define X_MACRO(e,v,d)",
+      "disposition": "excluded",
+      "reason": "Temporary helper defined and undefined around the error code enumeration."
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::errc",
+      "name": "RIWO_HTTP_ERRC_TABLE",
+      "signature": "RIWO_HTTP_ERRC_TABLE",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.errc",
+      "reason": "This scanner row is the macro invocation that supplies the enum constants already enumerated and explained on the errc reference."
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "enum",
+      "scope": "riwo::http",
+      "name": "error_scope",
+      "signature": "enum class error_scope",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.error-scope"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::error_scope",
+      "name": "transport",
+      "signature": "transport",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.error-scope-transport"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::error_scope",
+      "name": "negotiation",
+      "signature": "negotiation",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.error-scope-negotiation"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::error_scope",
+      "name": "connection_protocol",
+      "signature": "connection_protocol",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.error-scope-connection-protocol"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::error_scope",
+      "name": "stream_protocol",
+      "signature": "stream_protocol",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.error-scope-stream-protocol"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::error_scope",
+      "name": "timeout",
+      "signature": "timeout",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.error-scope-timeout"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::error_scope",
+      "name": "cancelled",
+      "signature": "cancelled",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.error-scope-cancelled"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::error_scope",
+      "name": "application",
+      "signature": "application",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.error-scope-application"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "enum",
+      "scope": "riwo::http",
+      "name": "request_delivery",
+      "signature": "enum class request_delivery",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.request-delivery"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::request_delivery",
+      "name": "not_started",
+      "signature": "not_started",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.request-delivery-not-started"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::request_delivery",
+      "name": "definitely_not_processed",
+      "signature": "definitely_not_processed",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.request-delivery-definitely-not-processed"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::request_delivery",
+      "name": "possibly_processed",
+      "signature": "possibly_processed",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.request-delivery-possibly-processed"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "error_info",
+      "signature": "struct error_info",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.error-info"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "field",
+      "scope": "riwo::http::error_info",
+      "name": "code",
+      "signature": "error_code code {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.error-info-code"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "field",
+      "scope": "riwo::http::error_info",
+      "name": "scope",
+      "signature": "error_scope scope = error_scope::application;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.error-info-scope"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "field",
+      "scope": "riwo::http::error_info",
+      "name": "selected_protocol",
+      "signature": "optional<protocol> selected_protocol {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.error-info-selected-protocol"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "field",
+      "scope": "riwo::http::error_info",
+      "name": "stream_id",
+      "signature": "optional<int32_t> stream_id {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.error-info-stream-id"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "field",
+      "scope": "riwo::http::error_info",
+      "name": "wire_error_code",
+      "signature": "optional<uint32_t> wire_error_code {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.error-info-wire-error-code"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "field",
+      "scope": "riwo::http::error_info",
+      "name": "delivery",
+      "signature": "request_delivery delivery = request_delivery::not_started;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.error-info-delivery"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "field",
+      "scope": "riwo::http::error_info",
+      "name": "retryable",
+      "signature": "bool retryable = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.error-info-retryable"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "error_category",
+      "signature": "[[nodiscard]] RIWO_HTTP_API const error_category_t& error_category() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.error-category"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "make_error_code",
+      "signature": "[[nodiscard]] RIWO_HTTP_API error_code make_error_code(errc value) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.make-error-code"
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "struct",
+      "name": "std::is_error_code_enum",
+      "signature": "template<> struct std::is_error_code_enum<riwo::http::errc> : true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.errc",
+      "reason": "Standard-library error-code integration is part of the errc and make_error_code contract."
+    },
+    {
+      "header": "riwo/http/error.h",
+      "kind": "struct",
+      "name": "boost::system::is_error_code_enum",
+      "signature": "template<> struct boost::system::is_error_code_enum<riwo::http::errc> : std::true_type",
+      "conditions": [
+        "RIWO_USING_BOOST_ASIO"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.errc",
+      "reason": "The same error-code integration is provided for Boost.System when Riwo uses Boost.Asio."
+    },
+    {
+      "header": "riwo/http/protocol/policy.h",
+      "kind": "enum",
+      "scope": "riwo::http",
+      "name": "protocol_requirement",
+      "signature": "enum class protocol_requirement",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol-requirement"
+    },
+    {
+      "header": "riwo/http/protocol/policy.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::protocol_requirement",
+      "name": "automatic",
+      "signature": "automatic",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.protocol-requirement-automatic"
+    },
+    {
+      "header": "riwo/http/protocol/policy.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::protocol_requirement",
+      "name": "v1",
+      "signature": "v1",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.protocol-requirement-v1"
+    },
+    {
+      "header": "riwo/http/protocol/policy.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::protocol_requirement",
+      "name": "v2",
+      "signature": "v2",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.protocol-requirement-v2"
+    },
+    {
+      "header": "riwo/http/protocol/policy.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "protocol_policy",
+      "signature": "struct protocol_policy",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol-policy"
+    },
+    {
+      "header": "riwo/http/protocol/policy.h",
+      "kind": "field",
+      "scope": "riwo::http::protocol_policy",
+      "name": "preference",
+      "signature": "std::vector<protocol> preference {protocol::v2, protocol::v1_1};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.protocol-policy-preference"
+    },
+    {
+      "header": "riwo/http/protocol/policy.h",
+      "kind": "field",
+      "scope": "riwo::http::protocol_policy",
+      "name": "requirement",
+      "signature": "protocol_requirement requirement = protocol_requirement::automatic;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-api.protocol-policy-requirement"
+    },
+    {
+      "header": "riwo/http/protocol/limits.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "message_limits",
+      "signature": "struct message_limits",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.message-limits.message-limits"
+    },
+    {
+      "header": "riwo/http/protocol/limits.h",
+      "kind": "field",
+      "scope": "riwo::http::message_limits",
+      "name": "max_start_line_size",
+      "signature": "size_t max_start_line_size = 8*1024;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.message-limits.message-limits-max-start-line-size"
+    },
+    {
+      "header": "riwo/http/protocol/limits.h",
+      "kind": "field",
+      "scope": "riwo::http::message_limits",
+      "name": "max_field_name_size",
+      "signature": "size_t max_field_name_size = 8*1024;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.message-limits.message-limits-max-field-name-size"
+    },
+    {
+      "header": "riwo/http/protocol/limits.h",
+      "kind": "field",
+      "scope": "riwo::http::message_limits",
+      "name": "max_field_value_size",
+      "signature": "size_t max_field_value_size = 16*1024;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.message-limits.message-limits-max-field-value-size"
+    },
+    {
+      "header": "riwo/http/protocol/limits.h",
+      "kind": "field",
+      "scope": "riwo::http::message_limits",
+      "name": "max_header_list_size",
+      "signature": "size_t max_header_list_size = 64*1024;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.message-limits.message-limits-max-header-list-size"
+    },
+    {
+      "header": "riwo/http/protocol/limits.h",
+      "kind": "field",
+      "scope": "riwo::http::message_limits",
+      "name": "max_field_count",
+      "signature": "size_t max_field_count = 100;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.message-limits.message-limits-max-field-count"
+    },
+    {
+      "header": "riwo/http/protocol/limits.h",
+      "kind": "field",
+      "scope": "riwo::http::message_limits",
+      "name": "max_body_size",
+      "signature": "optional<uint64_t> max_body_size {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.message-limits.message-limits-max-body-size"
+    },
+    {
+      "header": "riwo/http/protocol/limits.h",
+      "kind": "field",
+      "scope": "riwo::http::message_limits",
+      "name": "max_buffered_body",
+      "signature": "uint64_t max_buffered_body = 8*1024*1024;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.message-limits.message-limits-max-buffered-body"
+    },
+    {
+      "header": "riwo/http/protocol/limits.h",
+      "kind": "field",
+      "scope": "riwo::http::message_limits",
+      "name": "max_discard_body",
+      "signature": "uint64_t max_discard_body = 1024*1024;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.message-limits.message-limits-max-discard-body"
+    },
+    {
+      "header": "riwo/http/timeout.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "timeout_policy",
+      "signature": "struct timeout_policy",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.message-limits.timeout-policy"
+    },
+    {
+      "header": "riwo/http/timeout.h",
+      "kind": "field",
+      "scope": "riwo::http::timeout_policy",
+      "name": "connect",
+      "signature": "milliseconds connect {30000};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.message-limits.timeout-policy-connect"
+    },
+    {
+      "header": "riwo/http/timeout.h",
+      "kind": "field",
+      "scope": "riwo::http::timeout_policy",
+      "name": "header",
+      "signature": "milliseconds header {30000};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.message-limits.timeout-policy-header"
+    },
+    {
+      "header": "riwo/http/timeout.h",
+      "kind": "field",
+      "scope": "riwo::http::timeout_policy",
+      "name": "body_idle",
+      "signature": "milliseconds body_idle {30000};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.message-limits.timeout-policy-body-idle"
+    },
+    {
+      "header": "riwo/http/timeout.h",
+      "kind": "field",
+      "scope": "riwo::http::timeout_policy",
+      "name": "overall",
+      "signature": "optional<milliseconds> overall {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.message-limits.timeout-policy-overall"
+    },
+    {
+      "header": "riwo/http/timeout.h",
+      "kind": "field",
+      "scope": "riwo::http::timeout_policy",
+      "name": "pool_wait",
+      "signature": "milliseconds pool_wait {30000};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.message-limits.timeout-policy-pool-wait"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "class",
+      "scope": "riwo::http",
+      "name": "body_spec",
+      "signature": "class RIWO_HTTP_API body_spec",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.body-spec"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "struct",
+      "scope": "riwo::http::body_spec",
+      "name": "trailer_spec",
+      "signature": "struct trailer_spec",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-trailer-spec"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "field",
+      "scope": "riwo::http::body_spec::trailer_spec",
+      "name": "names",
+      "signature": "std::vector<std::string> names;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-trailer-spec-names"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "operator==",
+      "signature": "friend bool operator==(const trailer_spec&, const trailer_spec&) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.operator-equals"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "enum",
+      "scope": "riwo::http::body_spec",
+      "name": "mode",
+      "signature": "enum class mode",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-mode"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::body_spec::mode",
+      "name": "empty",
+      "signature": "empty",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-mode-empty"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::body_spec::mode",
+      "name": "known_length",
+      "signature": "known_length",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-mode-known-length"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::body_spec::mode",
+      "name": "streaming",
+      "signature": "streaming",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-mode-streaming"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::body_spec::mode",
+      "name": "head",
+      "signature": "head",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-mode-head"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "function",
+      "scope": "riwo::http::body_spec",
+      "name": "body_spec",
+      "signature": "body_spec(const body_spec&) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-body-spec"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "function",
+      "scope": "riwo::http::body_spec",
+      "name": "operator =",
+      "signature": "body_spec& operator = (const body_spec&) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-assign"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "function",
+      "scope": "riwo::http::body_spec",
+      "name": "body_spec",
+      "signature": "body_spec(body_spec&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-body-spec-2"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "function",
+      "scope": "riwo::http::body_spec",
+      "name": "operator =",
+      "signature": "body_spec& operator = (body_spec&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-assign-2"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "function",
+      "scope": "riwo::http::body_spec",
+      "name": "empty",
+      "signature": "[[nodiscard]] static body_spec empty();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-empty"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "function",
+      "scope": "riwo::http::body_spec",
+      "name": "known",
+      "signature": "[[nodiscard]] static body_spec known(uint64_t size, trailer_spec trailers = {});",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-known"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "function",
+      "scope": "riwo::http::body_spec",
+      "name": "streaming",
+      "signature": "[[nodiscard]] static body_spec streaming(trailer_spec trailers = {});",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-streaming"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "function",
+      "scope": "riwo::http::body_spec",
+      "name": "head",
+      "signature": "[[nodiscard]] static body_spec head(uint64_t content_length);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-head"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "function",
+      "scope": "riwo::http::body_spec",
+      "name": "type",
+      "signature": "[[nodiscard]] mode type() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-type"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "function",
+      "scope": "riwo::http::body_spec",
+      "name": "length",
+      "signature": "[[nodiscard]] optional<uint64_t> length() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-length"
+    },
+    {
+      "header": "riwo/http/protocol/body_spec.h",
+      "kind": "function",
+      "scope": "riwo::http::body_spec",
+      "name": "trailers",
+      "signature": "[[nodiscard]] const trailer_spec& trailers() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.body-spec-trailers"
+    },
+    {
+      "header": "riwo/http/protocol/capabilities.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "stream_capabilities",
+      "signature": "struct stream_capabilities",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.stream-capabilities"
+    },
+    {
+      "header": "riwo/http/protocol/capabilities.h",
+      "kind": "field",
+      "scope": "riwo::http::stream_capabilities",
+      "name": "trailers",
+      "signature": "bool trailers = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.stream-capabilities-trailers"
+    },
+    {
+      "header": "riwo/http/protocol/capabilities.h",
+      "kind": "field",
+      "scope": "riwo::http::stream_capabilities",
+      "name": "full_duplex",
+      "signature": "bool full_duplex = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.stream-capabilities-full-duplex"
+    },
+    {
+      "header": "riwo/http/protocol/capabilities.h",
+      "kind": "field",
+      "scope": "riwo::http::stream_capabilities",
+      "name": "tunnel",
+      "signature": "bool tunnel = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.stream-capabilities-tunnel"
+    },
+    {
+      "header": "riwo/http/protocol/capabilities.h",
+      "kind": "field",
+      "scope": "riwo::http::stream_capabilities",
+      "name": "extended_connect",
+      "signature": "bool extended_connect = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.body-spec.stream-capabilities-extended-connect"
+    },
+    {
+      "header": "riwo/http/protocol/engine.h",
+      "kind": "enum",
+      "scope": "riwo::http",
+      "name": "protocol_role",
+      "signature": "enum class protocol_role",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-engine.protocol-role"
+    },
+    {
+      "header": "riwo/http/protocol/engine.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::protocol_role",
+      "name": "client",
+      "signature": "client",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-engine.protocol-role-client"
+    },
+    {
+      "header": "riwo/http/protocol/engine.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::protocol_role",
+      "name": "server",
+      "signature": "server",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-engine.protocol-role-server"
+    },
+    {
+      "header": "riwo/http/protocol/engine.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "ingest_result",
+      "signature": "struct ingest_result",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-engine.ingest-result"
+    },
+    {
+      "header": "riwo/http/protocol/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::ingest_result",
+      "name": "consumed",
+      "signature": "size_t consumed = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-engine.ingest-result-consumed"
+    },
+    {
+      "header": "riwo/http/protocol/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::ingest_result",
+      "name": "paused",
+      "signature": "bool paused = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-engine.ingest-result-paused"
+    },
+    {
+      "header": "riwo/http/protocol/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::ingest_result",
+      "name": "wants_write",
+      "signature": "bool wants_write = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-engine.ingest-result-wants-write"
+    },
+    {
+      "header": "riwo/http/protocol/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::ingest_result",
+      "name": "needs_input",
+      "signature": "bool needs_input = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-engine.ingest-result-needs-input"
+    },
+    {
+      "header": "riwo/http/protocol/engine.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "produce_result",
+      "signature": "struct produce_result",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-engine.produce-result"
+    },
+    {
+      "header": "riwo/http/protocol/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::produce_result",
+      "name": "produced",
+      "signature": "size_t produced = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-engine.produce-result-produced"
+    },
+    {
+      "header": "riwo/http/protocol/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::produce_result",
+      "name": "has_more",
+      "signature": "bool has_more = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-engine.produce-result-has-more"
+    },
+    {
+      "header": "riwo/http/protocol/engine.h",
+      "kind": "concept",
+      "scope": "riwo::http::concepts",
+      "name": "protocol_engine",
+      "signature": "template<typename Engine> concept protocol_engine = requires(Engine& engine, const_buffer input, mutable_buffer output, protocol_action_t action, protocol_event_handler_t events) { {engine.selected_protocol()}->std::same_as<protocol>; {engine.ingest(input, events)}->std::same_as<sys_expected<ingest_result>>; {engine.finish_input(events)}->std::same_as<sys_expected<ingest_result>>; {engine.submit(std::move(action))}->std::same_as<sys_expected<void>>; {engine.produce(output)}->std::same_as<sys_expected<produce_result>>; {engine.wants_write()} noexcept->std::same_as<bool>;};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-engine.concepts-protocol-engine"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "alias",
+      "scope": "riwo::http",
+      "name": "stream_token_t",
+      "signature": "using stream_token_t = uint64_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.stream-token-t"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "request_head_event",
+      "signature": "struct request_head_event",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.request-head-event"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::request_head_event",
+      "name": "stream",
+      "signature": "stream_token_t stream = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.request-head-event-stream"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::request_head_event",
+      "name": "head",
+      "signature": "request_head head {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.request-head-event-head"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::request_head_event",
+      "name": "body",
+      "signature": "body_spec body = body_spec::empty();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.request-head-event-body"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::request_head_event",
+      "name": "version",
+      "signature": "protocol version = protocol::v1_1;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.request-head-event-version"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "response_head_event",
+      "signature": "struct response_head_event",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.response-head-event"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::response_head_event",
+      "name": "stream",
+      "signature": "stream_token_t stream = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.response-head-event-stream"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::response_head_event",
+      "name": "head",
+      "signature": "response_head head {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.response-head-event-head"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::response_head_event",
+      "name": "body",
+      "signature": "body_spec body = body_spec::empty();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.response-head-event-body"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::response_head_event",
+      "name": "version",
+      "signature": "protocol version = protocol::v1_1;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.response-head-event-version"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "body_data_event",
+      "signature": "struct body_data_event",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.body-data-event"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::body_data_event",
+      "name": "stream",
+      "signature": "stream_token_t stream = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.body-data-event-stream"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::body_data_event",
+      "name": "data",
+      "signature": "const_buffer data {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.body-data-event-data"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "trailers_event",
+      "signature": "struct trailers_event",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.trailers-event"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::trailers_event",
+      "name": "stream",
+      "signature": "stream_token_t stream = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.trailers-event-stream"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::trailers_event",
+      "name": "trailers",
+      "signature": "fields trailers {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.trailers-event-trailers"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "stream_end_event",
+      "signature": "struct stream_end_event",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.stream-end-event"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::stream_end_event",
+      "name": "stream",
+      "signature": "stream_token_t stream = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.stream-end-event-stream"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "stream_reset_event",
+      "signature": "struct stream_reset_event",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.stream-reset-event"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::stream_reset_event",
+      "name": "stream",
+      "signature": "stream_token_t stream = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.stream-reset-event-stream"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::stream_reset_event",
+      "name": "error",
+      "signature": "error_info error {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.stream-reset-event-error"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "enum",
+      "scope": "riwo::http",
+      "name": "connection_event_kind",
+      "signature": "enum class connection_event_kind",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.connection-event-kind"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::connection_event_kind",
+      "name": "settings",
+      "signature": "settings",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.connection-event-kind-settings"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::connection_event_kind",
+      "name": "goaway",
+      "signature": "goaway",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.connection-event-kind-goaway"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::connection_event_kind",
+      "name": "input_finished",
+      "signature": "input_finished",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.connection-event-kind-input-finished"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::connection_event_kind",
+      "name": "closed",
+      "signature": "closed",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.connection-event-kind-closed"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "connection_event",
+      "signature": "struct connection_event",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.connection-event"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::connection_event",
+      "name": "kind",
+      "signature": "connection_event_kind kind = connection_event_kind::settings;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.connection-event-kind-2"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::connection_event",
+      "name": "error",
+      "signature": "optional<error_info> error {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.connection-event-error"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::connection_event",
+      "name": "last_stream",
+      "signature": "optional<stream_token_t> last_stream {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.connection-event-last-stream"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "alias",
+      "scope": "riwo::http",
+      "name": "protocol_event_t",
+      "signature": "using protocol_event_t = std::variant<request_head_event, response_head_event, body_data_event, trailers_event, stream_end_event, stream_reset_event, connection_event>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.protocol-event-t"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "open_request_action",
+      "signature": "struct open_request_action",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.open-request-action"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::open_request_action",
+      "name": "stream",
+      "signature": "stream_token_t stream = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.open-request-action-stream"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::open_request_action",
+      "name": "head",
+      "signature": "request_head head {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.open-request-action-head"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::open_request_action",
+      "name": "body",
+      "signature": "body_spec body = body_spec::empty();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.open-request-action-body"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "send_response_action",
+      "signature": "struct send_response_action",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.send-response-action"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::send_response_action",
+      "name": "stream",
+      "signature": "stream_token_t stream = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.send-response-action-stream"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::send_response_action",
+      "name": "head",
+      "signature": "response_head head {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.send-response-action-head"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::send_response_action",
+      "name": "body",
+      "signature": "body_spec body = body_spec::empty();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.send-response-action-body"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "send_data_action",
+      "signature": "struct send_data_action",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.send-data-action"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::send_data_action",
+      "name": "stream",
+      "signature": "stream_token_t stream = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.send-data-action-stream"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::send_data_action",
+      "name": "data",
+      "signature": "std::vector<std::byte> data {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.send-data-action-data"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::send_data_action",
+      "name": "end_stream",
+      "signature": "bool end_stream = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.send-data-action-end-stream"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "send_trailers_action",
+      "signature": "struct send_trailers_action",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.send-trailers-action"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::send_trailers_action",
+      "name": "stream",
+      "signature": "stream_token_t stream = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.send-trailers-action-stream"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::send_trailers_action",
+      "name": "trailers",
+      "signature": "fields trailers {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.send-trailers-action-trailers"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "reset_stream_action",
+      "signature": "struct reset_stream_action",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.reset-stream-action"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::reset_stream_action",
+      "name": "stream",
+      "signature": "stream_token_t stream = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.reset-stream-action-stream"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::reset_stream_action",
+      "name": "wire_error_code",
+      "signature": "uint32_t wire_error_code = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.reset-stream-action-wire-error-code"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "shutdown_action",
+      "signature": "struct shutdown_action",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.shutdown-action"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::shutdown_action",
+      "name": "wire_error_code",
+      "signature": "uint32_t wire_error_code = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.shutdown-action-wire-error-code"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "field",
+      "scope": "riwo::http::shutdown_action",
+      "name": "last_stream",
+      "signature": "optional<stream_token_t> last_stream {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.shutdown-action-last-stream"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "alias",
+      "scope": "riwo::http",
+      "name": "protocol_action_t",
+      "signature": "using protocol_action_t = std::variant<open_request_action, send_response_action, send_data_action, send_trailers_action, reset_stream_action, shutdown_action>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.protocol-action-t"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "enum",
+      "scope": "riwo::http",
+      "name": "event_flow",
+      "signature": "enum class event_flow",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.event-flow"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::event_flow",
+      "name": "continue_",
+      "signature": "continue_",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.event-flow-continue"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::event_flow",
+      "name": "pause",
+      "signature": "pause",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.event-flow-pause"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::event_flow",
+      "name": "Continue",
+      "signature": "Continue = continue_",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.event-flow-continue-2"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::event_flow",
+      "name": "Pause",
+      "signature": "Pause = pause",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.event-flow-pause-2"
+    },
+    {
+      "header": "riwo/http/protocol/event.h",
+      "kind": "alias",
+      "scope": "riwo::http",
+      "name": "protocol_event_handler_t",
+      "signature": "using protocol_event_handler_t = std::function<event_flow(const protocol_event_t&)>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.protocol-events.protocol-event-handler-t"
+    },
+    {
+      "header": "riwo/http/protocol/authentication.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "basic_credentials",
+      "signature": "struct basic_credentials",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.authorization-helpers.basic-credentials"
+    },
+    {
+      "header": "riwo/http/protocol/authentication.h",
+      "kind": "field",
+      "scope": "riwo::http::basic_credentials",
+      "name": "username",
+      "signature": "std::string username;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.authorization-helpers.basic-credentials-username"
+    },
+    {
+      "header": "riwo/http/protocol/authentication.h",
+      "kind": "field",
+      "scope": "riwo::http::basic_credentials",
+      "name": "password",
+      "signature": "std::string password;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.authorization-helpers.basic-credentials-password"
+    },
+    {
+      "header": "riwo/http/protocol/authentication.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "make_basic_authorization",
+      "signature": "[[nodiscard]] RIWO_HTTP_API std::string make_basic_authorization(std::string_view username, std::string_view password);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.authorization-helpers.make-basic-authorization"
+    },
+    {
+      "header": "riwo/http/protocol/authentication.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "make_bearer_authorization",
+      "signature": "[[nodiscard]] RIWO_HTTP_API std::string make_bearer_authorization(std::string_view token);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.authorization-helpers.make-bearer-authorization"
+    },
+    {
+      "header": "riwo/http/protocol/authentication.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "parse_basic_authorization",
+      "signature": "[[nodiscard]] RIWO_HTTP_API optional<basic_credentials> parse_basic_authorization(std::string_view value) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.authorization-helpers.parse-basic-authorization"
+    },
+    {
+      "header": "riwo/http/protocol/authentication.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "parse_bearer_authorization",
+      "signature": "[[nodiscard]] RIWO_HTTP_API optional<std::string> parse_bearer_authorization(std::string_view value) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.authorization-helpers.parse-bearer-authorization"
+    },
+    {
+      "header": "riwo/http/protocol/authentication.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "set_basic_authorization",
+      "signature": "RIWO_HTTP_API void set_basic_authorization(fields& headers, std::string_view username, std::string_view password, bool proxy = false);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.authorization-helpers.set-basic-authorization"
+    },
+    {
+      "header": "riwo/http/protocol/authentication.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "set_bearer_authorization",
+      "signature": "RIWO_HTTP_API void set_bearer_authorization(fields& headers, std::string_view token, bool proxy = false);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.authorization-helpers.set-bearer-authorization"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "constant",
+      "scope": "riwo::http",
+      "name": "default_max_decoded_body_size_v",
+      "signature": "constexpr size_t default_max_decoded_body_size_v = 64U*1024U*1024U;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.default-max-decoded-body-size-v"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "content_coding_quality",
+      "signature": "[[nodiscard]] RIWO_HTTP_API double content_coding_quality(std::string_view value, std::string_view coding) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.content-coding-quality"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "is_precompressed_mime_type",
+      "signature": "[[nodiscard]] RIWO_HTTP_API bool is_precompressed_mime_type(std::string_view value) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.is-precompressed-mime-type"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "is_compressible_mime_type",
+      "signature": "[[nodiscard]] RIWO_HTTP_API bool is_compressible_mime_type(std::string_view value) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.is-compressible-mime-type"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "class",
+      "scope": "riwo::http",
+      "name": "gzip_encoder",
+      "signature": "class RIWO_HTTP_API gzip_encoder",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-encoder"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http::gzip_encoder",
+      "name": "gzip_encoder",
+      "signature": "explicit gzip_encoder(int level = -1) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-encoder-gzip-encoder"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http::gzip_encoder",
+      "name": "~gzip_encoder",
+      "signature": "~gzip_encoder();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-encoder-destroy-gzip-encoder"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http::gzip_encoder",
+      "name": "gzip_encoder",
+      "signature": "gzip_encoder(gzip_encoder&&) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-encoder-gzip-encoder-2"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http::gzip_encoder",
+      "name": "operator =",
+      "signature": "gzip_encoder& operator = (gzip_encoder&&) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-encoder-assign"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http::gzip_encoder",
+      "name": "append",
+      "signature": "[[nodiscard]] sys_expected<std::string> append(std::string_view data, bool finish = false) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-encoder-append"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http::gzip_encoder",
+      "name": "reset",
+      "signature": "[[nodiscard]] sys_expected<void> reset() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-encoder-reset"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http::gzip_encoder",
+      "name": "finished",
+      "signature": "[[nodiscard]] bool finished() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-encoder-finished"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "class",
+      "scope": "riwo::http",
+      "name": "gzip_decoder",
+      "signature": "class RIWO_HTTP_API gzip_decoder",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-decoder"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http::gzip_decoder",
+      "name": "gzip_decoder",
+      "signature": "explicit gzip_decoder(size_t max_output_size = default_max_decoded_body_size_v) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-decoder-gzip-decoder"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http::gzip_decoder",
+      "name": "~gzip_decoder",
+      "signature": "~gzip_decoder();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-decoder-destroy-gzip-decoder"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http::gzip_decoder",
+      "name": "gzip_decoder",
+      "signature": "gzip_decoder(gzip_decoder&&) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-decoder-gzip-decoder-2"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http::gzip_decoder",
+      "name": "operator =",
+      "signature": "gzip_decoder& operator = (gzip_decoder&&) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-decoder-assign"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http::gzip_decoder",
+      "name": "append",
+      "signature": "[[nodiscard]] sys_expected<std::string> append(std::string_view data, bool finish = false) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-decoder-append"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http::gzip_decoder",
+      "name": "reset",
+      "signature": "[[nodiscard]] sys_expected<void> reset() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-decoder-reset"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http::gzip_decoder",
+      "name": "finished",
+      "signature": "[[nodiscard]] bool finished() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-decoder-finished"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http::gzip_decoder",
+      "name": "output_size",
+      "signature": "[[nodiscard]] size_t output_size() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-decoder-output-size"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "gzip_compress",
+      "signature": "[[nodiscard]] RIWO_HTTP_API sys_expected<std::string> gzip_compress(std::string_view data, int level = -1) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-compress"
+    },
+    {
+      "header": "riwo/http/protocol/compression.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "gzip_decompress",
+      "signature": "[[nodiscard]] RIWO_HTTP_API sys_expected<std::string> gzip_decompress(std::string_view data, size_t max_output_size = default_max_decoded_body_size_v) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.content-compression.gzip-decompress"
+    },
+    {
+      "header": "riwo/http/protocol/conditional.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "entity_tag",
+      "signature": "struct entity_tag",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http-preconditions.entity-tag"
+    },
+    {
+      "header": "riwo/http/protocol/conditional.h",
+      "kind": "field",
+      "scope": "riwo::http::entity_tag",
+      "name": "weak",
+      "signature": "bool weak = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http-preconditions.entity-tag-weak"
+    },
+    {
+      "header": "riwo/http/protocol/conditional.h",
+      "kind": "field",
+      "scope": "riwo::http::entity_tag",
+      "name": "opaque",
+      "signature": "std::string opaque {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http-preconditions.entity-tag-opaque"
+    },
+    {
+      "header": "riwo/http/protocol/conditional.h",
+      "kind": "enum",
+      "scope": "riwo::http",
+      "name": "precondition_result",
+      "signature": "enum class precondition_result",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http-preconditions.precondition-result"
+    },
+    {
+      "header": "riwo/http/protocol/conditional.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::precondition_result",
+      "name": "proceed",
+      "signature": "proceed",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http-preconditions.precondition-result-proceed"
+    },
+    {
+      "header": "riwo/http/protocol/conditional.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::precondition_result",
+      "name": "not_modified",
+      "signature": "not_modified",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http-preconditions.precondition-result-not-modified"
+    },
+    {
+      "header": "riwo/http/protocol/conditional.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::precondition_result",
+      "name": "precondition_failed",
+      "signature": "precondition_failed",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http-preconditions.precondition-result-precondition-failed"
+    },
+    {
+      "header": "riwo/http/protocol/conditional.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "parse_entity_tag",
+      "signature": "[[nodiscard]] RIWO_HTTP_API optional<entity_tag> parse_entity_tag(std::string_view value) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http-preconditions.parse-entity-tag"
+    },
+    {
+      "header": "riwo/http/protocol/conditional.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "strong_entity_tag_equal",
+      "signature": "[[nodiscard]] RIWO_HTTP_API bool strong_entity_tag_equal(std::string_view lhs, std::string_view rhs) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http-preconditions.strong-entity-tag-equal"
+    },
+    {
+      "header": "riwo/http/protocol/conditional.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "weak_entity_tag_equal",
+      "signature": "[[nodiscard]] RIWO_HTTP_API bool weak_entity_tag_equal(std::string_view lhs, std::string_view rhs) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http-preconditions.weak-entity-tag-equal"
+    },
+    {
+      "header": "riwo/http/protocol/conditional.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "parse_http_date",
+      "signature": "[[nodiscard]] RIWO_HTTP_API optional<std::chrono::system_clock::time_point> parse_http_date(std::string_view value) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http-preconditions.parse-http-date"
+    },
+    {
+      "header": "riwo/http/protocol/conditional.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "format_http_date",
+      "signature": "[[nodiscard]] RIWO_HTTP_API std::string format_http_date(std::chrono::system_clock::time_point value) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http-preconditions.format-http-date"
+    },
+    {
+      "header": "riwo/http/protocol/conditional.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "evaluate_preconditions",
+      "signature": "[[nodiscard]] RIWO_HTTP_API precondition_result evaluate_preconditions(const method& request_method, const fields& request_headers, const fields& representation_headers, bool representation_exists = true) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http-preconditions.evaluate-preconditions"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "multipart_part",
+      "signature": "struct multipart_part",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-part"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "field",
+      "scope": "riwo::http::multipart_part",
+      "name": "headers",
+      "signature": "fields headers;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-part-headers"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "field",
+      "scope": "riwo::http::multipart_part",
+      "name": "name",
+      "signature": "std::string name;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-part-name"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "field",
+      "scope": "riwo::http::multipart_part",
+      "name": "filename",
+      "signature": "std::string filename;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-part-filename"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "field",
+      "scope": "riwo::http::multipart_part",
+      "name": "data",
+      "signature": "std::string data;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-part-data"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "class",
+      "scope": "riwo::http",
+      "name": "multipart_form",
+      "signature": "class RIWO_HTTP_API multipart_form",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-form"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "function",
+      "scope": "riwo::http::multipart_form",
+      "name": "multipart_form",
+      "signature": "explicit multipart_form(core_concepts::text_p<char> auto&& boundary);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-form-multipart-form"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "function",
+      "scope": "riwo::http::multipart_form",
+      "name": "multipart_form",
+      "signature": "multipart_form();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-form-multipart-form-2"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "function",
+      "scope": "riwo::http::multipart_form",
+      "name": "add_field",
+      "signature": "multipart_form& add_field(core_concepts::text_p<char> auto&& name, core_concepts::text_p<char> auto&& value);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-form-add-field"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "function",
+      "scope": "riwo::http::multipart_form",
+      "name": "add_file",
+      "signature": "multipart_form& add_file(core_concepts::text_p<char> auto&& name, core_concepts::text_p<char> auto&& filename, core_concepts::text_p<char> auto&& data);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-form-add-file"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "function",
+      "scope": "riwo::http::multipart_form",
+      "name": "add_file",
+      "signature": "multipart_form& add_file(core_concepts::text_p<char> auto&& name, core_concepts::text_p<char> auto&& filename, core_concepts::text_p<char> auto&& data, core_concepts::text_p<char> auto&& content_type);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-form-add-file-2"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "function",
+      "scope": "riwo::http::multipart_form",
+      "name": "add_part",
+      "signature": "multipart_form& add_part(multipart_part part);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-form-add-part"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "function",
+      "scope": "riwo::http::multipart_form",
+      "name": "boundary",
+      "signature": "[[nodiscard]] std::string_view boundary() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-form-boundary"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "function",
+      "scope": "riwo::http::multipart_form",
+      "name": "content_type",
+      "signature": "[[nodiscard]] std::string content_type() const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-form-content-type"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "function",
+      "scope": "riwo::http::multipart_form",
+      "name": "body",
+      "signature": "[[nodiscard]] std::string body() const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-form-body"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "function",
+      "scope": "riwo::http::multipart_form",
+      "name": "parts",
+      "signature": "[[nodiscard]] const std::vector<multipart_part>& parts() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-form-parts"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "multipart_boundary",
+      "signature": "[[nodiscard]] RIWO_HTTP_API optional<std::string> multipart_boundary(std::string_view content_type) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.multipart-boundary"
+    },
+    {
+      "header": "riwo/http/protocol/multipart.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "parse_multipart_form",
+      "signature": "[[nodiscard]] RIWO_HTTP_API sys_expected<std::vector<multipart_part>> parse_multipart_form(std::string_view content_type, std::string_view body) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.multipart-form.parse-multipart-form"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "parameter",
+      "signature": "struct parameter",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parameter"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "field",
+      "scope": "riwo::http::parameter",
+      "name": "name",
+      "signature": "std::string name;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parameter-name"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "field",
+      "scope": "riwo::http::parameter",
+      "name": "value",
+      "signature": "riwo::value value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parameter-value"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "operator==",
+      "signature": "friend bool operator==(const parameter&, const parameter&) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.operator-equals"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "class",
+      "scope": "riwo::http",
+      "name": "parameter_view",
+      "signature": "class RIWO_HTTP_API parameter_view",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parameter-view"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "alias",
+      "scope": "riwo::http::parameter_view",
+      "name": "container_t",
+      "signature": "using container_t = std::vector<parameter>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parameter-view-container-t"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "alias",
+      "scope": "riwo::http::parameter_view",
+      "name": "const_iterator",
+      "signature": "using const_iterator = container_t::const_iterator;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parameter-view-const-iterator"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "function",
+      "scope": "riwo::http::parameter_view",
+      "name": "parameter_view",
+      "signature": "parameter_view() = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parameter-view-parameter-view"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "function",
+      "scope": "riwo::http::parameter_view",
+      "name": "parameter_view",
+      "signature": "explicit parameter_view(container_t values) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parameter-view-parameter-view-2"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "function",
+      "scope": "riwo::http::parameter_view",
+      "name": "find_first",
+      "signature": "[[nodiscard]] optional<value> find_first(core_concepts::text_p<char> auto&& name) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parameter-view-find-first"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "function",
+      "scope": "riwo::http::parameter_view",
+      "name": "find_all",
+      "signature": "[[nodiscard]] std::vector<value> find_all(core_concepts::text_p<char> auto&& name) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parameter-view-find-all"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "function",
+      "scope": "riwo::http::parameter_view",
+      "name": "contains",
+      "signature": "[[nodiscard]] bool contains(core_concepts::text_p<char> auto&& name) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parameter-view-contains"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "function",
+      "scope": "riwo::http::parameter_view",
+      "name": "empty",
+      "signature": "[[nodiscard]] bool empty() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parameter-view-empty"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "function",
+      "scope": "riwo::http::parameter_view",
+      "name": "size",
+      "signature": "[[nodiscard]] size_t size() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parameter-view-size"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "function",
+      "scope": "riwo::http::parameter_view",
+      "name": "begin",
+      "signature": "[[nodiscard]] const_iterator begin() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parameter-view-begin"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "function",
+      "scope": "riwo::http::parameter_view",
+      "name": "end",
+      "signature": "[[nodiscard]] const_iterator end() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parameter-view-end"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "function",
+      "scope": "riwo::http::parameter_view",
+      "name": "values",
+      "signature": "[[nodiscard]] const container_t& values() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parameter-view-values"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "decode_uri_component",
+      "signature": "[[nodiscard]] RIWO_HTTP_API optional<std::string> decode_uri_component(std::string_view value, bool plus_as_space = false) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.decode-uri-component"
+    },
+    {
+      "header": "riwo/http/protocol/parameters.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "parse_query_parameters",
+      "signature": "[[nodiscard]] RIWO_HTTP_API optional<parameter_view> parse_query_parameters(std::string_view query) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.query-parameters.parse-query-parameters"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "byte_range_spec",
+      "signature": "struct byte_range_spec",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.byte-range-spec"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "enum",
+      "scope": "riwo::http::byte_range_spec",
+      "name": "form",
+      "signature": "enum class form",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.byte-range-spec-form"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::byte_range_spec::form",
+      "name": "closed",
+      "signature": "closed",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.byte-range-spec-form-closed"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::byte_range_spec::form",
+      "name": "open_ended",
+      "signature": "open_ended",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.byte-range-spec-form-open-ended"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::byte_range_spec::form",
+      "name": "suffix",
+      "signature": "suffix",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.byte-range-spec-form-suffix"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "field",
+      "scope": "riwo::http::byte_range_spec",
+      "name": "type",
+      "signature": "form type = form::closed;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.byte-range-spec-type"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "field",
+      "scope": "riwo::http::byte_range_spec",
+      "name": "first",
+      "signature": "uint64_t first = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.byte-range-spec-first"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "field",
+      "scope": "riwo::http::byte_range_spec",
+      "name": "last",
+      "signature": "uint64_t last = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.byte-range-spec-last"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "range_specifier",
+      "signature": "struct range_specifier",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.range-specifier"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "field",
+      "scope": "riwo::http::range_specifier",
+      "name": "unit",
+      "signature": "std::string unit {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.range-specifier-unit"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "field",
+      "scope": "riwo::http::range_specifier",
+      "name": "ranges",
+      "signature": "std::vector<byte_range_spec> ranges {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.range-specifier-ranges"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "resolved_byte_range",
+      "signature": "struct resolved_byte_range",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.resolved-byte-range"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "field",
+      "scope": "riwo::http::resolved_byte_range",
+      "name": "offset",
+      "signature": "uint64_t offset = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.resolved-byte-range-offset"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "field",
+      "scope": "riwo::http::resolved_byte_range",
+      "name": "length",
+      "signature": "uint64_t length = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.resolved-byte-range-length"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "operator==",
+      "signature": "friend bool operator==(const resolved_byte_range&, const resolved_byte_range&) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.operator-equals"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "content_range",
+      "signature": "struct content_range",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.content-range"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "field",
+      "scope": "riwo::http::content_range",
+      "name": "unit",
+      "signature": "std::string unit {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.content-range-unit"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "field",
+      "scope": "riwo::http::content_range",
+      "name": "satisfied",
+      "signature": "bool satisfied = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.content-range-satisfied"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "field",
+      "scope": "riwo::http::content_range",
+      "name": "first",
+      "signature": "uint64_t first = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.content-range-first"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "field",
+      "scope": "riwo::http::content_range",
+      "name": "last",
+      "signature": "uint64_t last = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.content-range-last"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "field",
+      "scope": "riwo::http::content_range",
+      "name": "complete_length",
+      "signature": "optional<uint64_t> complete_length {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.content-range-complete-length"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "function",
+      "scope": "riwo::http::content_range",
+      "name": "length",
+      "signature": "[[nodiscard]] uint64_t length() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.content-range-length"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "parse_range_header",
+      "signature": "[[nodiscard]] RIWO_HTTP_API sys_expected<range_specifier> parse_range_header(std::string_view value) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.parse-range-header"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "resolve_byte_ranges",
+      "signature": "[[nodiscard]] RIWO_HTTP_API std::vector<resolved_byte_range> resolve_byte_ranges(const range_specifier& specifier, uint64_t complete_length) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.resolve-byte-ranges"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "parse_content_range",
+      "signature": "[[nodiscard]] RIWO_HTTP_API sys_expected<content_range> parse_content_range(std::string_view value) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.parse-content-range"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "format_content_range",
+      "signature": "[[nodiscard]] RIWO_HTTP_API std::string format_content_range(const resolved_byte_range& range, uint64_t complete_length);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.format-content-range"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "format_unsatisfied_content_range",
+      "signature": "[[nodiscard]] RIWO_HTTP_API std::string format_unsatisfied_content_range(uint64_t complete_length);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.format-unsatisfied-content-range"
+    },
+    {
+      "header": "riwo/http/protocol/range.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "parse_multipart_byte_ranges_boundary",
+      "signature": "[[nodiscard]] RIWO_HTTP_API sys_expected<std::string> parse_multipart_byte_ranges_boundary(std::string_view content_type) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.byte-ranges.parse-multipart-byte-ranges-boundary"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "class",
+      "scope": "riwo::http",
+      "name": "request_head",
+      "signature": "class RIWO_HTTP_API request_head",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "field",
+      "scope": "riwo::http::request_head",
+      "name": "method",
+      "signature": "http::method method {http::method::get};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-method"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "field",
+      "scope": "riwo::http::request_head",
+      "name": "url",
+      "signature": "riwo::url url {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-url"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "field",
+      "scope": "riwo::http::request_head",
+      "name": "scheme",
+      "signature": "std::string scheme {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-scheme"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "field",
+      "scope": "riwo::http::request_head",
+      "name": "authority",
+      "signature": "std::string authority {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-authority"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "field",
+      "scope": "riwo::http::request_head",
+      "name": "target",
+      "signature": "std::string target {\"/\"};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-target"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "field",
+      "scope": "riwo::http::request_head",
+      "name": "headers",
+      "signature": "fields headers {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-headers"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "field",
+      "scope": "riwo::http::request_head",
+      "name": "connect_protocol",
+      "signature": "optional<std::string> connect_protocol {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-connect-protocol"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "field",
+      "scope": "riwo::http::request_head",
+      "name": "upgrade_protocol",
+      "signature": "optional<std::string> upgrade_protocol {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-upgrade-protocol"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "header",
+      "signature": "[[nodiscard]] optional<std::string_view> header(const core_concepts::text_p<char> auto& name) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-header"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "has_header",
+      "signature": "[[nodiscard]] bool has_header(const core_concepts::text_p<char> auto& name) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-has-header"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "contains_header",
+      "signature": "[[nodiscard]] bool contains_header(const core_concepts::text_p<char> auto& name) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-contains-header"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "set_header",
+      "signature": "request_head& set_header(core_concepts::text_p<char> auto&& name, riwo::value value);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-set-header"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "add_header",
+      "signature": "request_head& add_header(core_concepts::text_p<char> auto&& name, riwo::value value);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-add-header"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "erase_header",
+      "signature": "request_head& erase_header(const core_concepts::text_p<char> auto& name) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-erase-header"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "unset_header",
+      "signature": "request_head& unset_header(const core_concepts::text_p<char> auto& name) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-unset-header"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "add_cookie",
+      "signature": "request_head& add_cookie(core_concepts::text_p<char> auto&& name, riwo::value value);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-add-cookie"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "set_cookies",
+      "signature": "request_head& set_cookies(std::span<const cookie_pair> values);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-set-cookies"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "add_cookie",
+      "signature": "request_head& add_cookie(cookie_pair value);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-add-cookie-2"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "content_type",
+      "signature": "[[nodiscard]] optional<std::string_view> content_type() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-content-type"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "content_length",
+      "signature": "[[nodiscard]] optional<uint64_t> content_length() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-content-length"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "host",
+      "signature": "[[nodiscard]] std::string_view host() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-host"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "path",
+      "signature": "[[nodiscard]] std::string_view path() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-path"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "is_http",
+      "signature": "[[nodiscard]] bool is_http() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-is-http"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "is_https",
+      "signature": "[[nodiscard]] bool is_https() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-is-https"
+    },
+    {
+      "header": "riwo/http/protocol/request_head.h",
+      "kind": "function",
+      "scope": "riwo::http::request_head",
+      "name": "is_upgrade",
+      "signature": "[[nodiscard]] bool is_upgrade() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.request-head.request-head-is-upgrade"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "class",
+      "scope": "riwo::http",
+      "name": "response_head",
+      "signature": "class RIWO_HTTP_API response_head",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.response-head"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "field",
+      "scope": "riwo::http::response_head",
+      "name": "status",
+      "signature": "http::status status {http::status::ok};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-status"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "field",
+      "scope": "riwo::http::response_head",
+      "name": "headers",
+      "signature": "fields headers {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-headers"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "field",
+      "scope": "riwo::http::response_head",
+      "name": "upgrade_protocol",
+      "signature": "optional<std::string> upgrade_protocol {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-upgrade-protocol"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "header",
+      "signature": "[[nodiscard]] optional<std::string_view> header(const core_concepts::text_p<char> auto& name) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-header"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "has_header",
+      "signature": "[[nodiscard]] bool has_header(const core_concepts::text_p<char> auto& name) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-has-header"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "contains_header",
+      "signature": "[[nodiscard]] bool contains_header(const core_concepts::text_p<char> auto& name) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-contains-header"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "set_header",
+      "signature": "response_head& set_header(core_concepts::text_p<char> auto&& name, riwo::value value);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-set-header"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "add_header",
+      "signature": "response_head& add_header(core_concepts::text_p<char> auto&& name, riwo::value value);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-add-header"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "erase_header",
+      "signature": "response_head& erase_header(const core_concepts::text_p<char> auto& name) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-erase-header"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "unset_header",
+      "signature": "response_head& unset_header(const core_concepts::text_p<char> auto& name) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-unset-header"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "set_cookie",
+      "signature": "response_head& set_cookie(core_concepts::text_p<char> auto&& name, riwo::value value);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-set-cookie"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "set_cookie",
+      "signature": "response_head& set_cookie(const response_cookie& value);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-set-cookie-2"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "content_type",
+      "signature": "[[nodiscard]] optional<std::string_view> content_type() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-content-type"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "content_length",
+      "signature": "[[nodiscard]] optional<uint64_t> content_length() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-content-length"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "location",
+      "signature": "[[nodiscard]] optional<std::string_view> location() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-location"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "is_informational",
+      "signature": "[[nodiscard]] bool is_informational() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-is-informational"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "is_success",
+      "signature": "[[nodiscard]] bool is_success() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-is-success"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "is_redirection",
+      "signature": "[[nodiscard]] bool is_redirection() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-is-redirection"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "is_client_error",
+      "signature": "[[nodiscard]] bool is_client_error() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-is-client-error"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "is_server_error",
+      "signature": "[[nodiscard]] bool is_server_error() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-is-server-error"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "allows_body",
+      "signature": "[[nodiscard]] bool allows_body() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-allows-body"
+    },
+    {
+      "header": "riwo/http/protocol/response_head.h",
+      "kind": "function",
+      "scope": "riwo::http::response_head",
+      "name": "is_error",
+      "signature": "[[nodiscard]] bool is_error() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.response-head.response-head-is-error"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "class",
+      "scope": "riwo::http",
+      "name": "duplex_channel_io",
+      "signature": "class duplex_channel_io;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.duplex-channel-io"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "alias",
+      "scope": "riwo::http",
+      "name": "duplex_channel_io_ptr",
+      "signature": "using duplex_channel_io_ptr = std::shared_ptr<duplex_channel_io>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.duplex-channel-io-ptr"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "class",
+      "scope": "riwo::http",
+      "name": "basic_duplex_channel",
+      "signature": "template<core_concepts::exec Exec = asio::any_io_executor> class RIWO_HTTP_TAPI basic_duplex_channel",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "alias",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "executor_type",
+      "signature": "using executor_type = Exec;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-executor-type"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "alias",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "executor_t",
+      "signature": "using executor_t = executor_type;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-executor-t"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "alias",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "endpoint_t",
+      "signature": "using endpoint_t = asio::ip::tcp::endpoint;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-endpoint-t"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "alias",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "duplex_state_ptr",
+      "signature": "using duplex_state_ptr = std::shared_ptr<detail::duplex_state>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-duplex-state-ptr"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "basic_duplex_channel",
+      "signature": "basic_duplex_channel() requires core_concepts::match_sched<io_executor_t, executor_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-basic-duplex-channel"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "basic_duplex_channel",
+      "signature": "template<typename Exec0> explicit basic_duplex_channel(Exec0&& executor) requires core_concepts::match_sched<Exec0, executor_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-basic-duplex-channel-2"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "basic_duplex_channel",
+      "signature": "explicit basic_duplex_channel(duplex_state_ptr state) requires core_concepts::match_sched<io_executor_t, executor_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-basic-duplex-channel-3"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "basic_duplex_channel",
+      "signature": "template<typename Exec0> basic_duplex_channel(Exec0&& executor, duplex_state_ptr state) requires core_concepts::match_sched<Exec0, executor_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-basic-duplex-channel-4"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "basic_duplex_channel",
+      "signature": "basic_duplex_channel(basic_duplex_channel&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-basic-duplex-channel-5"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "operator =",
+      "signature": "basic_duplex_channel& operator = (basic_duplex_channel&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-assign"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "~basic_duplex_channel",
+      "signature": "~basic_duplex_channel();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-destroy-basic-duplex-channel"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "read_some",
+      "signature": "template<core_concepts::dis_detached_tf_opt_token<error_code, size_t> Token = use_sync_t>[[nodiscard]] auto read_some(mutable_buffer buffer, Token&& token = {});",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-read-some"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "write",
+      "signature": "template<core_concepts::tf_opt_token<error_code, size_t> Token = use_sync_t> auto write(const const_buffer& buffer, Token&& token = {});",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-write"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "write",
+      "signature": "template<core_concepts::tf_opt_token<error_code, size_t> Token = use_sync_t> auto write(std::span<const const_buffer> buffers, Token&& token = {});",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-write-2"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "close",
+      "signature": "template<core_concepts::tf_opt_token<error_code> Token = use_sync_t> auto close(Token&& token = {});",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-close"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "cancel",
+      "signature": "void cancel() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-cancel"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "get_executor",
+      "signature": "[[nodiscard]] executor_t get_executor() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-get-executor"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "selected_protocol",
+      "signature": "[[nodiscard]] protocol selected_protocol() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-selected-protocol"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "is_open",
+      "signature": "[[nodiscard]] bool is_open() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-is-open"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "remote_endpoint",
+      "signature": "[[nodiscard]] endpoint_t remote_endpoint(error_code& error) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-remote-endpoint"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "local_endpoint",
+      "signature": "[[nodiscard]] endpoint_t local_endpoint(error_code& error) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-local-endpoint"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::basic_duplex_channel",
+      "name": "next_layer",
+      "signature": "[[nodiscard]] duplex_channel_io_ptr next_layer() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.basic-duplex-channel-next-layer"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "alias",
+      "scope": "riwo::http",
+      "name": "duplex_channel",
+      "signature": "using duplex_channel = basic_duplex_channel<>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.duplex-channel"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "class",
+      "scope": "riwo::http",
+      "name": "duplex_channel_io",
+      "signature": "class RIWO_HTTP_API duplex_channel_io",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.protocol.duplex-channel.duplex-channel-io",
+      "reason": "The definition and forward declaration denote the same interface. Its I/O members are documented on the channel reference."
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "alias",
+      "scope": "riwo::http::duplex_channel_io",
+      "name": "io_handler_t",
+      "signature": "using io_handler_t = asio::any_completion_handler<void(error_code, size_t)>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.duplex-channel-io-io-handler-t"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::duplex_channel_io",
+      "name": "duplex_channel_io",
+      "signature": "duplex_channel_io() = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.duplex-channel-io-duplex-channel-io"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::duplex_channel_io",
+      "name": "~duplex_channel_io",
+      "signature": "virtual~duplex_channel_io() = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.duplex-channel-io-destroy-duplex-channel-io"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::duplex_channel_io",
+      "name": "read_some",
+      "signature": "virtual void read_some(mutable_buffer buffer, io_handler_t handler) = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.duplex-channel-io-read-some"
+    },
+    {
+      "header": "riwo/http/protocol/duplex_channel.h",
+      "kind": "function",
+      "scope": "riwo::http::duplex_channel_io",
+      "name": "write",
+      "signature": "virtual void write(std::span<const const_buffer> buffers, io_handler_t handler) = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.duplex-channel.duplex-channel-io-write"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "enum",
+      "scope": "riwo::http::v1",
+      "name": "body_framing",
+      "signature": "enum class body_framing",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-body-framing"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::v1::body_framing",
+      "name": "none",
+      "signature": "none",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-body-framing-none"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::v1::body_framing",
+      "name": "content_length",
+      "signature": "content_length",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-body-framing-content-length"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::v1::body_framing",
+      "name": "chunked",
+      "signature": "chunked",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-body-framing-chunked"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::v1::body_framing",
+      "name": "until_eof",
+      "signature": "until_eof",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-body-framing-until-eof"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "enum",
+      "scope": "riwo::http::v1",
+      "name": "request_target_form",
+      "signature": "enum class request_target_form",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-request-target-form"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::v1::request_target_form",
+      "name": "origin",
+      "signature": "origin",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-request-target-form-origin"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::v1::request_target_form",
+      "name": "absolute",
+      "signature": "absolute",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-request-target-form-absolute"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::v1::request_target_form",
+      "name": "authority",
+      "signature": "authority",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-request-target-form-authority"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::v1::request_target_form",
+      "name": "asterisk",
+      "signature": "asterisk",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-request-target-form-asterisk"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "enum",
+      "scope": "riwo::http::v1",
+      "name": "connection_disposition",
+      "signature": "enum class connection_disposition",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-connection-disposition"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::v1::connection_disposition",
+      "name": "keep_alive",
+      "signature": "keep_alive",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-connection-disposition-keep-alive"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "enumerator",
+      "scope": "riwo::http::v1::connection_disposition",
+      "name": "close",
+      "signature": "close",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-connection-disposition-close"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "struct",
+      "scope": "riwo::http::v1",
+      "name": "serialized_head",
+      "signature": "struct serialized_head",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-serialized-head"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::serialized_head",
+      "name": "wire",
+      "signature": "std::string wire {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-serialized-head-wire"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::serialized_head",
+      "name": "framing",
+      "signature": "body_framing framing = body_framing::none;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-serialized-head-framing"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::serialized_head",
+      "name": "close_after_message",
+      "signature": "bool close_after_message = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-serialized-head-close-after-message"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "struct",
+      "scope": "riwo::http::v1",
+      "name": "parsed_request_head",
+      "signature": "struct parsed_request_head",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-parsed-request-head"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::parsed_request_head",
+      "name": "head",
+      "signature": "request_head head {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-parsed-request-head-head"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::parsed_request_head",
+      "name": "version",
+      "signature": "protocol version = protocol::v1_1;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-parsed-request-head-version"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::parsed_request_head",
+      "name": "framing",
+      "signature": "body_framing framing = body_framing::none;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-parsed-request-head-framing"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::parsed_request_head",
+      "name": "content_length",
+      "signature": "uint64_t content_length = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-parsed-request-head-content-length"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::parsed_request_head",
+      "name": "close_after_message",
+      "signature": "bool close_after_message = true;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-parsed-request-head-close-after-message"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "struct",
+      "scope": "riwo::http::v1",
+      "name": "parsed_response_head",
+      "signature": "struct parsed_response_head",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-parsed-response-head"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::parsed_response_head",
+      "name": "head",
+      "signature": "response_head head {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-parsed-response-head-head"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::parsed_response_head",
+      "name": "version",
+      "signature": "protocol version = protocol::v1_1;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-parsed-response-head-version"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::parsed_response_head",
+      "name": "framing",
+      "signature": "body_framing framing = body_framing::none;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-parsed-response-head-framing"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::parsed_response_head",
+      "name": "content_length",
+      "signature": "uint64_t content_length = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-parsed-response-head-content-length"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::parsed_response_head",
+      "name": "close_after_message",
+      "signature": "bool close_after_message = true;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-parsed-response-head-close-after-message"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "struct",
+      "scope": "riwo::http::v1",
+      "name": "head_parse_result",
+      "signature": "template<typename Head> struct head_parse_result",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-head-parse-result"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::head_parse_result",
+      "name": "consumed",
+      "signature": "size_t consumed = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-head-parse-result-consumed"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::head_parse_result",
+      "name": "head",
+      "signature": "optional<Head> head {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-head-parse-result-head"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::head_parse_result",
+      "name": "needs_input",
+      "signature": "bool needs_input = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-head-parse-result-needs-input"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1",
+      "name": "serialize_request_head",
+      "signature": "[[nodiscard]] RIWO_HTTP_API sys_expected<serialized_head> serialize_request_head(const request_head&, const body_spec&, protocol, request_target_form = request_target_form::origin) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-serialize-request-head"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1",
+      "name": "serialize_response_head",
+      "signature": "[[nodiscard]] RIWO_HTTP_API sys_expected<serialized_head> serialize_response_head(const response_head&, const body_spec&, protocol, connection_disposition = connection_disposition::keep_alive) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-serialize-response-head"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "class",
+      "scope": "riwo::http::v1",
+      "name": "request_parser",
+      "signature": "class RIWO_HTTP_API request_parser",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-request-parser"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::request_parser",
+      "name": "request_parser",
+      "signature": "explicit request_parser(const message_limits& limits = {});",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-request-parser-request-parser"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::request_parser",
+      "name": "~request_parser",
+      "signature": "~request_parser();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-request-parser-destroy-request-parser"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::request_parser",
+      "name": "request_parser",
+      "signature": "request_parser(request_parser&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-request-parser-request-parser-2"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::request_parser",
+      "name": "operator =",
+      "signature": "request_parser& operator = (request_parser&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-request-parser-assign"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::request_parser",
+      "name": "ingest",
+      "signature": "[[nodiscard]] sys_expected<head_parse_result<parsed_request_head>> ingest(const const_buffer& input) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-request-parser-ingest"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::request_parser",
+      "name": "reset",
+      "signature": "void reset() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-request-parser-reset"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::request_parser",
+      "name": "complete",
+      "signature": "[[nodiscard]] bool complete() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-request-parser-complete"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "class",
+      "scope": "riwo::http::v1",
+      "name": "response_parser",
+      "signature": "class RIWO_HTTP_API response_parser",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-response-parser"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::response_parser",
+      "name": "response_parser",
+      "signature": "explicit response_parser(const message_limits& limits = {}, bool head_request = false);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-response-parser-response-parser"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::response_parser",
+      "name": "~response_parser",
+      "signature": "~response_parser();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-response-parser-destroy-response-parser"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::response_parser",
+      "name": "response_parser",
+      "signature": "response_parser(response_parser&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-response-parser-response-parser-2"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::response_parser",
+      "name": "operator =",
+      "signature": "response_parser& operator = (response_parser&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-response-parser-assign"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::response_parser",
+      "name": "ingest",
+      "signature": "[[nodiscard]] sys_expected<head_parse_result<parsed_response_head>> ingest(const const_buffer& input) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-response-parser-ingest"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::response_parser",
+      "name": "reset",
+      "signature": "void reset(bool head_request = false) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-response-parser-reset"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::response_parser",
+      "name": "complete",
+      "signature": "[[nodiscard]] bool complete() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-response-parser-complete"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "struct",
+      "scope": "riwo::http::v1",
+      "name": "chunk_decode_result",
+      "signature": "struct chunk_decode_result",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-decode-result"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::chunk_decode_result",
+      "name": "consumed",
+      "signature": "size_t consumed = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-decode-result-consumed"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::chunk_decode_result",
+      "name": "data",
+      "signature": "std::vector<std::byte> data {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-decode-result-data"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::chunk_decode_result",
+      "name": "trailers",
+      "signature": "optional<fields> trailers {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-decode-result-trailers"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::chunk_decode_result",
+      "name": "message_end",
+      "signature": "bool message_end = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-decode-result-message-end"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::chunk_decode_result",
+      "name": "needs_input",
+      "signature": "bool needs_input = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-decode-result-needs-input"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "class",
+      "scope": "riwo::http::v1",
+      "name": "chunk_decoder",
+      "signature": "class RIWO_HTTP_API chunk_decoder",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-decoder"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::chunk_decoder",
+      "name": "chunk_decoder",
+      "signature": "explicit chunk_decoder(const message_limits& limits = {});",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-decoder-chunk-decoder"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::chunk_decoder",
+      "name": "~chunk_decoder",
+      "signature": "~chunk_decoder();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-decoder-destroy-chunk-decoder"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::chunk_decoder",
+      "name": "chunk_decoder",
+      "signature": "chunk_decoder(chunk_decoder&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-decoder-chunk-decoder-2"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::chunk_decoder",
+      "name": "operator =",
+      "signature": "chunk_decoder& operator = (chunk_decoder&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-decoder-assign"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::chunk_decoder",
+      "name": "ingest",
+      "signature": "[[nodiscard]] sys_expected<chunk_decode_result> ingest(const const_buffer& input) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-decoder-ingest"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::chunk_decoder",
+      "name": "finish_input",
+      "signature": "[[nodiscard]] sys_expected<void> finish_input() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-decoder-finish-input"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::chunk_decoder",
+      "name": "reset",
+      "signature": "void reset() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-decoder-reset"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::chunk_decoder",
+      "name": "complete",
+      "signature": "[[nodiscard]] bool complete() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-decoder-complete"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "class",
+      "scope": "riwo::http::v1",
+      "name": "chunk_encoder",
+      "signature": "class RIWO_HTTP_API chunk_encoder",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-encoder"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::chunk_encoder",
+      "name": "encode",
+      "signature": "[[nodiscard]] sys_expected<std::string> encode(const const_buffer& input) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-encoder-encode"
+    },
+    {
+      "header": "riwo/http/protocol/v1/codec.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::chunk_encoder",
+      "name": "finish",
+      "signature": "[[nodiscard]] sys_expected<std::string> finish(const fields& trailers = {}) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-codec.v1-chunk-encoder-finish"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "struct",
+      "scope": "riwo::http::v1",
+      "name": "connection_config",
+      "signature": "struct connection_config",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-config"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::connection_config",
+      "name": "role",
+      "signature": "protocol_role role = protocol_role::client;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-config-role"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::connection_config",
+      "name": "version",
+      "signature": "protocol version = protocol::v1_1;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-config-version"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::connection_config",
+      "name": "limits",
+      "signature": "message_limits limits {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-config-limits"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::connection_config",
+      "name": "max_pending_output",
+      "signature": "size_t max_pending_output = 8*1024*1024;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-config-max-pending-output"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::v1::connection_config",
+      "name": "target_form",
+      "signature": "request_target_form target_form = request_target_form::origin;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-config-target-form"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "class",
+      "scope": "riwo::http::v1",
+      "name": "connection_engine",
+      "signature": "class RIWO_HTTP_API connection_engine",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-engine"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::connection_engine",
+      "name": "connection_engine",
+      "signature": "explicit connection_engine(const connection_config& config);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-engine-connection-engine"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::connection_engine",
+      "name": "~connection_engine",
+      "signature": "~connection_engine();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-engine-destroy-connection-engine"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::connection_engine",
+      "name": "connection_engine",
+      "signature": "connection_engine(connection_engine&&) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-engine-connection-engine-2"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::connection_engine",
+      "name": "operator =",
+      "signature": "connection_engine& operator = (connection_engine&&) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-engine-assign"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::connection_engine",
+      "name": "ingest",
+      "signature": "[[nodiscard]] sys_expected<ingest_result> ingest(const const_buffer& input, const protocol_event_handler_t& events) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-engine-ingest"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::connection_engine",
+      "name": "finish_input",
+      "signature": "[[nodiscard]] sys_expected<ingest_result> finish_input(const protocol_event_handler_t& events) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-engine-finish-input"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::connection_engine",
+      "name": "submit",
+      "signature": "[[nodiscard]] sys_expected<void> submit(protocol_action_t action) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-engine-submit"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::connection_engine",
+      "name": "produce",
+      "signature": "[[nodiscard]] sys_expected<produce_result> produce(const mutable_buffer& output) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-engine-produce"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::connection_engine",
+      "name": "selected_protocol",
+      "signature": "[[nodiscard]] protocol selected_protocol() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-engine-selected-protocol"
+    },
+    {
+      "header": "riwo/http/protocol/v1/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v1::connection_engine",
+      "name": "wants_write",
+      "signature": "[[nodiscard]] bool wants_write() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http1-connection-engine.v1-connection-engine-wants-write"
+    },
+    {
+      "header": "riwo/http/protocol/v2/config.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "v2_config",
+      "signature": "struct v2_config",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-configuration.v2-config"
+    },
+    {
+      "header": "riwo/http/protocol/v2/config.h",
+      "kind": "field",
+      "scope": "riwo::http::v2_config",
+      "name": "initial_stream_window",
+      "signature": "uint32_t initial_stream_window = 65'535;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-configuration.v2-config-initial-stream-window"
+    },
+    {
+      "header": "riwo/http/protocol/v2/config.h",
+      "kind": "field",
+      "scope": "riwo::http::v2_config",
+      "name": "initial_connection_window",
+      "signature": "uint32_t initial_connection_window = 1024*1024;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-configuration.v2-config-initial-connection-window"
+    },
+    {
+      "header": "riwo/http/protocol/v2/config.h",
+      "kind": "field",
+      "scope": "riwo::http::v2_config",
+      "name": "max_concurrent_streams",
+      "signature": "uint32_t max_concurrent_streams = 100;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-configuration.v2-config-max-concurrent-streams"
+    },
+    {
+      "header": "riwo/http/protocol/v2/config.h",
+      "kind": "field",
+      "scope": "riwo::http::v2_config",
+      "name": "max_frame_size",
+      "signature": "uint32_t max_frame_size = 16*1024;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-configuration.v2-config-max-frame-size"
+    },
+    {
+      "header": "riwo/http/protocol/v2/config.h",
+      "kind": "field",
+      "scope": "riwo::http::v2_config",
+      "name": "max_header_list_size",
+      "signature": "size_t max_header_list_size = 64*1024;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-configuration.v2-config-max-header-list-size"
+    },
+    {
+      "header": "riwo/http/protocol/v2/config.h",
+      "kind": "field",
+      "scope": "riwo::http::v2_config",
+      "name": "max_dynamic_table_size",
+      "signature": "size_t max_dynamic_table_size = 4*1024;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-configuration.v2-config-max-dynamic-table-size"
+    },
+    {
+      "header": "riwo/http/protocol/v2/config.h",
+      "kind": "field",
+      "scope": "riwo::http::v2_config",
+      "name": "inbound_stream_buffer",
+      "signature": "size_t inbound_stream_buffer = 256*1024;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-configuration.v2-config-inbound-stream-buffer"
+    },
+    {
+      "header": "riwo/http/protocol/v2/config.h",
+      "kind": "field",
+      "scope": "riwo::http::v2_config",
+      "name": "outbound_stream_buffer",
+      "signature": "size_t outbound_stream_buffer = 256*1024;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-configuration.v2-config-outbound-stream-buffer"
+    },
+    {
+      "header": "riwo/http/protocol/v2/config.h",
+      "kind": "field",
+      "scope": "riwo::http::v2_config",
+      "name": "inbound_connection_buffer",
+      "signature": "size_t inbound_connection_buffer = 8*1024*1024;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-configuration.v2-config-inbound-connection-buffer"
+    },
+    {
+      "header": "riwo/http/protocol/v2/config.h",
+      "kind": "field",
+      "scope": "riwo::http::v2_config",
+      "name": "outbound_connection_buffer",
+      "signature": "size_t outbound_connection_buffer = 8*1024*1024;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-configuration.v2-config-outbound-connection-buffer"
+    },
+    {
+      "header": "riwo/http/protocol/v2/config.h",
+      "kind": "field",
+      "scope": "riwo::http::v2_config",
+      "name": "enable_extended_connect",
+      "signature": "bool enable_extended_connect = false;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-configuration.v2-config-enable-extended-connect"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "struct",
+      "scope": "riwo::http::v2",
+      "name": "connection_config",
+      "signature": "struct connection_config",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-config"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::connection_config",
+      "name": "role",
+      "signature": "protocol_role role = protocol_role::client;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-config-role"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::connection_config",
+      "name": "limits",
+      "signature": "message_limits limits {};",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-config-limits"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::connection_config",
+      "name": "initial_stream_window",
+      "signature": "uint32_t initial_stream_window = 65'535;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-config-initial-stream-window"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::connection_config",
+      "name": "initial_connection_window",
+      "signature": "uint32_t initial_connection_window = 1024*1024;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-config-initial-connection-window"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::connection_config",
+      "name": "max_concurrent_streams",
+      "signature": "uint32_t max_concurrent_streams = 100;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-config-max-concurrent-streams"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::connection_config",
+      "name": "max_frame_size",
+      "signature": "uint32_t max_frame_size = 16*1024;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-config-max-frame-size"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::connection_config",
+      "name": "max_dynamic_table_size",
+      "signature": "size_t max_dynamic_table_size = 4*1024;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-config-max-dynamic-table-size"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::connection_config",
+      "name": "max_pending_output",
+      "signature": "size_t max_pending_output = 8*1024*1024;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-config-max-pending-output"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::connection_config",
+      "name": "enable_extended_connect",
+      "signature": "bool enable_extended_connect = false;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-config-enable-extended-connect"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "class",
+      "scope": "riwo::http::v2",
+      "name": "connection_engine",
+      "signature": "class RIWO_HTTP_API connection_engine",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-engine"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_engine",
+      "name": "connection_engine",
+      "signature": "explicit connection_engine(const connection_config& config);",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-engine-connection-engine"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_engine",
+      "name": "~connection_engine",
+      "signature": "~connection_engine();",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-engine-destroy-connection-engine"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_engine",
+      "name": "connection_engine",
+      "signature": "connection_engine(connection_engine&&) noexcept;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-engine-connection-engine-2"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_engine",
+      "name": "operator =",
+      "signature": "connection_engine& operator = (connection_engine&&) noexcept;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-engine-assign"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_engine",
+      "name": "ingest",
+      "signature": "[[nodiscard]] sys_expected<ingest_result> ingest(const const_buffer& input, protocol_event_handler_t events) noexcept;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-engine-ingest"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_engine",
+      "name": "finish_input",
+      "signature": "[[nodiscard]] sys_expected<ingest_result> finish_input(protocol_event_handler_t events) noexcept;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-engine-finish-input"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_engine",
+      "name": "submit",
+      "signature": "[[nodiscard]] sys_expected<void> submit(protocol_action_t action) noexcept;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-engine-submit"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_engine",
+      "name": "produce",
+      "signature": "[[nodiscard]] sys_expected<produce_result> produce(const mutable_buffer& output) noexcept;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-engine-produce"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_engine",
+      "name": "wire_stream_id",
+      "signature": "[[nodiscard]] optional<int32_t> wire_stream_id(stream_token_t stream) const noexcept;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-engine-wire-stream-id"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_engine",
+      "name": "stream_from_wire_id",
+      "signature": "[[nodiscard]] optional<stream_token_t> stream_from_wire_id(int32_t stream_id) const noexcept;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-engine-stream-from-wire-id"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_engine",
+      "name": "diagnostics",
+      "signature": "[[nodiscard]] connection_diagnostics diagnostics() const noexcept;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-engine-diagnostics"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_engine",
+      "name": "selected_protocol",
+      "signature": "[[nodiscard]] protocol selected_protocol() const noexcept;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-engine-selected-protocol"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_engine",
+      "name": "wants_write",
+      "signature": "[[nodiscard]] bool wants_write() const noexcept;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-engine-wants-write"
+    },
+    {
+      "header": "riwo/http/protocol/v2/engine.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_engine",
+      "name": "extension",
+      "signature": "template<typename Extension>[[nodiscard]] Extension* extension() noexcept;",
+      "conditions": [
+        "RIWO_HTTP_HTTP2_SUPPORT"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-connection-engine.v2-connection-engine-extension"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "struct",
+      "scope": "riwo::http::v2",
+      "name": "settings_snapshot",
+      "signature": "struct settings_snapshot",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-settings-snapshot"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::settings_snapshot",
+      "name": "header_table_size",
+      "signature": "uint32_t header_table_size = 4096;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-settings-snapshot-header-table-size"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::settings_snapshot",
+      "name": "enable_push",
+      "signature": "uint32_t enable_push = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-settings-snapshot-enable-push"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::settings_snapshot",
+      "name": "max_concurrent_streams",
+      "signature": "uint32_t max_concurrent_streams = UINT32_MAX;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-settings-snapshot-max-concurrent-streams"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::settings_snapshot",
+      "name": "initial_window_size",
+      "signature": "uint32_t initial_window_size = 65'535;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-settings-snapshot-initial-window-size"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::settings_snapshot",
+      "name": "max_frame_size",
+      "signature": "uint32_t max_frame_size = 16*1024;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-settings-snapshot-max-frame-size"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::settings_snapshot",
+      "name": "max_header_list_size",
+      "signature": "uint32_t max_header_list_size = UINT32_MAX;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-settings-snapshot-max-header-list-size"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::settings_snapshot",
+      "name": "enable_connect_protocol",
+      "signature": "uint32_t enable_connect_protocol = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-settings-snapshot-enable-connect-protocol"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "struct",
+      "scope": "riwo::http::v2",
+      "name": "connection_diagnostics",
+      "signature": "struct connection_diagnostics",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-connection-diagnostics"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::connection_diagnostics",
+      "name": "local_settings",
+      "signature": "settings_snapshot local_settings {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-connection-diagnostics-local-settings"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::connection_diagnostics",
+      "name": "peer_settings",
+      "signature": "settings_snapshot peer_settings {};",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-connection-diagnostics-peer-settings"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::connection_diagnostics",
+      "name": "pending_output",
+      "signature": "size_t pending_output = 0;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-connection-diagnostics-pending-output"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "field",
+      "scope": "riwo::http::v2::connection_diagnostics",
+      "name": "draining",
+      "signature": "bool draining = false;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-connection-diagnostics-draining"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "class",
+      "scope": "riwo::http::v2",
+      "name": "stream_extension",
+      "signature": "class RIWO_HTTP_VAPI stream_extension",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-stream-extension"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::stream_extension",
+      "name": "stream_extension",
+      "signature": "constexpr stream_extension() noexcept = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-stream-extension-stream-extension"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::stream_extension",
+      "name": "stream_extension",
+      "signature": "constexpr explicit stream_extension(int32_t stream_id) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-stream-extension-stream-extension-2"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::stream_extension",
+      "name": "stream_id",
+      "signature": "[[nodiscard]] constexpr int32_t stream_id() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-stream-extension-stream-id"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "class",
+      "scope": "riwo::http::v2",
+      "name": "connection_extension",
+      "signature": "class RIWO_HTTP_VAPI connection_extension",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-connection-extension"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_extension",
+      "name": "connection_extension",
+      "signature": "constexpr connection_extension() noexcept = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-connection-extension-connection-extension"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_extension",
+      "name": "connection_extension",
+      "signature": "constexpr explicit connection_extension(const connection_diagnostics& diagnostics) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-connection-extension-connection-extension-2"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_extension",
+      "name": "local_settings",
+      "signature": "[[nodiscard]] constexpr settings_snapshot local_settings() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-connection-extension-local-settings"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_extension",
+      "name": "peer_settings",
+      "signature": "[[nodiscard]] constexpr settings_snapshot peer_settings() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-connection-extension-peer-settings"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_extension",
+      "name": "pending_output",
+      "signature": "[[nodiscard]] constexpr size_t pending_output() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-connection-extension-pending-output"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_extension",
+      "name": "draining",
+      "signature": "[[nodiscard]] constexpr bool draining() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-connection-extension-draining"
+    },
+    {
+      "header": "riwo/http/protocol/v2/extension.h",
+      "kind": "function",
+      "scope": "riwo::http::v2::connection_extension",
+      "name": "diagnostics",
+      "signature": "[[nodiscard]] constexpr connection_diagnostics diagnostics() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.protocol.http2-diagnostics.v2-connection-extension-diagnostics"
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "modules.h"
+#include <riwo/core/cxx/exception.h>
 #include <syncstream>
 #include <iostream>
 
@@ -29,11 +30,11 @@ void run_operator(rb::participant &bus, asio::any_io_executor worker)
 
 		std::osyncstream(std::cout) << "[operator] toggle\n";
 		if( command.publish(toggle).confirmed != rb::acknowledgement::subscribers_enqueued )
-			throw std::runtime_error("Expected a command queue acknowledgement");
+			riwo::runtime_error::loc_throw("Expected a command queue acknowledgement");
 
 		// Advance the operator task only when the fan publishes its new state.
 		if( status.wait_for(timeout) != std::future_status::ready or status.get() != expected )
-			throw std::runtime_error("Expected fan state " + std::string(expected));
+			riwo::runtime_error::loc_throw("Expected fan state " + std::string(expected));
 
 		std::osyncstream(std::cout) << "[operator] confirmed " << expected << '\n';
 	}

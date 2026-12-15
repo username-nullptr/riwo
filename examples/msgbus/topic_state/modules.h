@@ -5,6 +5,7 @@
 #define RIWO_EXAMPLE_MSGBUS_TOPIC_STATE_MODULES_H
 
 #include <riwo/msgbus.h>
+#include <cstdint>
 
 namespace topic_state_example
 {
@@ -13,13 +14,13 @@ namespace rb = riwo::msgbus;
 namespace ts = rb::topic_state;
 
 constexpr auto domain_name = "topic-state-example";
-constexpr unsigned max_speed = 100;
+constexpr std::uint32_t max_speed = 100;
 
 const ts::binding fan {
 	"fan/speed", "fan", 1
 };
 
-[[nodiscard]] inline ts::value_t encode_speed(unsigned percent)
+[[nodiscard]] inline ts::value_t encode_speed(std::uint32_t percent)
 {
 	const std::array bytes {static_cast<std::byte>(percent)};
 	return ts::value_t(bytes);

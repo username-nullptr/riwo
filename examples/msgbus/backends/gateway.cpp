@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "modules.h"
+#include <riwo/core/cxx/exception.h>
 #include <iostream>
 
 namespace telemetry_example
@@ -17,7 +18,7 @@ riwo::awaitable<rb::subscription> gateway::subscribe(rb::participant &telemetry,
 	{
 		auto bytes = sample.bytes();
 		if( bytes.size() != 1 )
-			throw std::runtime_error("Expected one byte per temperature reading");
+			riwo::runtime_error::loc_throw("Expected one byte per temperature reading");
 
 		auto temperature = std::to_integer<int>(bytes.front());
 		received->push_back(temperature);
@@ -37,7 +38,7 @@ riwo::awaitable<rb::subscription> gateway::subscribe(rb::participant &telemetry,
 void gateway::verify() const
 {
 	if( not std::ranges::equal(*m_received, temperatures) )
-		throw std::runtime_error("Expected the gateway to receive all temperature readings");
+		riwo::runtime_error::loc_throw("Expected the gateway to receive all temperature readings");
 }
 
 } //namespace telemetry_example

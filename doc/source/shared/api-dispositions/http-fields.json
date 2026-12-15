@@ -1,0 +1,434 @@
+{
+  "contract_version": 1,
+  "component": "http",
+  "reviewed_headers": [
+    "riwo/http/protocol/fields.h"
+  ],
+  "candidate_count": 47,
+  "dispositions": [
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "class",
+      "scope": "riwo::http",
+      "name": "fields",
+      "signature": "class fields;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "alias",
+      "scope": "riwo::http::fields",
+      "name": "container_t",
+      "signature": "using container_t = std::vector<field>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.container-type"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "alias",
+      "scope": "riwo::http::fields",
+      "name": "const_iterator",
+      "signature": "using const_iterator = container_t::const_iterator;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.iterator-type"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::fields",
+      "name": "fields",
+      "signature": "fields();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.default"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::fields",
+      "name": "~fields",
+      "signature": "~fields();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.destructor"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::fields",
+      "name": "fields",
+      "signature": "fields(const fields& other);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.copy"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::fields",
+      "name": "operator =",
+      "signature": "fields& operator = (const fields& other);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.copy-assign"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::fields",
+      "name": "fields",
+      "signature": "fields(fields&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.move"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::fields",
+      "name": "operator =",
+      "signature": "fields& operator = (fields&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.move-assign"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::fields",
+      "name": "add",
+      "signature": "fields& add(core_concepts::text_p<char> auto&& name, riwo::value value);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.add"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::fields",
+      "name": "set",
+      "signature": "fields& set(core_concepts::text_p<char> auto&& name, riwo::value value);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.set"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::fields",
+      "name": "erase",
+      "signature": "fields& erase(const core_concepts::text_p<char> auto& name);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.erase"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::fields",
+      "name": "find_all",
+      "signature": "[[nodiscard]] field_range find_all(const core_concepts::text_p<char> auto& name) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.find-all"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::fields",
+      "name": "find_first",
+      "signature": "[[nodiscard]] optional<std::string_view> find_first(const core_concepts::text_p<char> auto& name) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.find-first"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::fields",
+      "name": "begin",
+      "signature": "[[nodiscard]] const_iterator begin() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.begin"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::fields",
+      "name": "end",
+      "signature": "[[nodiscard]] const_iterator end() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.end"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::fields",
+      "name": "empty",
+      "signature": "[[nodiscard]] bool empty() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.empty"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::fields",
+      "name": "size",
+      "signature": "[[nodiscard]] size_t size() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.fields.size"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "struct",
+      "scope": "riwo::http",
+      "name": "field",
+      "signature": "struct field",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "field",
+      "scope": "riwo::http::field",
+      "name": "name",
+      "signature": "std::string name;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field.name"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "field",
+      "scope": "riwo::http::field",
+      "name": "value",
+      "signature": "riwo::value value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field.value"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "operator==",
+      "signature": "friend bool operator==(const field&, const field&) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field.equals"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "class",
+      "scope": "riwo::http",
+      "name": "field_range",
+      "signature": "class RIWO_HTTP_API field_range",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::field_range",
+      "name": "field_range",
+      "signature": "field_range(const field_range&) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.copy"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::field_range",
+      "name": "operator =",
+      "signature": "field_range& operator = (const field_range&) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.copy-assign"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::field_range",
+      "name": "field_range",
+      "signature": "field_range(field_range&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.move"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::field_range",
+      "name": "operator =",
+      "signature": "field_range& operator = (field_range&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.move-assign"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::field_range",
+      "name": "begin",
+      "signature": "[[nodiscard]] const_iterator begin() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.begin"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::field_range",
+      "name": "end",
+      "signature": "[[nodiscard]] const_iterator end() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.end"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "class",
+      "scope": "riwo::http::field_range",
+      "name": "const_iterator",
+      "signature": "class RIWO_HTTP_API const_iterator",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "alias",
+      "scope": "riwo::http::field_range::const_iterator",
+      "name": "iterator_category",
+      "signature": "using iterator_category = std::forward_iterator_tag;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator-category"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "alias",
+      "scope": "riwo::http::field_range::const_iterator",
+      "name": "value_type",
+      "signature": "using value_type = field;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator-value"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "alias",
+      "scope": "riwo::http::field_range::const_iterator",
+      "name": "difference_type",
+      "signature": "using difference_type = std::ptrdiff_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator-difference"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "alias",
+      "scope": "riwo::http::field_range::const_iterator",
+      "name": "pointer",
+      "signature": "using pointer = const field*;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator-pointer"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "alias",
+      "scope": "riwo::http::field_range::const_iterator",
+      "name": "reference",
+      "signature": "using reference = const field&;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator-reference"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::field_range::const_iterator",
+      "name": "const_iterator",
+      "signature": "const_iterator();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator-default"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::field_range::const_iterator",
+      "name": "~const_iterator",
+      "signature": "~const_iterator();",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator-destructor"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::field_range::const_iterator",
+      "name": "const_iterator",
+      "signature": "const_iterator(const const_iterator& other);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator-copy"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::field_range::const_iterator",
+      "name": "operator =",
+      "signature": "const_iterator& operator = (const const_iterator& other);",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator-copy-assign"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::field_range::const_iterator",
+      "name": "const_iterator",
+      "signature": "const_iterator(const_iterator&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator-move"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::field_range::const_iterator",
+      "name": "operator =",
+      "signature": "const_iterator& operator = (const_iterator&& other) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator-move-assign"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::field_range::const_iterator",
+      "name": "operator*",
+      "signature": "reference operator*() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator-dereference"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::field_range::const_iterator",
+      "name": "operator->",
+      "signature": "pointer operator->() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator-arrow"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::field_range::const_iterator",
+      "name": "operator++",
+      "signature": "const_iterator& operator++() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator-next"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http::field_range::const_iterator",
+      "name": "operator++",
+      "signature": "const_iterator operator++(int) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator-post-next"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "function",
+      "scope": "riwo::http",
+      "name": "operator==",
+      "signature": "friend RIWO_HTTP_API bool operator==(const const_iterator& lhs, const const_iterator& rhs) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.http.field-range.iterator-equals"
+    },
+    {
+      "header": "riwo/http/protocol/fields.h",
+      "kind": "class",
+      "scope": "riwo::http",
+      "name": "fields",
+      "signature": "class RIWO_HTTP_API fields",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.http.fields",
+      "reason": "The type's forward declaration and definition denote the same public type. Its class and public members are documented on the same page."
+    }
+  ]
+}

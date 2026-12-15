@@ -1,13 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
 // SPDX-License-Identifier: MIT
 
-#include <riwo/system/process.h>
 #include <riwo/system/temporary.h>
-#include <exception>
-#include <fstream>
+#include <riwo/system/process.h>
 #include <iostream>
-#include <string_view>
 
+// docs:begin system.process-stdio.sort-input
 int main()
 try
 {
@@ -56,8 +54,9 @@ try
 	std::cout << "Sorted output:\n" << sorted.rdbuf();
 	return 0;
 }
-catch (const std::exception &exception)
+catch(const std::exception &exception)
 {
 	std::cerr << exception.what() << '\n';
 	return 1;
 }
+// docs:end system.process-stdio.sort-input

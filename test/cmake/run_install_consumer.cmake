@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
 # SPDX-License-Identifier: MIT
 
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.23)
 
-foreach(required_variable
+foreach (required_variable
 	TEST_SOURCE_DIR
 	TEST_BINARY_DIR
 	TEST_MISSING_BINARY_DIR
@@ -19,14 +19,13 @@ foreach(required_variable
 	if (NOT DEFINED ${required_variable})
 		message(FATAL_ERROR "Missing ${required_variable}.")
 	endif ()
-endforeach()
+endforeach ()
 
 file(REMOVE_RECURSE
 	"${TEST_BINARY_DIR}"
 	"${TEST_MISSING_BINARY_DIR}"
 	"${TEST_INSTALL_PREFIX}"
 )
-
 set(install_command
 	"${CMAKE_COMMAND}" --install "${RIWO_BINARY_DIR}"
 	--prefix "${TEST_INSTALL_PREFIX}"
@@ -34,7 +33,8 @@ set(install_command
 if (TEST_CONFIGURATION)
 	list(APPEND install_command --config "${TEST_CONFIGURATION}")
 endif ()
-execute_process(
+
+execute_process (
 	COMMAND ${install_command}
 	RESULT_VARIABLE install_result
 	OUTPUT_VARIABLE install_stdout

@@ -21,6 +21,7 @@ try
 	const auto requirement = http::example::parse_protocol (
 		argc > 4 ? argv[4] : "auto"
 	);
+	// docs:begin http.https-server.tls-setup
 	http::server_tls_config tls_config;
 	tls_config.certificate_chain_file = argv[1];
 	tls_config.private_key_file = argv[2];
@@ -33,9 +34,11 @@ try
 	config.protocols.requirement = requirement;
 
 	http::server service(std::move(tls_context), config);
+	// docs:end http.https-server.tls-setup
 	service
 	.bind({riwo::ip_type::v4, port})
 
+	// docs:begin http.https-server.route
 	.on_request<http::method::get>("/",
 	[](http::server_exchange &exchange) -> riwo::awaitable<void>
 	{
@@ -51,6 +54,7 @@ try
 		std::cerr << "Server error: " << error.message() << '\n';
 		return true;
 	})
+	// docs:end http.https-server.route
 	.start();
 
 	std::cout << "Listening on https://127.0.0.1:" << port << '\n';

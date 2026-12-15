@@ -78,7 +78,7 @@ set(RIWO_PERFORMANCE_SCALE 1 CACHE STRING
 set(RIWO_PERFORMANCE_TIMEOUT 60 CACHE STRING
 	"CTest timeout in seconds for each Riwo performance executable."
 )
-foreach(option
+foreach (option
 	RIWO_FUNCTIONAL_REPEAT
 	RIWO_FUNCTIONAL_TIMEOUT
 	RIWO_STRESS_SCALE
@@ -95,13 +95,13 @@ foreach(option
 	if (NOT ${option} MATCHES "^[1-9][0-9]*$")
 		message(FATAL_ERROR "${option} must be a positive integer.")
 	endif ()
-endforeach()
+endforeach ()
 
-foreach(option RIWO_FUNCTIONAL_SEED RIWO_STRESS_SEED RIWO_FUZZ_SEED)
+foreach (option RIWO_FUNCTIONAL_SEED RIWO_STRESS_SEED RIWO_FUZZ_SEED)
 	if (NOT ${option} MATCHES "^[0-9]+$")
 		message(FATAL_ERROR "${option} must be a non-negative integer.")
 	endif ()
-endforeach()
+endforeach ()
 
 if (RIWO_ENABLE_TEST_SANITIZERS AND RIWO_ENABLE_TEST_TSAN)
 	message(FATAL_ERROR
@@ -134,7 +134,7 @@ endif ()
 # or fuzzer configure. With CMP0141 NEW, newly-created targets take their
 # debug-information format from this variable instead of the flags below.
 if (MSVC AND (RIWO_BUILD_FUZZ_TESTS OR RIWO_ENABLE_TEST_SANITIZERS))
-	foreach(riwo_msvc_flags_var
+	foreach (riwo_msvc_flags_var
 		CMAKE_C_FLAGS_DEBUG
 		CMAKE_C_FLAGS_RELWITHDEBINFO
 		CMAKE_CXX_FLAGS_DEBUG
@@ -154,7 +154,7 @@ if (MSVC AND (RIWO_BUILD_FUZZ_TESTS OR RIWO_ENABLE_TEST_SANITIZERS))
 			string(STRIP "${riwo_msvc_flags}" riwo_msvc_flags)
 			set(${riwo_msvc_flags_var} "${riwo_msvc_flags}")
 		endif ()
-	endforeach()
+	endforeach ()
 
 	if (CMAKE_VERSION VERSION_GREATER_EQUAL 3.25)
 		set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT ProgramDatabase)

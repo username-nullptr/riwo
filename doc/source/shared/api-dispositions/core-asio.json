@@ -1,0 +1,84 @@
+{
+  "contract_version": 1,
+  "component": "core",
+  "reviewed_headers": [
+    "riwo/core/asio/buffer.h",
+    "riwo/core/asio/concepts.h",
+    "riwo/core/asio/endpoint.h",
+    "riwo/core/async_expected.h",
+    "riwo/core/executable.h"
+  ],
+  "candidate_count": 102,
+  "dispositions": [
+    {
+      "header": "riwo/core/asio/concepts.h",
+      "kind": "struct",
+      "name": "is_awaitable",
+      "scope": "riwo",
+      "signature": "template<typename T> struct is_awaitable<awaitable<T>> : std::true_type",
+      "disposition": "documented-under",
+      "reason": "The true case is covered by the is_awaitable primary trait.",
+      "parent_entity_id": "riwo.core.asio-concepts.is-awaitable"
+    },
+    {
+      "header": "riwo/core/asio/concepts.h",
+      "kind": "struct",
+      "name": "awaitable_ret",
+      "scope": "riwo",
+      "signature": "template<typename T> struct awaitable_ret<asio::awaitable<T>>",
+      "disposition": "documented-under",
+      "reason": "The awaitable return type reference describes the specialization for asio::awaitable<T>.",
+      "parent_entity_id": "riwo.core.asio-concepts.awaitable-ret"
+    },
+    {
+      "header": "riwo/core/asio/concepts.h",
+      "kind": "alias",
+      "name": "type",
+      "scope": "riwo::awaitable_ret<asio::awaitable<T>>",
+      "signature": "using type = T;",
+      "disposition": "documented-under",
+      "reason": "The nested type is available through the documented awaitable_ret_t alias.",
+      "parent_entity_id": "riwo.core.asio-concepts.awaitable-ret-t"
+    },
+    {
+      "header": "riwo/core/asio/endpoint.h",
+      "kind": "field",
+      "name": "value",
+      "scope": "riwo::basic_endpoint_wrapper",
+      "signature": "endpoint_t value;",
+      "disposition": "documented-under",
+      "reason": "The endpoint wrapper reference describes the public value member and how its reference and pointer accessors expose that same storage.",
+      "parent_entity_id": "riwo.core.asio.basic-endpoint-wrapper"
+    },
+    {
+      "header": "riwo/core/async_expected.h",
+      "kind": "struct",
+      "name": "is_array_buffer",
+      "scope": "riwo",
+      "signature": "template<concepts::trivially_copyable T, size_t N> requires(not std::is_const_v<T> and not std::is_volatile_v<T>) struct is_array_buffer<std::array<T, N>> : std::true_type",
+      "disposition": "documented-under",
+      "reason": "The primary trait documents the precise buffer specialization and its element constraints.",
+      "parent_entity_id": "riwo.core.async-expected.is-array-buffer"
+    },
+    {
+      "header": "riwo/core/async_expected.h",
+      "kind": "struct",
+      "name": "is_vector_buffer",
+      "scope": "riwo",
+      "signature": "template<concepts::trivially_copyable T> requires requires(std::vector<T>& buffer) { {buffer.data()}->std::same_as<T*>;} struct is_vector_buffer<std::vector<T>> : std::true_type",
+      "disposition": "documented-under",
+      "reason": "The primary trait documents the precise buffer specialization and its element constraints.",
+      "parent_entity_id": "riwo.core.async-expected.is-vector-buffer"
+    },
+    {
+      "header": "riwo/core/async_expected.h",
+      "kind": "struct",
+      "name": "is_string_buffer",
+      "scope": "riwo",
+      "signature": "template<concepts::character CharT, typename Traits, typename Alloc> struct is_string_buffer<std::basic_string<CharT, Traits, Alloc>> : std::true_type",
+      "disposition": "documented-under",
+      "reason": "The primary trait documents the precise buffer specialization and its element constraints.",
+      "parent_entity_id": "riwo.core.async-expected.is-string-buffer"
+    }
+  ]
+}

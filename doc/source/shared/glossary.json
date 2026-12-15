@@ -1,0 +1,37 @@
+{
+  "contract_version": 1,
+  "terms": [
+    {
+      "id": "execution_context",
+      "en": "execution context",
+      "zh-CN": "执行上下文",
+      "kind": "concept",
+      "notes": "A context that can execute scheduled work.",
+      "do_not_translate": false
+    },
+    {
+      "id": "executor",
+      "en": "executor",
+      "zh-CN": "执行器",
+      "kind": "concept",
+      "notes": "Keep distinct from execution context.",
+      "do_not_translate": false
+    },
+    {
+      "id": "event_loop",
+      "en": "event loop",
+      "zh-CN": "事件循环",
+      "kind": "concept",
+      "notes": "The run loop that processes scheduled work.",
+      "do_not_translate": false
+    },
+    {
+      "id": "completion_token",
+      "en": "completion token",
+      "zh-CN": "完成令牌",
+      "kind": "api term",
+      "notes": "Riwo completion-token customization point.",
+      "do_not_translate": false
+    }
+  ]
+}

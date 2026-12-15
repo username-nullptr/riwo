@@ -52,9 +52,9 @@ set(TARGET_LIST
 	riwo.toolkit
 )
 if (RIWO_ENABLE_TEST_SANITIZERS OR RIWO_ENABLE_TEST_TSAN)
-	foreach(target ${TARGET_LIST})
+	foreach (target ${TARGET_LIST})
 		if (TARGET ${target})
 			target_link_libraries(${target} PUBLIC riwo.test.sanitizer)
 		endif ()
-	endforeach()
+	endforeach ()
 endif ()

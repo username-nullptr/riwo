@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "modules.h"
+#include <riwo/core/cxx/exception.h>
 #include <iostream>
 
 namespace telemetry_example
@@ -27,7 +28,7 @@ riwo::awaitable<void> send_readings(rb::participant &telemetry)
 		auto receipt = co_await samples.publish(payload, {deadline}, riwo::use_awaitable);
 
 		if( receipt.confirmed != rb::acknowledgement::backend_accepted )
-			throw std::runtime_error("Expected telemetry backend acknowledgement");
+			riwo::runtime_error::loc_throw("Expected telemetry backend acknowledgement");
 	}
 }
 

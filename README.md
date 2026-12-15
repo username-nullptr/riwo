@@ -2,26 +2,18 @@
 
 Riwo (རི་བོ་) is a modular C++20 library built on Asio. V2 provides a common execution layer, coroutine synchronization, operating-system utilities, cryptographic primitives, HTTP, WebSocket, a message bus with replicated topic state, and application tooling.
 
-## Build and run a first example
+[Build the English and Simplified Chinese manuals](doc/README.md) · [构建中英文手册](doc/README.md)
 
-With CMake 3.15+ and GCC 13+, Clang 17+, or MSVC 19.30+:
+| English source | 简体中文源稿 |
+| --- | --- |
+| [Build and run your first Core application](doc/source/en/getting-started/first-core-application.md) | [构建并运行第一个 Core 应用](doc/source/zh-CN/getting-started/first-core-application.md) |
+| [Choose modules and CMake options](doc/source/en/cmake/options-reference.md) | [选择模块和 CMake 选项](doc/source/zh-CN/cmake/options-reference.md) |
+| [Use an installed Riwo package](doc/source/en/getting-started/package-discovery.md) | [在项目中使用已安装的 Riwo 包](doc/source/zh-CN/getting-started/package-discovery.md) |
+| [Find a runnable example](doc/source/en/examples/catalog.md) | [查找可运行的示例](doc/source/zh-CN/examples/catalog.md) |
 
-~~~sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRIWO_BUILD_EXAMPLES=ON -DBUILD_TESTING=OFF
-cmake --build build --config Release --target riwo.example.core.execution
-~~~
+Building Riwo requires a C++20 compiler and CMake 3.23 or newer. For test builds and CTest commands, see the [verification guide](test/README.md).
 
-Run `build/output/examples/core/execution` with a single-config generator. Visual Studio normally puts `execution.exe` in the `Release` subdirectory. See the build guide for the Windows DLL path, optional modules, and the installed CMake package.
-
-## Documentation
-
-| Guide | English | 简体中文 |
-| --- | --- | --- |
-| Getting started | [User guide](doc/en/README.md) | [入门手册](doc/zh_CN/README.md) |
-| Integration rules and operational guidance | [Advanced user guide](doc/en/advanced/README.md) | [进阶手册](doc/zh_CN/advanced/README.md) |
-| Architecture and implementation | [Design and implementation](doc/en/detail/README.md) | [设计与实现](doc/zh_CN/detail/README.md) |
-
-Browse the [runnable examples](examples/README.md) and the [verification guide](test/README.md).
+Configure Riwo with `-DRIWO_BUILD_DOCS=ON` to build and install the searchable HTML manual alongside the library. [Documentation build and install guide](doc/README.md)
 
 ## License
 

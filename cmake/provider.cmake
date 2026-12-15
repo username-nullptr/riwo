@@ -14,11 +14,11 @@ set(RIWO_PACKAGE_HTTP_NEEDS_NGHTTP2 OFF)
 
 if (RIWO_BUILD_HTTP)
 	# Read the resolved capabilities from the module that configured them.
-	foreach(variable RIWO_HTTP_HTTP2_SUPPORT RIWO_HTTP_NGHTTP2_PROVIDER RIWO_HTTP_ZLIB_SUPPORT)
+	foreach (variable RIWO_HTTP_HTTP2_SUPPORT RIWO_HTTP_NGHTTP2_PROVIDER RIWO_HTTP_ZLIB_SUPPORT)
 		get_directory_property(${variable}
 			DIRECTORY "${PROJECT_SOURCE_DIR}/riwo/http" DEFINITION ${variable}
 		)
-	endforeach()
+	endforeach ()
 
 	set(RIWO_PACKAGE_HTTP_AVAILABLE ON)
 	if (RIWO_BUILD_STATIC AND RIWO_HTTP_HTTP2_SUPPORT)

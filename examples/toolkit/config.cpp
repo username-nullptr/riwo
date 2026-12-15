@@ -39,6 +39,7 @@ using namespace riwo::toolkit;
 
 int main(int argc, const char *const argv[])
 {
+	// docs:begin toolkit.config.resolve
 	using namespace riwo::toolkit;
 
 	args_parser cli (
@@ -79,7 +80,7 @@ int main(int argc, const char *const argv[])
 
 		auto absolute = std::filesystem::absolute(path, error);
 		if( not error )
-		 	file.load(absolute, error);
+			file.load(absolute, error);
 
 		if( error )
 		{
@@ -139,5 +140,6 @@ int main(int argc, const char *const argv[])
 
 		std::cout << " (" << source_name(entry.source) << ": " << entry.source_key << ")\n";
 	}
+	// docs:end toolkit.config.resolve
 	return 0;
 }

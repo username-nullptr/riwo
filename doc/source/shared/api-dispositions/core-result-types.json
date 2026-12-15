@@ -1,0 +1,1456 @@
+{
+  "contract_version": 1,
+  "component": "core",
+  "reviewed_headers": [
+    "riwo/core/expected.h",
+    "riwo/core/optional.h"
+  ],
+  "candidate_count": 166,
+  "dispositions": [
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "alias",
+      "name": "bad_expected_access",
+      "scope": "riwo",
+      "signature": "using std::bad_expected_access;",
+      "conditions": [
+        "RIWO_HAS_STD_EXPECTED"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.bad-expected-access"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "alias",
+      "name": "unexpect_t",
+      "scope": "riwo",
+      "signature": "using std::unexpect_t;",
+      "conditions": [
+        "RIWO_HAS_STD_EXPECTED"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.unexpect-type"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "constant",
+      "name": "unexpect",
+      "scope": "riwo",
+      "signature": "inline constexpr unexpect_t unexpect = std::unexpect;",
+      "conditions": [
+        "RIWO_HAS_STD_EXPECTED"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.unexpect"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "alias",
+      "name": "bad_optional_access",
+      "scope": "riwo",
+      "signature": "using std::bad_optional_access;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.bad-optional-access"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "alias",
+      "name": "nullopt_t",
+      "scope": "riwo",
+      "signature": "using std::nullopt_t;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.nullopt-type"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "constant",
+      "name": "nullopt",
+      "scope": "riwo",
+      "signature": "constexpr nullopt_t nullopt = std::nullopt;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.nullopt"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "bad_expected_access",
+      "scope": "riwo::bad_expected_access",
+      "signature": "explicit bad_expected_access(Error error);",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.bad-expected-access.construct"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "error",
+      "scope": "riwo::bad_expected_access",
+      "signature": "[[nodiscard]] const Error& error() const& noexcept;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.bad-expected-access.error-const"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "error",
+      "scope": "riwo::bad_expected_access",
+      "signature": "[[nodiscard]] Error& error()& noexcept;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.bad-expected-access.error-mutable"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "error",
+      "scope": "riwo::bad_expected_access",
+      "signature": "[[nodiscard]] Error&& error()&& noexcept;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.bad-expected-access.error-rvalue"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "error",
+      "scope": "riwo::bad_expected_access",
+      "signature": "[[nodiscard]] const Error&& error() const&& noexcept;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.bad-expected-access.error-const-rvalue"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "alias",
+      "name": "rebind",
+      "scope": "riwo::expected",
+      "signature": "template<typename U> using rebind = expected<U, error_type>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.rebind"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "concept",
+      "name": "expected_value",
+      "scope": "riwo::concepts",
+      "signature": "template<typename Value> concept expected_value = optional_value<Value> or std::is_void_v<Value>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.value-concept"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "concept",
+      "name": "expected",
+      "scope": "riwo::concepts",
+      "signature": "template<typename T> concept expected = is_expected_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.concept"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "concept",
+      "name": "expected_p",
+      "scope": "riwo::concepts",
+      "signature": "template<typename T> concept expected_p = expected<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.concept-p"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "struct",
+      "name": "is_expected",
+      "scope": "riwo",
+      "signature": "template<typename> struct is_expected : std::false_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.trait"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "constant",
+      "name": "is_expected_v",
+      "scope": "riwo",
+      "signature": "template<typename T> constexpr bool is_expected_v = is_expected<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.trait-value"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "concept",
+      "name": "optional",
+      "scope": "riwo::concepts",
+      "signature": "template<typename T> concept optional = is_optional_v<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.concept"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "concept",
+      "name": "optional_p",
+      "scope": "riwo::concepts",
+      "signature": "template<typename T> concept optional_p = optional<std::remove_cvref_t<T>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.concept-p"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "struct",
+      "name": "is_optional",
+      "scope": "riwo",
+      "signature": "template<typename> struct is_optional : std::false_type",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.trait"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "constant",
+      "name": "is_optional_v",
+      "scope": "riwo",
+      "signature": "template<typename T> constexpr bool is_optional_v = is_optional<T>::value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.trait-value"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "alias",
+      "name": "value_type",
+      "scope": "riwo::optional",
+      "signature": "using value_type = Value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.value-type"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "make_expected",
+      "scope": "riwo",
+      "signature": "template<typename Error, concepts::optional_value_p Value>[[nodiscard]] constexpr auto make_expected(Value&& input);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.factory-value"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "make_expected",
+      "scope": "riwo",
+      "signature": "template<typename Error>[[nodiscard]] constexpr expected<void, Error> make_expected();",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.factory-void"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "make_optional",
+      "scope": "riwo",
+      "signature": "template<typename Value>[[nodiscard]] constexpr auto make_optional(Value&& value);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.factory-value"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "make_optional",
+      "scope": "riwo",
+      "signature": "template<typename Value, typename...Args>[[nodiscard]] constexpr optional<Value> make_optional(Args&&...args) requires std::constructible_from<Value, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.factory-in-place"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "make_optional",
+      "scope": "riwo",
+      "signature": "template<typename Value, typename U, typename...Args>[[nodiscard]] constexpr optional<Value> make_optional(std::initializer_list<U> list, Args&&...args) requires std::constructible_from<Value, std::initializer_list<U>&, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.factory-list"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "expected",
+      "scope": "riwo::expected",
+      "signature": "constexpr expected() requires(std::is_void_v<value_type> or std::default_initializable<value_type>) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.default"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "expected",
+      "scope": "riwo::expected",
+      "signature": "constexpr expected(const base_t& other);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.copy-base"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "expected",
+      "scope": "riwo::expected",
+      "signature": "constexpr expected(base_t&& other) noexcept(std::is_nothrow_move_constructible_v<base_t>);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.move-base"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::expected",
+      "signature": "constexpr expected& operator = (const base_t& other);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.assign-copy-base"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::expected",
+      "signature": "constexpr expected& operator = (base_t&& other) noexcept(std::is_nothrow_move_assignable_v<base_t>);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.assign-move-base"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::expected",
+      "signature": "template<typename U = value_type> constexpr expected& operator = (U&& input) requires(not std::is_void_v<value_type>) and(not std::same_as<std::remove_cvref_t<U>, expected>) and(not std::same_as<std::remove_cvref_t<U>, base_t>) and std::constructible_from<value_type, U> and std::is_assignable_v<value_type&, U>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.assign-value"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "optional",
+      "scope": "riwo::optional",
+      "signature": "constexpr optional() noexcept = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.default"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "optional",
+      "scope": "riwo::optional",
+      "signature": "constexpr optional(const base_t& other);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.copy-base"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "optional",
+      "scope": "riwo::optional",
+      "signature": "constexpr optional(base_t&& other) noexcept(std::is_nothrow_move_constructible_v<base_t>);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.move-base"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::optional",
+      "signature": "constexpr optional& operator = (const base_t& other);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.assign-copy-base"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::optional",
+      "signature": "constexpr optional& operator = (base_t&& other) noexcept(std::is_nothrow_move_assignable_v<base_t>);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.assign-move-base"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::optional",
+      "signature": "template<typename U = value_t> constexpr optional& operator = (U&& value) requires(not std::same_as<std::remove_cvref_t<U>, optional> and not std::same_as<std::remove_cvref_t<U>, base_t> and std::constructible_from<value_t, U> and std::is_assignable_v<value_t&, U>);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.assign-value"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::optional",
+      "signature": "constexpr optional& operator = (nullopt_t) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.assign-nullopt"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "expected",
+      "scope": "riwo::expected",
+      "signature": "constexpr expected(const unexpected_type& error);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.error-wrapper-copy"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "expected",
+      "scope": "riwo::expected",
+      "signature": "constexpr expected(unexpected_type&& error);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.error-wrapper-move"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "expected",
+      "scope": "riwo::expected",
+      "signature": "template<typename U = value_type> constexpr expected(std::type_identity_t<error_type> error) requires std::is_void_v<U> or(not std::convertible_to<error_type, U>);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.direct-error"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "expected",
+      "scope": "riwo::expected",
+      "signature": "template<typename OtherError, typename U = value_type> constexpr expected(OtherError&& error) requires(not std::same_as<std::remove_cvref_t<OtherError>, error_type> and std::constructible_from<error_type, OtherError> and(std::is_void_v<U> or not std::convertible_to<OtherError, U>));",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.convertible-error"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::expected",
+      "signature": "constexpr expected& operator = (unexpected_type error);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.assign-error"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "despair",
+      "scope": "riwo::expected",
+      "signature": "constexpr expected& despair(unexpected_type error);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.despair-wrap"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "despair",
+      "scope": "riwo::expected",
+      "signature": "template<typename...Args> constexpr expected& despair(Args&&...args) requires std::constructible_from<error_type, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.despair-in-place"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "unexpected",
+      "scope": "riwo::unexpected",
+      "signature": "template<typename OtherError = error_type> constexpr explicit(not std::convertible_to<OtherError, error_type>) unexpected(OtherError&& error) requires(not std::same_as<std::remove_cvref_t<OtherError>, unexpected> and not std::same_as<std::remove_cvref_t<OtherError>, std::in_place_t> and std::constructible_from<error_type, OtherError>);",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.unexpected.from-error"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "unexpected",
+      "scope": "riwo::unexpected",
+      "signature": "template<typename...Args> constexpr explicit unexpected(std::in_place_t, Args&&...args) requires std::constructible_from<error_type, Args...>;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.unexpected.in-place"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "unexpected",
+      "scope": "riwo::unexpected",
+      "signature": "template<typename U, typename...Args> constexpr explicit unexpected(std::in_place_t, std::initializer_list<U> list, Args&&...args) requires std::constructible_from<error_type, std::initializer_list<U>&, Args...>;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.unexpected.in-place-list"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "error",
+      "scope": "riwo::unexpected",
+      "signature": "[[nodiscard]] constexpr error_type&& error()&& noexcept;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.unexpected.error-move"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "error",
+      "scope": "riwo::unexpected",
+      "signature": "[[nodiscard]] constexpr const error_type&& error() const&& noexcept;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.unexpected.error-const-move"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "swap",
+      "scope": "riwo::unexpected",
+      "signature": "constexpr void swap(unexpected& other) noexcept(std::is_nothrow_swappable_v<error_type>) requires std::swappable<error_type>;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.unexpected.swap"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "operator==",
+      "scope": "riwo",
+      "signature": "friend constexpr bool operator==(const unexpected& left, const unexpected& right) noexcept(noexcept(left.error()==right.error())) requires std::equality_comparable<error_type>;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.unexpected.equal"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "swap",
+      "scope": "riwo",
+      "signature": "template<typename Error> constexpr void swap(unexpected<Error>& left, unexpected<Error>& right) noexcept(noexcept(left.swap(right)));",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.unexpected.swap-free"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "and_then",
+      "scope": "riwo::optional",
+      "signature": "template<typename Func> constexpr auto and_then(Func&& func) const& requires std::invocable<Func, const value_t&>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.and-then-const"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "transform",
+      "scope": "riwo::optional",
+      "signature": "template<typename Func> constexpr auto transform(Func&& func) const& requires std::invocable<Func, const value_t&>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.transform-const"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "or_else",
+      "scope": "riwo::optional",
+      "signature": "template<typename Func> constexpr optional or_else(Func&& func) const& requires std::invocable<Func>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.or-else-const"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "and_then",
+      "scope": "riwo::optional",
+      "signature": "template<typename Func> constexpr auto and_then(Func&& func)&& requires std::invocable<Func, value_t&&>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.and-then-rvalue"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "transform",
+      "scope": "riwo::optional",
+      "signature": "template<typename Func> constexpr auto transform(Func&& func)&& requires std::invocable<Func, value_t&&>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.transform-rvalue"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "or_else",
+      "scope": "riwo::optional",
+      "signature": "template<typename Func> constexpr optional or_else(Func&& func)&& requires std::invocable<Func>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.or-else-rvalue"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "transform_error",
+      "scope": "riwo::expected",
+      "signature": "template<typename Func>[[nodiscard]] constexpr auto transform_error(Func&& func)&& requires std::invocable<Func, error_type&&>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.transform-error-rvalue"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "and_then",
+      "scope": "riwo::optional",
+      "signature": "template<typename Func> constexpr auto and_then(Func&& func) const&& requires std::invocable<Func, const value_t&&>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.and-then-const-rvalue"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "transform",
+      "scope": "riwo::optional",
+      "signature": "template<typename Func> constexpr auto transform(Func&& func) const&& requires std::invocable<Func, const value_t&&>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.transform-const-rvalue"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "or_else",
+      "scope": "riwo::optional",
+      "signature": "template<typename Func> constexpr optional or_else(Func&& func) const&& requires std::invocable<Func>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.or-else-const-rvalue"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "and_then",
+      "scope": "riwo::expected",
+      "signature": "template<typename Func>[[nodiscard]] constexpr auto and_then(Func&& func) const&& requires detail::expected_invocable<Func, const expected&&>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.and-then-const-rvalue"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "transform",
+      "scope": "riwo::expected",
+      "signature": "template<typename Func>[[nodiscard]] constexpr auto transform(Func&& func) const&& requires detail::expected_invocable<Func, const expected&&>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.transform-const-rvalue"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "or_else",
+      "scope": "riwo::expected",
+      "signature": "template<typename Func> constexpr auto or_else(Func&& func) const&& requires detail::expected_or_else_invocable<Func, const expected&&>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.or-else-const-rvalue"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "transform_error",
+      "scope": "riwo::expected",
+      "signature": "template<typename Func>[[nodiscard]] constexpr auto transform_error(Func&& func) const&& requires std::invocable<Func, const error_type&&>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.transform-error-const-rvalue"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "value_or",
+      "scope": "riwo::optional",
+      "signature": "[[nodiscard]] constexpr value_t value_or()&& requires std::move_constructible<value_t> and std::default_initializable<value_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.value-or-move"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "value_or",
+      "scope": "riwo::expected",
+      "signature": "template<typename U>[[nodiscard]] constexpr value_type value_or(U&& fallback) const& requires(not std::is_void_v<value_type>) and std::copy_constructible<value_type> and std::convertible_to<U, value_type>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.value-or-fallback"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "value_or",
+      "scope": "riwo::expected",
+      "signature": "template<typename U>[[nodiscard]] constexpr value_type value_or(U&& fallback)&& requires(not std::is_void_v<value_type>) and std::move_constructible<value_type> and std::convertible_to<U, value_type>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.value-or-fallback-move"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "or_else",
+      "scope": "riwo::expected",
+      "signature": "template<typename U = value_type>[[nodiscard]] constexpr expected or_else(std::type_identity_t<U> fallback) const& requires std::same_as<U, value_type> and(not std::is_void_v<U>) and std::copy_constructible<value_type>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.fallback-value-copy"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "or_else",
+      "scope": "riwo::expected",
+      "signature": "[[nodiscard]] constexpr expected or_else() const& requires(not std::is_void_v<value_type>) and std::copy_constructible<value_type> and std::default_initializable<value_type>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.fallback-default-copy"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "or_else",
+      "scope": "riwo::expected",
+      "signature": "template<typename U = value_type>[[nodiscard]] constexpr expected or_else(std::type_identity_t<U> fallback)&& requires std::same_as<U, value_type> and(not std::is_void_v<U>) and std::move_constructible<value_type>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.fallback-value-move"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "or_else",
+      "scope": "riwo::expected",
+      "signature": "[[nodiscard]] constexpr expected or_else()&& requires(not std::is_void_v<value_type>) and std::move_constructible<value_type> and std::default_initializable<value_type>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.fallback-default-move"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "or_else",
+      "scope": "riwo::optional",
+      "signature": "[[nodiscard]] constexpr optional or_else(value_t value) const& requires std::copy_constructible<value_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.fallback-value-copy"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "or_else",
+      "scope": "riwo::optional",
+      "signature": "[[nodiscard]] constexpr optional or_else() const& requires std::copy_constructible<value_t> and std::default_initializable<value_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.fallback-default-copy"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "or_else",
+      "scope": "riwo::optional",
+      "signature": "[[nodiscard]] constexpr optional or_else(value_t value)&& requires std::move_constructible<value_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.fallback-value-move"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "or_else",
+      "scope": "riwo::optional",
+      "signature": "[[nodiscard]] constexpr optional or_else()&& requires std::move_constructible<value_t> and std::default_initializable<value_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.fallback-default-move"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "or_else",
+      "scope": "riwo::expected",
+      "signature": "[[nodiscard]] constexpr expected or_else() const& requires std::is_void_v<value_type> and std::copy_constructible<error_type>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.fallback-void-copy"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "or_else",
+      "scope": "riwo::expected",
+      "signature": "[[nodiscard]] constexpr expected or_else()&& requires std::is_void_v<value_type> and std::move_constructible<error_type>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.expected.fallback-void-move"
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "macro",
+      "name": "RIWO_OPTIONAL_ERROR_IF",
+      "signature": "#define RIWO_OPTIONAL_ERROR_IF(opt, fmt, ...)",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.result.optional.require-value"
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "macro",
+      "name": "RIWO_HAS_STD_EXPECTED",
+      "signature": "#define RIWO_HAS_STD_EXPECTED  1",
+      "conditions": [
+        "defined(__cpp_lib_expected) && __cpp_lib_expected >= 202202L"
+      ],
+      "disposition": "excluded",
+      "reason": "Header feature-test bookkeeping selects the implementation. It is not a supported application configuration option."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "macro",
+      "name": "RIWO_HAS_STD_EXPECTED",
+      "signature": "#define RIWO_HAS_STD_EXPECTED  0",
+      "conditions": [
+        "!(defined(__cpp_lib_expected) && __cpp_lib_expected >= 202202L)"
+      ],
+      "disposition": "excluded",
+      "reason": "Header feature-test bookkeeping selects the implementation. It is not a supported application configuration option."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "alias",
+      "name": "base_t",
+      "scope": "riwo::unexpected",
+      "signature": "using base_t = std::unexpected<Error>;",
+      "conditions": [
+        "RIWO_HAS_STD_EXPECTED"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Nested aliases and inherited constructor exposure are documented on the owning class."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "alias",
+      "name": "error_type",
+      "scope": "riwo::unexpected",
+      "signature": "using error_type = Error;",
+      "conditions": [
+        "RIWO_HAS_STD_EXPECTED"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Nested aliases and inherited constructor exposure are documented on the owning class."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "alias",
+      "name": "error_t",
+      "scope": "riwo::unexpected",
+      "signature": "using error_t = Error;",
+      "conditions": [
+        "RIWO_HAS_STD_EXPECTED"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Nested aliases and inherited constructor exposure are documented on the owning class."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "alias",
+      "name": "base_t",
+      "scope": "riwo::unexpected",
+      "signature": "using base_t::base_t;",
+      "conditions": [
+        "RIWO_HAS_STD_EXPECTED"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Nested aliases and inherited constructor exposure are documented on the owning class."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "unexpected",
+      "scope": "riwo::unexpected",
+      "signature": "constexpr unexpected(const unexpected&) = default;",
+      "conditions": [
+        "RIWO_HAS_STD_EXPECTED"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Defaulted special member. Copy and move preserve the active alternative as described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "unexpected",
+      "scope": "riwo::unexpected",
+      "signature": "constexpr unexpected(unexpected&&) = default;",
+      "conditions": [
+        "RIWO_HAS_STD_EXPECTED"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Defaulted special member. Copy and move preserve the active alternative as described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::unexpected",
+      "signature": "constexpr unexpected& operator = (const unexpected&) = default;",
+      "conditions": [
+        "RIWO_HAS_STD_EXPECTED"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Defaulted special member. Copy and move preserve the active alternative as described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::unexpected",
+      "signature": "constexpr unexpected& operator = (unexpected&&) = default;",
+      "conditions": [
+        "RIWO_HAS_STD_EXPECTED"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Defaulted special member. Copy and move preserve the active alternative as described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "unexpected",
+      "scope": "riwo",
+      "signature": "template<typename Error> unexpected(Error)->unexpected<Error>;",
+      "conditions": [
+        "RIWO_HAS_STD_EXPECTED"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Class template argument deduction guide described with the error wrapper."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "struct",
+      "name": "unexpect_t",
+      "scope": "riwo",
+      "signature": "struct unexpect_t",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.result.unexpect-type",
+      "reason": "This fallback tag type is used under the same public spelling when the standard implementation is unavailable."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "unexpect_t",
+      "scope": "riwo::unexpect_t",
+      "signature": "explicit constexpr unexpect_t() = default;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.result.unexpect-type",
+      "reason": "The fallback tag constructor implements the empty tag value documented on this entry."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "constant",
+      "name": "unexpect",
+      "scope": "riwo",
+      "signature": "constexpr unexpect_t unexpect {};",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.result.unexpect",
+      "reason": "The fallback constant has the same public use as the standard-backed tag."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "class",
+      "name": "unexpected",
+      "scope": "riwo",
+      "signature": "template<typename Error> class RIWO_CORE_TAPI unexpected",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Fallback class spelling implements the same documented error wrapper when the standard implementation is unavailable."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "alias",
+      "name": "error_type",
+      "scope": "riwo::unexpected",
+      "signature": "using error_type = Error;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Nested aliases and inherited constructor exposure are documented on the owning class."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "alias",
+      "name": "error_t",
+      "scope": "riwo::unexpected",
+      "signature": "using error_t = Error;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Nested aliases and inherited constructor exposure are documented on the owning class."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "unexpected",
+      "scope": "riwo::unexpected",
+      "signature": "constexpr unexpected(const unexpected&) = default;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Defaulted special member. Copy and move preserve the active alternative as described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "unexpected",
+      "scope": "riwo::unexpected",
+      "signature": "constexpr unexpected(unexpected&&) = default;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Defaulted special member. Copy and move preserve the active alternative as described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::unexpected",
+      "signature": "constexpr unexpected& operator = (const unexpected&) = default;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Defaulted special member. Copy and move preserve the active alternative as described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::unexpected",
+      "signature": "constexpr unexpected& operator = (unexpected&&) = default;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Defaulted special member. Copy and move preserve the active alternative as described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "unexpected",
+      "scope": "riwo",
+      "signature": "template<typename Error> unexpected(Error)->unexpected<Error>;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.unexpected-class",
+      "reason": "Class template argument deduction guide described with the error wrapper."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "class",
+      "name": "bad_expected_access",
+      "scope": "riwo",
+      "signature": "template<typename Error> class bad_expected_access;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.result.bad-expected-access",
+      "reason": "Fallback exception declaration or member is described on the common exception entry. The typed accessor overloads have direct entries."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "class",
+      "name": "bad_expected_access",
+      "scope": "riwo",
+      "signature": "template<> class RIWO_CORE_API bad_expected_access<void> : public std::exception",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.result.bad-expected-access",
+      "reason": "Fallback exception declaration or member is described on the common exception entry. The typed accessor overloads have direct entries."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "alias",
+      "name": "error_t",
+      "scope": "riwo::bad_expected_access<void>",
+      "signature": "using error_t = void;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.result.bad-expected-access",
+      "reason": "Fallback exception declaration or member is described on the common exception entry. The typed accessor overloads have direct entries."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "what",
+      "scope": "riwo::bad_expected_access<void>",
+      "signature": "[[nodiscard]] const char* what() const noexcept override;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.result.bad-expected-access",
+      "reason": "Fallback exception declaration or member is described on the common exception entry. The typed accessor overloads have direct entries."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "bad_expected_access",
+      "scope": "riwo::bad_expected_access<void>",
+      "signature": "bad_expected_access() noexcept = default;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "excluded",
+      "reason": "Protected special member of the fallback exception base, unavailable for direct callers."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "bad_expected_access",
+      "scope": "riwo::bad_expected_access<void>",
+      "signature": "bad_expected_access(const bad_expected_access&) noexcept = default;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "excluded",
+      "reason": "Protected special member of the fallback exception base, unavailable for direct callers."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::bad_expected_access<void>",
+      "signature": "bad_expected_access& operator = (const bad_expected_access&) noexcept = default;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "excluded",
+      "reason": "Protected special member of the fallback exception base, unavailable for direct callers."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "~bad_expected_access",
+      "scope": "riwo::bad_expected_access<void>",
+      "signature": "~bad_expected_access() override = default;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "excluded",
+      "reason": "Protected special member of the fallback exception base, unavailable for direct callers."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "class",
+      "name": "bad_expected_access",
+      "scope": "riwo",
+      "signature": "template<typename Error> class RIWO_CORE_TAPI bad_expected_access : public bad_expected_access<void>",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.result.bad-expected-access",
+      "reason": "Fallback exception declaration or member is described on the common exception entry. The typed accessor overloads have direct entries."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "alias",
+      "name": "error_t",
+      "scope": "riwo::bad_expected_access",
+      "signature": "using error_t = Error;",
+      "conditions": [
+        "!(RIWO_HAS_STD_EXPECTED)"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.result.bad-expected-access",
+      "reason": "Fallback exception declaration or member is described on the common exception entry. The typed accessor overloads have direct entries."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "class",
+      "name": "expected",
+      "scope": "riwo",
+      "signature": "template<typename Value, typename Error> class expected;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.expected-class",
+      "reason": "Forward declaration of the same class, covered by its canonical definition."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "alias",
+      "name": "base_t",
+      "scope": "riwo::expected",
+      "signature": "using base_t = detail::expected_base_t<Value, Error>;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.expected-class",
+      "reason": "Nested aliases and inherited constructor exposure are documented on the owning class."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "alias",
+      "name": "value_t",
+      "scope": "riwo::expected",
+      "signature": "using value_t = Value;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.expected-class",
+      "reason": "Nested aliases and inherited constructor exposure are documented on the owning class."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "alias",
+      "name": "error_t",
+      "scope": "riwo::expected",
+      "signature": "using error_t = Error;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.expected-class",
+      "reason": "Nested aliases and inherited constructor exposure are documented on the owning class."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "alias",
+      "name": "base_t",
+      "scope": "riwo::expected",
+      "signature": "using base_t::base_t;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.expected-class",
+      "reason": "Nested aliases and inherited constructor exposure are documented on the owning class."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "expected",
+      "scope": "riwo::expected",
+      "signature": "constexpr expected(const expected&) = default;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.expected-class",
+      "reason": "Defaulted special member. Copy and move preserve the active alternative as described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "expected",
+      "scope": "riwo::expected",
+      "signature": "constexpr expected(expected&&) = default;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.expected-class",
+      "reason": "Defaulted special member. Copy and move preserve the active alternative as described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::expected",
+      "signature": "constexpr expected& operator = (const expected&) = default;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.expected-class",
+      "reason": "Defaulted special member. Copy and move preserve the active alternative as described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::expected",
+      "signature": "constexpr expected& operator = (expected&&) = default;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.expected-class",
+      "reason": "Defaulted special member. Copy and move preserve the active alternative as described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "struct",
+      "name": "is_expected",
+      "scope": "riwo",
+      "signature": "template<typename Value, typename Error> struct is_expected<expected<Value, Error>> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.result.expected.trait",
+      "reason": "The trait entry describes the true specializations by type and build condition."
+    },
+    {
+      "header": "riwo/core/expected.h",
+      "kind": "struct",
+      "name": "is_expected",
+      "scope": "riwo",
+      "signature": "template<typename Value, typename Error> struct is_expected<std::expected<Value, Error>> : std::true_type",
+      "conditions": [
+        "RIWO_HAS_STD_EXPECTED"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.result.expected.trait",
+      "reason": "The trait entry describes the true specializations by type and build condition."
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "class",
+      "name": "optional",
+      "scope": "riwo",
+      "signature": "template<typename Value> class optional;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.optional-class",
+      "reason": "Forward declaration of the same class, covered by its canonical definition."
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "alias",
+      "name": "base_t",
+      "scope": "riwo::optional",
+      "signature": "using base_t = std::optional<Value>;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.optional-class",
+      "reason": "Nested aliases and inherited constructor exposure are documented on the owning class."
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "alias",
+      "name": "value_t",
+      "scope": "riwo::optional",
+      "signature": "using value_t = Value;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.optional-class",
+      "reason": "Nested aliases and inherited constructor exposure are documented on the owning class."
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "alias",
+      "name": "base_t",
+      "scope": "riwo::optional",
+      "signature": "using base_t::base_t;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.optional-class",
+      "reason": "Nested aliases and inherited constructor exposure are documented on the owning class."
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "alias",
+      "name": "value_or",
+      "scope": "riwo::optional",
+      "signature": "using base_t::value_or;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.optional-value-or",
+      "reason": "Re-exports the standard fallback-argument overload family. Its copy/move and fallback semantics are described alongside the Riwo overload."
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "optional",
+      "scope": "riwo::optional",
+      "signature": "constexpr optional(const optional&) = default;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.optional-class",
+      "reason": "Defaulted special member. Copy and move preserve the active alternative as described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "optional",
+      "scope": "riwo::optional",
+      "signature": "constexpr optional(optional&&) = default;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.optional-class",
+      "reason": "Defaulted special member. Copy and move preserve the active alternative as described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::optional",
+      "signature": "constexpr optional& operator = (const optional&) = default;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.optional-class",
+      "reason": "Defaulted special member. Copy and move preserve the active alternative as described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "operator =",
+      "scope": "riwo::optional",
+      "signature": "constexpr optional& operator = (optional&&) = default;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.optional-class",
+      "reason": "Defaulted special member. Copy and move preserve the active alternative as described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "optional",
+      "scope": "riwo",
+      "signature": "template<typename Value> optional(Value)->optional<Value>;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.optional-class",
+      "reason": "Class template argument deduction guide described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "function",
+      "name": "optional",
+      "scope": "riwo",
+      "signature": "template<typename Value> optional(std::optional<Value>)->optional<Value>;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.optional-class",
+      "reason": "Class template argument deduction guide described in Construction and assignment."
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "struct",
+      "name": "is_optional",
+      "scope": "riwo",
+      "signature": "template<typename Value> struct is_optional<std::optional<Value>> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.result.optional.trait",
+      "reason": "The trait entry describes the true specializations by type and build condition."
+    },
+    {
+      "header": "riwo/core/optional.h",
+      "kind": "struct",
+      "name": "is_optional",
+      "scope": "riwo",
+      "signature": "template<typename Value> struct is_optional<optional<Value>> : std::true_type",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.result.optional.trait",
+      "reason": "The trait entry describes the true specializations by type and build condition."
+    }
+  ]
+}

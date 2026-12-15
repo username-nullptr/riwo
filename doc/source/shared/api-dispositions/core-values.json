@@ -1,0 +1,2632 @@
+{
+  "contract_version": 1,
+  "component": "core",
+  "reviewed_headers": [
+    "riwo/core/container.h",
+    "riwo/core/cxx/formatter.h",
+    "riwo/core/flags.h",
+    "riwo/core/formatters.h",
+    "riwo/core/mime_type.h",
+    "riwo/core/string_container.h",
+    "riwo/core/string_deque.h",
+    "riwo/core/string_list.h",
+    "riwo/core/string_set.h",
+    "riwo/core/string_tools.h",
+    "riwo/core/string_vector.h",
+    "riwo/core/value.h"
+  ],
+  "candidate_count": 285,
+  "dispositions": [
+    {
+      "header": "riwo/core/container.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "key_t",
+      "signature": "using key_t = std::string;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.parameter-ref.key-t"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "kv_vector",
+      "signature": "using kv_vector = std::vector<std::pair<std::string, value>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.parameter-ref.kv-vector"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "class",
+      "scope": "riwo",
+      "name": "parameter_map",
+      "signature": "class RIWO_CORE_API parameter_map : public kv_vector",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.parameter-map-class"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "alias",
+      "scope": "riwo::parameter_map",
+      "name": "kv_vector",
+      "signature": "using kv_vector::kv_vector;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.parameter-map-class",
+      "reason": "Inherited vector constructor or positional subscript, explained under parameter_map."
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "alias",
+      "scope": "riwo::parameter_map",
+      "name": "operator[]",
+      "signature": "using kv_vector::operator[];",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.parameter-map-class",
+      "reason": "Inherited vector constructor or positional subscript, explained under parameter_map."
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "function",
+      "scope": "riwo::parameter_map",
+      "name": "find",
+      "signature": "[[nodiscard]] iterator find(std::string_view key);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.parameter-map-find"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "function",
+      "scope": "riwo::parameter_map",
+      "name": "find",
+      "signature": "[[nodiscard]] const_iterator find(std::string_view key) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.parameter-map-find-const"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "function",
+      "scope": "riwo::parameter_map",
+      "name": "operator[]",
+      "signature": "value& operator[](std::string_view key);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.parameter-map-subscript"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "function",
+      "scope": "riwo::parameter_map",
+      "name": "operator[]",
+      "signature": "value& operator[](std::string&& key);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.parameter-ref.subscript-move-key"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "function",
+      "scope": "riwo::parameter_map",
+      "name": "operator[]",
+      "signature": "[[nodiscard]] const value& operator[](std::string_view key) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.parameter-map-subscript-const"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "class",
+      "scope": "riwo",
+      "name": "const_parameters",
+      "signature": "template<typename Derived> class RIWO_CORE_TAPI const_parameters",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.const-parameters-class"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "alias",
+      "scope": "riwo::const_parameters",
+      "name": "derived_t",
+      "signature": "using derived_t = crtp_derived_t<Derived, const_parameters>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.parameter-ref.derived-t"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "alias",
+      "scope": "riwo::const_parameters",
+      "name": "parameters_t",
+      "signature": "using parameters_t = parameter_map;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.parameter-ref.parameters-t"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "alias",
+      "scope": "riwo::const_parameters",
+      "name": "value_t",
+      "signature": "using value_t = value;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.parameter-ref.value-t"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "function",
+      "scope": "riwo::const_parameters",
+      "name": "const_parameters",
+      "signature": "explicit const_parameters(const parameters_t* parameters);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.parameter-ref.const-parameters"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "function",
+      "scope": "riwo::const_parameters",
+      "name": "~const_parameters",
+      "signature": "virtual~const_parameters() = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.parameter-ref.const-parameters-destructor"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "function",
+      "scope": "riwo::const_parameters",
+      "name": "parameter",
+      "signature": "[[nodiscard]] optional<value_t> parameter(const concepts::text_p<char> auto& key) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.const-parameters-lookup"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "function",
+      "scope": "riwo::const_parameters",
+      "name": "contains_parameter",
+      "signature": "[[nodiscard]] bool contains_parameter(const concepts::text_p<char> auto& key, const value_t& expected_value) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.parameter-ref.contains-parameter-match"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "function",
+      "scope": "riwo::const_parameters",
+      "name": "contains_parameter",
+      "signature": "[[nodiscard]] bool contains_parameter(const concepts::text_p<char> auto& key) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.const-parameters-contains"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "function",
+      "scope": "riwo::const_parameters",
+      "name": "parameter",
+      "signature": "[[nodiscard]] optional<value_t> parameter(size_t index) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.const-parameters-index"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "function",
+      "scope": "riwo::const_parameters",
+      "name": "contains_parameter",
+      "signature": "[[nodiscard]] bool contains_parameter(size_t index) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.parameter-ref.contains-parameter-index"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "function",
+      "scope": "riwo::const_parameters",
+      "name": "parameters",
+      "signature": "[[nodiscard]] const parameters_t& parameters() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.const-parameters-items"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "field",
+      "scope": "riwo::const_parameters",
+      "name": "m_parameters",
+      "signature": "const parameters_t* m_parameters = nullptr;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.const-parameters-class",
+      "reason": "Protected storage of the borrowed map, described with the deriving wrapper and lifetime contract."
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "class",
+      "scope": "riwo",
+      "name": "mutable_parameters",
+      "signature": "template<typename Derived> class RIWO_CORE_TAPI mutable_parameters : public const_parameters<Derived>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mutable-parameters-class"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "function",
+      "scope": "riwo::mutable_parameters",
+      "name": "set_parameter",
+      "signature": "template<concepts::text_p<char> T> base_t::derived_t& set_parameter(T&& key, base_t::value_t parameter_value) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mutable-parameters-set"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "function",
+      "scope": "riwo::mutable_parameters",
+      "name": "unset_parameter",
+      "signature": "template<concepts::text_p<char> T> base_t::derived_t& unset_parameter(const T& key) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mutable-parameters-unset"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "function",
+      "scope": "riwo::mutable_parameters",
+      "name": "parameters",
+      "signature": "[[nodiscard]] base_t::parameters_t& parameters() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.parameter-ref.parameters"
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "alias",
+      "scope": "riwo::mutable_parameters",
+      "name": "parameters",
+      "signature": "using base_t::parameters;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.const-parameters-items",
+      "reason": "The mutable wrapper re-exposes the const base accessor."
+    },
+    {
+      "header": "riwo/core/container.h",
+      "kind": "alias",
+      "scope": "riwo::mutable_parameters",
+      "name": "base_t",
+      "signature": "using base_t::base_t;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.parameter-ref.const-parameters",
+      "reason": "The mutable wrapper inherits the documented borrowed-map constructor."
+    },
+    {
+      "header": "riwo/core/cxx/formatter.h",
+      "kind": "struct",
+      "scope": "riwo",
+      "name": "no_parse_formatter",
+      "signature": "template<concepts::character CharT> struct RIWO_CORE_TAPI no_parse_formatter",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.no-parse-formatter"
+    },
+    {
+      "header": "riwo/core/cxx/formatter.h",
+      "kind": "function",
+      "scope": "riwo::no_parse_formatter",
+      "name": "parse",
+      "signature": "constexpr auto parse(std::basic_format_parse_context<CharT>& context) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.parse"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "flag_template",
+      "signature": "template<typename T> concept flag_template = std::is_enum_v<T> and sizeof(T)<=sizeof(uint32_t);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.flag-template"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "flag_number",
+      "signature": "template<typename T> concept flag_number = std::is_integral_v<T> and sizeof(T)<=sizeof(uint32_t);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.flag-number"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "class",
+      "scope": "riwo",
+      "name": "flags",
+      "signature": "template<concepts::flag_template Enum> class RIWO_CORE_TAPI flags",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.flags"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "alias",
+      "scope": "riwo::flags",
+      "name": "enum_t",
+      "signature": "using enum_t = Enum;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.enum-t"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "flags",
+      "signature": "constexpr flags() noexcept = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.constructor-default"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "flags",
+      "signature": "constexpr flags(enum_t f) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.constructor-enum"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "flags",
+      "signature": "constexpr flags(const flags& other) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.constructor-copy"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "flags",
+      "signature": "constexpr flags(std::initializer_list<enum_t> flag_values) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.constructor-list"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator =",
+      "signature": "flags& operator = (const flags& other) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.copy-assignment"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator&=",
+      "signature": "template<concepts::flag_number Int> flags& operator&=(Int mask) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.and-assign-integer"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator&=",
+      "signature": "flags& operator&=(enum_t mask) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.and-assign-enum"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator|=",
+      "signature": "flags& operator|=(flags f) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.or-assign-flags"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator|=",
+      "signature": "flags& operator|=(enum_t f) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.or-assign-enum"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator^=",
+      "signature": "flags& operator^=(flags f) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.xor-assign-flags"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator^=",
+      "signature": "flags& operator^=(enum_t f) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.xor-assign-enum"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator&",
+      "signature": "template<concepts::flag_number Int>[[nodiscard]] constexpr flags operator&(Int mask) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.and-integer"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator&",
+      "signature": "[[nodiscard]] constexpr flags operator&(enum_t f) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.and-enum"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator|",
+      "signature": "[[nodiscard]] constexpr flags operator|(flags f) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.or-flags"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator|",
+      "signature": "[[nodiscard]] constexpr flags operator|(enum_t f) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.or-enum"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator^",
+      "signature": "[[nodiscard]] constexpr flags operator^(flags f) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.xor-flags"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator^",
+      "signature": "[[nodiscard]] constexpr flags operator^(enum_t f) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.xor-enum"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator~",
+      "signature": "[[nodiscard]] constexpr flags operator~() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.complement"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator!",
+      "signature": "[[nodiscard]] constexpr bool operator!() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.empty-test"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator<=>",
+      "signature": "[[nodiscard]] constexpr auto operator<=>(const flags&) const noexcept = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.compare-flags"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator==",
+      "signature": "[[nodiscard]] constexpr bool operator==(const flags&) const noexcept = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.equal-flags"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator<=>",
+      "signature": "[[nodiscard]] constexpr auto operator<=>(enum_t f) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.compare-enum"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator==",
+      "signature": "[[nodiscard]] constexpr bool operator==(enum_t f) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.equal-enum"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator T",
+      "signature": "template<concepts::arithmetic T>[[nodiscard]] constexpr operator T() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.arithmetic-conversion"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator enum_t",
+      "signature": "[[nodiscard]] constexpr operator enum_t() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.enum-conversion"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "operator*",
+      "signature": "[[nodiscard]] constexpr uint32_t operator*() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.dereference"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "value",
+      "signature": "template<concepts::arithmetic T = uint32_t>[[nodiscard]] constexpr T value() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.value"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "test_flag",
+      "signature": "[[nodiscard]] constexpr bool test_flag(enum_t f) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.test-flag"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "function",
+      "scope": "riwo::flags",
+      "name": "set_flag",
+      "signature": "constexpr flags& set_flag(enum_t f, bool on = true) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.set-flag"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "macro",
+      "name": "RIWO_DECLARE_FLAGS",
+      "signature": "#define RIWO_DECLARE_FLAGS(v_flags, v_enum)",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.riwo-declare-flags"
+    },
+    {
+      "header": "riwo/core/flags.h",
+      "kind": "macro",
+      "name": "RIWO_DECLARE_OPERATORS_FOR_FLAGS",
+      "signature": "#define RIWO_DECLARE_OPERATORS_FOR_FLAGS(_flags)",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.flags.riwo-declare-operators-for-flags"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "formatter",
+      "signature": "template<typename CharT, typename...Args> concept formatter = sizeof...(Args)>0 and requires(Args&&...args) {(std::format(l_str(CharT, \"{}\"), std::forward<Args>(args)), ...);};",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.formatter"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "any_formatter",
+      "signature": "template<typename...Args> concept any_formatter = formatter<char, Args...> or formatter<wchar_t, Args...> or formatter<char8_t, Args...> or formatter<char16_t, Args...> or formatter<char32_t, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.any-formatter"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<riwo::concepts::enumerate T, riwo::concepts::character CharT> struct RIWO_CORE_TAPI formatter<T, CharT>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.enum"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<T, CharT>",
+      "name": "format",
+      "signature": "auto format(T e, auto& context) const;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.enum",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<T, CharT>",
+      "name": "parse",
+      "signature": "constexpr auto parse(auto& context) noexcept;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.enum",
+      "reason": "The matching parse declaration belongs to both the enum and pointer adaptations. Their delegated integer and void-pointer formatting and parsing behavior is covered under the two corresponding formatter specializations."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<riwo::concepts::pointer T, riwo::concepts::character CharT> requires(not is_same_v<std::remove_const_t<T>, void*>) struct RIWO_CORE_TAPI formatter<T, CharT>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.pointer"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<T, CharT>",
+      "name": "format",
+      "signature": "auto format(T p, auto& context) const;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.pointer",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<riwo::concepts::character CharT> struct RIWO_CORE_TAPI formatter<thread::id, CharT>",
+      "conditions": [
+        "!defined(_MSC_VER) || !_HAS_CXX23"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.thread-id"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<thread::id, CharT>",
+      "name": "format",
+      "signature": "auto format(const thread::id& tid, auto& context) const;",
+      "conditions": [
+        "!defined(_MSC_VER) || !_HAS_CXX23"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.thread-id",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<thread::id, CharT>",
+      "name": "parse",
+      "signature": "constexpr auto parse(auto& context) noexcept;",
+      "conditions": [
+        "!defined(_MSC_VER) || !_HAS_CXX23"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.thread-id",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<typename T, riwo::concepts::character CharT> struct RIWO_CORE_TAPI formatter<optional<T>, CharT>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.optional"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<optional<T>, CharT>",
+      "name": "format",
+      "signature": "auto format(const optional<T>& ov, auto& context) const;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.optional",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<optional<T>, CharT>",
+      "name": "parse",
+      "signature": "constexpr auto parse(auto& context) noexcept;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.optional",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<typename T, riwo::concepts::character CharT> struct RIWO_CORE_TAPI formatter<riwo::optional<T>, CharT>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.riwo-optional"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<riwo::optional<T>, CharT>",
+      "name": "format",
+      "signature": "auto format(const riwo::optional<T>& ov, auto& context) const;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.riwo-optional",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<riwo::optional<T>, CharT>",
+      "name": "parse",
+      "signature": "constexpr auto parse(auto& context) noexcept;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.riwo-optional",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<typename E, riwo::concepts::character CharT> struct RIWO_CORE_TAPI formatter<riwo::unexpected<E>, CharT>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.unexpected"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<riwo::unexpected<E>, CharT>",
+      "name": "format",
+      "signature": "auto format(const riwo::unexpected<E>& ov, auto& context);",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.unexpected",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<riwo::unexpected<E>, CharT>",
+      "name": "parse",
+      "signature": "constexpr auto parse(auto& context) noexcept;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.unexpected",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<typename T, typename E, riwo::concepts::character CharT> struct RIWO_CORE_TAPI formatter<riwo::expected<T, E>, CharT>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.riwo-expected"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<riwo::expected<T, E>, CharT>",
+      "name": "format",
+      "signature": "auto format(const riwo::expected<T, E>& ov, auto& context) const;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.riwo-expected",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<riwo::expected<T, E>, CharT>",
+      "name": "parse",
+      "signature": "constexpr auto parse(auto& context) noexcept;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.riwo-expected",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<typename E, riwo::concepts::character CharT> struct RIWO_CORE_TAPI formatter<riwo::expected<void, E>, CharT>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.riwo-expected-void"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<riwo::expected<void, E>, CharT>",
+      "name": "format",
+      "signature": "auto format(const riwo::expected<void, E>& ov, auto& context) const;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.riwo-expected-void",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<riwo::expected<void, E>, CharT>",
+      "name": "parse",
+      "signature": "constexpr auto parse(auto& context) noexcept;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.riwo-expected-void",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<typename T, typename E, riwo::concepts::character CharT> struct RIWO_CORE_TAPI formatter<expected<T, E>, CharT>",
+      "conditions": [
+        "RIWO_STD_CXX >= 23"
+      ],
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.expected"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<expected<T, E>, CharT>",
+      "name": "format",
+      "signature": "auto format(const expected<T, E>& ov, auto& context);",
+      "conditions": [
+        "RIWO_STD_CXX >= 23"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.expected",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<expected<T, E>, CharT>",
+      "name": "parse",
+      "signature": "constexpr auto parse(auto& context) noexcept;",
+      "conditions": [
+        "RIWO_STD_CXX >= 23"
+      ],
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.expected",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<typename T, riwo::concepts::character CharT> struct RIWO_CORE_TAPI formatter<atomic<T>, CharT>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.atomic"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<atomic<T>, CharT>",
+      "name": "format",
+      "signature": "auto format(const atomic<T>& n, auto& context) const;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.atomic",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<atomic<T>, CharT>",
+      "name": "parse",
+      "signature": "constexpr auto parse(auto& context) noexcept;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.atomic",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<riwo::concepts::character CharT> struct RIWO_CORE_TAPI formatter<riwo::error_code, CharT> : riwo::no_parse_formatter<CharT>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.error-code"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<riwo::error_code, CharT>",
+      "name": "format",
+      "signature": "auto format(const riwo::error_code& error, auto& context) const;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.error-code",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<typename Protocol, riwo::concepts::character CharT> struct RIWO_CORE_TAPI formatter<asio::ip::basic_endpoint<Protocol>, CharT> : riwo::no_parse_formatter<CharT>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.endpoint"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<asio::ip::basic_endpoint<Protocol>, CharT>",
+      "name": "format",
+      "signature": "auto format(const asio::ip::basic_endpoint<Protocol>& endpoint, auto& context) const;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.endpoint",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<riwo::concepts::character CharT> struct RIWO_CORE_TAPI formatter<asio::ip::address, CharT>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.address"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<asio::ip::address, CharT>",
+      "name": "format",
+      "signature": "auto format(const asio::ip::address& addr, auto& context) const;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.address",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<asio::ip::address, CharT>",
+      "name": "parse",
+      "signature": "constexpr auto parse(auto& context) noexcept;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.address",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<typename Fir, typename Sec, riwo::concepts::character CharT> struct RIWO_CORE_TAPI formatter<pair<Fir, Sec>, CharT> : riwo::no_parse_formatter<CharT>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.pair"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<pair<Fir, Sec>, CharT>",
+      "name": "format",
+      "signature": "auto format(const pair<Fir, Sec>& pair, auto& context) const;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.pair",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<typename T, riwo::concepts::character CharT> struct RIWO_CORE_TAPI formatter<shared_ptr<T>, CharT> : riwo::no_parse_formatter<CharT>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.shared-ptr"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<shared_ptr<T>, CharT>",
+      "name": "format",
+      "signature": "auto format(const shared_ptr<T>& ptr, auto& context) const;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.shared-ptr",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<riwo::concepts::character CharT> struct RIWO_CORE_TAPI formatter<filesystem::path, CharT>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.path"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<filesystem::path, CharT>",
+      "name": "format",
+      "signature": "auto format(const filesystem::path& path, auto& context) const;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.path",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<filesystem::path, CharT>",
+      "name": "parse",
+      "signature": "constexpr auto parse(auto& context) noexcept;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.path",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "struct",
+      "scope": "std",
+      "name": "formatter",
+      "signature": "template<riwo::concepts::character CharT> struct RIWO_CORE_TAPI formatter<std::vector<std::byte>, CharT> : riwo::no_parse_formatter<CharT>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.formatters.bytes"
+    },
+    {
+      "header": "riwo/core/formatters.h",
+      "kind": "function",
+      "scope": "std::formatter<std::vector<std::byte>, CharT>",
+      "name": "format",
+      "signature": "auto format(const std::vector<std::byte>& buffer, auto& context) const;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.formatters.bytes",
+      "reason": "The specialization describes the output and how parse delegates or uses a fixed syntax. Applications call std::format rather than this adapter member directly."
+    },
+    {
+      "header": "riwo/core/mime_type.h",
+      "kind": "alias",
+      "scope": "riwo::mime_type",
+      "name": "path_t",
+      "signature": "using path_t = std::filesystem::path;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mime.path-t"
+    },
+    {
+      "header": "riwo/core/mime_type.h",
+      "kind": "alias",
+      "scope": "riwo::mime_type::mapping",
+      "name": "suffix_type_map",
+      "signature": "using suffix_type_map = std::unordered_map<std::string, std::string>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mime.suffix-type-map"
+    },
+    {
+      "header": "riwo/core/mime_type.h",
+      "kind": "alias",
+      "scope": "riwo::mime_type::mapping",
+      "name": "mime_head_map",
+      "signature": "using mime_head_map = std::map<std::string, std::string>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mime.mime-head-map"
+    },
+    {
+      "header": "riwo/core/mime_type.h",
+      "kind": "function",
+      "scope": "riwo::mime_type::mapping",
+      "name": "suffix",
+      "signature": "[[nodiscard]] RIWO_CORE_API suffix_type_map& suffix();",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mime.suffix"
+    },
+    {
+      "header": "riwo/core/mime_type.h",
+      "kind": "function",
+      "scope": "riwo::mime_type::mapping",
+      "name": "signatures",
+      "signature": "[[nodiscard]] RIWO_CORE_API mime_head_map& signatures();",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mime.signatures"
+    },
+    {
+      "header": "riwo/core/mime_type.h",
+      "kind": "function",
+      "scope": "riwo::mime_type::mapping",
+      "name": "signatures_offset4",
+      "signature": "[[nodiscard]] RIWO_CORE_API mime_head_map& signatures_offset4();",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mime.signatures-offset4"
+    },
+    {
+      "header": "riwo/core/mime_type.h",
+      "kind": "function",
+      "scope": "riwo::mime_type",
+      "name": "get",
+      "signature": "[[nodiscard]] RIWO_CORE_API std::string get(const path_t& file_name, bool magic_first = false);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mime-get-path"
+    },
+    {
+      "header": "riwo/core/mime_type.h",
+      "kind": "function",
+      "scope": "riwo::mime_type",
+      "name": "is_text",
+      "signature": "[[nodiscard]] RIWO_CORE_API bool is_text(const path_t& file_name);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mime-is-text"
+    },
+    {
+      "header": "riwo/core/mime_type.h",
+      "kind": "function",
+      "scope": "riwo::mime_type",
+      "name": "is_binary",
+      "signature": "[[nodiscard]] RIWO_CORE_API bool is_binary(const path_t& file_name);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mime-is-binary"
+    },
+    {
+      "header": "riwo/core/mime_type.h",
+      "kind": "function",
+      "scope": "riwo::mime_type",
+      "name": "text_encoding",
+      "signature": "[[nodiscard]] RIWO_CORE_API std::string text_encoding(const path_t& file_name);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mime-text-encoding"
+    },
+    {
+      "header": "riwo/core/mime_type.h",
+      "kind": "function",
+      "scope": "riwo::mime_type",
+      "name": "get",
+      "signature": "template<typename FS>[[nodiscard]] RIWO_CORE_TAPI std::string get(FS& stream) requires is_fstream_v<FS, char> or is_ifstream_v<FS, char>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mime.get-stream"
+    },
+    {
+      "header": "riwo/core/mime_type.h",
+      "kind": "function",
+      "scope": "riwo::mime_type",
+      "name": "is_text",
+      "signature": "template<typename FS>[[nodiscard]] RIWO_CORE_TAPI bool is_text(FS& stream) requires is_fstream_v<FS, char> or is_ifstream_v<FS, char>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mime.is-text-stream"
+    },
+    {
+      "header": "riwo/core/mime_type.h",
+      "kind": "function",
+      "scope": "riwo::mime_type",
+      "name": "is_binary",
+      "signature": "template<typename FS>[[nodiscard]] RIWO_CORE_TAPI bool is_binary(FS& stream) requires is_fstream_v<FS, char> or is_ifstream_v<FS, char>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mime.is-binary-stream"
+    },
+    {
+      "header": "riwo/core/mime_type.h",
+      "kind": "function",
+      "scope": "riwo::mime_type",
+      "name": "text_encoding",
+      "signature": "template<typename FS>[[nodiscard]] RIWO_CORE_TAPI std::string text_encoding(FS& stream) requires is_fstream_v<FS, char> or is_ifstream_v<FS, char>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.mime.text-encoding-stream"
+    },
+    {
+      "header": "riwo/core/string_container.h",
+      "kind": "concept",
+      "scope": "riwo::concepts",
+      "name": "str_container_iter",
+      "signature": "template<typename T, typename CharT, template<typename, typename...> typename Container, typename...Args> concept str_container_iter = std::is_same_v<T, typename Container<std::basic_string<CharT>, Args...>::iterator> or std::is_same_v<T, typename Container<std::basic_string<CharT>, Args...>::const_iterator> or std::is_same_v<T, typename Container<std::basic_string<CharT>, Args...>::reverse_iterator> or std::is_same_v<T, typename Container<std::basic_string<CharT>, Args...>::const_reverse_iterator>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.str-container-iter"
+    },
+    {
+      "header": "riwo/core/string_container.h",
+      "kind": "class",
+      "scope": "riwo",
+      "name": "basic_string_container",
+      "signature": "template<concepts::character CharT, template<typename, typename...> typename Container, typename...Args> class RIWO_CORE_TAPI basic_string_container : public Container<std::basic_string<CharT>, Args...>",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.basic-string-container"
+    },
+    {
+      "header": "riwo/core/string_container.h",
+      "kind": "alias",
+      "scope": "riwo::basic_string_container",
+      "name": "char_t",
+      "signature": "using char_t = CharT;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.char-t"
+    },
+    {
+      "header": "riwo/core/string_container.h",
+      "kind": "alias",
+      "scope": "riwo::basic_string_container",
+      "name": "string_t",
+      "signature": "using string_t = std::basic_string<char_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.string-t"
+    },
+    {
+      "header": "riwo/core/string_container.h",
+      "kind": "alias",
+      "scope": "riwo::basic_string_container",
+      "name": "string_view_t",
+      "signature": "using string_view_t = std::basic_string_view<char_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.string-view-t"
+    },
+    {
+      "header": "riwo/core/string_container.h",
+      "kind": "alias",
+      "scope": "riwo::basic_string_container",
+      "name": "base_t",
+      "signature": "using base_t = Container<string_t, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.base-t"
+    },
+    {
+      "header": "riwo/core/string_container.h",
+      "kind": "alias",
+      "scope": "riwo::basic_string_container",
+      "name": "base_t",
+      "signature": "using base_t::base_t;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.strings.basic-string-container",
+      "reason": "Constructors inherited from the documented standard or custom base container."
+    },
+    {
+      "header": "riwo/core/string_container.h",
+      "kind": "constant",
+      "scope": "riwo::basic_string_container",
+      "name": "space",
+      "signature": "static constexpr char_t space = 0x20;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.space"
+    },
+    {
+      "header": "riwo/core/string_container.h",
+      "kind": "function",
+      "scope": "riwo::basic_string_container",
+      "name": "join",
+      "signature": "template<concepts::text_p<CharT> Text = char_t>[[nodiscard]] string_t join(const Text& splits = space) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.join-all"
+    },
+    {
+      "header": "riwo/core/string_container.h",
+      "kind": "function",
+      "scope": "riwo::basic_string_container",
+      "name": "join",
+      "signature": "template<concepts::text_p<CharT> Text = char_t>[[nodiscard]] string_t join(size_t index, size_t length, const Text& splits = space) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.join-window"
+    },
+    {
+      "header": "riwo/core/string_container.h",
+      "kind": "function",
+      "scope": "riwo::basic_string_container",
+      "name": "join",
+      "signature": "template<concepts::text_p<CharT> Text = char_t>[[nodiscard]] string_t join(size_t index, const Text& splits = space) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.join-suffix"
+    },
+    {
+      "header": "riwo/core/string_container.h",
+      "kind": "constant",
+      "scope": "riwo::basic_string_container",
+      "name": "is_container_iter_v",
+      "signature": "template<typename T> static constexpr bool is_container_iter_v = concepts::str_container_iter<T, CharT, Container, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.is-container-iter-v"
+    },
+    {
+      "header": "riwo/core/string_container.h",
+      "kind": "function",
+      "scope": "riwo::basic_string_container",
+      "name": "join",
+      "signature": "template<typename Iter, concepts::text_p<CharT> Text = char_t>[[nodiscard]] static string_t join(Iter begin, Iter end, const Text& splits = space) requires is_container_iter_v<Iter>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.join-range"
+    },
+    {
+      "header": "riwo/core/string_container.h",
+      "kind": "function",
+      "scope": "riwo::basic_string_container",
+      "name": "from_string",
+      "signature": "template<concepts::text_p<CharT> Str = char_t>[[nodiscard]] static basic_string_container from_string(concepts::string_p<char_t> auto&& str, const Str& splits = space, bool ignore_empty = true);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.from-string"
+    },
+    {
+      "header": "riwo/core/string_deque.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "basic_string_deque",
+      "signature": "template<concepts::character CharT, typename...Args> using basic_string_deque = basic_string_container<CharT, std::deque, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.basic-string-deque"
+    },
+    {
+      "header": "riwo/core/string_deque.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "string_deque",
+      "signature": "using string_deque = basic_string_deque<char>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.string-deque"
+    },
+    {
+      "header": "riwo/core/string_deque.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "wstring_deque",
+      "signature": "using wstring_deque = basic_string_deque<wchar_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.wstring-deque"
+    },
+    {
+      "header": "riwo/core/string_deque.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u8string_deque",
+      "signature": "using u8string_deque = basic_string_deque<char8_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.u8string-deque"
+    },
+    {
+      "header": "riwo/core/string_deque.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u16string_deque",
+      "signature": "using u16string_deque = basic_string_deque<char16_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.u16string-deque"
+    },
+    {
+      "header": "riwo/core/string_deque.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u32string_deque",
+      "signature": "using u32string_deque = basic_string_deque<char32_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.u32string-deque"
+    },
+    {
+      "header": "riwo/core/string_list.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "basic_string_list",
+      "signature": "template<concepts::character CharT, typename...Args> using basic_string_list = basic_string_container<CharT, std::list, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.basic-string-list"
+    },
+    {
+      "header": "riwo/core/string_list.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "string_list",
+      "signature": "using string_list = basic_string_list<char>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.string-list"
+    },
+    {
+      "header": "riwo/core/string_list.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "wstring_list",
+      "signature": "using wstring_list = basic_string_list<wchar_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.wstring-list"
+    },
+    {
+      "header": "riwo/core/string_list.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u8string_list",
+      "signature": "using u8string_list = basic_string_list<char8_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.u8string-list"
+    },
+    {
+      "header": "riwo/core/string_list.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u16string_list",
+      "signature": "using u16string_list = basic_string_list<char16_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.u16string-list"
+    },
+    {
+      "header": "riwo/core/string_list.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u32string_list",
+      "signature": "using u32string_list = basic_string_list<char32_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.u32string-list"
+    },
+    {
+      "header": "riwo/core/string_set.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "basic_string_set",
+      "signature": "template<concepts::character CharT, typename...Args> using basic_string_set = basic_string_container<CharT, std::set, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.basic-string-set"
+    },
+    {
+      "header": "riwo/core/string_set.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "string_set",
+      "signature": "using string_set = basic_string_set<char>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.string-set"
+    },
+    {
+      "header": "riwo/core/string_set.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "wstring_set",
+      "signature": "using wstring_set = basic_string_set<wchar_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.wstring-set"
+    },
+    {
+      "header": "riwo/core/string_set.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u8string_set",
+      "signature": "using u8string_set = basic_string_set<char8_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.u8string-set"
+    },
+    {
+      "header": "riwo/core/string_set.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u16string_set",
+      "signature": "using u16string_set = basic_string_set<char16_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.u16string-set"
+    },
+    {
+      "header": "riwo/core/string_set.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u32string_set",
+      "signature": "using u32string_set = basic_string_set<char32_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.u32string-set"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "macro",
+      "name": "RIWO_WCHAR",
+      "signature": "#define RIWO_WCHAR(s)",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.riwo-wchar"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "macro",
+      "name": "RIWO_CHAR8",
+      "signature": "#define RIWO_CHAR8(s)",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.riwo-char8"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "macro",
+      "name": "RIWO_CHAR16",
+      "signature": "#define RIWO_CHAR16(s)",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.riwo-char16"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "macro",
+      "name": "RIWO_CHAR32",
+      "signature": "#define RIWO_CHAR32(s)",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.riwo-char32"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "macro",
+      "name": "string_literal",
+      "signature": "#define string_literal(_type, _str)",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.string-literal"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "macro",
+      "name": "l_str",
+      "signature": "#define l_str(_type, _str)",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.l-str"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "struct",
+      "scope": "riwo::strtls",
+      "name": "get_char",
+      "signature": "template<typename> struct get_char;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.get-char"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "struct",
+      "scope": "riwo::strtls",
+      "name": "get_char",
+      "signature": "template<concepts::text_p<char> Text> struct get_char<Text>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.tools.get-char-t",
+      "reason": "The constrained specialization selects the character type reported by get_char_t."
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "alias",
+      "scope": "riwo::strtls::get_char<Text>",
+      "name": "type",
+      "signature": "using type = char;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.tools.get-char-t",
+      "reason": "The constrained specialization selects the character type reported by get_char_t."
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "struct",
+      "scope": "riwo::strtls",
+      "name": "get_char",
+      "signature": "template<concepts::text_p<wchar_t> Text> struct get_char<Text>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.tools.get-char-t",
+      "reason": "The constrained specialization selects the character type reported by get_char_t."
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "alias",
+      "scope": "riwo::strtls::get_char<Text>",
+      "name": "type",
+      "signature": "using type = wchar_t;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.tools.get-char-t",
+      "reason": "The constrained specialization selects the character type reported by get_char_t."
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "struct",
+      "scope": "riwo::strtls",
+      "name": "get_char",
+      "signature": "template<concepts::text_p<char8_t> Text> struct get_char<Text>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.tools.get-char-t",
+      "reason": "The constrained specialization selects the character type reported by get_char_t."
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "alias",
+      "scope": "riwo::strtls::get_char<Text>",
+      "name": "type",
+      "signature": "using type = char8_t;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.tools.get-char-t",
+      "reason": "The constrained specialization selects the character type reported by get_char_t."
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "struct",
+      "scope": "riwo::strtls",
+      "name": "get_char",
+      "signature": "template<concepts::text_p<char16_t> Text> struct get_char<Text>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.tools.get-char-t",
+      "reason": "The constrained specialization selects the character type reported by get_char_t."
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "alias",
+      "scope": "riwo::strtls::get_char<Text>",
+      "name": "type",
+      "signature": "using type = char16_t;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.tools.get-char-t",
+      "reason": "The constrained specialization selects the character type reported by get_char_t."
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "struct",
+      "scope": "riwo::strtls",
+      "name": "get_char",
+      "signature": "template<concepts::text_p<char32_t> Text> struct get_char<Text>",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.tools.get-char-t",
+      "reason": "The constrained specialization selects the character type reported by get_char_t."
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "alias",
+      "scope": "riwo::strtls::get_char<Text>",
+      "name": "type",
+      "signature": "using type = char32_t;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.tools.get-char-t",
+      "reason": "The constrained specialization selects the character type reported by get_char_t."
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "alias",
+      "scope": "riwo::strtls",
+      "name": "get_char_t",
+      "signature": "template<concepts::any_text_p Text> using get_char_t = get_char<Text>::type;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.get-char-t"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_string",
+      "signature": "template<concepts::character CharT = char>[[nodiscard]] RIWO_CORE_TAPI std::basic_string<CharT> to_string(concepts::integral_p auto&& value, size_t base = 10, bool uppercase = false);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.integer-format"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_string",
+      "signature": "template<concepts::character CharT = char>[[nodiscard]] RIWO_CORE_TAPI std::basic_string<CharT> to_string(concepts::floating_p auto&& value) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.floating-format"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "as_string",
+      "signature": "[[nodiscard]] constexpr decltype(auto) as_string(concepts::any_text_p auto&& text) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.as-string"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "as_view",
+      "signature": "[[nodiscard]] constexpr decltype(auto) as_view(concepts::any_text_p auto&& text) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.as-view"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "is_alpha",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI bool is_alpha(const concepts::any_string_p auto& str) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.is-alpha"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "is_digit",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI bool is_digit(const concepts::any_string_p auto& str) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.is-digit"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "is_rlnum",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI bool is_rlnum(const concepts::any_string_p auto& str) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.is-rlnum"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "is_alnum",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI bool is_alnum(const concepts::any_string_p auto& str) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.is-alnum"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "is_ascii",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI bool is_ascii(const concepts::any_string_p auto& str) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.is-ascii"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_int8",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI optional<int8_t> to_int8(const concepts::any_text_p auto& text, size_t base = 10) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.to-int8"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_uint8",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI optional<uint8_t> to_uint8(const concepts::any_text_p auto& text, size_t base = 10) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.to-uint8"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_int16",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI optional<int16_t> to_int16(const concepts::any_text_p auto& text, size_t base = 10) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.to-int16"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_uint16",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI optional<uint16_t> to_uint16(const concepts::any_text_p auto& text, size_t base = 10) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.to-uint16"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_int32",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI optional<int32_t> to_int32(const concepts::any_text_p auto& text, size_t base = 10) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.to-int32"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_uint32",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI optional<uint32_t> to_uint32(const concepts::any_text_p auto& text, size_t base = 10) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.to-uint32"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_int64",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI optional<int64_t> to_int64(const concepts::any_text_p auto& text, size_t base = 10) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.to-int64"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_uint64",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI optional<uint64_t> to_uint64(const concepts::any_text_p auto& text, size_t base = 10) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.to-uint64"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_float",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI optional<float> to_float(const concepts::any_text_p auto& text) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.to-float"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_double",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI optional<double> to_double(const concepts::any_text_p auto& text) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.to-double"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_ldouble",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI optional<long double> to_ldouble(const concepts::any_text_p auto& text) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.to-ldouble"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_bool",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI optional<bool> to_bool(const concepts::any_text_p auto& text, size_t base = 10) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.to-bool"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_arith",
+      "signature": "template<typename T>[[nodiscard]] RIWO_CORE_TAPI optional<T> to_arith(const concepts::any_text_p auto& text, size_t base = 10) noexcept requires concepts::integral_p<T> or concepts::enumerate_p<T>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.arith-integral"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_arith",
+      "signature": "template<concepts::floating_p T>[[nodiscard]] RIWO_CORE_TAPI optional<T> to_arith(const concepts::any_text_p auto& text) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.arith-float"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_lower",
+      "signature": "[[nodiscard]] constexpr auto to_lower(concepts::any_text_p auto&& text);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.to-lower"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "to_upper",
+      "signature": "[[nodiscard]] constexpr auto to_upper(concepts::any_text_p auto&& text);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.to-upper"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "ascii_equal",
+      "signature": "template<concepts::any_text_p Left, concepts::text_p<get_char_t<Left>> Right>[[nodiscard]] constexpr bool ascii_equal(const Left& left, const Right& right, bool cs = true) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.ascii-equal"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "ascii_inequal",
+      "signature": "template<concepts::any_text_p Left, concepts::text_p<get_char_t<Left>> Right>[[nodiscard]] constexpr bool ascii_inequal(const Left& left, const Right& right, bool cs = true) noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.ascii-inequal"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "replace",
+      "signature": "template<concepts::any_string_p Str>[[nodiscard]] RIWO_CORE_TAPI auto replace(Str&& str, concepts::text_p<get_char_t<Str>> auto&& find, concepts::text_p<get_char_t<Str>> auto&& repl, bool step = true);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.replace"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "replace",
+      "signature": "template<concepts::any_string_p Str>[[nodiscard]] RIWO_CORE_TAPI auto replace(size_t& count, Str&& str, concepts::text_p<get_char_t<Str>> auto&& find, concepts::text_p<get_char_t<Str>> auto&& repl, bool step = true);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.replace-count"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "trimmed",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI auto trimmed(const concepts::any_text_p auto& text);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.trimmed"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "remove",
+      "signature": "template<concepts::any_string_p Str, concepts::text_p<get_char_t<Str>> Find>[[nodiscard]] RIWO_CORE_TAPI auto remove(const Str& str, const Find& find, bool step = true);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.remove"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "file_name",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI auto file_name(const concepts::any_text_p auto& file_name);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.file-name"
+    },
+    {
+      "header": "riwo/core/string_tools.h",
+      "kind": "function",
+      "scope": "riwo::strtls",
+      "name": "file_path",
+      "signature": "[[nodiscard]] RIWO_CORE_TAPI auto file_path(const concepts::any_text_p auto& file_name);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.tools.file-path"
+    },
+    {
+      "header": "riwo/core/string_vector.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "basic_string_vector",
+      "signature": "template<concepts::character CharT, typename...Args> using basic_string_vector = basic_string_container<CharT, std::vector, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.basic-string-vector"
+    },
+    {
+      "header": "riwo/core/string_vector.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "string_vector",
+      "signature": "using string_vector = basic_string_vector<char>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.string-vector"
+    },
+    {
+      "header": "riwo/core/string_vector.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "wstring_vector",
+      "signature": "using wstring_vector = basic_string_vector<wchar_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.wstring-vector"
+    },
+    {
+      "header": "riwo/core/string_vector.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u8string_vector",
+      "signature": "using u8string_vector = basic_string_vector<char8_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.u8string-vector"
+    },
+    {
+      "header": "riwo/core/string_vector.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u16string_vector",
+      "signature": "using u16string_vector = basic_string_vector<char16_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.u16string-vector"
+    },
+    {
+      "header": "riwo/core/string_vector.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u32string_vector",
+      "signature": "using u32string_vector = basic_string_vector<char32_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.strings.u32string-vector"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "class",
+      "scope": "riwo",
+      "name": "basic_value",
+      "signature": "template<concepts::character CharT, typename Traits, typename Alloc> class RIWO_CORE_TAPI basic_value",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-value-class"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo::basic_value",
+      "name": "char_t",
+      "signature": "using char_t = CharT;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.char-t"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo::basic_value",
+      "name": "traits_t",
+      "signature": "using traits_t = Traits;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.traits-t"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo::basic_value",
+      "name": "allocator_t",
+      "signature": "using allocator_t = Alloc;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.allocator-t"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo::basic_value",
+      "name": "string_t",
+      "signature": "using string_t = std::basic_string<char_t, traits_t, allocator_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.string-t"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo::basic_value",
+      "name": "str_view_t",
+      "signature": "using str_view_t = std::basic_string_view<char_t, traits_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.str-view-t"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo::basic_value",
+      "name": "format_string",
+      "signature": "template<typename...Args> using format_string = std::basic_format_string<char_t, std::type_identity_t<Args>...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.format-string"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "basic_value",
+      "signature": "basic_value() = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.constructor-default"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "basic_value",
+      "signature": "basic_value(concepts::value_set<char_t> auto&& arg);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-value-constructor"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "basic_value",
+      "signature": "template<typename Arg0, typename...Args> basic_value(format_string<Arg0, Args...> fmt, Arg0&& arg0, Args&&...args);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-value-format-constructor"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "basic_value",
+      "signature": "basic_value(const basic_value&) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.constructor-copy"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "basic_value",
+      "signature": "basic_value(basic_value&&) noexcept = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.constructor-move"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "to_string",
+      "signature": "[[nodiscard]] string_t& to_string()& noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.to-string-lvalue"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "to_string",
+      "signature": "[[nodiscard]] const string_t& to_string() const& noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-value-to-string"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "to_string",
+      "signature": "[[nodiscard]] string_t to_string()&& noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.to-string-rvalue"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator string_t&",
+      "signature": "[[nodiscard]] operator string_t&()& noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.convert-string-lvalue"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator const string_t&",
+      "signature": "[[nodiscard]] operator const string_t&() const& noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.convert-string-const-lvalue"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator string_t",
+      "signature": "[[nodiscard]] operator string_t()&& noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.convert-string-rvalue"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "get",
+      "signature": "template<typename T, typename...Args>[[nodiscard]] decltype(auto) get(Args&&...args)& requires concepts::value_get<T, CharT, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.deserialize-lvalue"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "get",
+      "signature": "template<typename T, typename...Args>[[nodiscard]] decltype(auto) get(Args&&...args)&& requires concepts::value_get<T, CharT, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.deserialize-rvalue"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "get",
+      "signature": "template<typename T, typename...Args>[[nodiscard]] decltype(auto) get(Args&&...args) const& requires concepts::value_get<T, CharT, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-value-get"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "get",
+      "signature": "template<typename T, typename...Args>[[nodiscard]] decltype(auto) get(Args&&...args) const&& requires concepts::value_get<T, CharT, Args...>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.deserialize-const-rvalue"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "get",
+      "signature": "[[nodiscard]] string_t& get()& noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.get-lvalue"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "get",
+      "signature": "[[nodiscard]] const string_t& get() const& noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.get-const-lvalue"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "get",
+      "signature": "[[nodiscard]] string_t&& get()&& noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.get-rvalue"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "to_bool",
+      "signature": "[[nodiscard]] optional<bool> to_bool(size_t base = 10) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-value-to-bool"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "to_int",
+      "signature": "[[nodiscard]] optional<int32_t> to_int(size_t base = 10) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-value-to-int"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "to_uint",
+      "signature": "[[nodiscard]] optional<uint32_t> to_uint(size_t base = 10) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-value-to-uint"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "to_long",
+      "signature": "[[nodiscard]] optional<int64_t> to_long(size_t base = 10) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-value-to-long"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "to_ulong",
+      "signature": "[[nodiscard]] optional<uint64_t> to_ulong(size_t base = 10) const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-value-to-ulong"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "to_float",
+      "signature": "[[nodiscard]] optional<float> to_float() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.to-float"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "to_double",
+      "signature": "[[nodiscard]] optional<double> to_double() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-value-to-double"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "to_ldouble",
+      "signature": "[[nodiscard]] optional<long double> to_ldouble() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.to-ldouble"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "set",
+      "signature": "template<typename Arg0, typename...Args> basic_value& set(format_string<Arg0, Args...> fmt, Arg0&& arg0, Args&&...args);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.set"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "set",
+      "signature": "basic_value& set(concepts::value_set<char_t> auto&& arg);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-value-set"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "is_alpha",
+      "signature": "[[nodiscard]] bool is_alpha() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-value-is-alpha"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "is_digit",
+      "signature": "[[nodiscard]] bool is_digit() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.basic-value-is-digit"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "is_rlnum",
+      "signature": "[[nodiscard]] bool is_rlnum() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.is-rlnum"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "is_alnum",
+      "signature": "[[nodiscard]] bool is_alnum() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.is-alnum"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "is_ascii",
+      "signature": "[[nodiscard]] bool is_ascii() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.is-ascii"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator*",
+      "signature": "[[nodiscard]] string_t& operator*()& noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.dereference-lvalue"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator*",
+      "signature": "[[nodiscard]] const string_t& operator*() const& noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.dereference-const-lvalue"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator*",
+      "signature": "[[nodiscard]] string_t operator*()&& noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.dereference-rvalue"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator->",
+      "signature": "string_t* operator->() noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.member-access-mutable-pointer"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator->",
+      "signature": "const string_t* operator->() const noexcept;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.member-access-const-pointer"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator==",
+      "signature": "[[nodiscard]] bool operator==(const basic_value& other) const = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.equal-value"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator==",
+      "signature": "[[nodiscard]] bool operator==(const str_view_t& str) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.equal-view"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator==",
+      "signature": "[[nodiscard]] bool operator==(const string_t& str) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.equal-string"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator==",
+      "signature": "[[nodiscard]] bool operator==(const char_t* str) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.equal-character-pointer"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator<=>",
+      "signature": "[[nodiscard]] auto operator<=>(const basic_value& other) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.compare-value"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator<=>",
+      "signature": "[[nodiscard]] auto operator<=>(const str_view_t& str) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.compare-view"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator<=>",
+      "signature": "[[nodiscard]] auto operator<=>(const string_t& str) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.compare-string"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator<=>",
+      "signature": "[[nodiscard]] auto operator<=>(const char_t* str) const;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.compare-character-pointer"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator =",
+      "signature": "basic_value& operator = (concepts::value_set<char_t> auto&& arg);",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.assign-serialize"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator =",
+      "signature": "basic_value& operator = (const basic_value&) = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.assign-copy"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "function",
+      "scope": "riwo::basic_value",
+      "name": "operator =",
+      "signature": "basic_value& operator = (basic_value&&) noexcept = default;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.assign-move"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "field",
+      "scope": "riwo::basic_value",
+      "name": "m_str",
+      "signature": "string_t m_str;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.core.basic-value-class",
+      "reason": "Protected storage of the owned string, described with derive and borrow semantics on the class."
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "value",
+      "signature": "using value = basic_value<char>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-alias"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "wvalue",
+      "signature": "using wvalue = basic_value<wchar_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.wvalue-alias"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u8value",
+      "signature": "using u8value = basic_value<char8_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.u8value-alias"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u16value",
+      "signature": "using u16value = basic_value<char16_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.u16value"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u32value",
+      "signature": "using u32value = basic_value<char32_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.u32value"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "basic_value_optl",
+      "signature": "template<concepts::character CharT, typename...StrArgs> using basic_value_optl = optional<basic_value<CharT, StrArgs...>>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.optional-template"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "value_optl",
+      "signature": "using value_optl = basic_value_optl<char>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.value-optl"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "wvalue_optl",
+      "signature": "using wvalue_optl = basic_value_optl<wchar_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.wvalue-optl"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u8value_optl",
+      "signature": "using u8value_optl = basic_value_optl<char8_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.u8value-optl"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u16value_optl",
+      "signature": "using u16value_optl = basic_value_optl<char16_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.u16value-optl"
+    },
+    {
+      "header": "riwo/core/value.h",
+      "kind": "alias",
+      "scope": "riwo",
+      "name": "u32value_optl",
+      "signature": "using u32value_optl = basic_value_optl<char32_t>;",
+      "disposition": "indexed",
+      "entity_id": "riwo.core.value-ref.u32value-optl"
+    }
+  ]
+}

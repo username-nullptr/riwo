@@ -10,6 +10,7 @@ enabled in the same build.
 | --- | --- | --- | --- |
 | Functional | Does public behavior work deterministically? | `BUILD_TESTING=ON` | `functional` |
 | CMake | Do option constraints, exports, and installed consumers work? | `RIWO_BUILD_CMAKE_TESTS=ON` | `cmake` |
+| [Documentation](../doc/README.md#check-both-manuals) | Do the manuals, API inventory and versioned releases pass validation? | `BUILD_TESTING=ON` and `RIWO_BUILD_DOCS=ON` | `docs` |
 | Interoperability | Does HTTP/WebSocket work with an available independent implementation? | discovered within Functional | `interop` |
 | Stress | Does correctness survive concurrency, saturation, and repeated lifecycle work? | `RIWO_BUILD_STRESS_TESTS=ON` | `stress` |
 | Fuzz | Do malformed inputs and call sequences expose failures? | `RIWO_BUILD_FUZZ_TESTS=ON` | `fuzz` |
@@ -68,6 +69,11 @@ The install-consumer test uses an isolated prefix below the build tree and does
 not modify a system installation.
 When Msgbus is enabled, the consumer publishes and receives a local message
 and opens the UDP backend through the installed API.
+
+## Documentation checks
+
+Build `riwo.docs.check` before running `ctest -L docs`. The [documentation guide](../doc/README.md#check-both-manuals) gives the full commands.
+The [site test](doc/site.cmake) also serves a copy of the manual under a nested URL prefix and follows local links over HTTP when Python 3.8 or newer is available on a native build.
 
 ## Interoperability checks
 

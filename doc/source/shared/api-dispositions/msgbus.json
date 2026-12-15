@@ -1,0 +1,110 @@
+{
+  "contract_version": 1,
+  "component": "msgbus",
+  "reviewed_headers": [
+    "riwo/msgbus.h",
+    "riwo/msgbus/backend/dbus.h",
+    "riwo/msgbus/backend/interface.h",
+    "riwo/msgbus/backend/local.h",
+    "riwo/msgbus/backend/shm.h",
+    "riwo/msgbus/backend/udp.h",
+    "riwo/msgbus/callback_handler.h",
+    "riwo/msgbus/domain.h",
+    "riwo/msgbus/error.h",
+    "riwo/msgbus/global.h",
+    "riwo/msgbus/message.h",
+    "riwo/msgbus/options.h",
+    "riwo/msgbus/participant.h",
+    "riwo/msgbus/payload.h",
+    "riwo/msgbus/publisher.h",
+    "riwo/msgbus/simple.h",
+    "riwo/msgbus/subscription.h",
+    "riwo/msgbus/topic_state.h",
+    "riwo/msgbus/topic_state/authority.h",
+    "riwo/msgbus/topic_state/replica.h",
+    "riwo/msgbus/topic_state/store.h",
+    "riwo/msgbus/topic_state/types.h"
+  ],
+  "candidate_count": 402,
+  "dispositions": [
+    {
+      "header": "riwo/msgbus/global.h",
+      "conditions": [
+        "RIWO_BUILD_STATIC"
+      ],
+      "kind": "macro",
+      "name": "RIWO_MSGBUS_API",
+      "signature": "#define RIWO_MSGBUS_API",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/msgbus/global.h",
+      "conditions": [
+        "!(RIWO_BUILD_STATIC) && (defined(riwo_msgbus_EXPORTS))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_MSGBUS_API",
+      "signature": "#define RIWO_MSGBUS_API RIWO_DECL_EXPORT",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/msgbus/global.h",
+      "conditions": [
+        "!((RIWO_BUILD_STATIC) || (defined(riwo_msgbus_EXPORTS)))"
+      ],
+      "kind": "macro",
+      "name": "RIWO_MSGBUS_API",
+      "signature": "#define RIWO_MSGBUS_API RIWO_DECL_IMPORT",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/msgbus/global.h",
+      "kind": "macro",
+      "name": "RIWO_MSGBUS_VAPI",
+      "signature": "#define RIWO_MSGBUS_VAPI  RIWO_CORE_VAPI",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/msgbus/global.h",
+      "kind": "macro",
+      "name": "RIWO_MSGBUS_TAPI",
+      "signature": "#define RIWO_MSGBUS_TAPI  RIWO_CORE_TAPI",
+      "disposition": "excluded",
+      "reason": "The SDK uses this visibility macro to declare its own exports. Consumers link the component target and do not define this macro."
+    },
+    {
+      "header": "riwo/msgbus/options.h",
+      "kind": "class",
+      "name": "backend",
+      "scope": "riwo::msgbus",
+      "signature": "class backend;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.msgbus.backend",
+      "reason": "Forward declaration of the backend defined in riwo/msgbus/backend/interface.h."
+    },
+    {
+      "header": "riwo/msgbus/topic_state/authority.h",
+      "kind": "class",
+      "name": "store",
+      "scope": "riwo::msgbus::topic_state",
+      "signature": "class store;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.msgbus.topic-state.store",
+      "reason": "Forward declaration of the store defined in riwo/msgbus/topic_state/store.h."
+    },
+    {
+      "header": "riwo/msgbus/topic_state/replica.h",
+      "kind": "class",
+      "name": "store",
+      "scope": "riwo::msgbus::topic_state",
+      "signature": "class store;",
+      "disposition": "documented-under",
+      "parent_entity_id": "riwo.msgbus.topic-state.store",
+      "reason": "Forward declaration of the store defined in riwo/msgbus/topic_state/store.h."
+    }
+  ]
+}

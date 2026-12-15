@@ -16,7 +16,7 @@ ts::authority open_fan(rb::participant &bus)
 
 	options.validate = [](std::span<const std::byte> value) -> riwo::error_code
 	{
-		if( value.size() != 1 or std::to_integer<unsigned>(value.front()) > max_speed )
+		if( value.size() != 1 or std::to_integer<std::uint32_t>(value.front()) > max_speed )
 			return asio::error::invalid_argument;
 		return {};
 	};
@@ -24,7 +24,7 @@ ts::authority open_fan(rb::participant &bus)
 	{
 		// The simulated fan applies the requested speed immediately.
 		std::osyncstream(std::cout) << "[fan] revision " << version.revision
-			<< " applied " << std::to_integer<unsigned>(requested.front()) << '%' << std::endl;
+			<< " applied " << std::to_integer<std::uint32_t>(requested.front()) << '%' << std::endl;
 
 		return ts::apply_report {
 			.status = ts::apply_status::applied,

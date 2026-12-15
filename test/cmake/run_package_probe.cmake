@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
 # SPDX-License-Identifier: MIT
 
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.23)
 
-foreach(required_variable
+foreach (required_variable
 	TEST_PROBE_SOURCE_DIR
 	TEST_PROBE_COMPONENT
 	TEST_PROBE_EXPECT_FOUND
@@ -11,7 +11,7 @@ foreach(required_variable
 	if (NOT DEFINED ${required_variable})
 		message(FATAL_ERROR "Missing ${required_variable}.")
 	endif ()
-endforeach()
+endforeach ()
 
 # Configure the real project first so the probe exercises the generated
 # RiwoConfig.cmake rather than a test-only approximation.
@@ -72,9 +72,9 @@ list(APPEND probe_command
 )
 if (TEST_PROBE_OPTIONS)
 	string(REPLACE "|" ";" probe_options "${TEST_PROBE_OPTIONS}")
-	foreach(option IN LISTS probe_options)
+	foreach (option IN LISTS probe_options)
 		list(APPEND probe_command "-D${option}")
-	endforeach()
+	endforeach ()
 endif ()
 
 execute_process (

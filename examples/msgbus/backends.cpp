@@ -58,7 +58,7 @@ riwo::awaitable<void> run(asio::io_context &io, bool use_udp)
 
 	// Run the periodic publisher and the panel's completion task concurrently.
 	// The bus schedules the gateway coroutine as each reading arrives.
-	co_await (telemetry_example::send_readings(sensor_bus) && screen.wait());
+	co_await (telemetry_example::send_readings(sensor_bus) and screen.wait());
 
 	co_await readings.close(riwo::use_awaitable);
 	if( receiver )
@@ -73,6 +73,7 @@ riwo::awaitable<void> run(asio::io_context &io, bool use_udp)
 
 int main(int argc, const char *argv[])
 try {
+	// docs:begin msgbus.backends.transport
 	const std::string_view transport =
 		argc > 1 ? argv[1] : "local";
 
@@ -87,6 +88,7 @@ try {
 	);
 	io.run();
 	done.get();
+	// docs:end msgbus.backends.transport
 	return 0;
 }
 catch (const std::exception &error)

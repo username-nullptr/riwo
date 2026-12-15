@@ -1,0 +1,340 @@
+{
+  "contract_version": 1,
+  "examples": [
+    {
+      "id": "core.execution",
+      "page_id": "core.execution",
+      "module": "Core",
+      "target": "riwo.example.core.execution",
+      "source": "examples/core/execution.cpp",
+      "kind": "console",
+      "dependencies": ["riwo.core"],
+      "platforms": ["Windows", "Linux", "macOS"],
+      "related_api": ["riwo.core.exec", "riwo.core.exit"],
+      "related_pages": ["core.execution-model", "core.schedule-work", "api.core.execution"],
+      "localizations": {
+        "en": {"status": "published"},
+        "zh-CN": {"status": "published"}
+      }
+    },
+    {
+      "id": "core.example.algorithms", "page_id": "core.example.algorithms", "module": "Core",
+      "target": "riwo.example.core.algorithms", "source": "examples/core/algorithms.cpp", "kind": "console",
+      "dependencies": ["riwo.core"], "platforms": ["Windows", "Linux", "macOS"], "related_api": [],
+      "related_pages": ["module.core", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "core.example.executable-paths", "page_id": "core.example.executable-paths", "module": "Core",
+      "target": "riwo.example.core.executable_paths", "source": "examples/core/executable_paths.cpp", "kind": "console",
+      "dependencies": ["riwo.core"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.core.executable.path", "riwo.core.executable.directory", "riwo.core.executable.resolve"],
+      "related_pages": ["module.core", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "core.example.lock-free-queue", "page_id": "core.example.lock-free-queue", "module": "Core",
+      "target": "riwo.example.core.lock_free_queue", "source": "examples/core/lock_free_queue.cpp", "kind": "console",
+      "dependencies": ["riwo.core"], "platforms": ["Windows", "Linux", "macOS"], "related_api": [],
+      "related_pages": ["module.core", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "core.example.value", "page_id": "core.example.value", "module": "Core",
+      "target": "riwo.example.core.value", "source": "examples/core/value.cpp", "kind": "console",
+      "dependencies": ["riwo.core"], "platforms": ["Windows", "Linux", "macOS"], "related_api": [],
+      "related_pages": ["module.core", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "coro.example.basics", "page_id": "coro.example.basics", "module": "Coroutine",
+      "target": "riwo.example.coro.basics", "source": "examples/coro/basics.cpp", "kind": "console",
+      "dependencies": ["riwo.coro"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.core.exec", "riwo.core.exit"],
+      "related_pages": ["module.coro", "coro.start-and-coordinate", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "coro.example.mutex", "page_id": "coro.example.mutex", "module": "Coroutine",
+      "target": "riwo.example.coro.mutex", "source": "examples/coro/mutex.cpp", "kind": "console",
+      "dependencies": ["riwo.coro"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.core.exec", "riwo.core.exit"],
+      "related_pages": ["module.coro", "coro.start-and-coordinate", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "coro.example.shared-mutex", "page_id": "coro.example.shared-mutex", "module": "Coroutine",
+      "target": "riwo.example.coro.shared_mutex", "source": "examples/coro/shared_mutex.cpp", "kind": "console",
+      "dependencies": ["riwo.coro"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.core.exec", "riwo.core.exit"],
+      "related_pages": ["module.coro", "coro.start-and-coordinate", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "coro.example.semaphore", "page_id": "coro.example.semaphore", "module": "Coroutine",
+      "target": "riwo.example.coro.semaphore", "source": "examples/coro/semaphore.cpp", "kind": "console",
+      "dependencies": ["riwo.coro"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.coro.semaphore", "riwo.coro.basic-semaphore.acquire", "riwo.coro.basic-semaphore.release"],
+      "related_pages": ["module.coro", "coro.start-and-coordinate", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "coro.example.condition-variable",
+      "page_id": "coro.example.condition-variable",
+      "module": "Coroutine",
+      "target": "riwo.example.coro.condition_variable",
+      "source": "examples/coro/condition_variable.cpp",
+      "kind": "console",
+      "dependencies": ["riwo.coro"],
+      "platforms": ["Windows", "Linux", "macOS"],
+      "related_api": ["riwo.core.exec", "riwo.core.exit"],
+      "related_pages": ["module.coro", "coro.start-and-coordinate", "examples.catalog"],
+      "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "crypto.example.algorithms",
+      "page_id": "crypto.example.algorithms",
+      "module": "Crypto",
+      "target": "riwo.example.crypto.algorithms",
+      "source": "examples/crypto/algorithms.cpp",
+      "kind": "console",
+      "dependencies": ["riwo.crypto"],
+      "platforms": ["Windows", "Linux", "macOS"],
+      "related_api": ["riwo.crypto.base64-encode.text", "riwo.crypto.base64-decode", "riwo.crypto.base64url-encode.bytes", "riwo.crypto.base64url-decode"],
+      "related_pages": ["module.crypto", "crypto.hash-encode-verify", "examples.catalog"],
+      "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "system.example.process-stdio",
+      "page_id": "system.example.process-stdio",
+      "module": "System",
+      "target": "riwo.example.system.process_stdio",
+      "source": "examples/system/process_stdio.cpp",
+      "kind": "console",
+      "dependencies": ["riwo.system"],
+      "platforms": ["Windows", "Linux", "macOS"],
+      "related_api": [],
+      "related_pages": ["module.system", "system.capture-child-process", "examples.catalog"],
+      "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "system.example.directory-watcher", "page_id": "system.example.directory-watcher", "module": "System",
+      "target": "riwo.example.system.directory_watcher", "source": "examples/system/directory_watcher.cpp", "kind": "console",
+      "dependencies": ["riwo.system"], "platforms": ["Windows", "Linux", "macOS"], "related_api": [],
+      "related_pages": ["module.system", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "system.example.dynamic-library", "page_id": "system.example.dynamic-library", "module": "System",
+      "target": "riwo.example.system.dynamic_library", "source": "examples/system/dynamic_library.cpp", "kind": "console",
+      "dependencies": ["riwo.system", "riwo.example.system.dynamic_library_plugin"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.core.executable.directory"],
+      "related_pages": ["module.system", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "system.example.environment", "page_id": "system.example.environment", "module": "System",
+      "target": "riwo.example.system.environment", "source": "examples/system/environment.cpp", "kind": "console",
+      "dependencies": ["riwo.system"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.system.environment.set", "riwo.system.environment.get", "riwo.system.environment.unset"],
+      "related_pages": ["module.system", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "system.example.files", "page_id": "system.example.files", "module": "System",
+      "target": "riwo.example.system.files", "source": "examples/system/files.cpp", "kind": "console",
+      "dependencies": ["riwo.system"], "platforms": ["Windows", "Linux", "macOS"], "related_api": [],
+      "related_pages": ["module.system", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "system.example.process", "page_id": "system.example.process", "module": "System",
+      "target": "riwo.example.system.process", "source": "examples/system/process.cpp", "kind": "console",
+      "dependencies": ["riwo.system"], "platforms": ["Windows", "Linux", "macOS"], "related_api": [],
+      "related_pages": ["module.system", "system.capture-child-process", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "system.example.process-capture", "page_id": "system.example.process-capture", "module": "System",
+      "target": "riwo.example.system.process_capture", "source": "examples/system/process_capture.cpp", "kind": "console",
+      "dependencies": ["riwo.system"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.core.executable.path"],
+      "related_pages": ["module.system", "system.capture-child-process", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "http.example.client-sync",
+      "page_id": "http.example.client-sync",
+      "module": "HTTP",
+      "target": "riwo.example.http.client_sync",
+      "source": "examples/http/client_sync.cpp",
+      "kind": "console",
+      "dependencies": ["riwo.http"],
+      "platforms": ["Windows", "Linux", "macOS"],
+      "related_api": ["riwo.http.client", "riwo.http.reply"],
+      "related_pages": ["module.http", "http.first-client", "examples.catalog"],
+      "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "http.example.client", "page_id": "http.example.client", "module": "HTTP",
+      "target": "riwo.example.http.client", "source": "examples/http/client.cpp", "kind": "console",
+      "dependencies": ["riwo.http"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.http.request", "riwo.http.client.fetch", "riwo.http.client.send", "riwo.http.reply"],
+      "related_pages": ["module.http", "examples.catalog", "http.first-client"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "http.example.client-awaitable", "page_id": "http.example.client-awaitable", "module": "HTTP",
+      "target": "riwo.example.http.client_awaitable", "source": "examples/http/client_awaitable.cpp", "kind": "console",
+      "dependencies": ["riwo.http"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.http.client", "riwo.http.reply", "riwo.core.exit"],
+      "related_pages": ["module.http", "examples.catalog", "http.first-client", "core.execution-model"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "http.example.client-cookies", "page_id": "http.example.client-cookies", "module": "HTTP",
+      "target": "riwo.example.http.client_cookies", "source": "examples/http/client_cookies.cpp", "kind": "console",
+      "dependencies": ["riwo.http"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.http.client", "riwo.http.reply"],
+      "related_pages": ["module.http", "examples.catalog", "http.first-client"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "http.example.client-file", "page_id": "http.example.client-file", "module": "HTTP",
+      "target": "riwo.example.http.client_file", "source": "examples/http/client_file.cpp", "kind": "console",
+      "dependencies": ["riwo.http"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.http.request", "riwo.http.client.fetch", "riwo.http.client.send", "riwo.http.reply"],
+      "related_pages": ["module.http", "examples.catalog", "http.first-client"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "http.example.proxy-client", "page_id": "http.example.proxy-client", "module": "HTTP",
+      "target": "riwo.example.http.proxy_client", "source": "examples/http/proxy_client.cpp", "kind": "console",
+      "dependencies": ["riwo.http"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.http.request", "riwo.http.client.fetch", "riwo.http.reply"],
+      "related_pages": ["module.http", "examples.catalog", "http.first-client"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "http.example.protocol", "page_id": "http.example.protocol", "module": "HTTP",
+      "target": "riwo.example.http.protocol", "source": "examples/http/protocol.cpp", "kind": "console",
+      "dependencies": ["riwo.http"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.http.protocol.v1-1", "riwo.http.response-head", "riwo.http.body-spec"],
+      "related_pages": ["module.http", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "http.example.server", "page_id": "http.example.server", "module": "HTTP",
+      "target": "riwo.example.http.server", "source": "examples/http/server.cpp", "kind": "console",
+      "dependencies": ["riwo.http"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.http.server.on-request", "riwo.http.server-exchange", "riwo.http.response-head", "riwo.http.body-spec"],
+      "related_pages": ["module.http", "examples.catalog", "http.first-client"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "http.example.server-acceptor", "page_id": "http.example.server-acceptor", "module": "HTTP",
+      "target": "riwo.example.http.server_acceptor", "source": "examples/http/server_acceptor.cpp", "kind": "console",
+      "dependencies": ["riwo.http"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.http.server", "riwo.http.server.on-request", "riwo.http.server-exchange"],
+      "related_pages": ["module.http", "examples.catalog", "http.first-client"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "http.example.server-aop", "page_id": "http.example.server-aop", "module": "HTTP",
+      "target": "riwo.example.http.server_aop", "source": "examples/http/server_aop.cpp", "kind": "console",
+      "dependencies": ["riwo.http"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.http.server.on-request", "riwo.http.server-exchange", "riwo.http.response-head"],
+      "related_pages": ["module.http", "examples.catalog", "http.first-client"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "http.example.server-file", "page_id": "http.example.server-file", "module": "HTTP",
+      "target": "riwo.example.http.server_file", "source": "examples/http/server_file.cpp", "kind": "console",
+      "dependencies": ["riwo.http"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.http.server.on-request", "riwo.http.server-exchange", "riwo.http.response-head"],
+      "related_pages": ["module.http", "examples.catalog", "http.first-client"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "http.example.server-session", "page_id": "http.example.server-session", "module": "HTTP",
+      "target": "riwo.example.http.server_session", "source": "examples/http/server_session.cpp", "kind": "console",
+      "dependencies": ["riwo.http"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.http.server.on-request", "riwo.http.server-exchange", "riwo.http.response-head"],
+      "related_pages": ["module.http", "examples.catalog", "http.first-client"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "http.example.transport", "page_id": "http.example.transport", "module": "HTTP",
+      "target": "riwo.example.http.transport", "source": "examples/http/transport.cpp", "kind": "console",
+      "dependencies": ["riwo.http"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.http.client", "riwo.http.reply"],
+      "related_pages": ["module.http", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "http.example.https-server", "page_id": "http.example.https-server", "module": "HTTP",
+      "target": "riwo.example.http.https_server", "source": "examples/http/https_server.cpp", "kind": "console",
+      "dependencies": ["riwo.http", "OpenSSL"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.http.server", "riwo.http.server.on-request", "riwo.http.response-head"],
+      "related_pages": ["module.http", "examples.catalog", "http.first-client"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "websocket.example.echo",
+      "page_id": "websocket.example.echo",
+      "module": "WebSocket",
+      "target": "riwo.example.websocket.client",
+      "source": "examples/websocket/client.cpp",
+      "kind": "console",
+      "dependencies": ["riwo.websocket"],
+      "platforms": ["Windows", "Linux", "macOS"],
+      "related_api": ["riwo.websocket.connect-request", "riwo.websocket.client.open", "riwo.websocket.stream"],
+      "related_pages": ["module.websocket", "websocket.echo", "examples.catalog"],
+      "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "websocket.example.server", "page_id": "websocket.example.server", "module": "WebSocket",
+      "target": "riwo.example.websocket.server", "source": "examples/websocket/server.cpp", "kind": "console",
+      "dependencies": ["riwo.websocket"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.websocket.server.on-connection", "riwo.websocket.upgrade-options", "riwo.websocket.accept-result", "riwo.websocket.stream"],
+      "related_pages": ["module.websocket", "websocket.echo", "websocket.example.echo", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "msgbus.simple",
+      "page_id": "msgbus.simple",
+      "module": "Msgbus",
+      "target": "riwo.example.msgbus.simple",
+      "source": "examples/msgbus/simple.cpp",
+      "kind": "console",
+      "dependencies": ["riwo.msgbus"],
+      "platforms": ["Windows", "Linux", "macOS"],
+      "related_api": ["riwo.msgbus.address", "riwo.msgbus.message"],
+      "related_pages": ["module.msgbus", "msgbus.publish-subscribe", "examples.catalog"],
+      "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "msgbus.local", "page_id": "msgbus.local", "module": "Msgbus",
+      "target": "riwo.example.msgbus.local", "source": "examples/msgbus/local.cpp", "kind": "console",
+      "dependencies": ["riwo.msgbus"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.msgbus.message", "riwo.msgbus.publish-receipt", "riwo.msgbus.acknowledgement"],
+      "related_pages": ["module.msgbus", "msgbus.publish-subscribe", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "msgbus.backends", "page_id": "msgbus.backends", "module": "Msgbus",
+      "target": "riwo.example.msgbus.backends", "source": "examples/msgbus/backends.cpp", "kind": "console",
+      "dependencies": ["riwo.msgbus"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.msgbus.message", "riwo.msgbus.publish-receipt", "riwo.msgbus.acknowledgement"],
+      "related_pages": ["module.msgbus", "msgbus.publish-subscribe", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "msgbus.topic-state", "page_id": "msgbus.topic-state", "module": "Msgbus",
+      "target": "riwo.example.msgbus.topic_state", "source": "examples/msgbus/topic_state.cpp", "kind": "console",
+      "dependencies": ["riwo.msgbus"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.msgbus.payload"],
+      "related_pages": ["module.msgbus", "msgbus.publish-subscribe", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "toolkit.example.ini", "page_id": "toolkit.example.ini", "module": "Toolkit",
+      "target": "riwo.example.toolkit.ini", "source": "examples/toolkit/ini.cpp", "kind": "console",
+      "dependencies": ["riwo.toolkit"], "platforms": ["Windows", "Linux", "macOS"], "related_api": [],
+      "related_pages": ["module.toolkit", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "toolkit.example.logger", "page_id": "toolkit.example.logger", "module": "Toolkit",
+      "target": "riwo.example.toolkit.logger", "source": "examples/toolkit/logger.cpp", "kind": "console",
+      "dependencies": ["riwo.toolkit"], "platforms": ["Windows", "Linux", "macOS"], "related_api": [],
+      "related_pages": ["module.toolkit", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "toolkit.example.structured-logger", "page_id": "toolkit.example.structured-logger", "module": "Toolkit",
+      "target": "riwo.example.toolkit.structured_logger", "source": "examples/toolkit/structured_logger.cpp", "kind": "console",
+      "dependencies": ["riwo.toolkit"], "platforms": ["Windows", "Linux", "macOS"], "related_api": [],
+      "related_pages": ["module.toolkit", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "toolkit.example.observer", "page_id": "toolkit.example.observer", "module": "Toolkit",
+      "target": "riwo.example.toolkit.observer", "source": "examples/toolkit/observer.cpp", "kind": "console",
+      "dependencies": ["riwo.toolkit"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.core.exec", "riwo.core.exit"],
+      "related_pages": ["module.toolkit", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "toolkit.example.signal-slot", "page_id": "toolkit.example.signal-slot", "module": "Toolkit",
+      "target": "riwo.example.toolkit.signal_slot", "source": "examples/toolkit/signal_slot.cpp", "kind": "console",
+      "dependencies": ["riwo.toolkit"], "platforms": ["Windows", "Linux", "macOS"], "related_api": [],
+      "related_pages": ["module.toolkit", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "toolkit.example.modules", "page_id": "toolkit.example.modules", "module": "Toolkit",
+      "target": "riwo.example.toolkit.modules", "source": "examples/toolkit/modules/main.cpp", "kind": "console",
+      "dependencies": ["riwo.toolkit"], "platforms": ["Windows", "Linux", "macOS"], "related_api": [],
+      "related_pages": ["module.toolkit", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "toolkit.example.config", "page_id": "toolkit.example.config", "module": "Toolkit",
+      "target": "riwo.example.toolkit.config", "source": "examples/toolkit/config.cpp", "kind": "console",
+      "dependencies": ["riwo.toolkit", "riwo.system"], "platforms": ["Windows", "Linux", "macOS"], "related_api": ["riwo.toolkit.config-field", "riwo.toolkit.config-inputs", "riwo.toolkit.resolve-config", "riwo.toolkit.config-entry", "riwo.toolkit.config-error", "riwo.system.environment.get"],
+      "related_pages": ["module.toolkit", "toolkit.parse-arguments", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    },
+    {
+      "id": "toolkit.example.args-parser",
+      "page_id": "toolkit.example.args-parser",
+      "module": "Toolkit",
+      "target": "riwo.example.toolkit.args_parser",
+      "source": "examples/toolkit/args_parser.cpp",
+      "kind": "console",
+      "dependencies": ["riwo.toolkit"],
+      "platforms": ["Windows", "Linux", "macOS"],
+      "related_api": [],
+      "related_pages": ["module.toolkit", "toolkit.parse-arguments", "examples.catalog"],
+      "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
+    }
+  ]
+}

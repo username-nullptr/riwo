@@ -9,7 +9,9 @@
 # define RIWO_EXAMPLE_EXPORT
 #endif //_WIN32
 
+// docs:begin system.dynamic-library.plugin-entry
 extern "C" RIWO_EXAMPLE_EXPORT int riwo_example_twice(int value)
 {
 	return value * 2;
 }
+// docs:end system.dynamic-library.plugin-entry

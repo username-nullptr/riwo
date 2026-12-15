@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
 // SPDX-License-Identifier: MIT
 
+#include <riwo/core/cxx/exception.h>
 #include <riwo/websocket.h>
 #include <iostream>
 
@@ -22,7 +23,7 @@ namespace ws = riwo::websocket;
 	if( value == "http2" ) return http::protocol_requirement::v2;
 #endif //RIWO_HTTP_HTTP2_SUPPORT
 
-	throw std::invalid_argument (
+	riwo::invalid_argument::loc_throw (
 		"protocol must be auto, http1"
 #if RIWO_HTTP_HTTP2_SUPPORT
 		" or http2"
@@ -50,6 +51,7 @@ try
 	ws::server service(std::move(acceptor), config);
 	auto echo = [](ws::accept_result accepted) -> riwo::awaitable<void>
 	{
+		// docs:begin websocket.server.echo-handler
 		for(;;)
 		{
 			auto [error, message] = co_await accepted.stream
@@ -63,10 +65,13 @@ try
 			else
 				co_await accepted.stream.write_binary(riwo::buffer(message.body), riwo::use_awaitable);
 		}
+		// docs:end websocket.server.echo-handler
 	};
 	ws::upgrade_options upgrade;
+	// docs:begin websocket.server.subprotocol
 	upgrade.supported_subprotocols = {"riwo.echo.v1"};
 	upgrade.require_subprotocol = true;
+	// docs:end websocket.server.subprotocol
 
 #if RIWO_WEBSOCKET_ZLIB_SUPPORT
 	upgrade.supported_extensions.push_back (

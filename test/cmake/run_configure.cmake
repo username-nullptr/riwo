@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
 # SPDX-License-Identifier: MIT
 
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.23)
 
-foreach(required_variable
+foreach (required_variable
 	TEST_NAME
 	TEST_SOURCE_DIR
 	TEST_BINARY_DIR
@@ -13,7 +13,7 @@ foreach(required_variable
 	if (NOT DEFINED ${required_variable})
 		message(FATAL_ERROR "Missing ${required_variable}.")
 	endif ()
-endforeach()
+endforeach ()
 
 file(REMOVE_RECURSE "${TEST_BINARY_DIR}")
 
@@ -73,9 +73,9 @@ list(APPEND configure_command
 if (TEST_OPTIONS)
 	string(REPLACE "|" ";" test_options "${TEST_OPTIONS}")
 
-	foreach(option IN LISTS test_options)
+	foreach (option IN LISTS test_options)
 		list(APPEND configure_command "-D${option}")
-	endforeach()
+	endforeach ()
 endif ()
 
 execute_process (
@@ -108,7 +108,7 @@ if (TEST_EXPECT_SUCCESS)
 		message(FATAL_ERROR "The generated package does not expose core.")
 	endif ()
 
-	foreach(component crypto system coro http websocket msgbus toolkit)
+	foreach (component crypto system coro http websocket msgbus toolkit)
 		if (component IN_LIST expected_components)
 			set(expected_value ON)
 		else ()
@@ -122,7 +122,7 @@ if (TEST_EXPECT_SUCCESS)
 				"${component} component state; expected ${expected_value}."
 			)
 		endif ()
-	endforeach()
+	endforeach ()
 
 	if (NOT "${TEST_EXPECT_ASIO}" STREQUAL "")
 		if (NOT package_config_contents MATCHES "set\\(Riwo_ASIO_PROVIDER \"${TEST_EXPECT_ASIO}\"\\)")
@@ -177,7 +177,7 @@ if (TEST_EXPECT_SUCCESS)
 		set(engine_object
 			"riwo/http/CMakeFiles/riwo.http.dir/protocol/v2/engine.cpp${TEST_CXX_OUTPUT_EXTENSION}"
 		)
-		foreach(enabled 1 0)
+		foreach (enabled 1 0)
 			if (NOT enabled)
 				execute_process (
 					COMMAND ${configure_command} -DRIWO_HTTP2_SUPPORT=OFF
@@ -210,7 +210,7 @@ if (TEST_EXPECT_SUCCESS)
 			elseif (engine_hash STREQUAL enabled_engine_hash)
 				message(FATAL_ERROR "Disabling HTTP/2 left the engine object unchanged.")
 			endif ()
-		endforeach()
+		endforeach ()
 	endif ()
 
 	message(STATUS "Configuration '${TEST_NAME}' succeeded as expected.")

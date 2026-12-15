@@ -135,7 +135,14 @@ option(RIWO_BUILD_EXAMPLES
 )
 if (RIWO_BUILD_EXAMPLES)
 	message(STATUS "${PRO_NAME}: Enable this to build the examples.")
-endif()
+endif ()
+
+option(RIWO_BUILD_DOCS
+	"-- ${PRO_NAME}: Enable this to build the documents." OFF
+)
+if (RIWO_BUILD_DOCS)
+	message(STATUS "${PRO_NAME}: Enable this to build the documents.")
+endif ()
 
 set(RIWO_CONFIG_INCLUDE
 	${RIWO_OUTPUT_DIR}/config_include

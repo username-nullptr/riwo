@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 #include <riwo/coro.h>
-
 #include <iostream>
 
 int main()
 {
+	// docs:begin coro.mutex.serialize-workers
 	using namespace riwo::coro::literals;
 	constexpr int worker_count = 4;
 
@@ -27,10 +27,11 @@ int main()
 			std::cout << "worker " << worker << " observed " << value << '\n';
 			lock.unlock();
 
-			if(++completed == worker_count)
+			if( ++completed == worker_count )
 				riwo::exit();
-			co_return;
+			co_return ;
 		});
 	}
 	return riwo::exec();
+	// docs:end coro.mutex.serialize-workers
 }

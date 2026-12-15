@@ -12,6 +12,7 @@ namespace http = riwo::http;
 class request_log final : public http::middleware
 {
 public:
+	// docs:begin http.server-aop.middleware
 	[[nodiscard]] riwo::awaitable<bool> before(http::server_exchange &exchange) override
 	{
 		std::cout << "before: " << exchange.request().target << '\n';
@@ -23,6 +24,7 @@ public:
 		std::cout << "after: " << exchange.request().target << '\n';
 		co_return false;
 	}
+	// docs:end http.server-aop.middleware
 };
 
 class greeting_controller final : public http::controller

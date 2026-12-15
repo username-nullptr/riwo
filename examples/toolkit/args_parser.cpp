@@ -4,10 +4,11 @@
 #include <riwo/toolkit/args_parser.h>
 #include <iostream>
 
+// docs:begin toolkit.args-parser.parse
 int main(int argc, const char *const argv[])
 {
-	using parser = riwo::toolkit::args_parser;
-	parser cli (
+	using parser_t = riwo::toolkit::args_parser;
+	parser_t cli (
 		"Usage: args_parser [global options] [convert [options]] [input ...]"
 	);
 	cli.add_group("-o,--output", "Output file", "path")
@@ -24,16 +25,16 @@ int main(int argc, const char *const argv[])
 
 	switch( status )
 	{
-	case parser::parse_status::help:
-	case parser::parse_status::version:
+	case parser_t::parse_status::help:
+	case parser_t::parse_status::version:
 		std::cout << message;
 		return 0;
 
-	case parser::parse_status::error:
+	case parser_t::parse_status::error:
 		std::cerr << message << '\n';
 		return 2;
 
-	case parser::parse_status::success:
+	case parser_t::parse_status::success:
 		break;
 	}
 	if( not command.empty() )
@@ -46,3 +47,4 @@ int main(int argc, const char *const argv[])
 		std::cout << "positional = " << argument << '\n';
 	return 0;
 }
+// docs:end toolkit.args-parser.parse

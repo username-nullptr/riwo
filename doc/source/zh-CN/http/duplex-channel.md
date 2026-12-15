@@ -1,0 +1,210 @@
+双向通道用于在 HTTP 升级或成功建立隧道后传输字节。
+
+## 头文件和 CMake {#header-and-cmake}
+
+包含 `<riwo/http/protocol/duplex_channel.h>`。
+
+```cmake
+find_package(Riwo CONFIG REQUIRED COMPONENTS http)
+target_link_libraries(app PRIVATE Riwo::http)
+```
+
+## 详细说明 {#behavior}
+
+HTTP/1 通道拥有升级后的连接。HTTP/2 扩展 CONNECT 通道拥有该连接中的一条流。通道只可移动，异步操作完成前须保持缓冲区有效。可检查所选协议以理解端点与关闭行为。
+
+## 公开 API {#declarations}
+
+### `riwo::http::duplex_channel_io` {#duplex-channel-io}
+
+{{signature:riwo.http.protocol.duplex-channel.duplex-channel-io}}
+
+表示已有通道状态的类型擦除异步读写接口。
+
+### `riwo::http::duplex_channel_io_ptr` {#duplex-channel-io-ptr}
+
+{{signature:riwo.http.protocol.duplex-channel.duplex-channel-io-ptr}}
+
+通道类型擦除 I/O 接口的共享所有权句柄。
+
+### `riwo::http::basic_duplex_channel` {#basic-duplex-channel}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel}}
+
+拥有已分离交换的通道及其关联执行器。
+
+### `riwo::http::basic_duplex_channel::executor_type` {#basic-duplex-channel-executor-type}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-executor-type}}
+
+此特化选择的执行器类型。
+
+### `riwo::http::basic_duplex_channel::executor_t` {#basic-duplex-channel-executor-t}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-executor-t}}
+
+executor_type 的别名。
+
+### `riwo::http::basic_duplex_channel::endpoint_t` {#basic-duplex-channel-endpoint-t}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-endpoint-t}}
+
+端点查询使用的 TCP 端点值。
+
+### `riwo::http::basic_duplex_channel::duplex_state_ptr` {#basic-duplex-channel-duplex-state-ptr}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-duplex-state-ptr}}
+
+指向内部通道状态的共享指针，用于接收已准备状态的构造函数。
+
+### `riwo::http::basic_duplex_channel::basic_duplex_channel` {#basic-duplex-channel-basic-duplex-channel}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-basic-duplex-channel}}
+
+默认 Riwo 执行器兼容时，在其上构造未绑定通道。
+
+### `riwo::http::basic_duplex_channel::basic_duplex_channel` {#basic-duplex-channel-basic-duplex-channel-2}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-basic-duplex-channel-2}}
+
+用传入的执行器或调度对象构造未绑定通道。
+
+### `riwo::http::basic_duplex_channel::basic_duplex_channel` {#basic-duplex-channel-basic-duplex-channel-3}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-basic-duplex-channel-3}}
+
+把现有通道状态与默认 Riwo 执行器关联。
+
+### `riwo::http::basic_duplex_channel::basic_duplex_channel` {#basic-duplex-channel-basic-duplex-channel-4}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-basic-duplex-channel-4}}
+
+把现有通道状态与所给执行器或调度对象关联。
+
+### `riwo::http::basic_duplex_channel::basic_duplex_channel` {#basic-duplex-channel-basic-duplex-channel-5}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-basic-duplex-channel-5}}
+
+转移通道状态并保留执行器关联。
+
+### `riwo::http::basic_duplex_channel::operator =` {#basic-duplex-channel-assign}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-assign}}
+
+当前通道打开时先取消，再转移传入对象的状态和执行器。
+
+### `riwo::http::basic_duplex_channel::~basic_duplex_channel` {#basic-duplex-channel-destroy-basic-duplex-channel}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-destroy-basic-duplex-channel}}
+
+底层通道仍打开时取消通道。
+
+### `riwo::http::basic_duplex_channel::read_some` {#basic-duplex-channel-read-some}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-read-some}}
+
+将部分字节读入给定可写缓冲区。完成时报告错误和字节数，缓冲区在完成前应保持有效。
+
+### `riwo::http::basic_duplex_channel::write` {#basic-duplex-channel-write}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-write}}
+
+从一个缓冲区写入字节，并通过完成令牌报告字节数。
+
+### `riwo::http::basic_duplex_channel::write` {#basic-duplex-channel-write-2}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-write-2}}
+
+写入一组缓冲区。异步写入完成前须保持底层字节有效。
+
+### `riwo::http::basic_duplex_channel::close` {#basic-duplex-channel-close}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-close}}
+
+关闭通道并通过传入的令牌报告完成。
+
+### `riwo::http::basic_duplex_channel::cancel` {#basic-duplex-channel-cancel}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-cancel}}
+
+通道已绑定状态时请求取消底层通道。
+
+### `riwo::http::basic_duplex_channel::get_executor` {#basic-duplex-channel-get-executor}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-get-executor}}
+
+返回通道关联的执行器。
+
+### `riwo::http::basic_duplex_channel::selected_protocol` {#basic-duplex-channel-selected-protocol}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-selected-protocol}}
+
+返回已绑定状态报告的协议。未绑定时返回 HTTP/1.1 作为回退值。
+
+### `riwo::http::basic_duplex_channel::is_open` {#basic-duplex-channel-is-open}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-is-open}}
+
+指示是否已绑定状态且对应状态处于打开状态。
+
+### `riwo::http::basic_duplex_channel::remote_endpoint` {#basic-duplex-channel-remote-endpoint}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-remote-endpoint}}
+
+查询远端 TCP 端点，并通过 error 输出失败信息。
+
+### `riwo::http::basic_duplex_channel::local_endpoint` {#basic-duplex-channel-local-endpoint}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-local-endpoint}}
+
+查询本地 TCP 端点，并通过 error 输出失败信息。
+
+### `riwo::http::basic_duplex_channel::next_layer` {#basic-duplex-channel-next-layer}
+
+{{signature:riwo.http.protocol.duplex-channel.basic-duplex-channel-next-layer}}
+
+返回底层异步 I/O 接口的共享访问指针，未绑定状态时为空指针。
+
+### `riwo::http::duplex_channel` {#duplex-channel}
+
+{{signature:riwo.http.protocol.duplex-channel.duplex-channel}}
+
+使用默认执行器类型的 basic_duplex_channel 特化。
+
+### `riwo::http::duplex_channel_io::io_handler_t` {#duplex-channel-io-io-handler-t}
+
+{{signature:riwo.http.protocol.duplex-channel.duplex-channel-io-io-handler-t}}
+
+接收错误码与字节数的完成处理函数类型。
+
+### `riwo::http::duplex_channel_io::duplex_channel_io` {#duplex-channel-io-duplex-channel-io}
+
+{{signature:riwo.http.protocol.duplex-channel.duplex-channel-io-duplex-channel-io}}
+
+类型擦除接口实现所用的默认构造函数。
+
+### `riwo::http::duplex_channel_io::~duplex_channel_io` {#duplex-channel-io-destroy-duplex-channel-io}
+
+{{signature:riwo.http.protocol.duplex-channel.duplex-channel-io-destroy-duplex-channel-io}}
+
+允许通过接口指针销毁实现对象的虚析构函数。
+
+### `riwo::http::duplex_channel_io::read_some` {#duplex-channel-io-read-some}
+
+{{signature:riwo.http.protocol.duplex-channel.duplex-channel-io-read-some}}
+
+异步读取到调用方存储并报告已读取字节数的实现接口。
+
+### `riwo::http::duplex_channel_io::write` {#duplex-channel-io-write}
+
+{{signature:riwo.http.protocol.duplex-channel.duplex-channel-io-write}}
+
+异步写入借用缓冲区序列并报告已写入字节数的实现接口。
+
+## 错误 {#errors}
+
+读取、写入和关闭按完成令牌的规则报告错误。未绑定通道的 I/O 会报告 operation_not_permitted。端点函数显式接收 error_code 输出参数。
+
+## 参见 {#related}
+
+{{page:api.http.protocol}}

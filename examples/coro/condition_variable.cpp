@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 
 #include <riwo/coro.h>
-
 #include <iostream>
 
+// docs:begin coro.condition-variable.wait-and-notify
 int main()
 {
 	using namespace riwo::coro::literals;
@@ -21,7 +21,7 @@ int main()
 
 		std::cout << "consumer observed ready = true\n";
 		riwo::exit();
-		co_return;
+		co_return ;
 	});
 
 	riwo::dispatch([&]() -> riwo::awaitable<void>
@@ -33,8 +33,9 @@ int main()
 		ready = true;
 		lock.unlock();
 		changed.notify_one();
-		co_return;
+		co_return ;
 	});
 
 	return riwo::exec();
 }
+// docs:end coro.condition-variable.wait-and-notify

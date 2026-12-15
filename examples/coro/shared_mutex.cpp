@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 #include <riwo/coro.h>
-
 #include <iostream>
 
 int main()
 {
+	// docs:begin coro.shared-mutex.read-and-write
 	using namespace riwo::coro::literals;
 
 	riwo::coro::shared_mutex mutex;
@@ -17,7 +17,7 @@ int main()
 		riwo::coro::shared_unique_lock lock(mutex);
 		co_await lock.lock();
 		value = 42;
-		co_return;
+		co_return ;
 	});
 
 	riwo::dispatch([&]() -> riwo::awaitable<void>
@@ -28,8 +28,9 @@ int main()
 
 		std::cout << "Shared read: " << value << '\n';
 		riwo::exit();
-		co_return;
+		co_return ;
 	});
 
 	return riwo::exec();
+	// docs:end coro.shared-mutex.read-and-write
 }

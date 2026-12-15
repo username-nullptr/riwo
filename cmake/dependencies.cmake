@@ -6,7 +6,7 @@ function(riwo_validate_msvc_imported_targets package root_option)
 		return()
 	endif ()
 
-	foreach(target IN LISTS ARGN)
+	foreach (target IN LISTS ARGN)
 		if (NOT TARGET ${target})
 			continue()
 		endif ()
@@ -14,21 +14,21 @@ function(riwo_validate_msvc_imported_targets package root_option)
 		set(properties IMPORTED_LOCATION IMPORTED_IMPLIB)
 		get_target_property(configurations ${target} IMPORTED_CONFIGURATIONS)
 
-		foreach(configuration IN LISTS configurations)
+		foreach (configuration IN LISTS configurations)
 			string(TOUPPER "${configuration}" configuration_upper)
 			list(APPEND properties
 				IMPORTED_LOCATION_${configuration_upper}
 				IMPORTED_IMPLIB_${configuration_upper}
 			)
-		endforeach()
+		endforeach ()
 
-		foreach(property IN LISTS properties)
+		foreach (property IN LISTS properties)
 			get_target_property(paths ${target} ${property})
 			if (NOT paths OR paths MATCHES "-NOTFOUND$")
 				continue()
 			endif ()
 
-			foreach(path IN LISTS paths)
+			foreach (path IN LISTS paths)
 				string(TOLOWER "${path}" path_lower)
 				if (path_lower MATCHES "mingw" OR path_lower MATCHES "\\.a$")
 					message(FATAL_ERROR
@@ -37,9 +37,9 @@ function(riwo_validate_msvc_imported_targets package root_option)
 						"MSVC-native ${package} package and set -D${root_option}=<prefix>."
 					)
 				endif ()
-			endforeach()
-		endforeach()
-	endforeach()
+			endforeach ()
+		endforeach ()
+	endforeach ()
 endfunction()
 
 
@@ -193,7 +193,7 @@ function(riwo_configure_http_nghttp2)
 	if (NOT RIWO_HTTP2_SUPPORT STREQUAL "OFF")
 		find_package(nghttp2 CONFIG QUIET)
 
-		foreach(candidate
+		foreach (candidate
 			nghttp2::nghttp2
 			nghttp2::nghttp2_static
 			nghttp2::nghttp2_shared
@@ -203,7 +203,7 @@ function(riwo_configure_http_nghttp2)
 				set(nghttp2_provider "config")
 				break()
 			endif ()
-		endforeach()
+		endforeach ()
 
 		if (NOT nghttp2_target)
 			find_package(PkgConfig QUIET)
@@ -402,6 +402,7 @@ int main(void)
 
 	set(RIWO_HTTP_NGHTTP2_PROVIDER "${nghttp2_provider}" PARENT_SCOPE)
 	set(RIWO_HTTP_NGHTTP2_VERSION "${nghttp2_version}" PARENT_SCOPE)
+
 	set(RIWO_HTTP_NGHTTP2_LINKAGE "${nghttp2_linkage}" PARENT_SCOPE)
 	set(RIWO_HTTP_NGHTTP2_API "${nghttp2_api}" PARENT_SCOPE)
 

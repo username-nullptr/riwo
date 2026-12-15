@@ -2,12 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 #include <riwo/coro.h>
-
-#include <algorithm>
 #include <iostream>
 
 int main()
 {
+	// docs:begin coro.semaphore.limit-concurrency
 	using namespace riwo::coro::literals;
 	constexpr int task_count = 6;
 
@@ -29,13 +28,14 @@ int main()
 			--active;
 			slots.release();
 
-			if(++completed == task_count)
+			if( ++completed == task_count )
 			{
 				std::cout << "maximum concurrency = " << maximum_active << '\n';
 				riwo::exit();
 			}
-			co_return;
+			co_return ;
 		});
 	}
 	return riwo::exec();
+	// docs:end coro.semaphore.limit-concurrency
 }
