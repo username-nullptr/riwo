@@ -609,7 +609,6 @@ public:
 	config_t m_config {};
 	app_session_manager_ptr m_sessions {};
 
-	route_table_snapshot m_routes {};
 	std::mutex m_routes_write_mutex {};
 	std::mutex m_lifecycle_mutex {};
 	std::mutex m_connections_mutex {};
@@ -619,6 +618,8 @@ public:
 
 	std::vector<detail::server_connection_ptr> m_connections {};
 	std::atomic_bool m_running {false};
+
+	route_table_snapshot m_routes {};
 };
 
 template <core_concepts::exec Exec, core_concepts::exec ServiceExec>

@@ -6,13 +6,11 @@
 namespace riwo::http::detail { namespace
 {
 
-[[nodiscard]] error_code operation_error(errc value) noexcept
-{
+[[nodiscard]] error_code operation_error(errc value) noexcept {
 	return make_error_code(value);
 }
 
-[[nodiscard]] bool equal_name(std::string_view lhs, std::string_view rhs) noexcept
-{
+[[nodiscard]] bool equal_name(std::string_view lhs, std::string_view rhs) noexcept {
 	return strtls::ascii_equal(lhs, rhs, false);
 }
 
@@ -95,7 +93,7 @@ size_t body_writer_state::write(const const_buffer &buffer, error_code &error) n
 		const auto remaining = *length - std::min(*length, m_accepted);
 		if( buffer.size() > remaining )
 		{
-			accepted_buffer = const_buffer(buffer.data(), remaining);
+			accepted_buffer = const_buffer(buffer.data(), static_cast<size_t>(remaining));
 			overflow = true;
 		}
 	}
@@ -151,7 +149,7 @@ void body_writer_state::write(const const_buffer &buffer, write_handler_t handle
 		const auto remaining = *length - std::min(*length, m_accepted);
 		if( buffer.size() > remaining )
 		{
-			accepted_buffer = const_buffer(buffer.data(), remaining);
+			accepted_buffer = const_buffer(buffer.data(), static_cast<size_t>(remaining));
 			overflow = true;
 		}
 	}

@@ -4,36 +4,12 @@
 option(RIWO_ADD_LIBRARY_VERSION
 	"-- ${PRO_NAME}: Add version information to shared library names." ON
 )
-set(RIWO_ASIO_PROVIDER "" CACHE STRING
-	"-- ${PRO_NAME}: Asio provider (BUNDLED, EXTERNAL, or BOOST); empty uses BUNDLED."
-)
-set_property(CACHE RIWO_ASIO_PROVIDER PROPERTY STRINGS BUNDLED EXTERNAL BOOST)
-
-string(STRIP "${RIWO_ASIO_PROVIDER}" RIWO_ASIO_PROVIDER)
-string(TOUPPER "${RIWO_ASIO_PROVIDER}" RIWO_ASIO_PROVIDER)
-
-if (RIWO_ASIO_PROVIDER STREQUAL "")
-	set(RIWO_ASIO_PROVIDER BUNDLED)
-
-elseif (NOT RIWO_ASIO_PROVIDER MATCHES "^(BUNDLED|EXTERNAL|BOOST)$")
-	message(FATAL_ERROR
-		"${PRO_NAME}: Invalid RIWO_ASIO_PROVIDER='${RIWO_ASIO_PROVIDER}'. "
-		"Expected BUNDLED, EXTERNAL, BOOST, or an empty value."
-	)
-endif ()
-
 set(RIWO_BOOST_INSTALL_PREFIX "" CACHE PATH
 	"Install prefix of an external Boost package."
 )
 set(RIWO_ASIO_INSTALL_PREFIX "" CACHE PATH
 	"Install prefix of an external Asio package."
 )
-set(RIWO_USING_BOOST_ASIO OFF)
-
-if (RIWO_ASIO_PROVIDER STREQUAL "BOOST")
-	set(RIWO_USING_BOOST_ASIO ON)
-endif ()
-
 option(RIWO_USE_BUNDLED_SPDLOG
 	"-- ${PRO_NAME}: Use bundled spdlog." ON
 )
@@ -227,7 +203,6 @@ endif ()
 
 # These values are needed while generating the installed package config in the
 # parent directory.
-set(RIWO_ASIO_PROVIDER "${RIWO_ASIO_PROVIDER}" PARENT_SCOPE)
 set(RIWO_ASIO_PACKAGE_TARGET "${RIWO_ASIO_PACKAGE_TARGET}" PARENT_SCOPE)
 
 set(RIWO_SPDLOG_PROVIDER "${RIWO_SPDLOG_PROVIDER}" PARENT_SCOPE)

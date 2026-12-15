@@ -9,6 +9,7 @@
 #include <riwo/core/jthread.h>
 #include <riwo/core/percent_encoding.h>
 #include <riwo/system/environment.h>
+#include <algorithm>
 
 #if RIWO_OPENSSL_SUPPORT
 # include <riwo/http/transport/tls_connection.h>
@@ -267,15 +268,45 @@ struct proxy_target
 }
 #endif //RIWO_OPENSSL_SUPPORT
 
+[[nodiscard]] std::vector<uint8_t>
+socks5_auth_request(std::string_view username, std::string_view password)
+{
+	std::vector<uint8_t> auth(3 + username.size() + password.size());
+	auth[0] = 1;
+	auth[1] = static_cast<uint8_t>(username.size());
+
+	auto next = std::ranges::copy(username, auth.begin() + 2).out;
+	*next++ = static_cast<uint8_t>(password.size());
+
+	std::ranges::copy(password, next);
+	return auth;
+}
+
+[[nodiscard]] std::vector<uint8_t> socks5_connect_request(const session_key &key)
+{
+	std::vector<uint8_t> request(7 + key.host.size());
+	request[0] = 5;
+	request[1] = 1;
+
+	request[3] = 3;
+	request[4] = static_cast<uint8_t>(key.host.size());
+
+	auto next = std::ranges::copy(key.host, request.begin() + 5).out;
+	*next++ = static_cast<uint8_t>(key.port >> 8);
+
+	*next = static_cast<uint8_t>(key.port & 0xff);
+	return request;
+}
+
 [[nodiscard]] error_code
 socks5_connect_sync(asio::ip::tcp::socket &socket, const session_key &key) noexcept
 {
 	error_code error {};
-	const bool credentials = key.proxy.username.has_value();
+	bool credentials = key.proxy.username.has_value();
 
-	std::array<unsigned char,4> greeting {
-		5, 1, static_cast<unsigned char>(credentials ? 2 : 0), 0
-	};
+	auto method = static_cast<uint8_t>(credentials ? 2 : 0);
+	std::array<uint8_t,4> greeting {5, 1, method, 0};
+
 	asio::write(socket, asio::buffer(greeting.data(), 3), error);
 	if( error )
 		return error;
@@ -284,24 +315,18 @@ socks5_connect_sync(asio::ip::tcp::socket &socket, const session_key &key) noexc
 	if( error )
 		return error;
 
-	if( greeting[0] != 5 or greeting[1] == 0xff )
+	if( greeting[0] != 5 or greeting[1] != method )
 		return make_error_code(errc::negotiation_failed);
 
-	if( greeting[1] == 2 )
+	if( credentials )
 	{
-		const auto &username = *key.proxy.username;
-		const auto password = key.proxy.password.value_or(std::string{});
+		auto &username = *key.proxy.username;
+		auto password = key.proxy.password.value_or(std::string{});
 
 		if( username.size() > 255 or password.size() > 255 )
 			return make_error_code(errc::invalid_target);
 
-		std::vector auth {
-			1, static_cast<unsigned char>(username.size())
-		};
-		auth.insert(auth.end(), username.begin(), username.end());
-		auth.emplace_back(static_cast<unsigned char>(password.size()));
-
-		auth.insert(auth.end(), password.begin(), password.end());
+		auto auth = socks5_auth_request(username, password);
 		asio::write(socket, asio::buffer(auth), error);
 
 		if( error )
@@ -314,21 +339,12 @@ socks5_connect_sync(asio::ip::tcp::socket &socket, const session_key &key) noexc
 		if( greeting[0] != 1 or greeting[1] != 0 )
 			return make_error_code(errc::negotiation_failed);
 	}
-	else if( greeting[1] != 0 )
-		return make_error_code(errc::negotiation_failed);
-
 	if( key.host.size() > 255 )
 		return make_error_code(errc::invalid_target);
 
-	std::vector<unsigned char> request {
-		5, 1, 0, 3, static_cast<unsigned char>(key.host.size())
-	};
-	request.insert(request.end(), key.host.begin(), key.host.end());
-
-	request.emplace_back(static_cast<unsigned char>(key.port >> 8));
-	request.emplace_back(static_cast<unsigned char>(key.port & 0xff));
-
+	auto request = socks5_connect_request(key);
 	asio::write(socket, asio::buffer(request), error);
+
 	if( error )
 		return error;
 
@@ -352,7 +368,7 @@ socks5_connect_sync(asio::ip::tcp::socket &socket, const session_key &key) noexc
 	if( remaining == 0 )
 		return make_error_code(errc::negotiation_failed);
 
-	std::vector<unsigned char> tail(remaining + 2);
+	std::vector<uint8_t> tail(remaining + 2);
 	asio::read(socket, asio::buffer(tail), error);
 	return error;
 }
@@ -360,9 +376,11 @@ socks5_connect_sync(asio::ip::tcp::socket &socket, const session_key &key) noexc
 [[nodiscard]] asio::awaitable<error_code>
 socks5_connect_async(asio::ip::tcp::socket &socket, const session_key &key)
 {
-	const bool credentials = key.proxy.username.has_value();
-	std::array<unsigned char,4> reply {
-		5, 1, static_cast<unsigned char>(credentials ? 2 : 0), 0
+	bool credentials = key.proxy.username.has_value();
+	auto method = static_cast<uint8_t>(credentials ? 2 : 0);
+
+	std::array<uint8_t,4> reply {
+		5, 1, method, 0
 	};
 	auto [error, size] = co_await asio::async_write(socket,
 		asio::buffer(reply.data(), 3), asio::as_tuple(asio::use_awaitable)
@@ -377,24 +395,18 @@ socks5_connect_async(asio::ip::tcp::socket &socket, const session_key &key)
 	if( error )
 		co_return error;
 
-	if( reply[0] != 5 or reply[1] == 0xff )
+	if( reply[0] != 5 or reply[1] != method )
 		co_return make_error_code(errc::negotiation_failed);
 
-	if( reply[1] == 2 )
+	if( credentials )
 	{
-		const auto &username = *key.proxy.username;
-		const auto password = key.proxy.password.value_or(std::string{});
+		auto &username = *key.proxy.username;
+		auto password = key.proxy.password.value_or(std::string{});
 
 		if( username.size() > 255 or password.size() > 255 )
 			co_return make_error_code(errc::invalid_target);
 
-		std::vector auth {
-			1, static_cast<unsigned char>(username.size())
-		};
-		auth.insert(auth.end(), username.begin(), username.end());
-
-		auth.emplace_back(static_cast<unsigned char>(password.size()));
-		auth.insert(auth.end(), password.begin(), password.end());
+		auto auth = socks5_auth_request(username, password);
 
 		std::tie(error, size) = co_await asio::async_write(socket,
 			asio::buffer(auth), asio::as_tuple(asio::use_awaitable)
@@ -411,19 +423,11 @@ socks5_connect_async(asio::ip::tcp::socket &socket, const session_key &key)
 		if( reply[0] != 1 or reply[1] != 0 )
 			co_return make_error_code(errc::negotiation_failed);
 	}
-	else if( reply[1] != 0 )
-		co_return make_error_code(errc::negotiation_failed);
 
 	if( key.host.size() > 255 )
 		co_return make_error_code(errc::invalid_target);
 
-	std::vector<unsigned char> request {
-		5, 1, 0, 3, static_cast<unsigned char>(key.host.size())
-	};
-	request.insert(request.end(), key.host.begin(), key.host.end());
-
-	request.emplace_back(static_cast<unsigned char>(key.port >> 8));
-	request.emplace_back(static_cast<unsigned char>(key.port & 0xff));
+	auto request = socks5_connect_request(key);
 
 	std::tie(error, size) = co_await asio::async_write(socket,
 		asio::buffer(request), asio::as_tuple(asio::use_awaitable)
@@ -453,7 +457,7 @@ socks5_connect_async(asio::ip::tcp::socket &socket, const session_key &key)
 	if( remaining == 0 )
 		co_return make_error_code(errc::negotiation_failed);
 
-	std::vector<unsigned char> tail(remaining + 2);
+	std::vector<uint8_t> tail(remaining + 2);
 	std::tie(error, size) = co_await asio::async_read(socket,
 		asio::buffer(tail), asio::as_tuple(asio::use_awaitable)
 	);
@@ -471,10 +475,10 @@ socks5_connect_async(asio::ip::tcp::socket &socket, const session_key &key)
 		if( prefix > 32 )
 			return false;
 
-		const auto address_value = address.to_v4().to_uint();
-		const auto network_value = network.to_v4().to_uint();
+		auto address_value = address.to_v4().to_uint();
+		auto network_value = network.to_v4().to_uint();
 
-		const auto mask = prefix == 0 ? 0U :
+		auto mask = prefix == 0 ? 0U :
 			std::numeric_limits<uint32_t>::max() << (32U - prefix);
 
 		return (address_value & mask) == (network_value & mask);
@@ -482,11 +486,11 @@ socks5_connect_async(asio::ip::tcp::socket &socket, const session_key &key)
 	if( prefix > 128 )
 		return false;
 
-	const auto address_bytes = address.to_v6().to_bytes();
-	const auto network_bytes = network.to_v6().to_bytes();
+	auto address_bytes = address.to_v6().to_bytes();
+	auto network_bytes = network.to_v6().to_bytes();
 
-	const auto whole_bytes = prefix / 8;
-	const auto remaining_bits = prefix % 8;
+	auto whole_bytes = prefix / 8;
+	auto remaining_bits = prefix % 8;
 
 	for(unsigned index=0; index<whole_bytes; ++index)
 	{
@@ -496,7 +500,7 @@ socks5_connect_async(asio::ip::tcp::socket &socket, const session_key &key)
 	if( remaining_bits == 0 )
 		return true;
 
-	const auto mask = static_cast<unsigned char>(0xFFU << (8U - remaining_bits));
+	auto mask = static_cast<uint8_t>(0xFFU << (8U - remaining_bits));
 	return (address_bytes[whole_bytes] & mask) == (network_bytes[whole_bytes] & mask);
 }
 
@@ -524,10 +528,10 @@ socks5_connect_async(asio::ip::tcp::socket &socket, const session_key &key)
 [[nodiscard]] bool no_proxy_match
 (std::string_view host, uint16_t port, std::string_view rule)
 {
-	while( not rule.empty() and std::isspace(static_cast<unsigned char>(rule.front())) )
+	while( not rule.empty() and std::isspace(static_cast<uint8_t>(rule.front())) )
 		rule.remove_prefix(1);
 
-	while( not rule.empty() and std::isspace(static_cast<unsigned char>(rule.back())) )
+	while( not rule.empty() and std::isspace(static_cast<uint8_t>(rule.back())) )
 		rule.remove_suffix(1);
 
 	if( rule.empty() )
@@ -738,10 +742,10 @@ void mix(size_t &seed, size_t value) noexcept
 	return false;
 }
 
-[[nodiscard]] std::vector<unsigned char> alpn_wire(const std::vector<protocol> &preference)
+[[nodiscard]] std::vector<uint8_t> alpn_wire(const std::vector<protocol> &preference)
 {
-	std::vector<unsigned char> result {};
-	for(const auto value : preference)
+	std::vector<uint8_t> result {};
+	for(auto value : preference)
 	{
 		std::string_view name;
 		if( value == protocol::v1_1 )
@@ -754,7 +758,7 @@ void mix(size_t &seed, size_t value) noexcept
 		else
 			continue;
 
-		result.emplace_back(static_cast<unsigned char>(name.size()));
+		result.emplace_back(static_cast<uint8_t>(name.size()));
 		result.insert(result.end(), name.begin(), name.end());
 	}
 	return result;
@@ -1054,7 +1058,7 @@ try
 	if( handshake_error )
 		co_return sys_unexpected(handshake_error);
 
-	const unsigned char *alpn_data = nullptr;
+	const uint8_t *alpn_data = nullptr;
 	unsigned int alpn_size = 0;
 
 	::SSL_get0_alpn_selected (
@@ -1286,7 +1290,7 @@ public:
 		if( error )
 			return sys_unexpected(error);
 
-		const unsigned char *alpn_data = nullptr;
+		const uint8_t *alpn_data = nullptr;
 		unsigned int alpn_size = 0;
 
 		::SSL_get0_alpn_selected(socket.native_handle(), &alpn_data, &alpn_size);

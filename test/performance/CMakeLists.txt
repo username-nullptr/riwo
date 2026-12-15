@@ -14,7 +14,32 @@ if (RIWO_BUILD_CRYPTO)
 endif ()
 
 if (RIWO_BUILD_HTTP)
-	add_riwo_performance_test(http http.cpp riwo.http)
+	add_riwo_performance_test(http http.cpp riwo.http --case "HTTP loopback throughput")
+	set(http_benchmark $<TARGET_FILE:riwo.test.performance.http>)
+
+	add_riwo_performance_ctest(http.concurrent ${http_benchmark}
+		--case "HTTP concurrent loopback throughput"
+	)
+	add_riwo_performance_ctest(http.protocol ${http_benchmark}
+		--case "HTTP protocol hot paths"
+	)
+	if (RIWO_HTTP_HTTP2_SUPPORT)
+		add_riwo_performance_ctest(http.http2 ${http_benchmark}
+			--case "HTTP HTTP/2 loopback throughput"
+		)
+		add_riwo_performance_ctest(http.http2.multiplexed ${http_benchmark}
+			--case "HTTP HTTP/2 multiplexed throughput"
+		)
+	endif ()
+
+	if (RIWO_HTTP_ZLIB_SUPPORT)
+		add_riwo_performance_ctest(http.compression ${http_benchmark}
+			--case "HTTP compression hot path"
+		)
+		add_riwo_performance_ctest(http.compression.policy ${http_benchmark}
+			--case "HTTP compression policy"
+		)
+	endif ()
 endif ()
 
 if (RIWO_BUILD_WEBSOCKET)

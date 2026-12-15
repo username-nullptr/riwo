@@ -54,6 +54,7 @@ int main(int argc, const char *const argv[])
 		{"topic state handle moves and session cleanup", topic_state_moves},
 		{"topic state coroutine callbacks", topic_state_callbacks},
 		{"topic state coroutine device apply", topic_state_coroutine_apply},
+		{"topic state refresh across verification windows", topic_state_refresh_retry},
 		{"topic state durable commit recovery and snapshot repair", topic_state_recovery},
 		{"topic state storage worker and close drain", topic_state_storage_io},
 		{"topic state across UDP domains", topic_state_udp},

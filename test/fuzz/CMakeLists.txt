@@ -35,7 +35,7 @@ function(add_riwo_fuzzer module name source library)
 		target_link_options(${target} PRIVATE
 			-fsanitize=address,undefined
 		)
-	elseif (RIWO_FUZZER_RUNTIME_LIBRARY)
+	elseif (RIWO_FUZZER_RUNTIME_LIBRARIES)
 		target_compile_options(${target} PRIVATE
 			-fsanitize=fuzzer-no-link,address,undefined
 			-fno-omit-frame-pointer
@@ -43,9 +43,7 @@ function(add_riwo_fuzzer module name source library)
 		target_link_options(${target} PRIVATE
 			-fsanitize=fuzzer-no-link,address,undefined
 		)
-		target_link_libraries(${target} PRIVATE
-			${RIWO_FUZZER_RUNTIME_LIBRARY} -Wl,-lstdc++
-		)
+		target_link_libraries(${target} PRIVATE ${RIWO_FUZZER_RUNTIME_LIBRARIES})
 	else ()
 		target_compile_options(${target} PRIVATE
 			-fsanitize=fuzzer,address,undefined

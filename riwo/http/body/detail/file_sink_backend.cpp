@@ -68,7 +68,7 @@ public:
 		size_t total = 0;
 		while( total != buffer.size() )
 		{
-			const auto size = static_cast<std::streamsize>(std::min<size_t>(
+			auto size = static_cast<std::streamsize>(std::min<uint64_t>(
 				buffer.size() - total, std::numeric_limits<std::streamsize>::max()
 			));
 			m_stream->write(static_cast<const char*>(buffer.data()) + total, size);

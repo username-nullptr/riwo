@@ -523,6 +523,10 @@ private:
 		return true;
 	}
 
+	[[nodiscard]] static size_t read_limit(const mutable_buffer &buffer, uint64_t remaining) noexcept {
+		return static_cast<size_t>(std::min<uint64_t>(buffer.size(), remaining));
+	}
+
 	[[nodiscard]] size_t copy_pending(const mutable_buffer &buffer, size_t maximum, error_code &error)
 	{
 		const auto size = std::min ({
@@ -651,14 +655,12 @@ private:
 				m_ended = true;
 				return {0, true};
 			}
-			auto size = copy_pending(buffer,
-				std::min<uint64_t>(m_remaining, SIZE_MAX), error
-			);
+			auto limit = read_limit(buffer, m_remaining);
+			auto size = copy_pending(buffer, limit, error);
+
 			if( size == 0 and not error )
 			{
-				auto target = mutable_buffer(buffer.data(),
-					std::min<uint64_t>(buffer.size(), m_remaining)
-				);
+				auto target = mutable_buffer(buffer.data(), limit);
 				size = m_connection->read_some_sync(target, error);
 				m_remaining -= std::min<uint64_t>(m_remaining, size);
 
@@ -711,14 +713,12 @@ private:
 			if( m_reading_trailers )
 				continue;
 
-			auto size = copy_pending(buffer,
-				std::min<uint64_t>(m_chunk_remaining, SIZE_MAX), error
-			);
+			auto limit = read_limit(buffer, m_chunk_remaining);
+			auto size = copy_pending(buffer, limit, error);
+
 			if( size == 0 and not error )
 			{
-				auto target = mutable_buffer(buffer.data(),
-					std::min<uint64_t>(buffer.size(), m_chunk_remaining)
-				);
+				auto target = mutable_buffer(buffer.data(), limit);
 				size = m_connection->read_some_sync(target, error);
 
 				if( not error and not account(size, error) )
@@ -755,9 +755,9 @@ private:
 				async_finish({}, {.bytes = 0, .eof = true});
 				return ;
 			}
-			auto size = copy_pending(m_async_target,
-				std::min<uint64_t>(m_remaining, SIZE_MAX), error
-			);
+			auto limit = read_limit(m_async_target, m_remaining);
+			auto size = copy_pending(m_async_target, limit, error);
+
 			if( size != 0 or error )
 			{
 				m_remaining -= std::min<uint64_t>(m_remaining, size);
@@ -769,9 +769,7 @@ private:
 				async_finish(error, {size, eof});
 				return ;
 			}
-			async_direct_read(std::min<uint64_t>(
-				m_async_target.size(), m_remaining), true
-			);
+			async_direct_read(limit, true);
 			return ;
 		}
 		if( m_framing == body_framing::until_eof )
@@ -939,9 +937,9 @@ private:
 				continue;
 			}
 			error_code error {};
-			auto size = copy_pending(m_async_target,
-				std::min<uint64_t>(m_chunk_remaining, SIZE_MAX), error
-			);
+			auto limit = read_limit(m_async_target, m_chunk_remaining);
+			auto size = copy_pending(m_async_target, limit, error);
+
 			if( size != 0 or error )
 			{
 				m_chunk_remaining -= std::min<uint64_t>(m_chunk_remaining, size);
@@ -951,7 +949,7 @@ private:
 				async_finish(error, {size, false});
 				return ;
 			}
-			async_direct_chunk_read();
+			async_direct_chunk_read(limit);
 			return ;
 		}
 	}
@@ -959,7 +957,7 @@ private:
 		async_finish(exception_error(std::current_exception()), {});
 	}
 
-	void async_direct_chunk_read()
+	void async_direct_chunk_read(size_t count)
 	{
 		auto context = m_async_context.lock();
 		if( not context )
@@ -968,9 +966,6 @@ private:
 			return ;
 		}
 		auto connection = m_connection;
-		const auto count = static_cast<size_t>(
-			std::min<uint64_t>(m_async_target.size(), m_chunk_remaining)
-		);
 		connection->read_some(mutable_buffer(m_async_target.data(), count),
 		[this, context = std::move(context)](error_code error, size_t size) mutable
 		{

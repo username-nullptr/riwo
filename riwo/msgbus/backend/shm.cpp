@@ -43,8 +43,8 @@ constexpr auto confirmed_v = acknowledgement::backend_accepted;
 class RIWO_DECL_HIDDEN shared_counter_t
 {
 public:
-	static constexpr size_t required_alignment_v = alignof(uint32_t);
-	static constexpr bool is_always_lock_free_v = __atomic_always_lock_free(sizeof(uint32_t), nullptr);
+	static constexpr size_t required_alignment = alignof(uint32_t);
+	static constexpr bool is_always_lock_free = __atomic_always_lock_free(sizeof(uint32_t), nullptr);
 
 	explicit shared_counter_t(uint32_t &value) noexcept :
 		m_value(value) {}

@@ -272,21 +272,20 @@ if (RIWO_BUILD_FUZZ_TESTS)
 	# compile the probe but cannot link the fuzzer runtime with libc++. Place the
 	# packaged runtime after ASan and satisfy only its private ABI dependency.
 	unset(RIWO_FUZZER_COMPAT_RUNTIME_AVAILABLE CACHE)
-	unset(RIWO_FUZZER_RUNTIME_LIBRARY)
+	unset(RIWO_FUZZER_RUNTIME_LIBRARIES)
 
 	if (NOT RIWO_FUZZER_INSTRUMENTATION_AVAILABLE AND
-		RIWO_USE_LIBCXX AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
-		execute_process(
-			COMMAND ${CMAKE_CXX_COMPILER} --print-runtime-dir
-			OUTPUT_VARIABLE riwo_clang_runtime_dir
-			OUTPUT_STRIP_TRAILING_WHITESPACE
-			RESULT_VARIABLE riwo_clang_runtime_dir_result
-			ERROR_QUIET
-		)
+		CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND
+		(RIWO_USE_LIBCXX OR "c++" IN_LIST CMAKE_CXX_IMPLICIT_LINK_LIBRARIES))
+
+		set(riwo_clang_target_flag)
+
 		if (CMAKE_CXX_COMPILER_TARGET)
 			set(riwo_clang_target "${CMAKE_CXX_COMPILER_TARGET}")
+			set(riwo_clang_target_flag "--target=${CMAKE_CXX_COMPILER_TARGET}")
+
 		else ()
-			execute_process(
+			execute_process (
 				COMMAND ${CMAKE_CXX_COMPILER} -dumpmachine
 				OUTPUT_VARIABLE riwo_clang_target
 				OUTPUT_STRIP_TRAILING_WHITESPACE
@@ -298,11 +297,17 @@ if (RIWO_BUILD_FUZZ_TESTS)
 		string(REGEX MATCH "^[^-]+" riwo_clang_runtime_arch
 			"${riwo_clang_target}"
 		)
-		set(riwo_fuzzer_runtime_candidate
-			"${riwo_clang_runtime_dir}/libclang_rt.fuzzer-${riwo_clang_runtime_arch}.a"
+		execute_process (
+			COMMAND ${CMAKE_CXX_COMPILER} ${riwo_clang_target_flag}
+				"--print-file-name=libclang_rt.fuzzer-${riwo_clang_runtime_arch}.a"
+			OUTPUT_VARIABLE riwo_fuzzer_runtime_candidate
+			OUTPUT_STRIP_TRAILING_WHITESPACE
+			RESULT_VARIABLE riwo_fuzzer_runtime_result
+			ERROR_QUIET
 		)
-		if (riwo_clang_runtime_dir_result EQUAL 0 AND
+		if (riwo_fuzzer_runtime_result EQUAL 0 AND IS_ABSOLUTE "${riwo_fuzzer_runtime_candidate}" AND
 			EXISTS "${riwo_fuzzer_runtime_candidate}")
+
 			set(riwo_fuzzer_compat_compile_flags
 				-fsanitize=fuzzer-no-link,address,undefined
 				-fno-omit-frame-pointer
@@ -324,17 +329,16 @@ if (RIWO_BUILD_FUZZ_TESTS)
 			endif ()
 
 			set(CMAKE_REQUIRED_LIBRARIES
-				"${riwo_fuzzer_runtime_candidate}" -Wl,-lstdc++
+				"${riwo_fuzzer_runtime_candidate}" -Wl,-lc++,-lc++abi,-lstdc++
 			)
 			check_cxx_source_compiles (
 				"${riwo_fuzzer_source}"
 				RIWO_FUZZER_COMPAT_RUNTIME_AVAILABLE
 			)
 			if (RIWO_FUZZER_COMPAT_RUNTIME_AVAILABLE)
-				set(RIWO_FUZZER_RUNTIME_LIBRARY
-					"${riwo_fuzzer_runtime_candidate}"
-				)
+				set(RIWO_FUZZER_RUNTIME_LIBRARIES ${CMAKE_REQUIRED_LIBRARIES})
 				set(RIWO_FUZZER_INSTRUMENTATION_AVAILABLE TRUE)
+
 				message(STATUS
 					"${PRO_NAME}: Use the libstdc++-built libFuzzer runtime with libc++."
 				)

@@ -1140,7 +1140,7 @@ std::string get(const fs::path &file_name, bool magic_first)
 
 bool is_text(const fs::path &file_name)
 {
-	std::ifstream file(file_name);
+	std::ifstream file(file_name, std::ios::binary);
 	bool res = is_text(file);
 	file.close();
 	return res;

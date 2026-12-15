@@ -280,9 +280,12 @@ public:
 				}
 			}
 		};
-		m_refresh_waiters.push_back(op);
-		if( not m_read_round )
+		if( m_refresh_waiters.empty() )
+		{
+			m_read_round.reset();
 			m_next_poll = clock_t::now();
+		}
+		m_refresh_waiters.push_back(op);
 		drive();
 	}
 
@@ -741,17 +744,21 @@ private:
 			}
 			finish_refresh(asio::error::timed_out);
 		}
-		if( not m_read_round and now >= m_next_poll )
-		{
-			if( ++m_query_sequence == 0 )
-			{
-				m_session_id = new_session_id();
-				++m_query_sequence;
-			}
+		const bool start_read = not m_read_round and now >= m_next_poll;
+		if( start_read )
 			m_read_round = new_round(now);
-		}
+
 		if( m_read_round and now >= m_read_round->next )
 		{
+			if( start_read or now >= m_read_round->started + m_options.verification_window )
+			{
+				m_read_round->started = now;
+				if( ++m_query_sequence == 0 )
+				{
+					m_session_id = new_session_id();
+					++m_query_sequence;
+				}
+			}
 			transmit(request_route(transport, binding.authority_id), {
 				.kind = message_kind::get,
 				.binding = binding,

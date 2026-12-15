@@ -230,6 +230,12 @@ signal/slot. The suite enforces correctness but has no fixed performance
 threshold. Compare results only across the same host, compiler, build type,
 feature set, and scale.
 
+Each HTTP benchmark runs serially with its own `RIWO_PERFORMANCE_TIMEOUT`.
+Use `ctest --test-dir build-perf -R '^riwo[.]performance[.]http([.]|$)' -V`
+to run all enabled HTTP cases. The exact name `riwo.performance.http` selects
+the HTTP/1 loopback case. Running `riwo.test.performance.http` directly
+without a case filter still runs every enabled benchmark.
+
 With `RIWO_BUILD_MSGBUS=ON`, `riwo.performance.msgbus` reports median timings
 for local publish and subscriber fanout, subscription lifecycles, and UDP
 send-to-receive timing with both single-datagram and fragmented payloads.

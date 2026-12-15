@@ -864,6 +864,19 @@ void source_transfer_guards()
 	});
 	RIWO_TEST_CHECK(completed);
 	RIWO_TEST_CHECK(async_adapter->bytes_.empty());
+
+	constexpr uint64_t large_length = uint64_t{1} << 32;
+	auto large_adapter = std::make_shared<fake_writer_adapter>();
+	auto large_writer = http::detail::make_body_writer_state(large_adapter,
+		http::body_spec::known(large_length), true);
+	auto short_source = http::detail::make_body_source(
+		http::memory_body_source(riwo::const_buffer(std::string_view("abc"))));
+	http::detail::source_transfer_options options {};
+	options.length = large_length;
+	RIWO_TEST_CHECK_EQ(http::detail::transfer_source_sync(
+		*short_source, *large_writer, options, error), 3U);
+	RIWO_TEST_CHECK_EQ(large_adapter->bytes_, "abc");
+	RIWO_TEST_CHECK_EQ(error, http::make_error_code(http::errc::body_length_mismatch));
 }
 
 void client_open_and_metadata()

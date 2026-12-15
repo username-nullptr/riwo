@@ -622,7 +622,7 @@ void mime_detection()
 	const auto parquet = directory.path() / "sample-parquet.bin";
 	{
 		std::ofstream stream(text, std::ios::binary);
-		stream << "plain UTF-8 text\n";
+		stream << "plain UTF-8 text: \xE4\xB8\xAD\xE6\x96\x87\n";
 	}
 	{
 		std::ofstream stream(png, std::ios::binary);
@@ -646,7 +646,7 @@ void mime_detection()
 	}
 	{
 		std::ofstream stream(woff2, std::ios::binary);
-		const unsigned char signature[] {'w', 'O', 'F', '2', 0};
+		const unsigned char signature[] {'w', 'O', 'F', '2'};
 		stream.write(reinterpret_cast<const char*>(signature), sizeof(signature));
 	}
 	{
@@ -672,12 +672,14 @@ void mime_detection()
 	}
 
 	RIWO_TEST_CHECK_EQ(riwo::mime_type::get(text), "text/plain");
+	RIWO_TEST_CHECK_EQ(riwo::mime_type::get(text, true), "text/plain");
 	RIWO_TEST_CHECK(riwo::mime_type::is_text(text));
 	RIWO_TEST_CHECK_EQ(riwo::mime_type::get(png, true), "image/png");
 	RIWO_TEST_CHECK(riwo::mime_type::is_binary(png));
 	RIWO_TEST_CHECK_EQ(riwo::mime_type::get(avif, true), "image/avif");
 	RIWO_TEST_CHECK_EQ(riwo::mime_type::get(sqlite, true), "application/vnd.sqlite3");
 	RIWO_TEST_CHECK_EQ(riwo::mime_type::get(zstd, true), "application/zstd");
+	RIWO_TEST_CHECK(riwo::mime_type::is_binary(zstd));
 	RIWO_TEST_CHECK_EQ(riwo::mime_type::get(woff2, true), "font/woff2");
 	RIWO_TEST_CHECK_EQ(riwo::mime_type::get(arrow, true), "application/vnd.apache.arrow.file");
 	RIWO_TEST_CHECK_EQ(riwo::mime_type::get(glb, true), "model/gltf-binary");

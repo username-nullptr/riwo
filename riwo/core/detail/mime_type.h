@@ -30,7 +30,8 @@ template <typename FS>
 
 	for(; p<e; p++)
 	{
-		if( static_cast<char>(*p) < 32 and *p != 9 and *p != 10 and *p != 13 )
+		auto byte = static_cast<unsigned char>(*p);
+		if( byte >= 0xF5 or (byte < 32 and byte != '\t' and byte != '\n' and byte != '\r') )
 			return false;
 	}
 	return true;
@@ -51,16 +52,18 @@ template <typename FS>
 	stream.read(buf, buf_len);
 
 	auto size = static_cast<size_t>(stream.gcount());
-	if( size < buf_len )
+	auto mime_type = search(mapping::signatures(), buf, size);
+
+	if( mime_type == "unknown" and size > 4 )
+		mime_type = search(mapping::signatures_offset4(), buf + 4, size - 4);
+
+	if( mime_type == "unknown" and size < buf_len )
 	{
 		stream.clear();
 		stream.seekg(0, std::ios_base::beg);
 		if( is_text(stream) )
 			return "text/plain";
 	}
-	auto mime_type = search(mapping::signatures(), buf, size);
-	if( mime_type == "unknown" and size > 4 )
-		mime_type = search(mapping::signatures_offset4(), buf + 4, size - 4);
 	return mime_type;
 }
 

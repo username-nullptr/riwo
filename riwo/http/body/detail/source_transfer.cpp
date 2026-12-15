@@ -55,7 +55,7 @@ struct operation final : std::enable_shared_from_this<operation>
 		if( options.length )
 		{
 			target = mutable_buffer(target.data(),
-				std::min<uint64_t>(target.size(), *options.length - total)
+				static_cast<size_t>(std::min<uint64_t>(target.size(), *options.length - total))
 			);
 		}
 		auto self = shared_from_this();
@@ -178,7 +178,7 @@ uint64_t transfer_source_sync(body_source &source, body_writer_state &writer,
 		if( options.length )
 		{
 			target = mutable_buffer(target.data(),
-				std::min<uint64_t>(target.size(), *options.length - total)
+				static_cast<size_t>(std::min<uint64_t>(target.size(), *options.length - total))
 			);
 		}
 		const auto read = source.read_some_sync(target, error);

@@ -8,6 +8,7 @@
 #include <riwo/http/client/detail/factory.h>
 #include <riwo/http/client/detail/session_pool.h>
 #include <riwo/http/session/client_session.h>
+#include <future>
 #include <map>
 #include <riwo/http/session/session_stream.h>
 
@@ -587,6 +588,61 @@ void h1_server_keep_alive()
 	completed.get();
 }
 
+void socks5_negotiation()
+{
+	using tcp = asio::ip::tcp;
+	for(bool asynchronous : {false, true})
+	for(bool credentials : {false, true})
+	{
+		riwo::io_context_t context;
+		tcp::acceptor acceptor(context, {asio::ip::address_v4::loopback(), 0});
+		http::client_config config;
+		config.proxy.forward_proxy = riwo::url(std::format("socks5://127.0.0.1:{}",
+			acceptor.local_endpoint().port()));
+		if( credentials )
+		{
+			config.proxy.username = "abc";
+			config.proxy.password = "xy";
+		}
+		const auto key = detail::make_session_key(
+			{http::method::get, riwo::url("http://test.local:8080/")}, config);
+		auto connector = detail::make_default_connector(context.get_executor());
+		auto peer = std::async(std::launch::async, [&] {
+			auto socket = acceptor.accept();
+			auto exchange = [&socket](auto expected, auto reply) {
+				decltype(expected) received {};
+				asio::read(socket, asio::buffer(received));
+				RIWO_TEST_CHECK(received == expected);
+				asio::write(socket, asio::buffer(reply));
+			};
+			exchange(std::array<unsigned char,3>{5, 1, static_cast<unsigned char>(credentials ? 2 : 0)},
+				std::array<unsigned char,2>{5, 2});
+			if( not credentials )
+				return;
+			exchange(std::array<unsigned char,8>{1, 3, 'a', 'b', 'c', 2, 'x', 'y'},
+				std::array<unsigned char,2>{1, 0});
+			exchange(std::array<unsigned char,17>{5, 1, 0, 3, 10,
+				't', 'e', 's', 't', '.', 'l', 'o', 'c', 'a', 'l', 0x1F, 0x90},
+				std::array<unsigned char,10>{5, 0, 0, 1, 127, 0, 0, 1, 0, 80});
+		});
+		riwo::error_code error = asio::error::make_error_code(asio::error::operation_aborted);
+		if( asynchronous )
+		{
+			connector->connect_async(key, config,
+				[&error](riwo::error_code result, detail::negotiated_transport) { error = result; });
+			context.run();
+		}
+		else
+		{
+			const auto result = connector->connect(key, config);
+			error = result ? riwo::error_code{} : result.error();
+		}
+		peer.get();
+		RIWO_TEST_CHECK_EQ(error, credentials ? riwo::error_code{} :
+			http::make_error_code(http::errc::negotiation_failed));
+	}
+}
+
 void async_connect_does_not_block()
 {
 	riwo::io_context_t context;
@@ -624,6 +680,7 @@ int main(int argc, const char *const argv[])
 		{"idle expiry", idle_expiry},
 		{"HTTP/1 pool reuses connection", h1_pool_reuses_connection},
 		{"HTTP/1 server keep-alive", h1_server_keep_alive},
+		{"SOCKS5 negotiation", socks5_negotiation},
 		{"async connector does not block", async_connect_does_not_block}
 	});
 }

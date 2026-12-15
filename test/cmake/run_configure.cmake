@@ -125,6 +125,20 @@ if (TEST_EXPECT_SUCCESS)
 	endforeach ()
 
 	if (NOT "${TEST_EXPECT_ASIO}" STREQUAL "")
+		file(READ "${TEST_BINARY_DIR}/output/config_include/riwo/core/cxx/configs.h" core_config)
+
+		if (TEST_EXPECT_ASIO STREQUAL "BOOST")
+			set(expected_boost 1)
+		else ()
+			set(expected_boost 0)
+		endif ()
+
+		if (NOT core_config MATCHES "#define RIWO_USING_BOOST_ASIO ${expected_boost}")
+			message(FATAL_ERROR
+				"Configuration '${TEST_NAME}' generated an inconsistent Asio config header."
+			)
+		endif ()
+
 		if (NOT package_config_contents MATCHES "set\\(Riwo_ASIO_PROVIDER \"${TEST_EXPECT_ASIO}\"\\)")
 			message(FATAL_ERROR
 				"Configuration '${TEST_NAME}' generated an inconsistent "

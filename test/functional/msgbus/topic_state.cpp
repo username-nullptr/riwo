@@ -564,6 +564,8 @@ struct faults
 	bool drop_commit_result = false;
 	bool drop_update = false;
 	bool hold_update = false;
+	bool drop_snapshots = false;
+	optional<rb::message> delayed_snapshot;
 	optional<rb::message> held;
 	size_t commits = 0;
 };
@@ -591,12 +593,23 @@ public:
 		if( bytes.size() > 4 and bytes[4] == std::byte{3} )
 			++m_fault.commits;
 		const bool update = value.source.topic.starts_with("state/update/");
+		const bool snapshot = bytes.size() > 4 and bytes[4] == std::byte{2};
 		const bool commit_result = value.source.topic.starts_with("state/reply/") and
 			bytes.size() > 4 and bytes[4] == std::byte{4};
-		if( update and std::exchange(m_fault.hold_update, false) )
+		if( snapshot and m_fault.drop_snapshots )
+		{
+			if( not m_fault.delayed_snapshot )
+				m_fault.delayed_snapshot = std::move(value);
+		}
+		else if( update and std::exchange(m_fault.hold_update, false) )
 			m_fault.held = std::move(value);
 		else if( not (update and m_fault.drop_update) and not (commit_result and m_fault.drop_commit_result) )
 		{
+			if( snapshot and m_fault.delayed_snapshot )
+			{
+				(void)m_context.deliver(std::move(*m_fault.delayed_snapshot), qos, {});
+				m_fault.delayed_snapshot.reset();
+			}
 			(void)m_context.deliver(std::move(value), qos, options);
 			if( update and m_fault.held )
 			{
@@ -611,6 +624,45 @@ private:
 	faults &m_fault;
 	rb::backend_context m_context;
 };
+
+asio::awaitable<void> refresh_retry_case(asio::io_context &io)
+{
+	const ts::binding binding {"pump/config", "default", 31};
+	faults fault;
+	fault.drop_update = true;
+	rb::participant bus(io, "plant");
+	bus.set_backend(std::make_unique<state_fault_backend>(fault)).value();
+	co_await bus.open(use_awaitable);
+	ts::authority owner;
+	ts::authority_options options;
+	options.store = ts::make_memory_store();
+	options.initial_value = value_of(20);
+	co_await owner.open(bus.domain(), binding, std::move(options), use_awaitable);
+	ts::replica peer;
+	auto config = make_replica_options("reader", ts::make_memory_store());
+	config.request_timeout = 600ms;
+	co_await peer.open(bus.domain(), binding, config, use_awaitable);
+	(void)co_await peer.refresh(use_awaitable);
+	fault.drop_snapshots = true;
+	auto pending = peer.refresh(riwo::use_future);
+	co_await eventually(io, [&] { return fault.delayed_snapshot.has_value(); });
+	co_await owner.report({binding.generation, 1}, {ts::apply_status::applied, value_of(20), {}}, use_awaitable);
+	asio::steady_timer partition(io, config.verification_window + 50ms);
+	co_await partition.async_wait(use_awaitable);
+	fault.drop_snapshots = false;
+	co_await eventually(io, [&] { return pending.wait_for(0ms) == std::future_status::ready; });
+	const auto refreshed = pending.get();
+	RIWO_TEST_CHECK(refreshed.sync == ts::sync_status::verified);
+	RIWO_TEST_CHECK(refreshed.confirmed and refreshed.confirmed->actual == value_of(20));
+	fault.drop_snapshots = true;
+	error_code error;
+	(void)co_await peer.refresh(redirect_error(use_awaitable, error));
+	RIWO_TEST_CHECK(error == asio::error::timed_out);
+	RIWO_TEST_CHECK(peer.snapshot().sync == ts::sync_status::unverified);
+	co_await peer.close(use_awaitable);
+	co_await owner.close(use_awaitable);
+	co_await bus.close(use_awaitable);
+}
 
 asio::awaitable<void> recovery_case(asio::io_context &io, const std::filesystem::path &directory)
 {
@@ -802,6 +854,12 @@ void topic_state_coroutine_apply()
 {
 	asio::io_context io;
 	run(io, coroutine_apply_case(io));
+}
+
+void topic_state_refresh_retry()
+{
+	asio::io_context io;
+	run(io, refresh_retry_case(io));
 }
 
 void topic_state_recovery()
