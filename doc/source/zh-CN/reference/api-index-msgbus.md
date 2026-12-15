@@ -12,9 +12,9 @@
 - [选项、回调与错误](../msgbus/options-callback-errors-api.md)
 - [后端](../msgbus/backends-api.md)
 - [消息与负载成员](../msgbus/message-details-api.md)
-- [Topic state 类型与存储](../msgbus/topic-state-types-store-api.md)
-- [Topic state authority](../msgbus/topic-state-authority-api.md)
-- [Topic state replica](../msgbus/topic-state-replica-api.md)
+- [主题状态类型与存储](../msgbus/topic-state-types-store-api.md)
+- [主题状态权威端](../msgbus/topic-state-authority-api.md)
+- [主题状态副本](../msgbus/topic-state-replica-api.md)
 - [数据成员与配置字段](../msgbus/data-members-api.md)
 - [riwo::msgbus::core_concepts](../msgbus/namespace-alias-api.md)
 <!-- /api-index -->

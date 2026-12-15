@@ -12,7 +12,7 @@
 
 ## 构建和运行 <a name="build-and-run"></a>
 
-CMake target 为 `riwo.example.http.server`，链接 `riwo.http`。[HTTP](../modules/http-index.md) 依赖 [Crypto](../modules/crypto-index.md) 和 [System](../modules/system-index.md) 模块。下面的配置使用 HTTP/1.1，并关闭 HTTP/2、TLS 和压缩。请在仓库根目录使用 CMake 3.23 或更高版本及受支持的 C++20 编译器运行命令。
+CMake 目标为 `riwo.example.http.server`，链接 `riwo.http`。[HTTP](../modules/http-index.md) 依赖 [Crypto](../modules/crypto-index.md) 和 [System](../modules/system-index.md) 模块。下面的配置使用 HTTP/1.1，并关闭 HTTP/2、TLS 和压缩。请在仓库根目录使用 CMake 3.23 或更高版本及受支持的 C++20 编译器运行命令。
 
 ```sh
 cmake -S . -B build-http-example -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DRIWO_BUILD_EXAMPLES=ON -DRIWO_BUILD_CRYPTO=ON -DRIWO_BUILD_SYSTEM=ON -DRIWO_BUILD_HTTP=ON -DRIWO_HTTP2_SUPPORT=OFF -DRIWO_OPENSSL_SUPPORT=OFF -DRIWO_HTTP_ZLIB_SUPPORT=OFF
@@ -34,6 +34,6 @@ cmake --build build-http-example --config Release --target riwo.example.http.ser
 
 ## 相关页面 <a name="related"></a>
 
-- [按模块浏览示例](../examples/catalog.md)列出所有 HTTP 示例及其构建 target。
+- [按模块浏览示例](../examples/catalog.md)列出所有 HTTP 示例及其构建目标。
 - [HTTP 模块](../modules/http-index.md)说明 HTTP 模块选项和协议支持。
 - [构建第一个 HTTP 客户端](first-client.md)手把手演示本地客户端与服务端请求。

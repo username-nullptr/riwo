@@ -73,4 +73,4 @@
 地址中的域没有有效注册时，操作报告 `operation_aborted`。已注册的域尚未打开时，操作报告 `not_connected`。发送也可能因主题无效、负载超过上限或到达发布截止时间而失败。使用 detached 令牌订阅时，应调用 `wait_registered()` 来确认域查找与后端注册结果。
 
 ## 相关页面 <a name="related"></a>
-[Msgbus 概览](../modules/msgbus-index.md)、[发布与订阅教程](publish-subscribe.md)、[简易 API 示例](simple.md)和 [topic state 示例](topic-state-example.md)。
+[Msgbus 概览](../modules/msgbus-index.md)、[发布与订阅教程](publish-subscribe.md)、[简易 API 示例](simple.md)和 [主题状态示例](topic-state-example.md)。

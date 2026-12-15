@@ -10,7 +10,7 @@ Toolkit 依赖 [Core](core-index.md)，默认关闭。设置 `RIWO_BUILD_TOOLKIT
 
 配置查找优先级、模块启动与停止顺序、回调执行和 observer 生命周期均由具体公共类型规定。可查阅[解析带类型的配置](../toolkit/configuration-api.md)了解声明及用法。在[Toolkit API 索引](../reference/api-index-toolkit.md)中可查找公开符号及其参考页。
 
-[参数解析示例 walkthrough](../toolkit/args-parser.md) 讲解全局选项和命令专属选项。[示例目录](../examples/catalog.md) 列出所有 Toolkit targets，并标明 `config` 还依赖 [System](system-index.md)。
+[参数解析示例](../toolkit/args-parser.md) 讲解全局选项和命令专属选项。[示例目录](../examples/catalog.md) 列出所有 Toolkit 目标，并标明 `config` 还依赖 [System](system-index.md)。
 
 ## 相关页面 <a name="related"></a>
 

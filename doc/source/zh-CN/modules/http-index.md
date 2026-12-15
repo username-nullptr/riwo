@@ -8,7 +8,7 @@ HTTP 依赖 [Crypto](crypto-index.md) 和 [System](system-index.md)，默认关�
 
 配置 HTTP 前，需要通过 `RIWO_BUILD_CRYPTO=ON` 和 `RIWO_BUILD_SYSTEM=ON` 启用依赖模块。`RIWO_HTTP2_SUPPORT` 接受 `AUTO`、`ON` 或 `OFF`，默认值为 `AUTO`。设为 `ON` 时需要兼容的 nghttp2 安装。未启用 OpenSSL 时，HTTP/2 仅支持明文 prior knowledge。`RIWO_HTTP_ZLIB_SUPPORT` 默认关闭，启用时需要 zlib。更多信息见[CMake 选项参考](../cmake/options-reference.md)。
 
-示例包括同步和 awaitable 客户端、Cookie、文件传输、代理连接、服务端路由和会话、自定义 acceptor 与 transport，以及无 socket 的协议引擎。可先阅读 [HTTP 客户端教程](../http/first-client.md)，再从[HTTP 示例源码](../../../../examples/http/)构建和运行示例。网络示例可能使用本地 socket，外部代理示例需要已配置的代理。
+示例包括同步客户端和协程客户端、Cookie、文件传输、代理连接、服务端路由和会话、自定义接收器与传输层，以及不依赖套接字的协议引擎。可先阅读 [HTTP 客户端教程](../http/first-client.md)，再从[HTTP 示例源码](../../../../examples/http/)构建和运行示例。网络示例可能使用本地套接字，外部代理示例需要已配置的代理。
 
 可以按一次请求的处理过程查阅相关接口。
 
@@ -18,7 +18,7 @@ HTTP 依赖 [Crypto](crypto-index.md) 和 [System](system-index.md)，默认关�
 
 打开[HTTP API 索引](../reference/api-index-http.md)查找公开符号，再到参考页核对各重载的完成令牌、执行器、错误传播和取消行为。
 
-[同步客户端示例](../http/client-sync-example.md) 展示客户端及对应的服务端路由和预期响应。[示例目录](../examples/catalog.md) 列出全部 HTTP targets 和仅在启用 OpenSSL 时构建的 HTTPS 服务端。
+[同步客户端示例](../http/client-sync-example.md) 展示客户端及对应的服务端路由和预期响应。[示例目录](../examples/catalog.md) 列出全部 HTTP 示例目标，其中 HTTPS 服务端仅在启用 OpenSSL 时构建。
 
 ## 相关页面 <a name="related"></a>
 

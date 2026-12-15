@@ -8,11 +8,11 @@ Crypto 的 `algorithms` 示例会对字节序列计算摘要，对 Base64 数据
 [`examples/crypto/algorithms.cpp`](../../../../examples/crypto/algorithms.cpp)
 <!-- /snippet -->
 
-该 target 名为 `riwo.example.crypto.algorithms`，链接 `riwo.crypto`，不接受命令行参数，并将结果写入标准输出。HMAC 密钥是固定的演示值。[Crypto 教程](hash-encode-verify.md) 逐步说明操作和验证结果。
+该目标名为 `riwo.example.crypto.algorithms`，链接 `riwo.crypto`，不接受命令行参数，并将结果写入标准输出。HMAC 密钥是固定的演示值。[Crypto 教程](hash-encode-verify.md) 逐步说明操作和验证结果。
 
 ## 构建和运行 <a name="build-and-run"></a>
 
-在仓库根目录配置 Crypto 和示例，然后构建指定 target：
+在仓库根目录配置 Crypto 和示例，然后构建指定目标：
 
 ```sh
 cmake -S . -B build-crypto-example -DCMAKE_BUILD_TYPE=Release -DRIWO_BUILD_CRYPTO=ON -DRIWO_BUILD_EXAMPLES=ON

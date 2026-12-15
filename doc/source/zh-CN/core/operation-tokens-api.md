@@ -258,4 +258,4 @@ Riwo 的 awaitable 和 future 令牌会适配以 `error_code` 开头的完成签
 - [error_code_adapter 错误码适配器](error-code-adapter.md)
 - [执行调度函数](execution-scheduling-api.md)
 - [完成令牌概念与 traits](operation-token-concepts-api.md)
-- [Core execution 如何调度任务](execution-model.md)
+- [Core 如何调度任务](execution-model.md)

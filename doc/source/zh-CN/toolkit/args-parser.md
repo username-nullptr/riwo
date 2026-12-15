@@ -12,7 +12,7 @@ Toolkit 的 `args_parser` 示例定义全局选项和 `convert` 子命令，然�
 
 ## 构建和运行 <a name="build-and-run"></a>
 
-在仓库根目录配置一个干净的构建目录，启用 Toolkit 和示例，然后构建参数解析器 target：
+在仓库根目录配置一个干净的构建目录，启用 Toolkit 和示例，然后构建参数解析器目标：
 
 ```sh
 cmake -S . -B build-toolkit -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DRIWO_BUILD_TOOLKIT=ON -DRIWO_BUILD_EXAMPLES=ON

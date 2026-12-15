@@ -431,8 +431,8 @@
         "zh-CN": {
           "source": "zh-CN/core/execution-model.md",
           "status": "published",
-          "title": "Core execution 如何调度任务",
-          "nav_label": "Execution 模型"
+          "title": "Core 如何调度任务",
+          "nav_label": "执行模型"
         }
       }
     },
@@ -543,8 +543,8 @@
         "zh-CN": {
           "source": "zh-CN/core/execution.md",
           "status": "published",
-          "title": "使用 Core execution 执行任务",
-          "nav_label": "Execution 示例"
+          "title": "Core 任务调度示例",
+          "nav_label": "任务调度示例"
         }
       }
     },
@@ -1458,8 +1458,8 @@
         "zh-CN": {
           "source": "zh-CN/websocket/stream-api.md",
           "status": "published",
-          "title": "WebSocket stream 消息、帧与关闭",
-          "nav_label": "Stream 操作"
+          "title": "WebSocket 流的消息、帧与关闭",
+          "nav_label": "流操作"
         }
       },
       "entities": [
@@ -2420,7 +2420,7 @@
         "zh-CN": {
           "source": "zh-CN/http/cookies-api.md",
           "status": "published",
-          "title": "HTTP Cookie 与 Cookie jar",
+          "title": "HTTP Cookie 与 Cookie 存储",
           "nav_label": "Cookie"
         }
       },
@@ -2841,8 +2841,8 @@
         "zh-CN": {
           "source": "zh-CN/websocket/echo.md",
           "status": "published",
-          "title": "构建 WebSocket echo 客户端",
-          "nav_label": "WebSocket echo"
+          "title": "构建 WebSocket 回显客户端",
+          "nav_label": "WebSocket 回显"
         }
       }
     },
@@ -4701,7 +4701,7 @@
         "zh-CN": {
           "source": "zh-CN/msgbus/topic-state-types-store-api.md",
           "status": "published",
-          "title": "Topic state 类型与存储",
+          "title": "主题状态类型与存储",
           "nav_label": "类型与存储"
         }
       }
@@ -4748,8 +4748,8 @@
         "zh-CN": {
           "source": "zh-CN/core/endpoints-api.md",
           "status": "published",
-          "title": "IP Endpoint 包装类型",
-          "nav_label": "IP Endpoint"
+          "title": "IP 端点包装类型",
+          "nav_label": "IP 端点"
         }
       }
     },
@@ -4794,8 +4794,8 @@
         "zh-CN": {
           "source": "zh-CN/msgbus/topic-state-authority-api.md",
           "status": "published",
-          "title": "Topic state authority",
-          "nav_label": "Authority"
+          "title": "主题状态权威端",
+          "nav_label": "权威端"
         }
       }
     },
@@ -4930,8 +4930,8 @@
         "zh-CN": {
           "source": "zh-CN/msgbus/topic-state-replica-api.md",
           "status": "published",
-          "title": "Topic state replica",
-          "nav_label": "Replica"
+          "title": "主题状态副本",
+          "nav_label": "副本"
         }
       }
     },
@@ -5423,8 +5423,8 @@
         "zh-CN": {
           "source": "zh-CN/msgbus/simple.md",
           "status": "published",
-          "title": "Msgbus simple 示例",
-          "nav_label": "Simple"
+          "title": "Msgbus 发布订阅示例",
+          "nav_label": "本地发布订阅"
         }
       }
     },
@@ -5504,8 +5504,8 @@
         "zh-CN": {
           "source": "zh-CN/websocket/echo-example.md",
           "status": "published",
-          "title": "WebSocket echo 示例",
-          "nav_label": "Echo 示例"
+          "title": "WebSocket 回显示例",
+          "nav_label": "回显客户端"
         }
       }
     },
@@ -5666,8 +5666,8 @@
         "zh-CN": {
           "source": "zh-CN/websocket/server-example.md",
           "status": "published",
-          "title": "WebSocket echo 服务端示例",
-          "nav_label": "Echo 服务端"
+          "title": "WebSocket 回显服务端示例",
+          "nav_label": "回显服务端"
         }
       }
     },
@@ -5720,8 +5720,8 @@
         "zh-CN": {
           "source": "zh-CN/http/client-awaitable-example.md",
           "status": "published",
-          "title": "HTTP awaitable 客户端示例",
-          "nav_label": "Awaitable 客户端"
+          "title": "HTTP 协程客户端示例",
+          "nav_label": "协程客户端"
         }
       }
     },
@@ -6314,8 +6314,8 @@
         "zh-CN": {
           "source": "zh-CN/http/server-aop-example.md",
           "status": "published",
-          "title": "HTTP 中间件与 controller 示例",
-          "nav_label": "中间件与 controller"
+          "title": "HTTP 中间件与控制器示例",
+          "nav_label": "中间件与控制器"
         }
       }
     },

@@ -215,4 +215,4 @@
 打开发布器可能报告 `errc::invalid_topic` 或 `errc::qos_not_supported`。发送可能因负载过大、超时或取消而报告 `errc::message_too_large`、`timed_out` 或 `operation_aborted`。订阅缺少回调或队列限制为零时，注册报告 `errc::invalid_configuration`。后端不支持通配订阅时报告 `operation_not_supported`。默认 `use_sync_t` 会将完成错误转换为 `riwo::system_error`。调用方也可通过错误码令牌或异步令牌取得错误。
 
 ## 相关页面 <a name="related"></a>
-[Msgbus 概览](../modules/msgbus-index.md)、[发布与订阅教程](publish-subscribe.md)、[简易 API 示例](simple.md)和 [topic state 示例](topic-state-example.md)。
+[Msgbus 概览](../modules/msgbus-index.md)、[发布与订阅教程](publish-subscribe.md)、[简易 API 示例](simple.md)和 [主题状态示例](topic-state-example.md)。

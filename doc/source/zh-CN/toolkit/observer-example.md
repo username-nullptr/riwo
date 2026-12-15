@@ -1,14 +1,14 @@
-`observer` 示例为 observer ID 1001 注册回调，投递一个值为 42 的触发事件，并在回调中停止默认事件循环。
+`observer` 示例为编号为 1001 的观察者注册回调，投递一个值为 42 的事件，并在回调中停止默认事件循环。
 
 ## 示例功能 <a name="what-it-does"></a>
 
-receiver 订阅 trigger index 0。投递的任务会触发匹配的 observer 通知，通知回调输出收到的整数并调用 `riwo::exit()`：
+接收端订阅索引为 0 的事件。投递的任务触发通知后，回调打印收到的整数并调用 `riwo::exit()`。
 
 <!-- snippet:toolkit.observer.trigger -->
 [`examples/toolkit/observer.cpp`](../../../../examples/toolkit/observer.cpp)
 <!-- /snippet -->
 
-target 为 `riwo.example.toolkit.observer`，源码为 `examples/toolkit/observer.cpp`，依赖 `riwo.toolkit`。它不接受参数，也不会创建文件或网络连接。成功运行会输出 `Observer received 42` 并以状态码 0 退出。
+目标为 `riwo.example.toolkit.observer`，源码为 `examples/toolkit/observer.cpp`，依赖 `riwo.toolkit`。它不接受参数，也不会创建文件或网络连接。成功运行会输出 `Observer received 42` 并以状态码 0 退出。
 
 ## 构建和运行 <a name="build-and-run"></a>
 
@@ -26,6 +26,6 @@ Windows 单配置构建使用 `build-toolkit/output/examples/toolkit/observer.ex
 
 ## 跟踪控制流程 <a name="control-flow"></a>
 
-`main()` 创建 ID 为 1001 的 `observer<void(int)>` receiver，并绑定回调 index 0。回调输出参数并请求事件循环退出。`riwo::post()` 在默认 execution context 上排入触发任务，`riwo::exec()` 运行该 context，直到回调调用 `riwo::exit()`。trigger 和 receiver 使用相同的编译期签名与 observer ID。
+`main()` 创建 ID 为 1001 的 `observer<void(int)>` 接收端，并将回调绑定到索引 0。`riwo::post()` 将触发通知的任务放入默认执行上下文的队列。`riwo::exec()` 运行事件循环，直到回调调用 `riwo::exit()`。触发端和接收端使用相同的编译期签名与观察者 ID。
 
 [Toolkit 模块概览](../modules/toolkit-index.md) 介绍事件和工具 API。[示例目录](../examples/catalog.md) 列出可运行示例。

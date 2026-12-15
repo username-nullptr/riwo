@@ -217,8 +217,8 @@ target_link_libraries(app PRIVATE Riwo::websocket)
 
 ## 相关页面 <a name="related"></a>
 
-- [构建 WebSocket echo 客户端](echo.md)
-- [WebSocket echo 示例](echo-example.md)
-- [WebSocket stream 消息、帧与关闭](stream-api.md)
+- [构建 WebSocket 回显客户端](echo.md)
+- [WebSocket 回显示例](echo-example.md)
+- [WebSocket 流的消息、帧与关闭](stream-api.md)
 - [WebSocket 连接重试](retry-api.md)
 - [WebSocket 模块](../modules/websocket-index.md)

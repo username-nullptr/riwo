@@ -121,5 +121,5 @@ target_link_libraries(app PRIVATE Riwo::core)
 ## 相关文档 <a name="related"></a>
 
 - [执行调度函数](execution-scheduling-api.md)
-- [Core execution 如何调度任务](execution-model.md)
+- [Core 如何调度任务](execution-model.md)
 - [安排并停止 Core 任务](schedule-work.md)

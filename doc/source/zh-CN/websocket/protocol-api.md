@@ -1,6 +1,6 @@
 ## 概述 <a name="overview"></a>
 
-WebSocket 协议接口负责解析和生成握手头字段及数据帧。将 WebSocket 接入已有 HTTP 栈或自定义传输层时，可以使用这些接口。用已连接的流收发完整消息时，参见 [WebSocket stream 消息、帧与关闭](stream-api.md)。
+WebSocket 协议接口负责解析和生成握手头字段及数据帧。将 WebSocket 接入已有 HTTP 栈或自定义传输层时，可以使用这些接口。用已连接的流收发完整消息时，参见 [WebSocket 流的消息、帧与关闭](stream-api.md)。
 
 ## 头文件和 CMake <a name="header-and-cmake"></a>
 
@@ -914,4 +914,4 @@ HTTP/1.1 传入 GET 请求和头字段。HTTP/2 传入 CONNECT 请求，并指�
 
 - [WebSocket 客户端握手与消息](client-api.md)
 - [WebSocket 服务端路由与握手](server-api.md)
-- [WebSocket stream 消息、帧与关闭](stream-api.md)
+- [WebSocket 流的消息、帧与关闭](stream-api.md)

@@ -1,8 +1,8 @@
-本示例通过路由中间件和 controller 对象，演示横切请求处理与端点行为如何组合到服务端。
+本示例演示如何在服务端用路由中间件处理通用逻辑，用控制器处理具体请求。
 
 ## 示例功能 <a name="what-it-does"></a>
 
-target `riwo.example.http.server_aop` 由 `examples/http/server_aop.cpp` 构建，并链接 `riwo.http`。`/hello` 路由使用 `request_log`，其 `before()` 和 `after()` 钩子会输出请求 target。`/controller` 路由委托给 `greeting_controller` 对象，由对象发送文本响应。
+目标 `riwo.example.http.server_aop` 由 `examples/http/server_aop.cpp` 构建，并链接 `riwo.http`。`/hello` 路由使用 `request_log`，其 `before()` 和 `after()` 钩子会输出请求目标。`/controller` 路由委托给 `greeting_controller` 对象，由对象发送文本响应。
 
 <!-- snippet:http.server-aop.middleware -->
 [`examples/http/server_aop.cpp`](../../../../examples/http/server_aop.cpp)
@@ -29,7 +29,7 @@ curl http://127.0.0.1:8081/controller
 
 ## 控制流程 <a name="control-flow"></a>
 
-1. 服务端为 `/hello` 注册中间件实例，为 `/controller` 注册 controller 实例。
+1. 服务端为 `/hello` 注册中间件实例，为 `/controller` 注册控制器实例。
 2. 请求 `/hello` 时，中间件先输出 `before: /hello`，路由发送 `Hello through middleware`，随后中间件输出 `after: /hello`。
 3. 请求 `/controller` 时，Riwo 调用 `greeting_controller::service()`，该方法发送 `Hello from a controller`。
 
@@ -37,6 +37,6 @@ curl http://127.0.0.1:8081/controller
 
 ## 相关页面 <a name="related"></a>
 
-- [按模块浏览示例](../examples/catalog.md)列出所有 HTTP 示例 target。
+- [按模块浏览示例](../examples/catalog.md)列出所有 HTTP 示例目标。
 - [HTTP 模块](../modules/http-index.md)介绍 HTTP 服务端 API 和模块依赖。
 - [构建第一个 HTTP 客户端](first-client.md)演示客户端向 Riwo 服务端发送请求。

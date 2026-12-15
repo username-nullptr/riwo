@@ -20,7 +20,7 @@
 cmake -S . -B build-toolkit -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DRIWO_BUILD_EXAMPLES=ON -DRIWO_BUILD_TOOLKIT=ON
 ```
 
-2. 构建 `examples/CMakeLists.txt` 中声明的示例 target：
+2. 构建 `examples/CMakeLists.txt` 中声明的示例目标：
 
 ```sh
 cmake --build build-toolkit --config Release --target riwo.example.toolkit.args_parser --parallel

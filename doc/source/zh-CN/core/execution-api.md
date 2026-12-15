@@ -37,6 +37,6 @@ Execution 示例用 `riwo::dispatch()` 安排任务，在 `main()` 中进入事�
 
 ## 相关页面 <a name="related"></a>
 
-- [Core execution 如何调度任务](execution-model.md)
+- [Core 如何调度任务](execution-model.md)
 - [安排并停止 Core 任务](schedule-work.md)
-- [使用 Core execution 执行任务](execution.md)
+- [Core 任务调度示例](execution.md)

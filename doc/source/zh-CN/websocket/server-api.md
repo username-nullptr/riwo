@@ -409,8 +409,8 @@ target_link_libraries(app PRIVATE Riwo::websocket)
 
 ## 相关页面 <a name="related"></a>
 
-- [WebSocket echo 服务端示例](server-example.md)
-- [构建 WebSocket echo 客户端](echo.md)
-- [WebSocket stream 消息、帧与关闭](stream-api.md)
+- [WebSocket 回显服务端示例](server-example.md)
+- [构建 WebSocket 回显客户端](echo.md)
+- [WebSocket 流的消息、帧与关闭](stream-api.md)
 - [WebSocket 客户端握手与消息](client-api.md)
 - [HTTP 请求处理与响应](../http/server-api.md)

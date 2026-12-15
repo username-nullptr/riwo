@@ -8,7 +8,7 @@
 [`examples/toolkit/config.cpp`](../../../../examples/toolkit/config.cpp)
 <!-- /snippet -->
 
-target 为 `riwo.example.toolkit.config`，源码为 `examples/toolkit/config.cpp`，依赖 `riwo.toolkit` 和 `riwo.system`。调用形式为 `config [--file settings.ini] [--host address] [--port number] [--verbose]`，并支持 `-h`/`--help`。没有选项或环境变量覆盖时，默认 host 为 `127.0.0.1`、port 为 `8080`、verbose 为 `false`。`examples/toolkit/config.ini` 会作为示例输入安装，包含 `[server]` 下的 `localhost` 和端口 `8081`。
+目标为 `riwo.example.toolkit.config`，源码为 `examples/toolkit/config.cpp`，依赖 `riwo.toolkit` 和 `riwo.system`。调用形式为 `config [--file settings.ini] [--host address] [--port number] [--verbose]`，并支持 `-h`/`--help`。没有选项或环境变量覆盖时，默认 host 为 `127.0.0.1`、port 为 `8080`、verbose 为 `false`。`examples/toolkit/config.ini` 会作为示例输入安装，包含 `[server]` 下的 `localhost` 和端口 `8081`。
 
 程序只在提供 `--file` 时读取 INI 文件，该路径相对于当前工作目录解析。host 和 port 的环境变量名称分别为 `RIWO_EXAMPLE_HOST` 和 `RIWO_EXAMPLE_PORT`。port 必须是 1 到 65535 范围内的整数。
 

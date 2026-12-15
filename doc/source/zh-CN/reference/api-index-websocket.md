@@ -7,7 +7,7 @@
 <!-- api-index:WebSocket -->
 - [WebSocket 客户端握手与消息](../websocket/client-api.md)
 - [WebSocket 服务端路由与握手](../websocket/server-api.md)
-- [WebSocket stream 消息、帧与关闭](../websocket/stream-api.md)
+- [WebSocket 流的消息、帧与关闭](../websocket/stream-api.md)
 - [WebSocket 连接重试](../websocket/retry-api.md)
 - [WebSocket 协议 API](../websocket/protocol-api.md)
 - [WebSocket 客户端配置与诊断](../websocket/client-config-api.md)

@@ -20,7 +20,7 @@
 - [riwo::basic_atomic_shared_mutex](../core/basic-atomic-shared-mutex.md)
 - [完成令牌与适配器](../core/operation-tokens-api.md)
 - [缓冲区视图与辅助函数](../core/buffers-api.md)
-- [IP Endpoint 包装类型](../core/endpoints-api.md)
+- [IP 端点包装类型](../core/endpoints-api.md)
 - [完成令牌概念与 traits](../core/operation-token-concepts-api.md)
 - [Core 类型概念](../core/cxx-concepts-api.md)
 - [迭代器概念与 traits](../core/cxx-container-concepts-api.md)

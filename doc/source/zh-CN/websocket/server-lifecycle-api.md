@@ -436,6 +436,6 @@ HTTP 服务端的绑定接口使用的端点包装类型。
 
 - [`riwo::websocket::basic_server`](server-api.md#server)
 - [WebSocket 客户端配置与诊断](client-config-api.md)
-- [WebSocket stream 消息、帧与关闭](stream-api.md)
-- [WebSocket echo 服务端示例](server-example.md)
+- [WebSocket 流的消息、帧与关闭](stream-api.md)
+- [WebSocket 回显服务端示例](server-example.md)
 - [HTTP 请求处理与响应](../http/server-api.md)

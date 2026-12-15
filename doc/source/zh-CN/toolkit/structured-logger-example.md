@@ -8,7 +8,7 @@
 [`examples/toolkit/structured_logger.cpp`](../../../../examples/toolkit/structured_logger.cpp)
 <!-- /snippet -->
 
-target 为 `riwo.example.toolkit.structured_logger`，源码为 `examples/toolkit/structured_logger.cpp`，依赖 `riwo.toolkit`。程序接受一个可选日志目录。两种模式都会将记录输出到 stdout。传入路径后，相对路径以可执行文件所在目录为基准解析，logger 配置还会创建该目录和 `daily` 子目录用于文件 sink，两条 info 记录也会写入 `daily/daily.log`。输出记录包含动态生成的 UTC 时间戳、logger 名称、级别、消息、源码位置和字段。时间戳和源码位置会随构建和运行变化。
+目标为 `riwo.example.toolkit.structured_logger`，源码为 `examples/toolkit/structured_logger.cpp`，依赖 `riwo.toolkit`。程序接受一个可选日志目录。两种模式都会将记录输出到 stdout。传入路径后，相对路径以可执行文件所在目录为基准解析，logger 配置还会创建该目录和 `daily` 子目录用于文件 sink，两条 info 记录也会写入 `daily/daily.log`。输出记录包含动态生成的 UTC 时间戳、logger 名称、级别、消息、源码位置和字段。时间戳和源码位置会随构建和运行变化。
 
 ## 构建和运行 <a name="build-and-run"></a>
 

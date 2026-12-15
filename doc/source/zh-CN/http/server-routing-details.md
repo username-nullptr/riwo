@@ -348,4 +348,4 @@ executor_type 的别名。
 - [HTTP 路由、中间件与文件响应](server-routing-api.md)
 - [HTTP 请求处理与响应](server-api.md)
 - [HTTP 服务端文件示例](server-file-example.md)
-- [HTTP 中间件与 controller 示例](server-aop-example.md)
+- [HTTP 中间件与控制器示例](server-aop-example.md)

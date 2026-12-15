@@ -8,11 +8,11 @@ Core 的 `lock_free_queue` 示例通过有界循环队列，将 100 个整数从
 [`examples/core/lock_free_queue.cpp`](../../../../examples/core/lock_free_queue.cpp)
 <!-- /snippet -->
 
-`riwo.example.core.lock_free_queue` target 链接 `riwo.core`，不接受参数，并输出消费的项目数。消费到全部 100 个项目时退出码为 0，否则为 1。
+`riwo.example.core.lock_free_queue` 目标链接 `riwo.core`，不接受参数，并输出消费的项目数。消费到全部 100 个项目时退出码为 0，否则为 1。
 
 ## 构建和运行 <a name="build-and-run"></a>
 
-配置示例并构建队列 target：
+配置示例并构建队列目标：
 
 ```sh
 cmake -S . -B build-core-queue -DCMAKE_BUILD_TYPE=Release -DRIWO_BUILD_EXAMPLES=ON

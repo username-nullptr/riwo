@@ -35,7 +35,7 @@ int main()
 }
 ```
 
-程序打印一行后以状态码 `0` 退出。从 `main()` 返回 `exec()` 的结果，可以把循环的退出码传给操作系统。若要在同一循环中运行延时任务与周期任务，可运行 [使用 Core execution 执行任务](execution.md)。
+程序打印一行后以状态码 `0` 退出。从 `main()` 返回 `exec()` 的结果，可以把循环的退出码传给操作系统。若要在同一循环中运行延时任务与周期任务，可运行 [Core 任务调度示例](execution.md)。
 
 ## 线程与生命周期 <a name="threading-and-lifetime"></a>
 
@@ -53,5 +53,5 @@ int main()
 
 - [`riwo::exit`](exit.md#exit)
 - [Core 事件循环函数](execution-api.md)
-- [Core execution 如何调度任务](execution-model.md)
+- [Core 如何调度任务](execution-model.md)
 - [安排并停止 Core 任务](schedule-work.md)

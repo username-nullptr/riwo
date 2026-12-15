@@ -8,11 +8,11 @@ Coroutine 的 `semaphore` 示例将信号量初始化为两个许可，将六个
 [`examples/coro/semaphore.cpp`](../../../../examples/coro/semaphore.cpp)
 <!-- /snippet -->
 
-`riwo.example.coro.semaphore` target 链接 `riwo.coro` 和 [Core](../modules/core-index.md)，不接受参数。最大并发数不应超过初始许可数 2。
+`riwo.example.coro.semaphore` 目标链接 `riwo.coro` 和 [Core](../modules/core-index.md)，不接受参数。最大并发数不应超过初始许可数 2。
 
 ## 构建和运行 <a name="build-and-run"></a>
 
-配置 Coroutine 示例并构建 semaphore target：
+配置 Coroutine 示例并构建信号量示例：
 
 ```sh
 cmake -S . -B build-coro-semaphore -DCMAKE_BUILD_TYPE=Release -DRIWO_BUILD_CORO=ON -DRIWO_BUILD_EXAMPLES=ON

@@ -8,7 +8,7 @@
 [`examples/toolkit/logger.cpp`](../../../../examples/toolkit/logger.cpp)
 <!-- /snippet -->
 
-target 为 `riwo.example.toolkit.logger`，源码为 `examples/toolkit/logger.cpp`，依赖 `riwo.toolkit`。调用形式为 `logger [directory]`。启用文件输出后，相对目录会以可执行文件所在目录为基准解析，程序创建该目录及其 `daily` 子目录，并打开 `daily/daily.log`、`warning.log`、`error.log` 和 `critical.log` sink。默认 daily 级别为 info，因此两条 info 记录既会显示在控制台，也会写入 daily 日志。更高严重级别的记录会写入对应的轮转文件。
+目标为 `riwo.example.toolkit.logger`，源码为 `examples/toolkit/logger.cpp`，依赖 `riwo.toolkit`。调用形式为 `logger [directory]`。启用文件输出后，相对目录会以可执行文件所在目录为基准解析，程序创建该目录及其 `daily` 子目录，并打开 `daily/daily.log`、`warning.log`、`error.log` 和 `critical.log` sink。默认 daily 级别为 info，因此两条 info 记录既会显示在控制台，也会写入 daily 日志。更高严重级别的记录会写入对应的轮转文件。
 
 ## 构建和运行 <a name="build-and-run"></a>
 

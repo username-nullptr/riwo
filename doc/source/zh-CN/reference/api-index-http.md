@@ -13,7 +13,7 @@
 - [HTTP 路由、中间件与文件响应](../http/server-routing-api.md)
 - [HTTP 传输层、会话与交换对象](../http/transport-session-api.md)
 - [HTTP 客户端策略与请求选项](../http/client-policies-api.md)
-- [HTTP Cookie 与 Cookie jar](../http/cookies-api.md)
+- [HTTP Cookie 与 Cookie 存储](../http/cookies-api.md)
 - [HTTP 协议版本、功能开关与错误](../http/protocol-api.md)
 - [method 类](../http/method.md)
 - [method_properties 结构体](../http/method-properties.md)

@@ -10,7 +10,7 @@ Crypto 提供 SHA-1、SHA-256、HMAC-SHA256、Base64 与 Base64URL 操作、安�
 
 密码学函数处理的是字节，因此应用程序应明确哈希或认证前的文本编码方式。密钥应由应用程序妥善管理，比较认证标签时应使用相应 API 提供的恒定时间验证方式。[哈希、编码并验证数据教程](../crypto/hash-encode-verify.md)会带你运行 algorithms 示例。可查阅[Base64 与 Base64URL 函数](../crypto/base64-api.md)了解声明及用法。在[Crypto API 索引](../reference/api-index-crypto.md)中可查找公开符号及其参考页。
 
-[算法示例 walkthrough](../crypto/algorithms-example.md) 讲解可运行 target。[示例目录](../examples/catalog.md) 将当前示例 target 映射到源文件。
+[算法示例](../crypto/algorithms-example.md)介绍如何构建和运行程序。[示例目录](../examples/catalog.md)列出对应的 CMake 目标和源文件。
 
 ## 相关页面 <a name="related"></a>
 

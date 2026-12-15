@@ -2,7 +2,7 @@ Riwo 使用 CMake 组件选择库，并通过缓存选项控制可选能力。�
 
 ## 概览 <a name="overview"></a>
 
-使用 CMake 3.23 或更新版本及 C++20 编译器，从仓库根目录配置项目。[Core](../modules/core-index.md) 始终构建。[Coroutine](../modules/coroutine-index.md)、[Crypto](../modules/crypto-index.md) 和 [System](../modules/system-index.md) 默认启用。[HTTP](../modules/http-index.md)、[WebSocket](../modules/websocket-index.md)、[Msgbus](../modules/msgbus-index.md)、[Toolkit](../modules/toolkit-index.md)、[示例](../examples/catalog.md)和[文档](../../../README.md)默认关闭。[构建指南](../getting-started/build-install.md)提供完整的起始命令。
+使用 CMake 3.23 或更新版本及 C++20 编译器，从仓库根目录配置项目。[Core](../modules/core-index.md) 始终构建。[Coroutine](../modules/coroutine-index.md)、[Crypto](../modules/crypto-index.md) 和 [System](../modules/system-index.md) 默认启用。[HTTP](../modules/http-index.md)、[WebSocket](../modules/websocket-index.md)、[Msgbus](../modules/msgbus-index.md)、[Toolkit](../modules/toolkit-index.md)、[示例](../examples/catalog.md)和[文档（英文构建指南）](../../../README.md)默认关闭。[构建指南](../getting-started/build-install.md)提供完整的起始命令。
 
 ## 组件和选项 <a name="behavior"></a>
 
@@ -10,7 +10,7 @@ Riwo 使用 CMake 组件选择库，并通过缓存选项控制可选能力。�
 
 - `RIWO_BUILD_CORO`、`RIWO_BUILD_CRYPTO` 和 `RIWO_BUILD_SYSTEM` 默认值为 `ON`。
 - `RIWO_BUILD_HTTP`、`RIWO_BUILD_WEBSOCKET`、`RIWO_BUILD_MSGBUS` 和 `RIWO_BUILD_TOOLKIT` 默认值为 `OFF`。[HTTP](../modules/http-index.md) 依赖 [System](../modules/system-index.md) 和 [Crypto](../modules/crypto-index.md)。[WebSocket](../modules/websocket-index.md) 依赖 [HTTP](../modules/http-index.md)。
-- `RIWO_BUILD_EXAMPLES` 和 `RIWO_BUILD_DOCS` 默认值为 `OFF`。文档构建使用仓库内的 CMake 和 C++20 工具链，详见[文档构建指南](../../../README.md)。
+- `RIWO_BUILD_EXAMPLES` 和 `RIWO_BUILD_DOCS` 默认值为 `OFF`。文档构建使用仓库内的 CMake 和 C++20 工具链，详见[文档构建指南（英文）](../../../README.md)。
 - `RIWO_BUILD_STATIC` 用于选择静态库。默认值取决于平台和 GNU 运行时是否可用。在 Windows MinGW 环境中，如果没有共享 GNU 运行时，Riwo 默认选择静态库；如果显式要求不可用的共享运行时，配置会失败。
 
 ### 协议与压缩 <a name="protocols"></a>

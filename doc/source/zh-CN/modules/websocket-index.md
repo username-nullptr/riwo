@@ -6,7 +6,7 @@ WebSocket 默认关闭。它依赖 [HTTP](http-index.md)，后者又依赖 [Cryp
 
 ## 使用 WebSocket <a name="behavior"></a>
 
-可以跟随 [WebSocket echo 教程](../websocket/echo.md)构建并运行 HTTP/1 Upgrade echo 服务端和客户端。客户端演示子协议选择、文本消息和正常关闭。[客户端 walkthrough](../websocket/echo-example.md) 和[服务端 walkthrough](../websocket/server-example.md) 分别说明各自的 target 和源码片段。构建时启用 HTTP/2 后，还可以使用 HTTP/2 Extended CONNECT。可查看[WebSocket 示例源码](../../../../examples/websocket/)。若要选择 HTTP/2 握手，请先按[CMake 选项参考](../cmake/options-reference.md)配置 `RIWO_HTTP2_SUPPORT` 及其 nghttp2 依赖。[示例目录](../examples/catalog.md) 列出所有 WebSocket targets。
+按照 [WebSocket 回显教程](../websocket/echo.md)构建并运行服务端和客户端。二者通过 HTTP/1 Upgrade 建立连接。客户端演示子协议选择、文本消息和正常关闭。[客户端示例](../websocket/echo-example.md)和[服务端示例](../websocket/server-example.md)分别说明构建目标并讲解关键代码。构建时启用 HTTP/2 后，还可以使用 HTTP/2 Extended CONNECT。可查看[WebSocket 示例源码](../../../../examples/websocket/)。若要选择 HTTP/2 握手，请先按[CMake 选项参考](../cmake/options-reference.md)配置 `RIWO_HTTP2_SUPPORT` 及其 nghttp2 依赖。[示例目录](../examples/catalog.md) 列出所有 WebSocket 目标。
 
 握手方式、帧所有权、执行器绑定、取消和关闭握手行为由相应客户端、服务端和流 API 契约规定。可查阅[WebSocket 客户端握手与消息](../websocket/client-api.md)和[WebSocket 服务端路由与握手](../websocket/server-api.md)了解声明及用法。在[WebSocket API 索引](../reference/api-index-websocket.md)中可查找公开符号及其参考页。
 

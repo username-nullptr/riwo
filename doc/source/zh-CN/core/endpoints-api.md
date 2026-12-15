@@ -153,5 +153,5 @@ Endpoint 绑定的完整用法见 [HTTP 服务器示例](../http/server-example.
 ## 相关文档 <a name="related"></a>
 
 - [HTTP 服务端示例](../http/server-example.md)
-- [WebSocket echo 服务端示例](../websocket/server-example.md)
+- [WebSocket 回显服务端示例](../websocket/server-example.md)
 - [执行调度函数](execution-scheduling-api.md)

@@ -357,4 +357,4 @@ Riwo 使用 Boost.Asio 构建并采用 Boost.System 错误码时，提供相应�
 后端无法提供请求的可靠性时，创建发布者可能返回 `qos_not_supported`。发布超过截止时间、负载超出后端限制，或可靠的进程内投递无法入队时，操作会失败，无法提供有效回执。尽力投递的丢弃和订阅回调异常可通过诊断查看。端点或域正在关闭时，待处理操作可能以 `asio::error::operation_aborted` 完成。
 
 ## 参见 <a name="related"></a>
-[Msgbus 概览](../modules/msgbus-index.md)、[发布与订阅教程](publish-subscribe.md)、[简易 API 示例](simple.md)和 [topic state 示例](topic-state-example.md)。
+[Msgbus 概览](../modules/msgbus-index.md)、[发布与订阅教程](publish-subscribe.md)、[简易 API 示例](simple.md)和 [主题状态示例](topic-state-example.md)。

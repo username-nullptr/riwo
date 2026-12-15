@@ -9,13 +9,9 @@
 
 Follow links between Markdown pages, API sections and example files directly in the repository. Build the HTML manual for inline code snippets, declarations and offline search by overload.
 
-在 Gitee 上可直接点击文档链接，查看相关章节、API 说明和示例源码。按下方命令构建后，打开 `build/doc-manual/output/doc/site/zh-CN/index.html`，还可在正文中查看代码片段、函数声明，或离线按签名查找重载。
-
 ## Build and install the HTML manual
 
 Run the commands from the repository root with CMake 3.23 or newer and a C++20 toolchain. Use a fresh build directory the first time.
-
-在仓库根目录运行以下命令。需要 CMake 3.23 或更高版本和支持 C++20 的编译器。首次配置时请选择新的构建目录。
 
 ```sh
 cmake -S . -B build/doc-manual -DCMAKE_BUILD_TYPE=Release -DRIWO_BUILD_DOCS=ON -DBUILD_TESTING=ON
@@ -79,7 +75,7 @@ cmake --build build/doc-manual --config Release --target riwo.docs.api.refresh
 1. Compare `api-headers.json` and `api-candidates/` under `build/doc-manual/output/doc/api/` with the previous build. Assign new public headers to a review group in [api-review.json](source/shared/api-review.json).
 2. Check the implementation, tests and examples for return values, errors, ownership, threading and cancellation. Update [api-manifest.json](source/shared/api-manifest.json), the page map and both translations. Give each indexed member or overload its own anchor and matching signature marker, as in [riwo::exec()](source/en/core/exec.md).
 3. Update the relevant [review batch](source/shared/api-dispositions/) and its `candidate_count` across all `reviewed_headers`. Indexed declarations and recognized compatibility aliases already count. For other candidates, preserve the signature and conditions. Record `documented-under` with a `parent_entity_id` or `excluded`, and explain the decision. Register new batches in `api-review.json`.
-4. Run `riwo.docs.api.check` to catch missing, conflicting or stale decisions. The `riwo.docs.api.coverage` target writes a [coverage report](API_COVERAGE.md) to `build/doc-manual/output/doc/api/API_COVERAGE.md`. It counts declarations and reference pages by component.
+4. Run `riwo.docs.api.check` to catch missing, conflicting or stale decisions. The `riwo.docs.api.coverage` target writes a coverage report to `build/doc-manual/output/doc/api/API_COVERAGE.md`. It counts declarations and reference pages by component. The [coverage guide (in Chinese)](API_COVERAGE.md) explains the columns and known limitations.
 
 The generator groups overloads on one reference page and members under their owning type. For a topic covering several symbols, set `primary` in the page map to keep the main entity at the topic URL. Link to each symbol's source page and include its anchor to select the right declaration.
 

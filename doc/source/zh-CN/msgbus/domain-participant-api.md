@@ -335,4 +335,4 @@
 名称无效或执行器不可用时，构造域可能抛出携带 `errc::invalid_configuration` 的 `riwo::system_error`。打开时工厂抛出异常或没有创建出后端会报告 `errc::backend_unavailable`。对尚未打开的域执行端点操作会报告 `not_connected`，关闭域可能使未完成的操作返回 `operation_aborted`。在域的 strand 内应使用异步令牌，同步调用会报告 `operation_would_block`。
 
 ## 相关页面 <a name="related"></a>
-[Msgbus 概览](../modules/msgbus-index.md)、[发布与订阅教程](publish-subscribe.md)、[简易 API 示例](simple.md)和 [topic state 示例](topic-state-example.md)。
+[Msgbus 概览](../modules/msgbus-index.md)、[发布与订阅教程](publish-subscribe.md)、[简易 API 示例](simple.md)和 [主题状态示例](topic-state-example.md)。

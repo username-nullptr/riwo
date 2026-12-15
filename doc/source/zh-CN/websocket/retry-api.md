@@ -310,5 +310,5 @@ basic_retry_open_result 的默认执行器特化。
 ## 相关页面 <a name="related"></a>
 
 - [WebSocket 客户端握手与消息](client-api.md)
-- [WebSocket stream 消息、帧与关闭](stream-api.md)
-- [WebSocket echo 示例](echo-example.md)
+- [WebSocket 流的消息、帧与关闭](stream-api.md)
+- [WebSocket 回显示例](echo-example.md)

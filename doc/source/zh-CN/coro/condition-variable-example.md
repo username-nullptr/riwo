@@ -37,4 +37,4 @@ Windows 上运行 `build/output/examples/coro/condition_variable.exe`。使用�
 
 - [Coroutine 模块](../modules/coroutine-index.md) 介绍 Coroutine 对 [Core](../modules/core-index.md) 的依赖及同步设施。
 - [启动并协调协程](start-and-coordinate.md) 介绍协程启动、挂起和切换到工作线程。
-- [按模块浏览示例](../examples/catalog.md) 列出 Coroutine 示例 target。
+- [按模块浏览示例](../examples/catalog.md) 列出 Coroutine 示例目标。

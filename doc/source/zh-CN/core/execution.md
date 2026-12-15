@@ -2,7 +2,7 @@
 
 ## 示例的行为 <a name="what-it-does"></a>
 
-当当前执行上下文兼容时，`riwo::dispatch()` 会立即运行任务。`riwo::post()` 将任务放入事件循环队列，带有时长参数的重载会延迟安排任务。`riwo::start_timer()` 返回一个用于取消周期定时器的函数。
+如果当前执行上下文兼容，`riwo::dispatch()` 会立即运行任务。`riwo::post()` 将任务放入事件循环队列，带有时长参数的重载会延迟安排任务。`riwo::start_timer()` 返回一个用于取消周期定时器的函数。
 
 下面展示完整程序。代码块直接从示例源码提取，因此会与实际构建的代码保持一致。
 
@@ -12,7 +12,7 @@
 
 ## 构建和运行 <a name="build-and-run"></a>
 
-启用示例并配置项目，然后构建 Core execution 目标：
+启用示例并配置项目，然后构建 Core 任务调度示例：
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRIWO_BUILD_EXAMPLES=ON

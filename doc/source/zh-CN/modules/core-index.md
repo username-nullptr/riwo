@@ -8,7 +8,7 @@ Core 组件始终构建。它提供基于 Asio 的共享执行层、任务调度
 
 为具体功能包含对应头文件，例如 `<riwo/core/execution.h>`。在源码树构建中链接 `riwo.core`，使用安装包时通过 `find_package(Riwo CONFIG REQUIRED COMPONENTS core)` 查找并链接 `Riwo::core`。该库要求 C++20。默认使用仓库内的 Asio。OpenSSL 集成和 Linux io_uring 支持均为可选项，默认关闭。
 
-从兼容的执行上下文调用时，`riwo::dispatch()` 可能立即运行任务。`riwo::post()` 会将任务加入队列。定时重载返回取消函数。`riwo::exec()` 在调用线程上运行默认事件循环，直到 `riwo::exit()` 将其停止。[执行模型](../core/execution-model.md)、[安排任务教程](../core/schedule-work.md)、[第一个应用教程](../getting-started/first-core-application.md)、[可运行的 execution 示例](../core/execution.md)和[事件循环 API 参考](../core/execution-api.md)逐层讲解了这条流程。
+从兼容的执行上下文调用时，`riwo::dispatch()` 可能立即运行任务。`riwo::post()` 会将任务加入队列。定时重载返回取消函数。`riwo::exec()` 在调用线程上运行默认事件循环，直到 `riwo::exit()` 将其停止。[执行模型](../core/execution-model.md)、[安排任务教程](../core/schedule-work.md)、[第一个应用教程](../getting-started/first-core-application.md)、[任务调度示例](../core/execution.md)和[事件循环 API 参考](../core/execution-api.md)逐层讲解了这条流程。
 
 可以根据正在处理的任务选择参考页。
 
@@ -18,7 +18,7 @@ Core 组件始终构建。它提供基于 Asio 的共享执行层、任务调度
 
 Core 示例还包括算法、可执行文件路径、无锁队列和值转换。可在[Core API 索引](../reference/api-index-core.md)中查找公开符号及其参考页。
 
-[示例目录](../examples/catalog.md) 将每个模块的示例映射到 CMake target 和源文件。
+[示例目录](../examples/catalog.md) 将每个模块的示例映射到 CMake 目标和源文件。
 
 ## 相关页面 <a name="related"></a>
 

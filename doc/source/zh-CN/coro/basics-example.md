@@ -8,11 +8,11 @@ Coroutine 的 `basics` 示例会启动 awaitable、等待标准 future、切换�
 [`examples/coro/basics.cpp`](../../../../examples/coro/basics.cpp)
 <!-- /snippet -->
 
-`riwo.example.coro.basics` target 链接 `riwo.coro` 和 [Core](../modules/core-index.md)，不接受参数。输出包含结果和线程 ID，随后示例以状态码 0 退出。
+`riwo.example.coro.basics` 目标链接 `riwo.coro` 和 [Core](../modules/core-index.md)，不接受参数。输出包含结果和线程 ID，随后示例以状态码 0 退出。
 
 ## 构建和运行 <a name="build-and-run"></a>
 
-配置 Coroutine 示例并构建 target：
+配置 Coroutine 示例并构建目标：
 
 ```sh
 cmake -S . -B build-coro-basics -DCMAKE_BUILD_TYPE=Release -DRIWO_BUILD_CORO=ON -DRIWO_BUILD_EXAMPLES=ON

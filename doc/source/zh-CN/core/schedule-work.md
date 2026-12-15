@@ -1,8 +1,8 @@
-本教程将安排一个回调、启动默认事件循环，并从延迟任务中停止循环。相同的调用顺序也出现在 [Core execution 示例](execution.md) 中。
+本教程将安排一个回调、启动默认事件循环，并从延迟任务中停止循环。相同的调用顺序也出现在 [Core 任务调度示例](execution.md) 中。
 
 ## 开始之前 <a name="before-you-start"></a>
 
-你需要 C++20 编译器和 CMake，并按照对应平台的构建说明启用 Riwo 示例。本教程重点说明 `post()`、`exec()` 和 `exit()` 之间的关系，概念介绍见 [Core execution 如何调度任务](execution-model.md)。
+你需要 C++20 编译器和 CMake，并按照对应平台的构建说明启用 Riwo 示例。本教程重点说明 `post()`、`exec()` 和 `exit()` 之间的关系，概念介绍见 [Core 如何调度任务](execution-model.md)。
 
 ## 操作步骤 <a name="steps"></a>
 
@@ -11,7 +11,7 @@
 3. 在延迟回调中调用 `riwo::exit()`，停止全局事件循环。
 4. 调用 `riwo::exec()`。它会在调用线程上运行队列中的任务，并在延迟回调停止循环后返回。
 
-以下代码摘自可构建的 [Core execution 示例](execution.md)。相关公开声明为 [`riwo::exec`](exec.md#exec) 和 [`riwo::exit`](exit.md#exit)。
+以下代码摘自可构建的 [Core 任务调度示例](execution.md)。相关公开声明为 [`riwo::exec`](exec.md#exec) 和 [`riwo::exit`](exit.md#exit)。
 
 <!-- snippet:core.execution.main -->
 [`examples/core/execution.cpp`](../../../../examples/core/execution.cpp)

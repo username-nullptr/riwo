@@ -10,7 +10,7 @@ System 依赖 [Core](core-index.md)，默认通过 `RIWO_BUILD_SYSTEM=ON` 启用
 
 临时资源和子进程都有明确的生命周期。应遵循所属类型的析构和停止契约，并在启动外部程序时处理不同平台的命令差异。[HTTP](http-index.md) 除 [Crypto](crypto-index.md) 外还依赖 System。[捕获子进程输出教程](../system/capture-child-process.md)演示了受限 stdout 和 stderr 捕获。可查阅[进程环境变量函数](../system/environment-api.md)了解声明及用法。在[System API 索引](../reference/api-index-system.md)中可查找公开符号及其参考页。
 
-[子进程标准输入输出示例](../system/process-stdio-example.md) 演示向子进程写入 stdin、发送 EOF 并读取重定向的 stdout。[示例目录](../examples/catalog.md) 列出所有 System targets，包括动态库 fixture 依赖项。
+[子进程标准输入输出示例](../system/process-stdio-example.md) 演示向子进程写入 stdin、发送 EOF 并读取重定向的 stdout。[示例目录](../examples/catalog.md) 列出所有 System 目标，包括动态库示例依赖的插件。
 
 ## 相关页面 <a name="related"></a>
 

@@ -241,5 +241,5 @@ executor_type 的别名。
 - [`riwo::websocket::basic_client`](client-api.md#client)
 - [`riwo::websocket::connect_request`](client-api.md#connect-request)
 - [WebSocket 连接重试](retry-api.md)
-- [WebSocket stream 消息、帧与关闭](stream-api.md)
-- [HTTP Cookie 与 Cookie jar](../http/cookies-api.md)
+- [WebSocket 流的消息、帧与关闭](stream-api.md)
+- [HTTP Cookie 与 Cookie 存储](../http/cookies-api.md)

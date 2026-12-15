@@ -8,11 +8,11 @@ Coroutine 的 `shared_mutex` 示例先以独占模式加锁并更新值，然后
 [`examples/coro/shared_mutex.cpp`](../../../../examples/coro/shared_mutex.cpp)
 <!-- /snippet -->
 
-`riwo.example.coro.shared_mutex` target 链接 `riwo.coro` 和 [Core](../modules/core-index.md)，不接受参数，输出 `Shared read: 42`，并以状态码 0 退出。
+`riwo.example.coro.shared_mutex` 目标链接 `riwo.coro` 和 [Core](../modules/core-index.md)，不接受参数，输出 `Shared read: 42`，并以状态码 0 退出。
 
 ## 构建和运行 <a name="build-and-run"></a>
 
-配置 Coroutine 示例并构建 shared-mutex target：
+配置 Coroutine 示例并构建读写锁示例：
 
 ```sh
 cmake -S . -B build-coro-shared-mutex -DCMAKE_BUILD_TYPE=Release -DRIWO_BUILD_CORO=ON -DRIWO_BUILD_EXAMPLES=ON

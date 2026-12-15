@@ -1,8 +1,8 @@
-Msgbus 的 `simple` 示例使用两个本地 participant，在默认 domain 和具名 domain 中发布并接收消息。示例演示 domain 注册、topic 订阅、异步发布以及 participant 的有序关闭。
+Msgbus 的 `simple` 示例使用两个本地参与者，在默认域和具名域中发布并接收消息。示例演示域注册、主题订阅、异步发布以及参与者的有序关闭。
 
 ## 示例功能 <a name="what-it-does"></a>
 
-程序在单个进程中运行并使用本地后端。它为默认 domain 和 `control` 打开 participant，注册两个 domain，然后订阅默认 domain 中的所有 topic 以及 `control/device/status`，最后向两个地址各发布一条消息。回调投递到独立的 `asio::io_context` 队列中，示例发布完成后通过 poll 执行回调。下面的流程直接从示例源码抽取：
+程序在单个进程中运行并使用本地后端。它为默认域和 `control` 打开参与者，注册两个域，然后订阅默认域中的所有主题以及 `control/device/status`，最后向两个地址各发布一条消息。回调投递到独立的 `asio::io_context` 队列中，示例发布完成后轮询队列并执行回调。下面的流程直接从示例源码抽取：
 
 <!-- snippet:msgbus.publish-subscribe.flow -->
 [`examples/msgbus/simple.cpp`](../../../../examples/msgbus/simple.cpp)
@@ -12,7 +12,7 @@ Msgbus 的 `simple` 示例使用两个本地 participant，在默认 domain 和�
 
 ## 构建和运行 <a name="build-and-run"></a>
 
-在仓库根目录配置一个干净的构建目录，启用 Msgbus 和示例，然后构建对应 target：
+在仓库根目录配置一个干净的构建目录，启用 Msgbus 和示例，然后构建对应目标：
 
 ```sh
 cmake -S . -B build-msgbus -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DRIWO_BUILD_MSGBUS=ON -DRIWO_BUILD_EXAMPLES=ON
@@ -41,6 +41,6 @@ control/device/status = enabled
 
 ## 控制流程 <a name="control-flow"></a>
 
-`run()` 创建默认 participant 和名为 `control` 的 participant，再使用 `riwo::use_awaitable` 打开二者。`set_domain()` 将它们注册到本地路由层。不指定地址的订阅会监听默认 domain 的所有 topic，第二个订阅则显式选择 `control/device/status`。程序分别向对应地址发布 `ready` 和 `enabled`。本地投递会在 `publish()` 完成前进入队列，因此 `callbacks.poll()` 会执行两个回调。最后示例通过 `unset_domain()` 移除 domain 注册，并等待两个 participant 关闭。
+`run()` 创建默认参与者和名为 `control` 的参与者，再使用 `riwo::use_awaitable` 打开二者。`set_domain()` 将它们注册到本地路由层。不指定地址的订阅会监听默认域的所有主题，第二个订阅则显式选择 `control/device/status`。程序分别向对应地址发布 `ready` 和 `enabled`。本地投递会在 `publish()` 完成前进入队列，因此 `callbacks.poll()` 会执行两个回调。最后示例通过 `unset_domain()` 注销域，并等待两个参与者关闭。
 
-可运行源码为 [`examples/msgbus/simple.cpp`](../../../../examples/msgbus/simple.cpp)。[Msgbus 模块概览](../modules/msgbus-index.md)介绍后端和 domain 路由，[发布和订阅教程](publish-subscribe.md)则按步骤讲解该流程。
+可运行源码为 [`examples/msgbus/simple.cpp`](../../../../examples/msgbus/simple.cpp)。[Msgbus 模块概览](../modules/msgbus-index.md)介绍后端和域路由，[发布和订阅教程](publish-subscribe.md)则按步骤讲解该流程。

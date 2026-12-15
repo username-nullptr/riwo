@@ -1,4 +1,4 @@
-本教程构建 WebSocket echo 示例中的服务端和客户端。客户端执行 HTTP/1.1 Upgrade，协商 `riwo.echo.v1` 子协议，发送一条文本消息，并正常关闭连接。
+本教程构建 WebSocket 回显示例中的服务端和客户端。客户端执行 HTTP/1.1 Upgrade，协商 `riwo.echo.v1` 子协议，发送一条文本消息，并正常关闭连接。
 
 ## 开始之前 <a name="before-you-start"></a>
 
@@ -16,7 +16,7 @@
 cmake -S . -B build-websocket -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DRIWO_BUILD_EXAMPLES=ON -DRIWO_BUILD_CRYPTO=ON -DRIWO_BUILD_SYSTEM=ON -DRIWO_BUILD_HTTP=ON -DRIWO_BUILD_WEBSOCKET=ON -DRIWO_HTTP2_SUPPORT=OFF -DRIWO_OPENSSL_SUPPORT=OFF -DRIWO_HTTP_ZLIB_SUPPORT=OFF -DRIWO_WEBSOCKET_ZLIB_SUPPORT=OFF
 ```
 
-### 2. 构建 echo 程序对 <a name="build-examples"></a>
+### 2. 构建回显客户端和服务端 <a name="build-examples"></a>
 
 构建 `examples/CMakeLists.txt` 提供的两个目标。
 
@@ -24,7 +24,7 @@ cmake -S . -B build-websocket -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DR
 cmake --build build-websocket --config Release --target riwo.example.websocket.server riwo.example.websocket.client --parallel
 ```
 
-### 3. 启动 echo 服务端 <a name="start-server"></a>
+### 3. 启动回显服务端 <a name="start-server"></a>
 
 在仓库根目录打开终端，并让服务端监听 8085 端口。传入 `http1` 会选择 HTTP/1.1 Upgrade 握手。
 
@@ -92,7 +92,7 @@ $env:PATH = ".\build-websocket\output\bin\Release;.\build-websocket\output\bin;$
 ./build-websocket/output/examples/websocket/client ws://127.0.0.1:8085/echo http2
 ```
 
-未启用 OpenSSL 时，此 HTTP/2 模式是明文 prior knowledge。`wss://` 端点需要支持 TLS 的传输和证书策略。上面的示例服务端绑定的是普通 TCP acceptor，因此启用 `RIWO_OPENSSL_SUPPORT=ON` 是 TLS 集成的构建前提，但单独启用它并不能完成 WSS 配置。
+未启用 OpenSSL 时，此 HTTP/2 模式是明文 prior knowledge。`wss://` 端点需要支持 TLS 的传输和证书策略。上面的示例服务端绑定的是普通 TCP 接收器，因此启用 `RIWO_OPENSSL_SUPPORT=ON` 是 TLS 集成的构建前提，但单独启用它并不能完成 WSS 配置。
 
 ## 排查问题 <a name="troubleshooting"></a>
 

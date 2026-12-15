@@ -1,6 +1,8 @@
 # Riwo V2 examples
 
-Find examples by module, CMake target and source file in the [English example catalog](../doc/source/en/examples/catalog.md) or [简体中文示例目录](../doc/source/zh-CN/examples/catalog.md).
+Browse the example catalog by module, CMake target and source file.
+
+[English](../doc/source/en/examples/catalog.md) · [简体中文](../doc/source/zh-CN/examples/catalog.md)
 
 For the searchable tutorials and API references, follow the [manual build guide](../doc/README.md).
 

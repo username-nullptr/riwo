@@ -8,11 +8,11 @@ Core 的 `value` 示例会转换文本和数值、格式化消息，并检查一
 [`examples/core/value.cpp`](../../../../examples/core/value.cpp)
 <!-- /snippet -->
 
-`riwo.example.core.value` target 链接 `riwo.core`，不需要参数，会将转换结果输出到标准输出，并返回 0。
+`riwo.example.core.value` 目标链接 `riwo.core`，不需要参数，会将转换结果输出到标准输出，并返回 0。
 
 ## 构建和运行 <a name="build-and-run"></a>
 
-配置示例并构建 value target：
+配置示例并构建值类型示例：
 
 ```sh
 cmake -S . -B build-core-value -DCMAKE_BUILD_TYPE=Release -DRIWO_BUILD_EXAMPLES=ON

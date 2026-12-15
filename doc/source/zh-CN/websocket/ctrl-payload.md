@@ -198,6 +198,6 @@ stream.ping(ping_payload.as_const_buffer());
 
 ## 相关页面 <a name="related"></a>
 
-- [WebSocket stream 消息、帧与关闭](stream-api.md)
+- [WebSocket 流的消息、帧与关闭](stream-api.md)
 - [WebSocket 协议 API](protocol-api.md)
 

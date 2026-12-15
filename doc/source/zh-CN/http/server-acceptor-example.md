@@ -1,8 +1,8 @@
-本示例将 HTTP 服务端默认的 acceptor 替换为自定义适配器，并在每次接受连接时记录对端地址。
+本示例将 HTTP 服务端默认的接收器替换为自定义适配器，并在每次接受连接时记录对端地址。
 
 ## 示例功能 <a name="what-it-does"></a>
 
-`tracing_acceptor` 持有 TCP acceptor，异步接受 socket，输出远端地址，再通过 `basic_acceptor_wrap` 将 socket 交还服务端。HTTP 处理器对 `GET /` 返回简短问候。CMake target 为 `riwo.example.http.server_acceptor`，源码为 `examples/http/server_acceptor.cpp`，链接 `riwo.http`。
+`tracing_acceptor` 持有 TCP 接收器，异步接受套接字，输出远端地址，再通过 `basic_acceptor_wrap` 将套接字交还服务端。HTTP 处理器对 `GET /` 返回简短问候。CMake 目标为 `riwo.example.http.server_acceptor`，源码为 `examples/http/server_acceptor.cpp`，链接 `riwo.http`。
 
 <!-- snippet:http.server-acceptor.tracing -->
 [`examples/http/server_acceptor.cpp`](../../../../examples/http/server_acceptor.cpp)
@@ -25,13 +25,13 @@ cmake --build build-http-example --config Release --target riwo.example.http.ser
 ## 控制流程 <a name="control-flow"></a>
 
 1. `tracing_acceptor` 将 TCP accept 操作适配为 `basic_acceptor_wrap` 所需的类型。
-2. HTTP 服务端包装传入的 acceptor，并注册 `GET /` 处理器。
-3. 处理器写入问候文本，自定义 acceptor 则为每个新连接记录对端地址。
+2. HTTP 服务端包装传入的接收器，并注册 `GET /` 处理器。
+3. 处理器写入问候文本，自定义接收器则为每个新连接记录对端地址。
 
 服务端会输出 `Listening on http://127.0.0.1:8086`。客户端请求到达后，还会输出带客户端地址的 `Accepted` 行，并返回 `Hello from a custom acceptor`。HTTP 服务端和传输定制概览见 [HTTP 模块](../modules/http-index.md)。
 
 ## 相关页面 <a name="related"></a>
 
-- [按模块浏览示例](../examples/catalog.md)列出所有 HTTP 示例 target。
+- [按模块浏览示例](../examples/catalog.md)列出所有 HTTP 示例目标。
 - [HTTP 模块](../modules/http-index.md)介绍 HTTP 配置和服务端抽象。
 - [构建第一个 HTTP 客户端](first-client.md)演示标准服务端和客户端流程。

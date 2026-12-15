@@ -8,11 +8,11 @@ Core 的 `algorithms` 示例会对字符串进行百分号编码，并计算通�
 [`examples/core/algorithms.cpp`](../../../../examples/core/algorithms.cpp)
 <!-- /snippet -->
 
-`riwo.example.core.algorithms` target 链接 `riwo.core`，不接受参数，将两项结果输出到标准输出，并返回 0。
+`riwo.example.core.algorithms` 目标链接 `riwo.core`，不接受参数，将两项结果输出到标准输出，并返回 0。
 
 ## 构建和运行 <a name="build-and-run"></a>
 
-在仓库根目录配置示例并构建该 target：
+在仓库根目录配置示例并构建该目标：
 
 ```sh
 cmake -S . -B build-core-algorithms -DCMAKE_BUILD_TYPE=Release -DRIWO_BUILD_EXAMPLES=ON

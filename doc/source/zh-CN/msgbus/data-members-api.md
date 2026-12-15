@@ -192,7 +192,7 @@ UDP 多播采用尽力投递，并将较大消息拆成受限数据报。启动�
 
 ### `riwo::msgbus::address` <a name="riwo-msgbus-address"></a>
 
-地址是自有值。跨域区分主题时需同时使用两个字符串；比较操作覆盖完整的 domain/topic 对。
+地址是自有值。跨域区分主题时需同时使用两个字符串；比较操作覆盖完整的域和主题。
 
 #### `riwo::msgbus::address::domain` <a name="msgbus-field-address-domain"></a>
 
@@ -262,7 +262,7 @@ UDP 多播采用尽力投递，并将较大消息拆成受限数据报。启动�
 
 ### `riwo::msgbus::domain_options` <a name="riwo-msgbus-domain-options"></a>
 
-回调会移动到 domain 状态中，用于接收异步操作产生的诊断事件。
+回调会移动到域状态中，用于接收异步操作产生的诊断事件。
 
 #### `riwo::msgbus::domain_options::on_diagnostic` <a name="msgbus-field-domain-options-on-diagnostic"></a>
 
@@ -288,7 +288,7 @@ UDP 多播采用尽力投递，并将较大消息拆成受限数据报。启动�
 
 <!-- signature:riwo.msgbus.field.publish-options-deadline -->
 
-设置 steady clock 上的可选绝对截止时间。为空表示没有截止时间。过期工作以超时错误完成。
+设置单调时钟上的可选绝对截止时间。为空表示没有截止时间。过期工作以超时错误完成。
 
 ### `riwo::msgbus::subscribe_options` <a name="riwo-msgbus-subscribe-options"></a>
 
@@ -314,7 +314,7 @@ UDP 多播采用尽力投递，并将较大消息拆成受限数据报。启动�
 
 ### `riwo::msgbus::topic_state::apply_report` <a name="riwo-msgbus-topic-state-apply-report"></a>
 
-驱动会将观测到的设备结果与期望状态分开报告。旧 revision 的报告仍可能更新观测到的实际值。
+驱动会将观测到的设备结果与期望状态分开报告。旧修订号的报告仍可能更新观测到的实际值。
 
 #### `riwo::msgbus::topic_state::apply_report::status` <a name="msgbus-field-topic-state-apply-report-status"></a>
 
@@ -336,37 +336,37 @@ UDP 多播采用尽力投递，并将较大消息拆成受限数据报。启动�
 
 ### `riwo::msgbus::topic_state::authority_options` <a name="riwo-msgbus-topic-state-authority-options"></a>
 
-authority 拥有规范期望状态，并串行执行设备应用。存储和回调必须覆盖 `open()` 启动的工作，并在 `close()` 完成前保持有效。
+权威端维护期望状态，按顺序将配置应用到设备。存储和回调必须覆盖 `open()` 启动的工作，并在 `close()` 完成前保持有效。
 
 #### `riwo::msgbus::topic_state::authority_options::store` <a name="msgbus-field-topic-state-authority-options-store"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-authority-options-store -->
 
-共享 authority 使用的持久化存储。为空时，`open()` 会创建新的内存存储。
+共享权威端使用的持久化存储。为空时，`open()` 会创建新的内存存储。
 
 #### `riwo::msgbus::topic_state::authority_options::initial_value` <a name="msgbus-field-topic-state-authority-options-initial-value"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-authority-options-initial-value -->
 
-创建新的 authority 记录时提供初始期望配置。
+创建新的权威端记录时提供初始期望配置。
 
 #### `riwo::msgbus::topic_state::authority_options::transport` <a name="msgbus-field-topic-state-authority-options-transport"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-authority-options-transport -->
 
-配置 topic state 消息前缀、载荷上限、订阅队列和诊断回调。
+配置主题状态消息前缀、载荷上限、订阅队列和诊断回调。
 
 #### `riwo::msgbus::topic_state::authority_options::max_replicas` <a name="msgbus-field-topic-state-authority-options-max-replicas"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-authority-options-max-replicas -->
 
-限制 authority 跟踪的 replica 标识数量。默认值为 64。
+限制权威端跟踪的副本标识数量。默认值为 64。
 
 #### `riwo::msgbus::topic_state::authority_options::restore_from` <a name="msgbus-field-topic-state-authority-options-restore-from"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-authority-options-restore-from -->
 
-指定受控迁移或恢复时使用的旧 binding。旧 authority 必须已被隔离，新 generation 必须更高。
+指定受控迁移或恢复时使用的旧绑定。旧权威端必须已被隔离，新代次必须更高。
 
 #### `riwo::msgbus::topic_state::authority_options::can_write` <a name="msgbus-field-topic-state-authority-options-can-write"></a>
 
@@ -384,23 +384,23 @@ authority 拥有规范期望状态，并串行执行设备应用。存储和回�
 
 <!-- signature:riwo.msgbus.field.topic-state-authority-options-apply -->
 
-为每个已接受的配置运行设备适配器。它可以返回 awaitable，在 authority 的设备序列上串行执行，并会使排队操作及 close 等待其完成。
+为每个已接受的配置运行设备适配器。它可以返回 awaitable，在权威端的设备序列上串行执行，并会使排队操作及关闭操作等待其完成。
 
 ### `riwo::msgbus::topic_state::view` <a name="riwo-msgbus-topic-state-view"></a>
 
-这是 replica 状态快照。应将其作为一个一致值读取，并在提交前检查 `sync`、`has_draft` 和 `needs_review`。
+这是副本状态快照。应将其作为一个一致值读取，并在提交前检查 `sync`、`has_draft` 和 `needs_review`。
 
 #### `riwo::msgbus::topic_state::view::confirmed` <a name="msgbus-field-topic-state-view-confirmed"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-view-confirmed -->
 
-包含 replica 收到的最新权威快照（如果已有）。
+包含副本收到的最新权威快照（如果已有）。
 
 #### `riwo::msgbus::topic_state::view::value` <a name="msgbus-field-topic-state-view-value"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-view-value -->
 
-包含 replica 当前可编辑的值，其中可能包括尚未提交的本地草稿。
+包含副本当前可编辑的值，其中可能包括尚未提交的本地草稿。
 
 #### `riwo::msgbus::topic_state::view::draft_base` <a name="msgbus-field-topic-state-view-draft-base"></a>
 
@@ -418,7 +418,7 @@ authority 拥有规范期望状态，并串行执行设备应用。存储和回�
 
 <!-- signature:riwo.msgbus.field.topic-state-view-last-verified -->
 
-记录最近一次成功验证 authority 的 steady clock 时间。
+记录最近一次成功验证权威端的单调时钟时间。
 
 #### `riwo::msgbus::topic_state::view::sync` <a name="msgbus-field-topic-state-view-sync"></a>
 
@@ -430,29 +430,29 @@ authority 拥有规范期望状态，并串行执行设备应用。存储和回�
 
 <!-- signature:riwo.msgbus.field.topic-state-view-has-draft -->
 
-表示可编辑值与已确认的 authority 状态不同。
+表示可编辑值与已确认的权威端状态不同。
 
 #### `riwo::msgbus::topic_state::view::needs_review` <a name="msgbus-field-topic-state-view-needs-review"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-view-needs-review -->
 
-表示草稿在冲突或 authority 更新后必须先审核，才能再次提交。
+表示草稿在冲突或权威端更新后必须先审核，才能再次提交。
 
 ### `riwo::msgbus::topic_state::replica_options` <a name="riwo-msgbus-topic-state-replica-options"></a>
 
-replica 定时参数控制状态轮询、新鲜度验证、请求超时和重试退避。间隔无效或彼此矛盾时，`open()` 会失败。
+副本定时参数控制状态轮询、新鲜度验证、请求超时和重试退避。间隔无效或彼此矛盾时，`open()` 会失败。
 
 #### `riwo::msgbus::topic_state::replica_options::store` <a name="msgbus-field-topic-state-replica-options-store"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-replica-options-store -->
 
-共享此 replica 使用的持久化存储。为空时，`open()` 会创建新的内存存储。
+共享此副本使用的持久化存储。为空时，`open()` 会创建新的内存存储。
 
 #### `riwo::msgbus::topic_state::replica_options::replica_id` <a name="msgbus-field-topic-state-replica-options-replica-id"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-replica-options-replica-id -->
 
-提供稳定标识，供 authority 执行授权并跟踪 replica 数量限制。
+提供稳定标识，供权威端执行授权并跟踪副本数量限制。
 
 #### `riwo::msgbus::topic_state::replica_options::transport` <a name="msgbus-field-topic-state-replica-options-transport"></a>
 
@@ -464,7 +464,7 @@ replica 定时参数控制状态轮询、新鲜度验证、请求超时和重试
 
 <!-- signature:riwo.msgbus.field.topic-state-replica-options-poll-interval -->
 
-设置 replica 轮询 authority 当前状态的频率。该值必须大于零。
+设置副本轮询权威端当前状态的频率。该值必须大于零。
 
 #### `riwo::msgbus::topic_state::replica_options::verification_window` <a name="msgbus-field-topic-state-replica-options-verification-window"></a>
 
@@ -492,45 +492,45 @@ replica 定时参数控制状态轮询、新鲜度验证、请求超时和重试
 
 ### `riwo::msgbus::topic_state::binding` <a name="riwo-msgbus-topic-state-binding"></a>
 
-binding 是 topic state 的持久身份。受控接管时增加 `generation` 可以隔离较早的 authority 实例。
+绑定是主题状态的持久身份。受控接管时增加 `generation` 可以隔离较早的权威端实例。
 
 #### `riwo::msgbus::topic_state::binding::topic` <a name="msgbus-field-topic-state-binding-topic"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-binding-topic -->
 
-指定其状态由 authority 管理的主题。
+指定其状态由权威端管理的主题。
 
 #### `riwo::msgbus::topic_state::binding::authority_id` <a name="msgbus-field-topic-state-binding-authority-id"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-binding-authority-id -->
 
-选择 authority 标识。为空时选择该主题的默认 authority。
+选择权威端标识。为空时选择该主题的默认权威端。
 
 #### `riwo::msgbus::topic_state::binding::generation` <a name="msgbus-field-topic-state-binding-generation"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-binding-generation -->
 
-用于隔离旧 authority 实例。替换 authority 时必须使用更大的 generation。
+用于隔离旧权威端实例。替换权威端时必须使用更大的代次。
 
 ### `riwo::msgbus::topic_state::version` <a name="riwo-msgbus-topic-state-version"></a>
 
-版本先比较 authority generation，再比较配置 revision。仅状态报告可以推进 `state_seq` 而不改变此版本。
+版本先比较权威端代次，再比较配置修订号。仅状态报告可以推进 `state_seq` 而不改变此版本。
 
 #### `riwo::msgbus::topic_state::version::generation` <a name="msgbus-field-topic-state-version-generation"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-version-generation -->
 
-标识生成该版本的 authority generation。
+标识生成该版本的权威端代次。
 
 #### `riwo::msgbus::topic_state::version::revision` <a name="msgbus-field-topic-state-version-revision"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-version-revision -->
 
-标识该 generation 内的配置 revision。
+标识该代次内的配置修订号。
 
 ### `riwo::msgbus::topic_state::snapshot` <a name="riwo-msgbus-topic-state-snapshot"></a>
 
-快照是 authority 发布的记录。`config_revision` 跟踪期望配置修改，`state_seq` 跟踪每次状态发布，`applied_revision` 将设备观测结果关联到已应用的期望配置。
+快照是权威端发布的记录。`config_revision` 跟踪期望配置修改，`state_seq` 跟踪每次状态发布，`applied_revision` 将设备观测结果关联到已应用的期望配置。
 
 #### `riwo::msgbus::topic_state::snapshot::domain` <a name="msgbus-field-topic-state-snapshot-domain"></a>
 
@@ -542,25 +542,25 @@ binding 是 topic state 的持久身份。受控接管时增加 `generation` 可
 
 <!-- signature:riwo.msgbus.field.topic-state-snapshot-binding -->
 
-标识此快照对应的主题、authority 和 generation。
+标识此快照对应的主题、权威端和代次。
 
 #### `riwo::msgbus::topic_state::snapshot::config_revision` <a name="msgbus-field-topic-state-snapshot-config-revision"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-snapshot-config-revision -->
 
-在 binding generation 内为期望配置变更排序。
+在绑定代次内为期望配置变更排序。
 
 #### `riwo::msgbus::topic_state::snapshot::state_seq` <a name="msgbus-field-topic-state-snapshot-state-seq"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-snapshot-state-seq -->
 
-为所有已发布状态变化排序，包括不改变配置 revision 的设备报告。
+为所有已发布状态变化排序，包括不改变配置修订号的设备报告。
 
 #### `riwo::msgbus::topic_state::snapshot::desired` <a name="msgbus-field-topic-state-snapshot-desired"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-snapshot-desired -->
 
-包含 authority 所有者请求的配置。
+包含权威端所有者请求的配置。
 
 #### `riwo::msgbus::topic_state::snapshot::actual` <a name="msgbus-field-topic-state-snapshot-actual"></a>
 
@@ -572,13 +572,13 @@ binding 是 topic state 的持久身份。受控接管时增加 `generation` 可
 
 <!-- signature:riwo.msgbus.field.topic-state-snapshot-applied-revision -->
 
-标识设备已报告应用的期望 revision。
+标识设备已报告应用的期望修订号。
 
 #### `riwo::msgbus::topic_state::snapshot::apply_status` <a name="msgbus-field-topic-state-snapshot-apply-status"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-snapshot-apply-status -->
 
-报告当前期望 revision 的设备应用状态。
+报告当前期望修订号的设备应用状态。
 
 #### `riwo::msgbus::topic_state::snapshot::reason` <a name="msgbus-field-topic-state-snapshot-reason"></a>
 
@@ -588,13 +588,13 @@ binding 是 topic state 的持久身份。受控接管时增加 `generation` 可
 
 ### `riwo::msgbus::topic_state::commit_result` <a name="riwo-msgbus-topic-state-commit-result"></a>
 
-应先检查 `status`。冲突或 generation 不匹配时，结果可能附带当前 authority 快照，供 replica 刷新或 rebase。
+应先检查 `status`。冲突或代次不匹配时，结果可能附带当前权威端快照，供副本刷新或更新草稿基准。
 
 #### `riwo::msgbus::topic_state::commit_result::status` <a name="msgbus-field-topic-state-commit-result-status"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-commit-result-status -->
 
-分类提交结果，包括冲突、校验拒绝、过期 generation 和不可用 authority。
+分类提交结果，包括冲突、校验拒绝、过期代次和不可用权威端。
 
 #### `riwo::msgbus::topic_state::commit_result::operation` <a name="msgbus-field-topic-state-commit-result-operation"></a>
 
@@ -606,29 +606,29 @@ binding 是 topic state 的持久身份。受控接管时增加 `generation` 可
 
 <!-- signature:riwo.msgbus.field.topic-state-commit-result-version -->
 
-报告与此结果相关的 authority 版本。
+报告与此结果相关的权威端版本。
 
 #### `riwo::msgbus::topic_state::commit_result::reason` <a name="msgbus-field-topic-state-commit-result-reason"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-commit-result-reason -->
 
-当 authority 提供原因时，说明操作被拒绝或无法完成的原因。
+当权威端提供原因时，说明操作被拒绝或无法完成的原因。
 
 #### `riwo::msgbus::topic_state::commit_result::snapshot` <a name="msgbus-field-topic-state-commit-result-snapshot"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-commit-result-snapshot -->
 
-可选地返回权威快照，以便在冲突后检查状态或执行 rebase。
+可选地返回权威快照，以便在冲突后检查状态或执行更新草稿基准。
 
 ### `riwo::msgbus::topic_state::transport_options` <a name="riwo-msgbus-topic-state-transport-options"></a>
 
-这些设置会复制到 topic-state session，并应用于消息传输和订阅。
+这些设置会复制到主题状态会话，并应用于消息传输和订阅。
 
 #### `riwo::msgbus::topic_state::transport_options::prefix` <a name="msgbus-field-topic-state-transport-options-prefix"></a>
 
 <!-- signature:riwo.msgbus.field.topic-state-transport-options-prefix -->
 
-为 topic-state 协议主题添加前缀。同一域承载多个状态协议时可使用不同前缀。
+为主题状态协议主题添加前缀。同一域承载多个状态协议时可使用不同前缀。
 
 #### `riwo::msgbus::topic_state::transport_options::max_value_bytes` <a name="msgbus-field-topic-state-transport-options-max-value-bytes"></a>
 
@@ -646,21 +646,21 @@ binding 是 topic state 的持久身份。受控接管时增加 `generation` 可
 
 <!-- signature:riwo.msgbus.field.topic-state-transport-options-on-diagnostic -->
 
-接收与 topic-state 通信有关的传输和协议错误。
+接收与主题状态通信有关的传输和协议错误。
 
 ## 行为与使用 <a name="behavior"></a>
 
-这些字段的使用入口见对应值类型页面。后端配置会在后端启动时校验。domain 和订阅选项在句柄打开时生效。topic-state authority 与 replica 选项会复制到 session，之后定时器、回调、存储和传输工作遵循所属对象的执行器及关闭顺序。提供的回调及其引用的设备状态应保持有效，直到所属对象的 close 操作完成。
+这些字段的使用入口见对应值类型页面。后端配置会在后端启动时校验。域和订阅选项在句柄打开时生效。主题状态权威端与副本选项会复制到会话，之后定时器、回调、存储和传输工作遵循所属对象的执行器及关闭顺序。提供的回调及其引用的设备状态应保持有效，直到所属对象的关闭操作完成。
 
 ## 错误与限制 <a name="errors"></a>
 
-无效的 UDP、共享内存或 D-Bus 设置会在后端启动时以 `invalid_configuration` 报告。UDP 采用尽力投递，不完整重组可能在超时或达到资源上限时被丢弃。共享内存读取端可能错过被有界环形缓冲区覆盖的条目。订阅队列溢出会报告 `queue_full` 并丢弃新到消息。topic-state 的 `open()` 会校验存储、binding 和时间限制；提交失败通过 `commit_result::status` 以及可选原因或快照说明。
+无效的 UDP、共享内存或 D-Bus 设置会在后端启动时以 `invalid_configuration` 报告。UDP 采用尽力投递，不完整重组可能在超时或达到资源上限时被丢弃。共享内存读取端可能错过被有界环形缓冲区覆盖的条目。订阅队列溢出会报告 `queue_full` 并丢弃新到消息。主题状态的 `open()` 会校验存储、绑定和时间限制；提交失败通过 `commit_result::status` 以及可选原因或快照说明。
 
 ## 相关文档 <a name="related"></a>
 
 - [后端](backends-api.md)
 - [消息值与发布回执](messaging-api.md)
 - [选项、回调与错误](options-callback-errors-api.md)
-- [Topic state 类型与存储](topic-state-types-store-api.md)
-- [Topic state authority](topic-state-authority-api.md)
-- [Topic state replica](topic-state-replica-api.md)
+- [主题状态类型与存储](topic-state-types-store-api.md)
+- [主题状态权威端](topic-state-authority-api.md)
+- [主题状态副本](topic-state-replica-api.md)

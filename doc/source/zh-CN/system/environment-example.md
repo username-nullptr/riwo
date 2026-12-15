@@ -4,7 +4,7 @@
 
 如果查询成功，示例会输出当前用户和主目录。它将 `RIWO_SYSTEM_EXAMPLE` 设为 `available`，读取并输出该值，然后取消设置。环境变化仅作用于示例进程，不会修改父级 shell。
 
-target 为 `riwo.example.system.environment`，源码是 [`examples/system/environment.cpp`](../../../../examples/system/environment.cpp)，依赖 `riwo.system`。程序不接受参数。设置环境变量失败时会向 stderr 输出错误并以非零状态退出。
+目标为 `riwo.example.system.environment`，源码是 [`examples/system/environment.cpp`](../../../../examples/system/environment.cpp)，依赖 `riwo.system`。程序不接受参数。设置环境变量失败时会向 stderr 输出错误并以非零状态退出。
 
 <!-- snippet:system.environment.set-read-unset -->
 [`examples/system/environment.cpp`](../../../../examples/system/environment.cpp)
@@ -12,7 +12,7 @@ target 为 `riwo.example.system.environment`，源码是 [`examples/system/envir
 
 ## 构建和运行 <a name="build-and-run"></a>
 
-启用 System 和示例，然后构建并运行该 target：
+启用 System 和示例，然后构建并运行该目标：
 
 ```sh
 cmake -S . -B build-system-environment -DCMAKE_BUILD_TYPE=Release -DRIWO_BUILD_SYSTEM=ON -DRIWO_BUILD_EXAMPLES=ON

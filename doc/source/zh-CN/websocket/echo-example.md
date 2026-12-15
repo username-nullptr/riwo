@@ -1,10 +1,10 @@
-本示例构建 WebSocket echo 服务端和客户端。客户端协商必需的子协议，发送一条文本消息，读取回显帧，然后正常关闭连接。
+本示例构建 WebSocket 回显服务端和客户端。客户端协商必需的子协议，发送一条文本消息，读取回显帧，然后正常关闭连接。
 
 ## 示例功能 <a name="what-it-does"></a>
 
 服务端在 `/echo` 接受 WebSocket 连接，并要求使用 `riwo.echo.v1` 子协议。连接处理器会持续读取帧，直到流关闭，并使用对应帧类型回显文本或二进制消息。客户端连接 `ws://127.0.0.1:8085/echo`，请求该子协议，发送 `hello from websocket`，读取响应，然后发送正常关闭帧。
 
-可运行源码位于 [`examples/websocket/server.cpp`](../../../../examples/websocket/server.cpp) 和 [`examples/websocket/client.cpp`](../../../../examples/websocket/client.cpp)。下面的代码片段展示子协议协商、服务端 echo 处理器和客户端消息交换。
+可运行源码位于 [`examples/websocket/server.cpp`](../../../../examples/websocket/server.cpp) 和 [`examples/websocket/client.cpp`](../../../../examples/websocket/client.cpp)。下面的代码片段展示子协议协商、服务端回显处理器和客户端消息交换。
 
 <!-- snippet:websocket.server.subprotocol -->
 [`examples/websocket/server.cpp`](../../../../examples/websocket/server.cpp)
@@ -42,7 +42,7 @@ $env:PATH = ".\build-websocket-example\output\bin\Release;.\build-websocket-exam
 .\build-websocket-example\output\examples\websocket\Release\server.exe 8085 http1
 ```
 
-在第二个终端连接客户端和 echo 路由：
+在第二个终端连接客户端和回显路由：
 
 ```sh
 ./build-websocket-example/output/examples/websocket/client ws://127.0.0.1:8085/echo http1
@@ -58,8 +58,8 @@ Visual Studio Release 构建在 Windows 上使用的命令如下：
 
 ## 控制流程 <a name="control-flow"></a>
 
-1. 服务端创建 HTTP acceptor 和 WebSocket service，绑定所选端口，并将 `/echo` 注册为连接路由。
-2. Upgrade 选项声明支持 `riwo.echo.v1`，并要求客户端协商该子协议。没有协商该子协议的客户端无法使用此 echo 路由。
+1. 服务端创建 HTTP 接收器和 WebSocket 服务，绑定所选端口，并将 `/echo` 注册为连接路由。
+2. Upgrade 选项声明支持 `riwo.echo.v1`，并要求客户端协商该子协议。没有协商该子协议的客户端无法使用此回显路由。
 3. 握手完成后，服务端通过 awaitable 操作读取消息。读取报告错误时退出循环，并使用相同消息类型写回收到的文本或二进制负载。
 4. 客户端选择端点和 HTTP 协议策略，发送请求的子协议，写入一条文本帧，再从流中读取一帧。
 5. 客户端输出协商的协议、子协议和回显消息体，然后发送正常关闭帧，并报告关闭是否干净完成。
@@ -73,4 +73,4 @@ Echo: hello from websocket
 Clean close: true
 ```
 
-只有构建通过兼容 nghttp2 包启用了 HTTP/2 时，才能使用 `http2`。`wss://` 还需要支持 TLS 的 acceptor 和证书策略。单独启用 OpenSSL 不会为示例服务端的普通 TCP acceptor 配置 TLS。协议与可选依赖的详细说明见 [WebSocket 教程](echo.md)。
+只有构建通过兼容 nghttp2 包启用了 HTTP/2 时，才能使用 `http2`。`wss://` 还需要支持 TLS 的接收器和证书策略。单独启用 OpenSSL 不会为示例服务端的普通 TCP 接收器配置 TLS。协议与可选依赖的详细说明见 [WebSocket 教程](echo.md)。

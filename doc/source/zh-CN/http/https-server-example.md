@@ -2,7 +2,7 @@
 
 ## 示例功能 <a name="what-it-does"></a>
 
-target 为 `riwo.example.http.https_server`，由 `examples/http/https_server.cpp` 构建，并链接 `riwo.http`。只有启用 `RIWO_OPENSSL_SUPPORT` 时，CMake 才会添加该源码。运行时需要证书链 PEM 和私钥 PEM，也可传入可选端口和协议策略。根路由返回 `Hello over TLS`。
+目标为 `riwo.example.http.https_server`，由 `examples/http/https_server.cpp` 构建，并链接 `riwo.http`。只有启用 `RIWO_OPENSSL_SUPPORT` 时，CMake 才会添加该源码。运行时需要证书链 PEM 和私钥 PEM，也可传入可选端口和协议策略。根路由返回 `Hello over TLS`。
 
 <!-- snippet:http.https-server.tls-setup -->
 [`examples/http/https_server.cpp`](../../../../examples/http/https_server.cpp)
@@ -14,7 +14,7 @@ target 为 `riwo.example.http.https_server`，由 `examples/http/https_server.cp
 
 ## 构建和运行 <a name="build-and-run"></a>
 
-[HTTP](../modules/http-index.md) 依赖 [Crypto](../modules/crypto-index.md) 和 [System](../modules/system-index.md)。启用 OpenSSL 支持并配置 HTTP 依赖后，构建这个条件 target。CMake 环境需要能够找到受支持的 OpenSSL package。
+[HTTP](../modules/http-index.md) 依赖 [Crypto](../modules/crypto-index.md) 和 [System](../modules/system-index.md)。启用 OpenSSL 支持并配置 HTTP 依赖后，构建 HTTPS 服务端示例。CMake 环境需要能够找到受支持的 OpenSSL 开发包。
 
 ```sh
 cmake -S . -B build-http-tls -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DRIWO_BUILD_EXAMPLES=ON -DRIWO_BUILD_CRYPTO=ON -DRIWO_BUILD_SYSTEM=ON -DRIWO_BUILD_HTTP=ON -DRIWO_OPENSSL_SUPPORT=ON -DRIWO_HTTP2_SUPPORT=OFF -DRIWO_HTTP_ZLIB_SUPPORT=OFF
@@ -42,6 +42,6 @@ curl -k https://127.0.0.1:8443/
 
 ## 相关页面 <a name="related"></a>
 
-- [按模块浏览示例](../examples/catalog.md)标明该 target 依赖 OpenSSL 条件配置。
+- [按模块浏览示例](../examples/catalog.md)标明该目标需要启用 OpenSSL。
 - [HTTP 模块](../modules/http-index.md)说明 HTTP 依赖和 TLS 选项。
 - [构建第一个 HTTP 客户端](first-client.md)介绍明文 HTTP 客户端与服务端配置。

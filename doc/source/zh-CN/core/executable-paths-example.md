@@ -8,11 +8,11 @@ Core 的 `executable_paths` 示例会输出当前可执行文件、所在目录�
 [`examples/core/executable_paths.cpp`](../../../../examples/core/executable_paths.cpp)
 <!-- /snippet -->
 
-`riwo.example.core.executable_paths` target 链接 `riwo.core`。它不接受参数，不会创建解析出的文件，并在显示三项结果后返回 0。
+`riwo.example.core.executable_paths` 目标链接 `riwo.core`。它不接受参数，不会创建解析出的文件，并在显示三项结果后返回 0。
 
 ## 构建和运行 <a name="build-and-run"></a>
 
-配置示例并构建 executable-paths target：
+配置示例并构建可执行文件路径示例：
 
 ```sh
 cmake -S . -B build-core-paths -DCMAKE_BUILD_TYPE=Release -DRIWO_BUILD_EXAMPLES=ON

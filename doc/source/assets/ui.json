@@ -59,7 +59,7 @@
     "startDescription": "使用 CMake 安装 Riwo，构建第一个 Core 应用。",
     "examplesDescription": "按模块查找可运行的示例，查看构建命令和源代码。",
     "apiDescription": "按模块查找公开 API 并打开详细参考。",
-    "Getting Started": "快速入门", "Build System": "构建系统", "Modules": "模块",
+    "Getting Started": "快速入门", "Build System": "构建系统", "Modules": "模块", "Reference": "参考资料",
     "toc": "本页目录", "breadcrumbs": "面包屑导航", "previous": "上一篇", "next": "下一篇",
     "copy": "复制代码", "copied": "已复制", "copyFailed": "请选取代码复制",
     "notFound": "找不到页面", "empty": "此语言目前还没有已发布的页面。",

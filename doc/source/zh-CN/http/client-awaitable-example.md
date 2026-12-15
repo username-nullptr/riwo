@@ -48,5 +48,5 @@ Hello, Riwo! (0 tags)
 ## 相关页面 <a name="related"></a>
 
 - [HTTP 模块](../modules/http-index.md) 介绍 HTTP 依赖和协议选项。
-- [Core execution 如何调度任务](../core/execution-model.md) 介绍用于运行异步工作的事件循环。
+- [Core 如何调度任务](../core/execution-model.md) 介绍用于运行异步工作的事件循环。
 - [按模块浏览示例](../examples/catalog.md) 列出 HTTP 示例目标。

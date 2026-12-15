@@ -22,7 +22,7 @@ cmake --install build --prefix build/install --config Release
 
 ## 构建示例 <a name="examples"></a>
 
-要从空构建目录构建 [Core execution 示例](../core/execution.md)，请启用示例并指定目标：
+要从空构建目录构建 [Core 任务调度示例](../core/execution.md)，请启用示例并指定目标：
 
 ```sh
 cmake -S . -B build-example -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DRIWO_BUILD_EXAMPLES=ON

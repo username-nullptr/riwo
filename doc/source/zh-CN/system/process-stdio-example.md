@@ -38,4 +38,4 @@ Windows 上运行 `build/output/examples/system/process_stdio.exe`。使用多�
 
 - [System 模块](../modules/system-index.md) 介绍 System 模块及其进程设施。
 - [捕获子进程输出](capture-child-process.md) 演示如何直接在内存中捕获子进程的 stdout 和 stderr。
-- [按模块浏览示例](../examples/catalog.md) 列出 System 示例 target。
+- [按模块浏览示例](../examples/catalog.md) 列出 System 示例目标。
