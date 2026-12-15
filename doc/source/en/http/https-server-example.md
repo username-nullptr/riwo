@@ -1,16 +1,20 @@
 This optional example serves a single route over TLS and lets the HTTP protocol policy select HTTP/1.1 or HTTP/2 when available.
 
-## What this example does {#what-it-does}
+## What this example does <a name="what-it-does"></a>
 
 The target is `riwo.example.http.https_server`, built from `examples/http/https_server.cpp` and linked to `riwo.http`. The source is included by CMake only when `RIWO_OPENSSL_SUPPORT` is enabled. At runtime it requires a certificate-chain PEM and private-key PEM, then accepts an optional port and protocol policy. The root route responds with `Hello over TLS`.
 
-{{snippet:http.https-server.tls-setup}}
+<!-- snippet:http.https-server.tls-setup -->
+[`examples/http/https_server.cpp`](../../../../examples/http/https_server.cpp)
+<!-- /snippet -->
 
-{{snippet:http.https-server.route}}
+<!-- snippet:http.https-server.route -->
+[`examples/http/https_server.cpp`](../../../../examples/http/https_server.cpp)
+<!-- /snippet -->
 
-## Build and run {#build-and-run}
+## Build and run <a name="build-and-run"></a>
 
-[HTTP]({{page:module.http}}) requires [Crypto]({{page:module.crypto}}) and [System]({{page:module.system}}). Enable OpenSSL support and configure the HTTP dependencies, then build the conditional target. Your CMake setup must be able to find a supported OpenSSL package.
+[HTTP](../modules/http-index.md) requires [Crypto](../modules/crypto-index.md) and [System](../modules/system-index.md). Enable OpenSSL support and configure the HTTP dependencies, then build the conditional target. Your CMake setup must be able to find a supported OpenSSL package.
 
 ```sh
 cmake -S . -B build-http-tls -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DRIWO_BUILD_EXAMPLES=ON -DRIWO_BUILD_CRYPTO=ON -DRIWO_BUILD_SYSTEM=ON -DRIWO_BUILD_HTTP=ON -DRIWO_OPENSSL_SUPPORT=ON -DRIWO_HTTP2_SUPPORT=OFF -DRIWO_HTTP_ZLIB_SUPPORT=OFF
@@ -28,7 +32,7 @@ In another terminal, request the route. For a locally generated or self-signed c
 curl -k https://127.0.0.1:8443/
 ```
 
-## Follow the control flow {#control-flow}
+## Follow the control flow <a name="control-flow"></a>
 
 1. The program validates that both PEM paths are present and parses the port and protocol policy.
 2. It constructs `server_tls_config`, creates a `server_tls_context`, and passes that context into the HTTP server.
@@ -36,8 +40,8 @@ curl -k https://127.0.0.1:8443/
 
 The startup line is `Listening on https://127.0.0.1:8443`. A successful request returns `Hello over TLS`. Missing certificate or key arguments print the usage line and exit with code 2. Invalid protocol selections or TLS setup failures are reported as `HTTP HTTPS server failed: ...` and exit with code 1.
 
-## Related pages {#related}
+## Related pages <a name="related"></a>
 
-- {{page:examples.catalog}} marks this target as conditional on OpenSSL support.
-- {{page:module.http}} describes HTTP dependencies and TLS options.
-- {{page:http.first-client}} shows the cleartext server/client profile.
+- [Examples by module](../examples/catalog.md) marks this target as conditional on OpenSSL support.
+- [HTTP Module](../modules/http-index.md) describes HTTP dependencies and TLS options.
+- [Build your first HTTP client](first-client.md) shows the cleartext server/client profile.

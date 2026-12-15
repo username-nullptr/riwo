@@ -1,6 +1,6 @@
 Call `riwo::toolkit::resolve_config()` to combine command-line options, environment variables, an INI file and defaults into a typed snapshot. Each resolved entry records which source supplied its value.
 
-## Header and CMake {#header-and-cmake}
+## Header and CMake <a name="header-and-cmake"></a>
 
 Include `<riwo/toolkit/config.h>` for the declarations below. They belong to `riwo::toolkit`. Link the `toolkit` component from an installed Riwo package.
 
@@ -9,9 +9,9 @@ find_package(Riwo REQUIRED COMPONENTS toolkit)
 target_link_libraries(my_app PRIVATE Riwo::toolkit)
 ```
 
-## Declarations {#declarations}
+## Declarations <a name="declarations"></a>
 
-### `config_field` {#config-field}
+### `config_field` <a name="config-field"></a>
 
 ```cpp
 struct config_field
@@ -35,13 +35,13 @@ struct config_field
 
 Describe one setting per field. Use a unique `group/key` with a single slash and a nonempty group and key. `option` names the identification used with `args_parser`. `environment` names the variable to look up. A field with `required == false` and no available value is omitted from the snapshot.
 
-### `config_type` {#config-type}
+### `config_type` <a name="config-type"></a>
 
-{{signature:riwo.toolkit.config-type}}
+<!-- signature:riwo.toolkit.config-type -->
 
 Each enumerator selects a variant alternative in `config_value_t`. Text produces `std::string`, boolean produces `bool`, integer produces `int64_t`, and real produces `double`. Boolean fields accept `true`, `1`, `false` and `0`. Numeric input must parse in full and real values must be finite.
 
-### `config_inputs` {#config-inputs}
+### `config_inputs` <a name="config-inputs"></a>
 
 ```cpp
 struct config_inputs
@@ -57,19 +57,19 @@ struct config_inputs
 
 Point `file` at a loaded INI object and `options` at parsed arguments when you want to consult those sources. Keep the pointed-to objects alive during the call. The optional environment callback is called with the variable name. Return an empty optional for an unset variable or a failed expected for a lookup error.
 
-### `resolve_config()` {#resolve-config}
+### `resolve_config()` <a name="resolve-config"></a>
 
-{{signature:riwo.toolkit.resolve-config}}
+<!-- signature:riwo.toolkit.resolve-config -->
 
 The function processes the supplied fields during the call. On success, the returned map owns the resolved values and their source information. On failure, `.error()` returns the diagnostics collected across the fields.
 
-### `config_value_t` {#config-value}
+### `config_value_t` <a name="config-value"></a>
 
-{{signature:riwo.toolkit.config-value}}
+<!-- signature:riwo.toolkit.config-value -->
 
 A resolved value holds exactly one of these four types. The field’s declared type selects the active alternative.
 
-### `config_entry` {#config-entry}
+### `config_entry` <a name="config-entry"></a>
 
 ```cpp
 struct config_entry
@@ -82,21 +82,21 @@ struct config_entry
 
 Look up an entry by its schema key. Read `value` with `std::get<T>` when you know its type or with `std::visit` for mixed fields. `source_key` is the option identification, environment variable name, or `group/key` used by the selected source.
 
-### `config_source` {#config-source}
+### `config_source` <a name="config-source"></a>
 
-{{signature:riwo.toolkit.config-source}}
+<!-- signature:riwo.toolkit.config-source -->
 
 `source` identifies the origin of a resolved value. An error can also carry the origin when resolution reached a particular source.
 
 `command_line` means the option supplied the value. `environment` means the environment callback supplied it. `ini_file` means the loaded INI entry supplied it. `default_value` means the field's schema default was used. This is also the order in which the resolver checks sources.
 
-### `config_snapshot_t` {#config-snapshot}
+### `config_snapshot_t` <a name="config-snapshot"></a>
 
-{{signature:riwo.toolkit.config-snapshot}}
+<!-- signature:riwo.toolkit.config-snapshot -->
 
 The map keys are the schema keys of all resolved fields. Use `find()` for an optional field that may be absent.
 
-### `config_error` {#config-error}
+### `config_error` <a name="config-error"></a>
 
 ```cpp
 struct config_error
@@ -112,13 +112,13 @@ struct config_error
 
 `key` identifies the field. When present, `source` and `source_key` identify the input to inspect. `error` contains the underlying error code for a failed environment lookup. Diagnostics omit the input value.
 
-### `config_error_code` {#config-error-code}
+### `config_error_code` <a name="config-error-code"></a>
 
-{{signature:riwo.toolkit.config-error-code}}
+<!-- signature:riwo.toolkit.config-error-code -->
 
 `invalid_field` identifies an invalid or duplicate key or invalid bounds. `missing` identifies a required field with no value. `invalid_type` identifies a conversion failure and `out_of_range` a value outside its inclusive bounds. `source_error` reports a failed environment lookup.
 
-## Resolve a field and read its value {#behavior}
+## Resolve a field and read its value <a name="behavior"></a>
 
 With default inputs, only the field defaults are available. This function resolves an integer port and reads its typed value. With the schema shown it returns `8080`.
 
@@ -137,10 +137,10 @@ int64_t default_port()
 
 When multiple sources are supplied, the first available value wins in this order: command-line option, environment variable, INI setting, then default. A present but invalid higher-priority value produces a diagnostic. An absent higher-priority value allows the next source to be consulted.
 
-## Handling validation errors {#errors}
+## Handling validation errors <a name="errors"></a>
 
 Read the error vector before accessing a snapshot. For example, a port of `0` with `minimum = 1` yields `out_of_range`. If another required field has no value, both diagnostics are returned in field order. For integer bounds use `int64_t`, and for real bounds use finite `double` values. Bounds are inclusive and the minimum must be less than or equal to the maximum.
 
-## See also {#related}
+## See also <a name="related"></a>
 
-The [configuration example]({{page:toolkit.example.config}}) prints diagnostics with the source key for each field. [Parse command-line arguments]({{page:toolkit.parse-arguments}}) shows how to populate `inputs.options`, and the [INI example]({{page:toolkit.example.ini}}) loads a file for `inputs.file`.
+The [configuration example](config-example.md) prints diagnostics with the source key for each field. [Parse command-line arguments](parse-arguments.md) shows how to populate `inputs.options`, and the [INI example](ini-example.md) loads a file for `inputs.file`.

@@ -149,8 +149,8 @@ set(encoding_page "en/crypto/base64-api.md")
 
 file(READ "${source}/${encoding_page}" original)
 
-string(REPLACE "{{signature:riwo.crypto.base64-encode.bytes}}"
-	"{{signature:riwo.crypto.base64-encode.text}}" misplaced "${original}"
+string(REPLACE "<!-- signature:riwo.crypto.base64-encode.bytes -->"
+	"<!-- signature:riwo.crypto.base64-encode.text -->" misplaced "${original}"
 )
 check_edit("${encoding_page}" "${misplaced}" "signature outside its API anchor")
 
@@ -177,11 +177,30 @@ check_edit("${api_file}" "${inherited}" "")
 string(JSON translation GET "${pages}" pages ${tutorial_index} localizations zh-CN source)
 file(READ "${source}/${translation}" original)
 
-string(REPLACE "{#verify}" "{#temp}" swapped "${original}")
-string(REPLACE "{#steps}" "{#verify}" swapped "${swapped}")
+string(REPLACE [[name="verify"]] [[name="temp"]] swapped "${original}")
+string(REPLACE [[name="steps"]] [[name="verify"]] swapped "${swapped}")
 
-string(REPLACE "{#temp}" "{#steps}" swapped "${swapped}")
+string(REPLACE [[name="temp"]] [[name="steps"]] swapped "${swapped}")
 check_edit("${translation}" "${swapped}" "different heading anchors or order")
+
+# Check what repository readers actually follow, including content that is
+# replaced during generation. A valid generated manual alone cannot catch this.
+set(index_page "zh-CN/reference/api-index-core.md")
+file(READ "${source}/${index_page}" original)
+
+string(REPLACE "../core/exec.md" "../core/missing.md" broken "${original}")
+check_edit("${index_page}" "${broken}" "missing Markdown page")
+
+string(REPLACE "<!-- /api-index -->" "" broken "${original}")
+check_edit("${index_page}" "${broken}" "missing <!-- /api-index -->")
+
+set(guide "zh-CN/getting-started/first-core-application.md")
+
+file(READ "${source}/${guide}" original)
+string(REPLACE "](build-install.md)" "]({{page:getting-started.build-install}})" broken "${original}")
+
+check_edit("${guide}" "${broken}" "invalid Markdown URL")
+check_edit("${guide}" "${original}\n[Missing](#missing)\n" "missing Markdown anchor")
 
 string(JSON body GET "${pages}" pages ${article_index} localizations en source)
 file(READ "${source}/${body}" original)

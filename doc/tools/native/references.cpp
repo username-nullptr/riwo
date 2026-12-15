@@ -1,10 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
 // SPDX-License-Identifier: MIT
 
-#include <ranges>
-
 #include "contract.h"
-#include <riwo/core/cxx/exception.h>
+#include <riwo/core/global.h>
+#include <ranges>
 #include <regex>
 
 namespace docs { namespace
@@ -223,7 +222,7 @@ struct reference_builder
 		return not published_only or field(entity.at("localizations").at(lang), "status") == "published";
 	}
 
-	void extract(const fs::path &source)
+	void extract()
 	{
 		for(const auto &[id, topic] : topics)
 		{
@@ -243,7 +242,7 @@ struct reference_builder
 				std::set<std::string> seen {};
 				std::string links {};
 
-				for(auto &section : sections(article_body(source, *topic, lang)))
+				for(auto &section : sections(contract.article_body(*topic, lang)))
 				{
 					if( auto found = ids.find(section.anchor); found != ids.end() )
 					{
@@ -507,20 +506,19 @@ const json &documentation_contract::example(const std::string &id) const {
 	return find_record(examples.at("examples"), example_index, id);
 }
 
-std::string article_body(const fs::path &source, const json &page, const std::string &locale)
+const std::string &documentation_contract::article_body(const json &page, const std::string &locale) const
 {
 	auto &local = page.at("localizations").at(locale);
 	if( local.contains("body") )
 		return local.at("body").string();
 
-	auto &path = field(local, "source");
-	return read_file(source / std::u8string(path.begin(), path.end()));
+	return source_bodies.at(field(local, "source"));
 }
 
 void prepare_references(documentation_contract &contract, const fs::path &source, bool published_only)
 {
 	reference_builder refs(contract, published_only);
-	refs.extract(source);
+	refs.extract();
 	refs.assemble(contract, read_json(source / "assets/ui.json"));
 
 	// Assembly replaces both arrays and moves declarations to their final pages.

@@ -1,6 +1,6 @@
 Use `riwo::flags<Enum>` to store a bit mask built from a single enum type. It stores a `uint32_t` mask and exposes enum-aware set operations.
 
-## Header and CMake {#header-and-cmake}
+## Header and CMake <a name="header-and-cmake"></a>
 
 Include the relevant header `<riwo/core/flags.h>` and link the Core component.
 
@@ -9,7 +9,7 @@ find_package(Riwo CONFIG REQUIRED COMPONENTS core)
 target_link_libraries(app PRIVATE Riwo::core)
 ```
 
-## Behavior {#behavior}
+## Behavior <a name="behavior"></a>
 
 Choose enum values representing bit masks. A default object has an empty mask. Constructing from a list combines its masks with bitwise OR. `test_flag(f)` requires every bit of `f` to be set. A zero mask matches only an empty object. `set_flag(f, false)` clears the named bits and returns the original object for chaining.
 
@@ -17,7 +17,7 @@ Bitwise assignment updates the mask. The corresponding non-assignment forms crea
 
 The declaration macro creates a type alias. Put the operator macro in the enum's namespace to add enum-to-enum and enum-to-flags OR overloads.
 
-### Example {#example}
+### Example <a name="example"></a>
 
 Declare the mask and enum operators in the enum namespace. This example sets both flags and then clears write access.
 
@@ -36,223 +36,223 @@ void check() {
 }
 ```
 
-## Errors and boundary cases {#errors}
+## Errors and boundary cases <a name="errors"></a>
 
 The enum and integral-mask concepts limit the representation to types no wider than 32 bits. Conversions follow C++ conversions for the requested arithmetic or enum type. Concurrent mutation of one mask requires caller synchronization.
 
-## Declarations {#declarations}
+## Declarations <a name="declarations"></a>
 
-### `riwo::concepts::flag_template` {#flags-flag-template}
+### `riwo::concepts::flag_template` <a name="flags-flag-template"></a>
 
-{{signature:riwo.core.flags.flag-template}}
+<!-- signature:riwo.core.flags.flag-template -->
 
 Requires an enum with storage no larger than uint32_t.
 
-### `riwo::concepts::flag_number` {#flags-flag-number}
+### `riwo::concepts::flag_number` <a name="flags-flag-number"></a>
 
-{{signature:riwo.core.flags.flag-number}}
+<!-- signature:riwo.core.flags.flag-number -->
 
 Requires an integral type with storage no larger than uint32_t.
 
-### `riwo::flags` {#flags-flags}
+### `riwo::flags` <a name="flags-flags"></a>
 
-{{signature:riwo.core.flags.flags}}
+<!-- signature:riwo.core.flags.flags -->
 
 Stores an enum-specific bit mask in one uint32_t value.
 
-### `riwo::flags::enum_t` {#flags-enum-t}
+### `riwo::flags::enum_t` <a name="flags-enum-t"></a>
 
-{{signature:riwo.core.flags.enum-t}}
+<!-- signature:riwo.core.flags.enum-t -->
 
 Names the enum type used by this mask.
 
-### `flags (default)` {#flags-constructor-default}
+### `flags (default)` <a name="flags-constructor-default"></a>
 
-{{signature:riwo.core.flags.constructor-default}}
+<!-- signature:riwo.core.flags.constructor-default -->
 
 Creates an empty mask.
 
-### `flags (enum)` {#flags-constructor-enum}
+### `flags (enum)` <a name="flags-constructor-enum"></a>
 
-{{signature:riwo.core.flags.constructor-enum}}
+<!-- signature:riwo.core.flags.constructor-enum -->
 
 Uses the numeric value of a single enum mask.
 
-### `flags (copy)` {#flags-constructor-copy}
+### `flags (copy)` <a name="flags-constructor-copy"></a>
 
-{{signature:riwo.core.flags.constructor-copy}}
+<!-- signature:riwo.core.flags.constructor-copy -->
 
 Copies the original numeric mask.
 
-### `flags (list)` {#flags-constructor-list}
+### `flags (list)` <a name="flags-constructor-list"></a>
 
-{{signature:riwo.core.flags.constructor-list}}
+<!-- signature:riwo.core.flags.constructor-list -->
 
 ORs the masks in the initializer list.
 
-### `riwo::flags::operator =` {#flags-copy-assignment}
+### `riwo::flags::operator =` <a name="flags-copy-assignment"></a>
 
-{{signature:riwo.core.flags.copy-assignment}}
+<!-- signature:riwo.core.flags.copy-assignment -->
 
 Copies the mask and returns the destination.
 
-### `operator&= (integer)` {#flags-and-assign-integer}
+### `operator&= (integer)` <a name="flags-and-assign-integer"></a>
 
-{{signature:riwo.core.flags.and-assign-integer}}
+<!-- signature:riwo.core.flags.and-assign-integer -->
 
 Updates and returns this mask using bitwise AND with the supplied integer operand.
 
-### `operator&= (enum)` {#flags-and-assign-enum}
+### `operator&= (enum)` <a name="flags-and-assign-enum"></a>
 
-{{signature:riwo.core.flags.and-assign-enum}}
+<!-- signature:riwo.core.flags.and-assign-enum -->
 
 Updates and returns this mask using bitwise AND with the supplied enum operand.
 
-### `operator|= (flags)` {#flags-or-assign-flags}
+### `operator|= (flags)` <a name="flags-or-assign-flags"></a>
 
-{{signature:riwo.core.flags.or-assign-flags}}
+<!-- signature:riwo.core.flags.or-assign-flags -->
 
 Updates and returns this mask using bitwise OR with the supplied flags operand.
 
-### `operator|= (enum)` {#flags-or-assign-enum}
+### `operator|= (enum)` <a name="flags-or-assign-enum"></a>
 
-{{signature:riwo.core.flags.or-assign-enum}}
+<!-- signature:riwo.core.flags.or-assign-enum -->
 
 Updates and returns this mask using bitwise OR with the supplied enum operand.
 
-### `operator^= (flags)` {#flags-xor-assign-flags}
+### `operator^= (flags)` <a name="flags-xor-assign-flags"></a>
 
-{{signature:riwo.core.flags.xor-assign-flags}}
+<!-- signature:riwo.core.flags.xor-assign-flags -->
 
 Updates and returns this mask using bitwise XOR with the supplied flags operand.
 
-### `operator^= (enum)` {#flags-xor-assign-enum}
+### `operator^= (enum)` <a name="flags-xor-assign-enum"></a>
 
-{{signature:riwo.core.flags.xor-assign-enum}}
+<!-- signature:riwo.core.flags.xor-assign-enum -->
 
 Updates and returns this mask using bitwise XOR with the supplied enum operand.
 
-### `operator& (integer)` {#flags-and-integer}
+### `operator& (integer)` <a name="flags-and-integer"></a>
 
-{{signature:riwo.core.flags.and-integer}}
+<!-- signature:riwo.core.flags.and-integer -->
 
 Returns a new mask from bitwise AND with the supplied integer operand.
 
-### `operator& (enum)` {#flags-and-enum}
+### `operator& (enum)` <a name="flags-and-enum"></a>
 
-{{signature:riwo.core.flags.and-enum}}
+<!-- signature:riwo.core.flags.and-enum -->
 
 Returns a new mask from bitwise AND with the supplied enum operand.
 
-### `operator| (flags)` {#flags-or-flags}
+### `operator| (flags)` <a name="flags-or-flags"></a>
 
-{{signature:riwo.core.flags.or-flags}}
+<!-- signature:riwo.core.flags.or-flags -->
 
 Returns a new mask from bitwise OR with the supplied flags operand.
 
-### `operator| (enum)` {#flags-or-enum}
+### `operator| (enum)` <a name="flags-or-enum"></a>
 
-{{signature:riwo.core.flags.or-enum}}
+<!-- signature:riwo.core.flags.or-enum -->
 
 Returns a new mask from bitwise OR with the supplied enum operand.
 
-### `operator^ (flags)` {#flags-xor-flags}
+### `operator^ (flags)` <a name="flags-xor-flags"></a>
 
-{{signature:riwo.core.flags.xor-flags}}
+<!-- signature:riwo.core.flags.xor-flags -->
 
 Returns a new mask from bitwise XOR with the supplied flags operand.
 
-### `operator^ (enum)` {#flags-xor-enum}
+### `operator^ (enum)` <a name="flags-xor-enum"></a>
 
-{{signature:riwo.core.flags.xor-enum}}
+<!-- signature:riwo.core.flags.xor-enum -->
 
 Returns a new mask from bitwise XOR with the supplied enum operand.
 
-### `riwo::flags::operator~` {#flags-complement}
+### `riwo::flags::operator~` <a name="flags-complement"></a>
 
-{{signature:riwo.core.flags.complement}}
+<!-- signature:riwo.core.flags.complement -->
 
 Returns the bitwise complement converted through the enum type.
 
-### `riwo::flags::operator!` {#flags-empty-test}
+### `riwo::flags::operator!` <a name="flags-empty-test"></a>
 
-{{signature:riwo.core.flags.empty-test}}
+<!-- signature:riwo.core.flags.empty-test -->
 
 Returns true for an empty mask.
 
-### `operator<=> (flags)` {#flags-compare-flags}
+### `operator<=> (flags)` <a name="flags-compare-flags"></a>
 
-{{signature:riwo.core.flags.compare-flags}}
-
-Orders operands according to their numeric mask values.
-
-### `operator== (flags)` {#flags-equal-flags}
-
-{{signature:riwo.core.flags.equal-flags}}
-
-Compares the complete numeric masks for equality.
-
-### `operator<=> (enum)` {#flags-compare-enum}
-
-{{signature:riwo.core.flags.compare-enum}}
+<!-- signature:riwo.core.flags.compare-flags -->
 
 Orders operands according to their numeric mask values.
 
-### `operator== (enum)` {#flags-equal-enum}
+### `operator== (flags)` <a name="flags-equal-flags"></a>
 
-{{signature:riwo.core.flags.equal-enum}}
+<!-- signature:riwo.core.flags.equal-flags -->
 
 Compares the complete numeric masks for equality.
 
-### `riwo::flags::operator T` {#flags-arithmetic-conversion}
+### `operator<=> (enum)` <a name="flags-compare-enum"></a>
 
-{{signature:riwo.core.flags.arithmetic-conversion}}
+<!-- signature:riwo.core.flags.compare-enum -->
+
+Orders operands according to their numeric mask values.
+
+### `operator== (enum)` <a name="flags-equal-enum"></a>
+
+<!-- signature:riwo.core.flags.equal-enum -->
+
+Compares the complete numeric masks for equality.
+
+### `riwo::flags::operator T` <a name="flags-arithmetic-conversion"></a>
+
+<!-- signature:riwo.core.flags.arithmetic-conversion -->
 
 Converts the stored bit pattern to the requested arithmetic type.
 
-### `riwo::flags::operator enum_t` {#flags-enum-conversion}
+### `riwo::flags::operator enum_t` <a name="flags-enum-conversion"></a>
 
-{{signature:riwo.core.flags.enum-conversion}}
+<!-- signature:riwo.core.flags.enum-conversion -->
 
 Casts the full numeric mask to the enum type.
 
-### `riwo::flags::operator*` {#flags-dereference}
+### `riwo::flags::operator*` <a name="flags-dereference"></a>
 
-{{signature:riwo.core.flags.dereference}}
+<!-- signature:riwo.core.flags.dereference -->
 
 Returns the uint32_t representation.
 
-### `riwo::flags::value` {#flags-value}
+### `riwo::flags::value` <a name="flags-value"></a>
 
-{{signature:riwo.core.flags.value}}
+<!-- signature:riwo.core.flags.value -->
 
 Returns the mask converted to T, defaulting to uint32_t.
 
-### `riwo::flags::test_flag` {#flags-test-flag}
+### `riwo::flags::test_flag` <a name="flags-test-flag"></a>
 
-{{signature:riwo.core.flags.test-flag}}
+<!-- signature:riwo.core.flags.test-flag -->
 
 Requires all bits in the operand. A zero operand only matches an empty mask.
 
-### `riwo::flags::set_flag` {#flags-set-flag}
+### `riwo::flags::set_flag` <a name="flags-set-flag"></a>
 
-{{signature:riwo.core.flags.set-flag}}
+<!-- signature:riwo.core.flags.set-flag -->
 
 Sets or clears the supplied bits and returns this mask.
 
-### `RIWO_DECLARE_FLAGS` {#flags-riwo-declare-flags}
+### `RIWO_DECLARE_FLAGS` <a name="flags-riwo-declare-flags"></a>
 
-{{signature:riwo.core.flags.riwo-declare-flags}}
+<!-- signature:riwo.core.flags.riwo-declare-flags -->
 
 Declares a type alias from the name and enum type supplied to the macro.
 
-### `RIWO_DECLARE_OPERATORS_FOR_FLAGS` {#flags-riwo-declare-operators-for-flags}
+### `RIWO_DECLARE_OPERATORS_FOR_FLAGS` <a name="flags-riwo-declare-operators-for-flags"></a>
 
-{{signature:riwo.core.flags.riwo-declare-operators-for-flags}}
+<!-- signature:riwo.core.flags.riwo-declare-operators-for-flags -->
 
 Defines enum-to-enum and enum-to-flags OR overloads for the specified alias.
 
-## Related documentation {#related}
+## Related documentation <a name="related"></a>
 
-- {{page:module.core}}
-- {{page:api.core.values-and-parameters}}
+- [Core Module](../modules/core-index.md)
+- [Text values and parameter containers](values-and-parameters-api.md)

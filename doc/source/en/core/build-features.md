@@ -1,6 +1,6 @@
 Check the version, Asio provider and optional components compiled into an installed SDK.
 
-## Header and CMake {#header-and-cmake}
+## Header and CMake <a name="header-and-cmake"></a>
 
 ```cpp
 #include <riwo/core/cxx/configs.h>
@@ -11,11 +11,11 @@ find_package(Riwo CONFIG REQUIRED COMPONENTS core)
 target_link_libraries(app PRIVATE Riwo::core)
 ```
 
-## Detailed description {#behavior}
+## Detailed description <a name="behavior"></a>
 
 The declarations show the CMake input template. During configuration CMake writes the installed `configs.h`, replacing the version placeholders with numbers and `#cmakedefine01` with `#define` and a value of 0 or 1. Use `#if` for these switches because a disabled switch is still defined.
 
-### Example {#example}
+### Example <a name="example"></a>
 
 ```cpp
 #if RIWO_HTTP_SUPPORT
@@ -23,104 +23,104 @@ The declarations show the CMake input template. During configuration CMake write
 #endif
 ```
 
-## Errors and lifetime {#errors}
+## Errors and lifetime <a name="errors"></a>
 
 Use the generated header from the same installation as the linked libraries. Conflicting provider and linkage definitions can select incompatible types or symbols.
 
-## Declarations {#declarations}
+## Declarations <a name="declarations"></a>
 
-### `RIWO_VERSION_MAJOR` {#major}
+### `RIWO_VERSION_MAJOR` <a name="major"></a>
 
-{{signature:riwo.core.build-features.major}}
+<!-- signature:riwo.core.build-features.major -->
 
 The major version component selected by the project configuration.
 
-### `RIWO_VERSION_MINOR` {#minor}
+### `RIWO_VERSION_MINOR` <a name="minor"></a>
 
-{{signature:riwo.core.build-features.minor}}
+<!-- signature:riwo.core.build-features.minor -->
 
 The minor version component selected by the project configuration.
 
-### `RIWO_VERSION_PATCH` {#patch}
+### `RIWO_VERSION_PATCH` <a name="patch"></a>
 
-{{signature:riwo.core.build-features.patch}}
+<!-- signature:riwo.core.build-features.patch -->
 
 The patch component of the configured SDK version.
 
-### `RIWO_OPENSSL_SUPPORT` {#openssl}
+### `RIWO_OPENSSL_SUPPORT` <a name="openssl"></a>
 
-{{signature:riwo.core.build-features.openssl}}
+<!-- signature:riwo.core.build-features.openssl -->
 
 Indicates whether this SDK was built with OpenSSL integration.
 
-### `RIWO_USING_BOOST_ASIO` {#boost-asio}
+### `RIWO_USING_BOOST_ASIO` <a name="boost-asio"></a>
 
-{{signature:riwo.core.build-features.boost-asio}}
+<!-- signature:riwo.core.build-features.boost-asio -->
 
 Selects Boost.Asio when set to 1 and standalone Asio when set to 0. This affects `riwo::error_code` and the other Asio aliases.
 
-### `RIWO_BUILD_STATIC` {#static}
+### `RIWO_BUILD_STATIC` <a name="static"></a>
 
-{{signature:riwo.core.build-features.static}}
+<!-- signature:riwo.core.build-features.static -->
 
 Indicates whether the SDK was configured for static linking.
 
-### `RIWO_CRYPTO_SUPPORT` {#crypto}
+### `RIWO_CRYPTO_SUPPORT` <a name="crypto"></a>
 
-{{signature:riwo.core.build-features.crypto}}
+<!-- signature:riwo.core.build-features.crypto -->
 
-Records whether [Crypto]({{page:module.crypto}}) was enabled in this SDK. Use the component’s imported target when linking an application that calls it.
+Records whether [Crypto](../modules/crypto-index.md) was enabled in this SDK. Use the component’s imported target when linking an application that calls it.
 
-### `RIWO_CORO_SUPPORT` {#coroutine}
+### `RIWO_CORO_SUPPORT` <a name="coroutine"></a>
 
-{{signature:riwo.core.build-features.coroutine}}
+<!-- signature:riwo.core.build-features.coroutine -->
 
-Records whether [Coroutine]({{page:module.coro}}) was enabled in this SDK. Use the component’s imported target when linking an application that calls it.
+Records whether [Coroutine](../modules/coroutine-index.md) was enabled in this SDK. Use the component’s imported target when linking an application that calls it.
 
-### `RIWO_SYSTEM_SUPPORT` {#system}
+### `RIWO_SYSTEM_SUPPORT` <a name="system"></a>
 
-{{signature:riwo.core.build-features.system}}
+<!-- signature:riwo.core.build-features.system -->
 
-Records whether [System]({{page:module.system}}) was enabled in this SDK. Use the component’s imported target when linking an application that calls it.
+Records whether [System](../modules/system-index.md) was enabled in this SDK. Use the component’s imported target when linking an application that calls it.
 
-### `RIWO_HTTP_SUPPORT` {#http}
+### `RIWO_HTTP_SUPPORT` <a name="http"></a>
 
-{{signature:riwo.core.build-features.http}}
+<!-- signature:riwo.core.build-features.http -->
 
-Records whether [HTTP]({{page:module.http}}) was enabled in this SDK. Use the component’s imported target when linking an application that calls it.
+Records whether [HTTP](../modules/http-index.md) was enabled in this SDK. Use the component’s imported target when linking an application that calls it.
 
-### `RIWO_WEBSOCKET_SUPPORT` {#websocket}
+### `RIWO_WEBSOCKET_SUPPORT` <a name="websocket"></a>
 
-{{signature:riwo.core.build-features.websocket}}
+<!-- signature:riwo.core.build-features.websocket -->
 
-Records whether [WebSocket]({{page:module.websocket}}) was enabled in this SDK. Use the component’s imported target when linking an application that calls it.
+Records whether [WebSocket](../modules/websocket-index.md) was enabled in this SDK. Use the component’s imported target when linking an application that calls it.
 
-### `RIWO_TOOLKIT_SUPPORT` {#toolkit}
+### `RIWO_TOOLKIT_SUPPORT` <a name="toolkit"></a>
 
-{{signature:riwo.core.build-features.toolkit}}
+<!-- signature:riwo.core.build-features.toolkit -->
 
-Records whether [Toolkit]({{page:module.toolkit}}) was enabled in this SDK. Use the component’s imported target when linking an application that calls it.
+Records whether [Toolkit](../modules/toolkit-index.md) was enabled in this SDK. Use the component’s imported target when linking an application that calls it.
 
-### `RIWO_MSGBUS_SUPPORT` {#msgbus}
+### `RIWO_MSGBUS_SUPPORT` <a name="msgbus"></a>
 
-{{signature:riwo.core.build-features.msgbus}}
+<!-- signature:riwo.core.build-features.msgbus -->
 
-Records whether [Msgbus]({{page:module.msgbus}}) was enabled in this SDK. Use the component’s imported target when linking an application that calls it.
+Records whether [Msgbus](../modules/msgbus-index.md) was enabled in this SDK. Use the component’s imported target when linking an application that calls it.
 
-### `RIWO_IO_URING_SUPPORT` {#uring}
+### `RIWO_IO_URING_SUPPORT` <a name="uring"></a>
 
-{{signature:riwo.core.build-features.uring}}
+<!-- signature:riwo.core.build-features.uring -->
 
 Reports whether the SDK selected the io_uring backend for Asio.
 
-### `riwo::openssl_available_v` {#openssl-available}
+### `riwo::openssl_available_v` <a name="openssl-available"></a>
 
-{{signature:riwo.core.build-features.openssl-available}}
+<!-- signature:riwo.core.build-features.openssl-available -->
 
 Compile-time boolean corresponding to `RIWO_OPENSSL_SUPPORT`. Use it with `if constexpr` for code that can be parsed in either build.
 
-## See also {#related}
+## See also <a name="related"></a>
 
-- {{page:cmake.options}}
-- {{page:api.core.runtime-info}}
-- {{page:api.core.error-code-adapter}}
+- [CMake options and components](../cmake/options-reference.md)
+- [Version, text encoding and process utilities](runtime-info.md)
+- [error_code_adapter](error-code-adapter.md)

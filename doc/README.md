@@ -7,9 +7,9 @@
 | [Choose modules](source/en/cmake/options-reference.md) · [Use an installed package](source/en/getting-started/package-discovery.md) | [选择模块](source/zh-CN/cmake/options-reference.md) · [使用已安装的包](source/zh-CN/getting-started/package-discovery.md) |
 | [Example catalog](source/en/examples/catalog.md) · [API index](source/en/reference/api-index.md) | [示例目录](source/zh-CN/examples/catalog.md) · [API 索引](source/zh-CN/reference/api-index.md) |
 
-These links open the source pages. Build the manual to expand code snippets, resolve cross-references and search for individual API overloads offline.
+Follow links between Markdown pages, API sections and example files directly in the repository. Build the HTML manual for inline code snippets, declarations and offline search by overload.
 
-上表链接指向中英文源稿。按下方命令构建后，打开 `build/doc-manual/output/doc/site/zh-CN/index.html`，即可离线阅读完整示例、跳转到相关页面，或按签名查找重载。
+在 Gitee 上可直接点击文档链接，查看相关章节、API 说明和示例源码。按下方命令构建后，打开 `build/doc-manual/output/doc/site/zh-CN/index.html`，还可在正文中查看代码片段、函数声明，或离线按签名查找重载。
 
 ## Build and install the HTML manual
 
@@ -51,19 +51,22 @@ Run the `riwo.docs.browse.check` target to detect missing, stale or extra pages 
 ## Edit a page
 
 1. Find the page ID in [page-map.json](source/shared/page-map.json). Edit the paired UTF-8 files in [source/en/](source/en/) and [source/zh-CN/](source/zh-CN/). The map supplies each page's title, navigation label, URL slug, version and translation status.
-2. Keep published slugs and heading anchors stable. Translate the heading text and keep the same anchors in the same order, as in `## Overview {#overview}` and `## 概览 {#overview}`. Use the [glossary](source/shared/glossary.json) for terminology and [ui.json](source/assets/ui.json) for interface text.
+2. Keep published slugs and heading anchors stable. Translate the heading text and keep the same anchors in the same order, as in `## Overview <a name="overview"></a>` and `## 概览 <a name="overview"></a>`. Use the [glossary](source/shared/glossary.json) for terminology and [ui.json](source/assets/ui.json) for interface text.
 3. For a new page, register both translations in the map. Follow the required fields and sections for its type in [content-schema.json](source/shared/content-schema.json). A tutorial needs a way to verify the result and recover from common errors. For a runnable example, register its target, source and dependencies in [examples.json](source/shared/examples.json).
 4. [Check both manuals](#check-both-manuals) and follow the changed links in each language.
 
-Use the same identifiers in both translations. The [Core execution example](source/en/core/execution.md) pulls its code from the `docs:begin` and `docs:end` markers in [execution.cpp](../examples/core/execution.cpp).
+Write ordinary relative Markdown links from the current file. The generator uses the source paths in the page map and the anchors in the API manifest to find the final destinations. For example, from either language's `getting-started/first-core-application.md` you can use these links.
 
 | In the source page | Generated content |
 | --- | --- |
-| `{{page:core.execution}}` | Link to the example in the reader's language |
-| `{{api:riwo.core.exec}}` | Link to the selected overload |
-| `{{signature:riwo.core.exec}}` | Declaration under its matching heading |
-| `{{snippet:core.execution.main}}` on its own line | Code between the named markers |
-| `[Source]({{repo:examples/core/execution.cpp}})` | Link to the source file |
+| `[Build guide](build-install.md)` | Link to the guide in the reader's language |
+| `[Overview](introduction.md#overview)` | Link to a section |
+| `[exec(context)](../core/execution-scheduling-api.md#exec-context)` | Link to the selected overload on its reference page |
+| `[Source](../../../../examples/core/execution.cpp)` | Link to the source file |
+
+Use the same identifiers in both translations. Put `<!-- signature:riwo.core.exec -->` under the matching API heading to insert the declaration in the built manuals.
+
+The [Core execution example](source/en/core/execution.md) places a link to [execution.cpp](../examples/core/execution.cpp) between `<!-- snippet:core.execution.main -->` and `<!-- /snippet -->`. The generator replaces the link with the code between the matching `docs:begin` and `docs:end` markers. Similarly, keep the topic links in the [Core API index](source/en/reference/api-index-core.md) between `<!-- api-index:Core -->` and `<!-- /api-index -->` so the manuals can replace them with the full symbol list.
 
 ## Review API changes
 
@@ -78,7 +81,7 @@ cmake --build build/doc-manual --config Release --target riwo.docs.api.refresh
 3. Update the relevant [review batch](source/shared/api-dispositions/) and its `candidate_count` across all `reviewed_headers`. Indexed declarations and recognized compatibility aliases already count. For other candidates, preserve the signature and conditions. Record `documented-under` with a `parent_entity_id` or `excluded`, and explain the decision. Register new batches in `api-review.json`.
 4. Run `riwo.docs.api.check` to catch missing, conflicting or stale decisions. The `riwo.docs.api.coverage` target writes a [coverage report](API_COVERAGE.md) to `build/doc-manual/output/doc/api/API_COVERAGE.md`. It counts declarations and reference pages by component.
 
-The generator groups overloads on one reference page and members under their owning type. For a topic covering several symbols, set `primary` in the page map to keep the main entity at the topic URL. Link to other symbols by API ID so the generator can resolve their reference pages.
+The generator groups overloads on one reference page and members under their owning type. For a topic covering several symbols, set `primary` in the page map to keep the main entity at the topic URL. Link to each symbol's source page and include its anchor to select the right declaration.
 
 ## Check both manuals
 
@@ -87,7 +90,7 @@ cmake --build build/doc-manual --config Release --target riwo.docs.check
 ctest --test-dir build/doc-manual -C Release -L docs --output-on-failure --no-tests=error
 ```
 
-The build regenerates both manuals and the coverage report, then checks snippets, links, anchors and the search index. The [documentation tests](../test/doc/) cover the content contract, HTML, Markdown, API inventory and versioned publication. If CMake finds Python 3.8 or newer in a native build, the site test also follows local links over HTTP under a nested path prefix.
+The build checks links and anchors in the original Markdown, including links inside snippet and API index blocks. It regenerates both manuals and the coverage report, then checks snippets, links, anchors and the search index. The [documentation tests](../test/doc/) cover the content contract, HTML, Markdown, API inventory and versioned publication. If CMake finds Python 3.8 or newer in a native build, the site test also follows local links over HTTP under a nested path prefix.
 
 To compare published URLs, anchors and translation states, configure with `-DRIWO_DOCS_PREVIOUS_SOURCE=<previous-checkout>/doc/source`. Include the previous Markdown files and shared manifests. When English changes, update the published Chinese translation or mark it `outdated` for review.
 

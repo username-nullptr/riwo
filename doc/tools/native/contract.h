@@ -5,8 +5,8 @@
 #define RIWO_DOC_TOOLS_NATIVE_CONTRACT_H
 
 #include "json.h"
-#include <set>
 #include <unordered_map>
+#include <set>
 
 namespace docs
 {
@@ -31,6 +31,7 @@ struct documentation_contract
 
 	fs::path repository_root {};
 	std::map<std::string, std::set<std::string>> repository_links {};
+	std::map<std::string, std::string> source_bodies {};
 
 	// Offsets stay valid when a prepared contract is copied or moved.
 	using index_t = std::unordered_map<std::string, std::size_t>;
@@ -39,6 +40,7 @@ struct documentation_contract
 	[[nodiscard]] const json &page(const std::string &id) const;
 	[[nodiscard]] const json &entity(const std::string &id) const;
 	[[nodiscard]] const json &example(const std::string &id) const;
+	[[nodiscard]] const std::string &article_body(const json &page, const std::string &locale) const;
 };
 
 [[nodiscard]] documentation_contract load_contract (
@@ -46,9 +48,6 @@ struct documentation_contract
 );
 void prepare_references (
 	documentation_contract &contract, const fs::path &source, bool published_only
-);
-[[nodiscard]] std::string article_body (
-	const fs::path &source, const json &page, const std::string &locale
 );
 [[nodiscard]] std::map<std::string, std::string> extract_snippets(const fs::path &repo);
 

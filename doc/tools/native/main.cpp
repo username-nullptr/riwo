@@ -8,11 +8,8 @@
 #include "check.h"
 
 #include <riwo/core/global.h>
-#include <chrono>
-#include <iostream>
 #include <ranges>
 #include <regex>
-#include <thread>
 
 namespace docs { namespace
 {

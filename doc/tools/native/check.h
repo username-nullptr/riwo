@@ -12,7 +12,7 @@ void check_site (
 	const documentation_contract &contract, const fs::path &output,
 	const std::string &base_url, bool published_only
 );
-void check_browse_links (
+void check_markdown_links (
 	const std::map<std::string, std::string> &files,
 	const fs::path &repository, const fs::path &output
 );

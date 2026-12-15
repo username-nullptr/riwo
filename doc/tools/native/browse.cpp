@@ -2,14 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 #include "browse.h"
-
-#include <ranges>
-
 #include "markdown.h"
 
 #include <riwo/core/cxx/exception.h>
+#include <ranges>
 #include <regex>
-#include <string>
 
 namespace docs { namespace
 {

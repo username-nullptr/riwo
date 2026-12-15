@@ -1,14 +1,16 @@
 The Coroutine `semaphore` example uses a semaphore initialized with two permits to limit six coroutine tasks to at most two active operations.
 
-## What this example does {#what-it-does}
+## What this example does <a name="what-it-does"></a>
 
-Each task awaits `slots.acquire()`, increments the active count, reports entry, suspends for 15 ms, and releases its permit. The last task prints the observed maximum concurrency and stops the event loop. The excerpt is from [`examples/coro/semaphore.cpp`]({{repo:examples/coro/semaphore.cpp}}):
+Each task awaits `slots.acquire()`, increments the active count, reports entry, suspends for 15 ms, and releases its permit. The last task prints the observed maximum concurrency and stops the event loop. The excerpt is from [`examples/coro/semaphore.cpp`](../../../../examples/coro/semaphore.cpp):
 
-{{snippet:coro.semaphore.limit-concurrency}}
+<!-- snippet:coro.semaphore.limit-concurrency -->
+[`examples/coro/semaphore.cpp`](../../../../examples/coro/semaphore.cpp)
+<!-- /snippet -->
 
-The `riwo.example.coro.semaphore` target links `riwo.coro` and [Core]({{page:module.core}}). It takes no arguments, and the maximum concurrency should not exceed the semaphore's initial count of two.
+The `riwo.example.coro.semaphore` target links `riwo.coro` and [Core](../modules/core-index.md). It takes no arguments, and the maximum concurrency should not exceed the semaphore's initial count of two.
 
-## Build and run {#build-and-run}
+## Build and run <a name="build-and-run"></a>
 
 Configure Coroutine examples and build the semaphore target:
 
@@ -22,8 +24,8 @@ On Windows, run `build-coro-semaphore/output/examples/coro/semaphore.exe`. Multi
 
 Task entry order can vary. The final output reports `maximum concurrency = 2`, and the executable exits with status 0.
 
-## Follow the control flow {#control-flow}
+## Follow the control flow <a name="control-flow"></a>
 
 The program dispatches six tasks against a semaphore with two permits. A task cannot increment `active` until it has acquired a permit, so no more than two tasks enter the timed section at once. Each task decrements the count and releases the permit before recording completion. Once all six finish, the last task prints the maximum and calls `riwo::exit()`.
 
-The [Coroutine module overview]({{page:module.coro}}) describes the synchronization primitives.
+The [Coroutine module overview](../modules/coroutine-index.md) describes the synchronization primitives.

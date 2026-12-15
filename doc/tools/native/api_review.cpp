@@ -2,15 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 #include "api_review.h"
-
-#include <algorithm>
-#include <array>
-#include <ranges>
-#include <sstream>
-
 #include "declarations.h"
+
 #include <riwo/core/cxx/exception.h>
-#include <string>
+#include <ranges>
+#include <array>
 
 namespace docs { namespace
 {

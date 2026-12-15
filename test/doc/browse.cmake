@@ -83,18 +83,37 @@ foreach (locale IN ITEMS en zh-CN)
 			require_text("${browse}/${locale}/examples/catalog.md" "### ${link}")
 		endif ()
 
-		file(READ "${browse}/${locale}/${slug}.md" content)
+		string(JSON source_path GET "${page_map}" pages ${i} localizations ${locale} source)
 
-		if (content MATCHES [=[\{\{(page|api|repo|snippet|signature|api-index|anchor):|\{#[a-z0-9-]+\}]=])
-			message(FATAL_ERROR "Unexpanded authoring syntax in ${locale}/${slug}.md")
-		endif ()
+		foreach (path IN ITEMS "${SOURCE}/${source_path}" "${browse}/${locale}/${slug}.md")
+			file(READ "${path}" content)
+
+			if (content MATCHES [=[\{\{(page|api|repo|snippet|signature|api-index|anchor):|\{#[A-Za-z0-9_.-]+\}]=])
+				message(FATAL_ERROR "Unexpanded authoring syntax in ${path}")
+			endif ()
+		endforeach ()
 	endforeach ()
+
+	set(source_guide "${SOURCE}/${locale}/getting-started/first-core-application.md")
+
+	require_text("${source_guide}" "](build-install.md)")
+	require_text("${source_guide}" "](../core/exit.md#exit)")
+
+	require_text("${source_guide}" "](../../../../examples/core/execution.cpp)")
+	require_text("${source_guide}" [[<a name="verify"></a>]])
 
 	set(guide "${browse}/${locale}/getting-started/first-core-application.md")
 	require_text("${guide}" "](build-install.md)")
 
 	require_example_link("${guide}")
 	require_text("${guide}" "](../core/exit.md)")
+
+	# Source filenames, published slugs and split overload pages can differ.
+	require_text("${SOURCE}/${locale}/examples/catalog.md" "](../toolkit/args-parser.md)")
+	require_text("${browse}/${locale}/examples/catalog.md" "](../toolkit/args-parser-example.md)")
+
+	require_text("${SOURCE}/${locale}/crypto/hash-encode-verify.md" "](base64-api.md#encode-text)")
+	require_text("${browse}/${locale}/crypto/hash-encode-verify.md" "](symbols/riwo-crypto-base64-encode.md#encode-text)")
 
 	set(example "${browse}/${locale}/core/execution.md")
 	require_text("${example}" "```cpp")
@@ -263,7 +282,7 @@ file(APPEND "${fixture}" [=[
 // [source example](missing-code-example.cpp)
 ```
 
-[This section](#overview) · [Another guide](build%2dinstall.md#%6Fverview) · [Chinese introduction](../../zh-CN/getting-started/introduction.md#overview) · [Example source]({{repo:examples/core/execution.cpp}}) · [External resource](https://example.org/#intro)
+[This section](#overview) · [Another guide](build%2dinstall.md#%6Fverview) · [Chinese introduction](../../zh-CN/getting-started/introduction.md#overview) · [Example source](../../../../examples/core/execution.cpp) · [External resource](https://example.org/#intro)
 ]=])
 
 invoke(browse "${browse}" TRUE)
@@ -272,18 +291,9 @@ invoke(check-browse "${browse}" TRUE)
 file(READ "${fixture}" valid_source)
 file(SHA256 "${browse}/${article}" expected_digest)
 
-set(broken_links "missing-topic.md" "../core/exec.md#missing-anchor")
-
-if (repo_root STREQUAL browse_root)
-	file(RELATIVE_PATH missing_example "${browse}/en/getting-started" "${REPO}/examples/core/missing-example.cpp")
-	file(RELATIVE_PATH outside_repo "${browse}/en/getting-started" "${REPO}/../outside.md")
-
-	string(REPLACE " " "%20" missing_example "${missing_example}")
-	string(REPLACE " " "%20" outside_repo "${outside_repo}")
-
-	list(APPEND broken_links "${missing_example}" "${outside_repo}")
-endif ()
-
+set(broken_links "missing-topic.md" "../core/exec.md#missing-anchor"
+	"../../../../examples/core/missing-example.cpp" "../../../../../outside.md"
+)
 foreach (broken IN LISTS broken_links)
 	file(WRITE "${fixture}" "${valid_source}\n[Broken link](${broken})\n")
 

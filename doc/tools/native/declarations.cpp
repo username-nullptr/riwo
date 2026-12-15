@@ -3,8 +3,6 @@
 
 #include "declarations.h"
 #include <algorithm>
-#include <cctype>
-#include <cstdint>
 
 namespace docs::declarations
 {
@@ -122,7 +120,7 @@ std::size_t find
 		if( full == synopsis.end() )
 			break;
 
-		at = full + qualified.size();
+		at = full + static_cast<std::vector<std::string>::difference_type>(qualified.size());
 		if( kind != "function" or (at != synopsis.end() and *at == "(") )
 		{
 			synopsis.erase(full, full + (split - qualified.begin()));

@@ -243,12 +243,12 @@ std::map<std::string, std::string> browse_files
 
 			body += "\n\n";
 			body += render_browse_markdown (
-				article_body(source, *page, lang), contract, lang, *page, labels, output
+				contract.article_body(*page, lang), contract, lang, *page, labels, output
 			);
 			add(route, std::move(body));
 		}
 	}
-	check_browse_links(files, contract.repository_root, output);
+	check_markdown_links(files, contract.repository_root, output);
 	return files;
 }
 

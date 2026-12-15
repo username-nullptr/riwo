@@ -96,6 +96,15 @@ if (NOT http_module MATCHES [[href="../../repo-files/examples/http/index.html"]]
 endif ()
 
 foreach (locale en zh-CN)
+	file(READ "${site}/${locale}/getting-started/first-core-application.html" tutorial)
+
+	foreach (url IN ITEMS "build-install.html" "../core/exit.html" "../../repo-files/examples/core/execution.cpp.html")
+		assert_contains("${tutorial}" "href=\"${url}\"" "${locale} first Core application")
+	endforeach ()
+
+	file(READ "${site}/${locale}/crypto/hash-encode-verify.html" crypto_guide)
+	assert_contains("${crypto_guide}" [[href="symbols/riwo-crypto-base64-encode.html#encode-text"]] "${locale} overload link")
+
 	set(index_root "${site}/${locale}/reference/api-index")
 	file(READ "${index_root}.html" overview)
 

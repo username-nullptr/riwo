@@ -1,14 +1,16 @@
 The `modules` example registers three dependent startup modules and cleanup callbacks, prints the dependency graph, initializes modules in dependency order, then shuts them down.
 
-## What this example does {#what-it-does}
+## What this example does <a name="what-it-does"></a>
 
 `foundation` depends on a cleanup-only `logs` module, `cache` depends on `foundation`, and `api` depends on `cache`. The default run initializes all modules and then stops them. Passing `--fail-api` makes the final initializer fail so the module manager reports startup failure and rolls back initialized modules:
 
-{{snippet:toolkit.modules.lifecycle}}
+<!-- snippet:toolkit.modules.lifecycle -->
+[`examples/toolkit/modules/main.cpp`](../../../../examples/toolkit/modules/main.cpp)
+<!-- /snippet -->
 
 The target is `riwo.example.toolkit.modules`. Its sources are `examples/toolkit/modules/main.cpp`, `foundation.cpp`, `cache.cpp`, and `api.cpp`. It links `riwo.toolkit` and accepts the default invocation or `--fail-api`. The normal run returns 0. The failure demonstration returns 1 after rollback. Other arguments print usage and return 2.
 
-## Build and run {#build-and-run}
+## Build and run <a name="build-and-run"></a>
 
 Build Toolkit examples and run the normal startup and shutdown sequence:
 
@@ -24,8 +26,8 @@ Try the rollback path with `./build-toolkit/output/examples/toolkit/modules --fa
 
 On Windows, run `build-toolkit/output/examples/toolkit/modules.exe --fail-api` for a single-configuration build or `build-toolkit/output/examples/toolkit/Release/modules.exe --fail-api` for Visual Studio. For shared builds, add `build-toolkit/output/bin` or its `Release` subdirectory to `PATH`.
 
-## Follow the control flow {#control-flow}
+## Follow the control flow <a name="control-flow"></a>
 
 The registration macros run before `main()`, building a graph from declared parent dependencies and registering optional deinitializers. `main()` validates its sole optional flag and prints `modules::sprint()`. `do_init(argc, argv)` passes the process arguments into initializers and returns failure, unregistered-module, blocked-child, and rollback details. If initialization succeeds, `do_stop()` runs cleanup and reports cleanup failures or busy state. The `--fail-api` initializer returns false, which triggers rollback and skips normal shutdown.
 
-The [Toolkit module overview]({{page:module.toolkit}}) introduces module lifecycle utilities. The [example catalog]({{page:examples.catalog}}) lists other Toolkit targets.
+The [Toolkit module overview](../modules/toolkit-index.md) introduces module lifecycle utilities. The [example catalog](../examples/catalog.md) lists other Toolkit targets.

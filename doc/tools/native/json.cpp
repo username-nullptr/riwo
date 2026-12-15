@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: MIT
 
 #include "json.h"
-#include <riwo/core/cxx/exception.h>
 #include <riwo/core/percent_encoding.h>
 
 namespace docs { namespace

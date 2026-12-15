@@ -6,8 +6,8 @@
 #include "progress.h"
 #include "shell.h"
 
-#include <riwo/core/jthread.h>
 #include <riwo/core/percent_encoding.h>
+#include <riwo/core/jthread.h>
 
 #include <unordered_set>
 #include <regex>
@@ -518,7 +518,7 @@ struct markdown_page
 [[nodiscard]] markdown_page inspect_markdown(const std::string &body, const std::string &route)
 {
 	static const std::regex anchor (
-		R"md(^<a name="([A-Za-z0-9_.-]+)"></a>$)md"
+		R"md(^(?:#{2,4} .+ )?<a name="([A-Za-z0-9_.-]+)"></a>\s*$)md"
 	);
 	static const std::regex token (
 		R"md(\\.|(`+).*?\1(?!`)|\[(?:\\.|[^\]\\])*\]\(([^)\s]+)\))md"
@@ -557,13 +557,10 @@ struct markdown_page
 				route + " has duplicate Markdown anchor " + match[1].str()
 			);
 		}
-		else
+		for(std::sregex_iterator it(line.begin(), line.end(), token), end; it != end; ++it)
 		{
-			for(std::sregex_iterator it(line.begin(), line.end(), token), end; it != end; ++it)
-			{
-				if( (*it)[2].matched )
-					page.links.push_back((*it)[2]);
-			}
+			if( (*it)[2].matched )
+				page.links.push_back((*it)[2]);
 		}
 	}
 	return page;
@@ -571,7 +568,7 @@ struct markdown_page
 
 } // namespace
 
-void check_browse_links
+void check_markdown_links
 (const std::map<std::string, std::string> &files, const fs::path &repository, const fs::path &output)
 {
 	std::map<fs::path, markdown_page> pages {};

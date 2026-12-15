@@ -4,8 +4,8 @@
 #ifndef RIWO_DOC_TOOLS_NATIVE_PROGRESS_H
 #define RIWO_DOC_TOOLS_NATIVE_PROGRESS_H
 
-#include <chrono>
 #include <iostream>
+#include <chrono>
 
 namespace docs
 {

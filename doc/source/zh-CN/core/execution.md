@@ -1,14 +1,16 @@
 本指南以仓库中的 `examples/core/execution.cpp` 为例，演示如何安排立即执行、进入队列和延迟执行的任务，并让事件循环运行到工作完成。
 
-## 示例的行为 {#what-it-does}
+## 示例的行为 <a name="what-it-does"></a>
 
 当当前执行上下文兼容时，`riwo::dispatch()` 会立即运行任务。`riwo::post()` 将任务放入事件循环队列，带有时长参数的重载会延迟安排任务。`riwo::start_timer()` 返回一个用于取消周期定时器的函数。
 
 下面展示完整程序。代码块直接从示例源码提取，因此会与实际构建的代码保持一致。
 
-{{snippet:core.execution.main}}
+<!-- snippet:core.execution.main -->
+[`examples/core/execution.cpp`](../../../../examples/core/execution.cpp)
+<!-- /snippet -->
 
-## 构建和运行 {#build-and-run}
+## 构建和运行 <a name="build-and-run"></a>
 
 启用示例并配置项目，然后构建 Core execution 目标：
 
@@ -30,7 +32,7 @@ $env:PATH = ".\build\output\bin\Release;$env:PATH"
 ./build/output/examples/core/execution
 ```
 
-## 跟踪控制流 {#control-flow}
+## 跟踪控制流 <a name="control-flow"></a>
 
 1. 事件循环启动前，`dispatch()` 运行第一个回调。
 2. `post()` 及其定时重载会把回调加入事件队列。

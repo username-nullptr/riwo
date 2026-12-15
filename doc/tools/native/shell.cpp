@@ -800,7 +800,7 @@ void build_site(const documentation_contract &contract, const fs::path &source,
 			auto &local = translation(page, lang);
 
 			auto route = page_route(page, lang);
-			auto body = article_body(source, page, lang);
+			auto body = contract.article_body(page, lang);
 
 			if( page.contains("example_id") )
 			{

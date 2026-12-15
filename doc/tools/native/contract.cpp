@@ -2,17 +2,13 @@
 // SPDX-License-Identifier: MIT
 
 #include "contract.h"
-
-#include <ranges>
-
 #include "declarations.h"
 #include "inventory.h"
+#include "check.h"
 
-#include <riwo/core/cxx/exception.h>
+#include <riwo/core/global.h>
+#include <ranges>
 #include <regex>
-#include <utility>
-
-#include "riwo/core/cxx/cplusplus.h"
 
 #if defined(__MINGW32__)
 # include <windows.h>
@@ -249,30 +245,120 @@ struct reference
 
 struct page_content
 {
+	std::string body {};
 	anchors_t anchors {};
 	std::vector<reference> references {};
 };
 
-[[nodiscard]] page_content inspect_page(const fs::path &path)
+// Resolve links before splitting topics into symbol pages. HTML and the
+// Markdown manual may both move a declaration away from its source file.
+struct source_links
 {
+	struct page_target {
+		std::string id {}, locale {};
+	};
+	std::map<std::string, page_target> pages {};
+	by_id_t symbols {};
+
+	[[nodiscard]] std::string rewrite(const std::string &line, const std::string &file) const
+	{
+		// Leave inline code, local fragments and external URLs to the renderers.
+		static const std::regex token (
+			R"(`[^`]+`|\[([^\]]+)\]\(([A-Za-z0-9._~/-]+)(#[A-Za-z0-9_.-]+)?\))"
+		);
+		if( line.find("](") == std::string::npos )
+			return line;
+
+		std::string result {};
+		size_t cursor = 0;
+
+		for(std::sregex_iterator it(line.begin(), line.end(), token), end; it!=end; ++it)
+		{
+			auto &m = *it;
+			if( not m[2].matched )
+				continue;
+
+			auto path = (fs::path(file).parent_path() / m[2].str())
+				.lexically_normal().generic_string();
+
+			std::string fragment = m[3];
+			auto diagnostic = file + " invalid source link: " + m[2].str().append(fragment);
+
+			std::string target {};
+			bool default_label = false;
+
+			if( auto page = pages.find(path); page != pages.end() )
+			{
+				auto &[id, lang] = page->second;
+				if( lang != pages.at(file).locale )
+					continue; // Explicit language links keep their destination.
+
+				auto symbol = symbols.find(id + fragment);
+				if( symbol == symbols.end() )
+					target = "{{page:" + id + fragment.append("}}");
+				else
+				{
+					target = "{{api:" + symbol->second->at("entity_id").string() + "}}";
+					default_label = m[1].str() == "`" + symbol->second->at("qualified_name").string() + "`";
+				}
+			}
+			else
+			{
+				require(path.starts_with("../") and fragment.empty(), diagnostic);
+				auto repo_path = (fs::path("doc/source") / path).lexically_normal().generic_string();
+
+				require(not repo_path.starts_with("../"), diagnostic);
+				target = "{{repo:" + repo_path + "}}";
+			}
+			result.append(line, cursor, m.position() - cursor);
+
+			if( default_label )
+				result += target;
+			else
+				result.append("[").append(m[1].str()).append("](").append(target).append(")");
+
+			cursor = m.position() + m.length();
+		}
+		return result.append(line, cursor);
+	}
+};
+
+[[nodiscard]] page_content inspect_page
+(const std::string &label, const std::string &markdown, const source_links *links = nullptr)
+{
+	static const std::regex named_anchor (
+		R"re( <a name="([A-Za-z0-9][A-Za-z0-9_.-]*)"></a>\s*$)re"
+	);
+	static const std::regex directive (
+		R"(^<!-- (signature|snippet|api-index):([A-Za-z0-9_.-]+) -->$)"
+	);
 	page_content content {};
+	std::istringstream input(markdown);
 
-	std::string label = path.generic_string();
-	std::istringstream input(read_file(path));
-
+	std::string fallback_end {};
 	string_set_t seen {};
 	bool fenced = false;
 
 	for(std::string line; std::getline(input, line); )
 	{
-		if( line.starts_with("```") )
+		// Source links in the fallback are checked separately. The manuals
+		// replace the whole block with the current snippet or API index.
+		if( not fallback_end.empty() )
 		{
-			fenced = not fenced;
+			if( line == fallback_end )
+				fallback_end.clear();
+			else
+				require(not line.starts_with("<!--"), (label + " missing ").append(fallback_end));
 			continue;
 		}
-		if( fenced )
-			continue;
+		if( fenced or line.starts_with("```") )
+		{
+			if( line.starts_with("```") )
+				fenced = not fenced;
 
+			content.body.append(line).append("\n");
+			continue;
+		}
 		if( line == "undefined" or line == "[object Object]" )
 		{
 			riwo::runtime_error::loc_throw (
@@ -280,6 +366,19 @@ struct page_content
 			);
 		}
 		std::smatch heading {};
+		if( line.starts_with("##") and std::regex_search(line, heading, named_anchor) )
+			line.replace(heading.position(), heading.length(), " {#" + heading[1].str() + "}");
+
+		if( line.starts_with("<!--") and std::regex_match(line, heading, directive) )
+		{
+			if( heading[1] != "signature" )
+				fallback_end = "<!-- /" + heading[1].str() + " -->";
+			line = "{{" + heading[1].str() + ":" + heading[2].str() + "}}";
+		}
+		if( links )
+			line = links->rewrite(line, label);
+		content.body.append(line).append("\n");
+
 		if( std::regex_match(line, heading, g_heading_pattern) )
 		{
 			auto anchor = heading[1].str();
@@ -300,6 +399,7 @@ struct page_content
 		}
 	}
 	require(not fenced, label + " unclosed fenced code block");
+	require(fallback_end.empty(), label + " missing " + fallback_end);
 	return content;
 }
 
@@ -341,9 +441,30 @@ struct contract_validator
 		);
 	}
 
-	void validate_pages(std::map<std::string, string_set_t> &repository_links)
+	void validate_pages(documentation_contract &data)
 	{
 		require(not pages.empty(), "page-map must define at least one page");
+		source_links links;
+		std::map<std::string, std::string> sources {};
+		for(auto &[id, page] : pages)
+		{
+			for(auto &[lang, local] : localizations(*page, locales, statuses, id).object())
+			{
+				auto &file = string_field(local, "source", id);
+				require(links.pages.emplace(file, source_links::page_target{id, lang}).second,
+					"duplicate page source: " + file
+				);
+				sources.emplace(file, read_file(source_file(source, file, id)));
+			}
+		}
+		// A standalone source copy has the same layout relative to the
+		// checkout as doc/source, even when validating a staged translation.
+		check_markdown_links(sources, repo, repo / "doc/source");
+		for(auto &[id, entity] : entities)
+		{
+			auto key = string_field(*entity, "page_id", id) + "#" + string_field(*entity, "anchor", id);
+			links.symbols.emplace(key, entity);
+		}
 
 		auto &version = string_field(input.pages, "version", "page-map");
 		string_set_t routes {"index", "404"};
@@ -398,7 +519,7 @@ struct contract_validator
 			bool first = true;
 			auto required_sections = string_set(definition.at("required_sections"), type);
 
-			for(auto &[locale, item] : localizations(page, locales, statuses, id).object())
+			for(auto &[locale, item] : page.at("localizations").object())
 			{
 				std::string label = id;
 				label.append(".").append(locale);
@@ -406,13 +527,14 @@ struct contract_validator
 				string_field(item, "title", label);
 				string_field(item, "nav_label", label);
 
-				auto path = source_file(source, string_field(item, "source", label), label);
-				auto content = inspect_page(path);
+				auto &file = item.at("source").string();
+				auto content = inspect_page(file, sources.at(file), &links);
+				data.source_bodies.emplace(file, std::move(content.body));
 
 				for(auto &reference : content.references)
 				{
 					if( reference.kind == "repo" )
-						repository_links[item.at("source").string()].insert(reference.target);
+						data.repository_links[file].insert(reference.target);
 				}
 				for(auto &section : required_sections)
 				{
@@ -758,12 +880,12 @@ void compare_pages(const fs::path &previous, const fs::path &source,
 			// archived document (and its original fragments) at the old URL.
 			if( same_url )
 			{
-				auto old_page = inspect_page(source_file (
+				auto old_page = inspect_page(id, read_file(source_file (
 					previous_root, old_local.at(lang).at("source").string(), id
-				));
-				auto new_page = inspect_page(source_file (
+				)));
+				auto new_page = inspect_page(id, read_file(source_file (
 					source, item.at("source").string(), id
-				));
+				)));
 				for(auto &anchor : old_page.anchors)
 				{
 					require (
@@ -884,7 +1006,7 @@ documentation_contract load_contract
 		data, resolve_existing(source), data.repository_root
 	);
 	validator.validate_schema();
-	validator.validate_pages(data.repository_links);
+	validator.validate_pages(data);
 	validator.validate_glossary();
 
 	validator.validate_entities(validator.validate_examples(),
