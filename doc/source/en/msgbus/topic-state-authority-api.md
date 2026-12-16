@@ -20,6 +20,12 @@ Device callback that receives the configuration version and borrowed desired byt
 
 Configures the store, initial desired value, transport, replica limit and write, validation and device callbacks. Set `restore_from` only for a controlled recovery from a fenced authority of the same topic and a lower generation.
 
+The authority retains the latest receipt for each writing replica ID so it can compare retries byte for byte after a restart. Reuse stable replica IDs. By default, `max_replicas` allows receipts for 64 distinct IDs. Disconnecting keeps the receipt.
+
+Authorities read both RMA1 and RMA2 records and write RMA2 when the record contains receipts. Values identical to the desired value share its bytes. For equal-length values with local changes, a receipt can store just the changed blocks. The full value is stored when encoding the differences would save no space. Each record is self-contained. The network protocol and replica record format are unchanged.
+
+Older releases that only support RMA1 cannot read RMA2. Opening an existing record can trigger a write when resetting device application status. If you may need to roll back, close the sessions and back up their records before upgrading.
+
 #### `basic_authority<Exec>` <a name="topic-state.basic-authority"></a>
 
 <!-- signature:riwo.msgbus.topic-state.basic-authority -->

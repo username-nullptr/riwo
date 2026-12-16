@@ -5,14 +5,15 @@
 #define RIWO_MSGBUS_TOPIC_STATE_STORE_H
 
 #include <riwo/core/sys_expected.h>
-#include <riwo/msgbus/topic_state/types.h>
+#include <riwo/msgbus/global.h>
 
 namespace riwo::msgbus::topic_state
 {
 
 // One record, owned by one open client or authority. Replacing it must be
 // atomic. A successful replace guarantees that the replacement survives restart.
-// The state session calls load and replace serially on a storage worker.
+// The session serializes load and replace per store. Worker threads may
+// change between calls, and different stores may run concurrently.
 class RIWO_MSGBUS_API store
 {
 	RIWO_DISABLE_COPY_MOVE(store)

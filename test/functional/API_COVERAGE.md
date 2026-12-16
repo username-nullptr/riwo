@@ -117,7 +117,8 @@ tests exercise each module's public behavior.
 - `msgbus/simple.cpp` covers the default and named domain registry and deferred
   operations through the simple API.
 - `msgbus/topic_state.cpp` covers edits and conflict handling, coroutine callbacks,
-  cancellation, durable recovery, generation changes, and UDP replication.
+  cancellation, independent storage progress, close draining, V1 recovery, compact
+  receipt replay and corruption, generation changes, and UDP replication.
 
 ## Toolkit
 

@@ -9,9 +9,18 @@ namespace riwo::msgbus::topic_state::detail { namespace
 
 using msgbus::detail::valid_topic;
 
-constexpr uint32_t packet_tag_v    = 0x524D5301; // RMS, protocol version 1
-constexpr uint32_t authority_tag_v = 0x524D4101;
-constexpr uint32_t client_tag_v    = 0x524D4301;
+constexpr uint32_t packet_tag_v       = 0x524D5301; // RMS, protocol version 1
+constexpr uint32_t authority_v1_tag_v = 0x524D4101;
+constexpr uint32_t authority_v2_tag_v = 0x524D4102;
+constexpr uint32_t client_tag_v       = 0x524D4301;
+
+// Only RMA2 receipts can use the high bit of the length. The low bits then
+// count changed blocks relative to this record's desired value. Zero shares
+// the exact payload. No receipt depends on another record or on a hash.
+constexpr uint32_t delta_flag_v = 0x80000000;
+constexpr size_t block_size_v = 256;
+
+static_assert(wire_value_limit_v <= block_size_v * 65536);
 
 struct writer
 {
@@ -66,25 +75,31 @@ struct reader
 		return value == 1;
 	}
 
-	[[nodiscard]] std::span<const std::byte> bytes(size_t limit)
+	[[nodiscard]] std::span<const std::byte> take(size_t size)
 	{
-		const auto size = number<uint32_t>();
-		if( not valid or size > limit or size > data.size() )
+		if( not valid or size > data.size() )
 		{
 			valid = false;
 			return {};
 		}
-		const auto value = data.first(size);
+		auto value = data.first(size);
 		data = data.subspan(size);
 		return value;
 	}
 
+	[[nodiscard]] std::span<const std::byte> bytes(size_t limit)
+	{
+		auto size = number<uint32_t>();
+		valid = valid and size <= limit;
+		return take(size);
+	}
+
 	[[nodiscard]] std::string string(size_t limit)
 	{
-		const auto value = bytes(limit);
+		auto value = bytes(limit);
 		if( value.empty() )
 			return {};
-		return {reinterpret_cast<const char*>(value.data()), value.size()};
+		return { reinterpret_cast<const char*>(value.data()), value.size() };
 	}
 
 	[[nodiscard]] bool finished() const {
@@ -148,19 +163,105 @@ void write_snapshot(writer &out, const snapshot &value)
 	return value;
 }
 
-void write_edit(writer &out, const edit_request &edit)
+// Fall back to the original length-prefixed bytes whenever a delta would
+// take as much space as the value. Indices are strictly increasing.
+bool write_delta(writer &out, const value_t &value, const value_t &desired)
+{
+	if( value.size() != desired.size() )
+		return false;
+
+	auto bytes = value.bytes();
+	auto base = desired.bytes();
+
+	if( bytes.data() == base.data() )
+	{
+		out.number(delta_flag_v);
+		return true;
+	}
+	std::vector<uint16_t> changed {};
+	size_t encoded = 0;
+
+	for(size_t offset=0; offset<bytes.size(); offset+=block_size_v)
+	{
+		auto size = (std::min)(block_size_v, bytes.size() - offset);
+		if( std::memcmp(bytes.data() + offset, base.data() + offset, size) == 0 )
+			continue;
+
+		encoded += sizeof(uint16_t) + size;
+		if( encoded >= bytes.size() )
+			return false;
+
+		changed.push_back(static_cast<uint16_t>(offset / block_size_v));
+	}
+	out.number(delta_flag_v | static_cast<uint32_t>(changed.size()));
+	for(auto index : changed)
+	{
+		out.number(index);
+		auto offset = index * block_size_v;
+
+		auto block = bytes.subspan (
+			offset, (std::min)(block_size_v, bytes.size() - offset)
+		);
+		out.data.insert(out.data.end(), block.begin(), block.end());
+	}
+	return true;
+}
+
+[[nodiscard]] value_t read_receipt_value(reader &in, const value_t &desired, size_t limit)
+{
+	auto size = in.number<uint32_t>();
+	if( not (size & delta_flag_v) )
+	{
+		in.valid = in.valid and size <= limit;
+		return value_t(in.take(size));
+	}
+	auto count = size & ~delta_flag_v;
+	if( not count )
+		return desired;
+
+	auto base = desired.bytes();
+	// A delta must leave at least one block unchanged.
+	if( count >= (base.size() + block_size_v - 1) / block_size_v )
+	{
+		in.valid = false;
+		return {};
+	}
+	std::vector value(base.begin(), base.end());
+	size_t next = 0;
+
+	for(uint32_t i=0; i<count; ++i)
+	{
+		auto offset = in.number<uint16_t>() * block_size_v;
+		if( not in.valid or offset < next or offset >= value.size() )
+		{
+			in.valid = false;
+			return {};
+		}
+		auto block = in.take((std::min)(block_size_v, value.size() - offset));
+		if( not in.valid )
+			return {};
+
+		std::memcpy(value.data() + offset, block.data(), block.size());
+		next = offset + block.size();
+	}
+	return value_t(std::move(value));
+}
+
+void write_edit(writer &out, const edit_request &edit, const value_t *desired = nullptr)
 {
 	out.number(edit.sequence);
 	out.number(edit.base);
-	out.bytes(edit.value.bytes());
+
+	if( not desired or not write_delta(out, edit.value, *desired) )
+		out.bytes(edit.value.bytes());
 }
 
-[[nodiscard]] edit_request read_edit(reader &in, size_t limit)
+[[nodiscard]] edit_request read_edit(reader &in, size_t limit, const value_t *desired = nullptr)
 {
 	edit_request edit {
 		.sequence = in.number<uint64_t>(),
 		.base = in.number<uint64_t>(),
-		.value = value_t(in.bytes(limit))
+		.value = desired ? read_receipt_value(in, *desired, limit) : value_t(in.bytes(limit))
 	};
 	in.valid = in.valid and edit.sequence != 0 and edit.base != 0;
 	return edit;
@@ -327,7 +428,7 @@ optional<packet> decode_packet(const message &wire, size_t value_limit)
 std::vector<std::byte> encode(const authority_record &record)
 {
 	writer out {};
-	out.number(authority_tag_v);
+	out.number(record.receipts.empty() ? authority_v1_tag_v : authority_v2_tag_v);
 	out.string(record.head.domain);
 
 	write_binding(out, record.head.binding);
@@ -337,7 +438,7 @@ std::vector<std::byte> encode(const authority_record &record)
 	for(auto &[replica_id, receipt] : record.receipts)
 	{
 		out.string(replica_id);
-		write_edit(out, receipt.edit);
+		write_edit(out, receipt.edit, &record.head.desired);
 
 		out.number(static_cast<uint8_t>(receipt.status));
 		out.number(receipt.revision);
@@ -350,7 +451,9 @@ optional<authority_record> decode_authority
 (std::span<const std::byte> wire, const snapshot &expected, size_t value_limit, size_t replica_limit)
 {
 	reader in {.data = wire};
-	if( in.number<uint32_t>() != authority_tag_v or in.string(128) != expected.domain or
+	auto tag = in.number<uint32_t>();
+
+	if( (tag != authority_v2_tag_v and tag != authority_v1_tag_v) or in.string(128) != expected.domain or
 		read_binding(in) != expected.binding )
 		return {};
 
@@ -367,7 +470,7 @@ optional<authority_record> decode_authority
 	{
 		auto replica_id = in.string(id_limit_v);
 		receipt receipt {
-			.edit = read_edit(in, value_limit),
+			.edit = read_edit(in, value_limit, tag == authority_v2_tag_v ? &record.head.desired : nullptr),
 			.status = static_cast<commit_status>(in.number<uint8_t>()),
 			.revision = in.number<uint64_t>(),
 			.reason = in.string(reason_limit_v)

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include <riwo/msgbus/topic_state/store.h>
+#include <riwo/msgbus/options.h>
 
 #ifdef _WIN32
 # ifndef NOMINMAX

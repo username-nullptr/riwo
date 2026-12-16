@@ -135,6 +135,24 @@ sha256 &sha256::operator=(sha256 &&other) noexcept
 	return *this;
 }
 
+sha256 &sha256::append(uint8_t x)
+{
+	return append(&x, sizeof(x));
+}
+
+sha256 &sha256::append(char c)
+{
+	return append(static_cast<uint8_t>(c));
+}
+
+sha256 &sha256::append(const void *data, size_t size)
+{
+	if( data == nullptr )
+		invalid_argument::loc_throw("riwo::crypto::sha256::append: data is nullptr");
+
+	return append(span_t<>(static_cast<const std::byte*>(data), size));
+}
+
 sha256 &sha256::append(span_t<> input)
 {
 	if( m_impl->m_finalized )
@@ -174,6 +192,26 @@ sha256 &sha256::append(span_t<> input)
 sha256 &sha256::append(std::string_view input)
 {
 	return append(std::as_bytes(std::span(input)));
+}
+
+void sha256::operator+=(uint8_t x)
+{
+	append(x);
+}
+
+void sha256::operator+=(char c)
+{
+	append(c);
+}
+
+sha256 &sha256::operator+=(span_t<> input)
+{
+	return append(input);
+}
+
+sha256 &sha256::operator+=(std::string_view input)
+{
+	return append(input);
 }
 
 sha256 &sha256::finalize() noexcept

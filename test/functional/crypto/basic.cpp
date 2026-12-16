@@ -64,6 +64,26 @@ void sha256_vectors()
 		"cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0");
 }
 
+void sha256_append_overloads()
+{
+	using riwo::crypto::sha256;
+	sha256 hash;
+	constexpr char binary[] = {'\0', 'b', 'c'};
+	hash.append('a').append(uint8_t{0xff}).append(binary, sizeof(binary));
+	hash.append(binary, 0);
+	hash += 'd';
+	hash += uint8_t{0x80};
+	RIWO_TEST_CHECK(&(hash += std::as_bytes(std::span(binary))) == &hash);
+	RIWO_TEST_CHECK(&(hash += std::string_view("ef")) == &hash);
+
+	constexpr std::string_view expected("a\xff\0bcd\x80\0bcef", 12);
+	RIWO_TEST_CHECK_EQ(hash.digest(), sha256(expected).digest());
+	RIWO_TEST_CHECK_THROWS(hash.append(nullptr, 1), riwo::invalid_argument);
+	hash.finalize();
+	RIWO_TEST_CHECK_THROWS(hash.append(binary, 0), riwo::logic_error);
+	RIWO_TEST_CHECK_THROWS(hash += 'x', riwo::logic_error);
+}
+
 void hmac_sha256_vectors()
 {
 	using namespace riwo::crypto;
@@ -203,6 +223,7 @@ int main(int argc, const char *const argv[])
 	return riwo::test::run(argc, argv, {
 		{"SHA-1 vectors", sha1_vectors},
 		{"SHA-256 vectors", sha256_vectors},
+		{"SHA-256 append overloads", sha256_append_overloads},
 		{"SHA-256 padding and update boundaries", sha256_padding_boundaries},
 		{"HMAC-SHA256 vectors", hmac_sha256_vectors},
 		{"Base64 and Base64URL vectors", base64_vectors},

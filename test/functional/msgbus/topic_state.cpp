@@ -4,6 +4,7 @@
 #include "fixture.h"
 #include <riwo/msgbus/backend/local.h>
 #include <riwo/msgbus/backend/udp.h>
+#include <algorithm>
 #include <atomic>
 
 namespace riwo::test::msgbus
@@ -130,6 +131,15 @@ asio::awaitable<void> storage_io_case(asio::io_context &io, const std::filesyste
 	owner.close(asio::bind_executor(bus.get_executor(), [close_result](error_code error) { *close_result = error; }));
 	(void)co_await writer.publish("writing authority", use_awaitable);
 	co_await eventually(io, [&] { return *received == 2; });
+
+	// Another store must be able to load and persist its initial state while
+	// the first store is still blocked, even on the very same domain.
+	ts::authority independent;
+	auto opened = independent.open(bus.domain(), {"other/config"},
+		{.store = file_record(directory / "other.bin")}, riwo::use_future);
+	co_await eventually(io, [&] { return opened.wait_for(0ms) == std::future_status::ready; });
+	opened.get();
+	co_await independent.close(use_awaitable);
 	RIWO_TEST_CHECK(not *close_result);
 	RIWO_TEST_CHECK(report.wait_for(0ms) == std::future_status::timeout);
 	authority_store->release();
@@ -664,6 +674,94 @@ asio::awaitable<void> refresh_retry_case(asio::io_context &io)
 	co_await bus.close(use_awaitable);
 }
 
+asio::awaitable<void> receipt_case(asio::io_context &io)
+{
+	// A V1 authority with one committed receipt for replica "old". Both
+	// the snapshot and the edit store 'x' in full.
+	static constexpr char legacy[] =
+		"RMA\1\0\0\0\5plant\0\0\0\4pump\0\0\0\7default\0\0\0\0\0\0\0\1"
+		"\0\0\0\0\0\0\0\2\0\0\0\0\0\0\0\2\0\0\0\1x"
+		"\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+		"\0\0\0\1\0\0\0\3old\0\0\0\0\0\0\0\1\0\0\0\0\0\0\0\1"
+		"\0\0\0\1x\1\0\0\0\0\0\0\0\2\0\0\0\0";
+	const ts::binding binding {"pump"};
+	auto store = ts::make_memory_store();
+	store->replace(std::as_bytes(std::span(legacy).first(sizeof(legacy) - 1))).value();
+	auto outbox = ts::make_memory_store();
+	faults fault;
+	rb::participant bus(io, "plant");
+	bus.set_backend(std::make_unique<state_fault_backend>(fault)).value();
+	co_await bus.open(use_awaitable);
+	auto owner = co_await bus.authority_state(binding, {.store = store}, use_awaitable);
+	auto a = co_await bus.replica_state(binding, make_replica_options("a", outbox), use_awaitable);
+	const auto initial = co_await a.refresh(use_awaitable);
+	RIWO_TEST_CHECK(initial.confirmed->desired.text() == "x");
+	RIWO_TEST_CHECK_EQ(initial.confirmed->config_revision, 2);
+
+	// Lose A's reply, then change separate blocks, including the short tail.
+	std::string data(4099, 'a');
+	fault.drop_commit_result = true;
+	a.set(std::as_bytes(std::span(data))).value();
+	const auto lost = co_await a.commit(use_awaitable);
+	RIWO_TEST_CHECK(lost.status == ts::commit_status::unknown);
+	co_await a.close(use_awaitable);
+	fault.drop_commit_result = false;
+	auto b = co_await bus.replica_state(binding, make_replica_options("b", {}), use_awaitable);
+	const auto previous = co_await b.refresh(use_awaitable);
+	RIWO_TEST_CHECK(previous.confirmed->desired.text() == data);
+	data.front() = data[2048] = data.back() = 'b';
+	b.set(std::as_bytes(std::span(data))).value();
+	const auto updated = co_await b.commit(use_awaitable);
+	RIWO_TEST_CHECK(updated.status == ts::commit_status::committed);
+	RIWO_TEST_CHECK_EQ(updated.version.revision, 4);
+	co_await b.close(use_awaitable);
+	co_await owner.close(use_awaitable);
+
+	// The head, the old literal, A's delta and B's reference fit together.
+	const auto saved = store->load().value().value();
+	RIWO_TEST_CHECK(saved.size() < data.size() + 1024);
+	RIWO_TEST_CHECK(saved.at(3) == std::byte{2});
+	co_await owner.open(bus.domain(), binding, {.store = store}, use_awaitable);
+
+	// RMC1 pending records end with the edit bytes and a no-result flag.
+	// Reusing the operation number with one changed byte must still fail.
+	auto pending = outbox->load().value().value();
+	pending.at(pending.size() - 2) ^= std::byte{1};
+	outbox->replace(pending).value();
+	co_await a.open(bus.domain(), binding, make_replica_options("a", outbox), use_awaitable);
+	const auto mismatch = co_await a.resolve_commit(use_awaitable);
+	RIWO_TEST_CHECK(mismatch.status == ts::commit_status::operation_mismatch);
+	co_await a.close(use_awaitable);
+	pending.at(pending.size() - 2) ^= std::byte{1};
+	outbox->replace(pending).value();
+	co_await a.open(bus.domain(), binding, make_replica_options("a", outbox), use_awaitable);
+	const auto replay = co_await a.resolve_commit(use_awaitable);
+	RIWO_TEST_CHECK(replay.status == ts::commit_status::committed);
+	RIWO_TEST_CHECK_EQ(replay.version.revision, 3);
+	RIWO_TEST_CHECK_EQ(replay.snapshot->config_revision, 4);
+	RIWO_TEST_CHECK(replay.snapshot->desired.text() == data);
+	co_await a.close(use_awaitable);
+	co_await owner.close(use_awaitable);
+
+	// RMA2 marks A's three replacement blocks with 0x80000003.
+	constexpr std::array marker {std::byte{0x80}, std::byte{}, std::byte{}, std::byte{3}};
+	const auto delta = std::ranges::search(saved, marker);
+	RIWO_TEST_CHECK(not delta.empty());
+	const auto first = static_cast<size_t>(delta.end() - saved.begin());
+	auto damaged = saved;
+	damaged.at(first) = std::byte{0xff}; // Outside the desired value.
+	store->replace(damaged).value();
+	auto invalid = co_await bus.authority_state(binding, {.store = store}, as_expected(use_awaitable));
+	RIWO_TEST_CHECK(not invalid and invalid.error() == rb::errc::state_protocol_error);
+
+	damaged = saved;
+	damaged.at(first + 2 + 256 + 1) = std::byte{}; // Repeat index zero.
+	store->replace(damaged).value();
+	auto duplicate = co_await bus.authority_state(binding, {.store = store}, as_expected(use_awaitable));
+	RIWO_TEST_CHECK(not duplicate and duplicate.error() == rb::errc::state_protocol_error);
+	co_await bus.close(use_awaitable);
+}
+
 asio::awaitable<void> recovery_case(asio::io_context &io, const std::filesystem::path &directory)
 {
 	auto authority_path = directory / "authority";
@@ -867,6 +965,12 @@ void topic_state_recovery()
 	asio::io_context io;
 	temporary_directory directory;
 	run(io, recovery_case(io, directory.path()));
+}
+
+void topic_state_receipts()
+{
+	asio::io_context io;
+	run(io, receipt_case(io));
 }
 
 void topic_state_storage_io()

@@ -8,6 +8,8 @@ Use these types to name a topic-state session, interpret snapshots and commit re
 
 Abstract storage for one opaque topic-state record. Supply a dedicated store to an authority or replica when the session must preserve its state.
 
+Calls to `load()` and `replace()` on one store run serially and may use different worker threads. Different stores can run concurrently. If custom stores share a resource, synchronize access to it across instances. Wait for the session to finish closing before another session acquires the store.
+
 ### Members of `store` <a name="topic-state-types-store-riwo.msgbus.topic-state.store"></a>
 
 #### `store::lease` <a name="topic-state.store.lease"></a>

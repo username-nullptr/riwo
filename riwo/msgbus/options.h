@@ -5,8 +5,8 @@
 #define RIWO_MSGBUS_OPTIONS_H
 
 #include <riwo/core/optional.h>
-#include <riwo/msgbus/error.h>
 #include <riwo/msgbus/message.h>
+#include <riwo/msgbus/error.h>
 
 namespace riwo::msgbus
 {

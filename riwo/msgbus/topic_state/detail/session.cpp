@@ -11,8 +11,11 @@ namespace riwo::msgbus::topic_state::detail { namespace
 
 [[nodiscard]] asio::thread_pool &store_workers()
 {
-	// Use a shared worker for blocking regular-file I/O, as in Core INI.
-	static asio::thread_pool pool(1);
+	// The exclusive lease and run_next() serialize I/O for each store, even
+	// across suspension. Let unrelated stores make progress during a flush.
+	static asio::thread_pool pool (
+		std::clamp(std::thread::hardware_concurrency(), 2u, 4u)
+	);
 	return pool;
 }
 

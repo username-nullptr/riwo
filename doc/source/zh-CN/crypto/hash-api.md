@@ -221,19 +221,19 @@ SHA-256 的输出长度，为 32 字节。
 
 <!-- signature:riwo.crypto.sha256.append-byte -->
 
-声明单字节追加操作。由于缺少定义，调用时会发生链接错误。
+追加一个字节，并返回哈希对象的引用。
 
 #### `append(char)` <a name="sha256-append-char"></a>
 
 <!-- signature:riwo.crypto.sha256.append-char -->
 
-声明单字符追加操作。由于缺少定义，调用时会发生链接错误。
+追加 `c` 的单个编码字节，并返回哈希对象的引用。
 
 #### `append(const void*, size_t)` <a name="sha256-append-pointer"></a>
 
 <!-- signature:riwo.crypto.sha256.append-pointer -->
 
-声明从指针和字节数追加。由于缺少定义，调用时会发生链接错误。
+从 `data` 读取 `size` 个字节并返回哈希对象的引用。传入空指针会抛出 `riwo::invalid_argument`。
 
 #### `append(span_t<>)` <a name="sha256-append-span"></a>
 
@@ -247,35 +247,29 @@ SHA-256 的输出长度，为 32 字节。
 
 追加文本视图中的确切编码字节，并返回哈希对象的引用。
 
-头文件还声明了上述单字节、字符和指针加长度重载，但当前的 `sha256.cpp` 只定义了字节范围和文本形式的 `append()`。调用其余已声明的 `append()` 重载会在链接时失败。在补齐定义前，请使用字节范围或文本重载。
-
 #### `operator+=(uint8_t)` <a name="sha256-append-operators"></a>
 
 <!-- signature:riwo.crypto.sha256.plus-byte -->
 
-声明返回 `void` 的单字节追加。由于缺少定义，调用时会发生链接错误。
+追加一个字节，返回 `void`。
 
 #### `operator+=(char)` <a name="sha256-plus-char"></a>
 
 <!-- signature:riwo.crypto.sha256.plus-char -->
 
-声明返回 `void` 的单字符追加。由于缺少定义，调用时会发生链接错误。
+追加一个字符的编码字节，返回 `void`。
 
 #### `operator+=(span_t<>)` <a name="sha256-plus-span"></a>
 
 <!-- signature:riwo.crypto.sha256.plus-span -->
 
-声明返回 `sha256&` 的字节范围追加。由于缺少定义，调用时会发生链接错误。
+追加字节范围，返回 `sha256&` 以支持链式调用。
 
 #### `operator+=(std::string_view)` <a name="sha256-plus-text"></a>
 
 <!-- signature:riwo.crypto.sha256.plus-text -->
 
-声明返回 `sha256&` 的文本视图追加。由于缺少定义，调用时会发生链接错误。
-
-这些运算符追加对应输入。字节和字符重载返回 `void`，范围和文本重载返回 `sha256&` 以支持链式调用。
-
-头文件声明了全部四个 `operator+=` 重载，但当前的 `sha256.cpp` 一个也没有定义。调用这些声明会在链接时失败。在补齐运算符定义前，请使用已有定义的 `append()` 重载。
+追加文本视图中的编码字节，返回 `sha256&` 以支持链式调用。
 
 #### `finalize()` <a name="sha256-finalize"></a>
 

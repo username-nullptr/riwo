@@ -221,19 +221,19 @@ Transfers the state from `other` and returns this object by reference.
 
 <!-- signature:riwo.crypto.sha256.append-byte -->
 
-Declares single-byte append. The missing definition causes a link error when called.
+Appends one byte and returns a reference to the hash object.
 
 #### `append(char)` <a name="sha256-append-char"></a>
 
 <!-- signature:riwo.crypto.sha256.append-char -->
 
-Declares single-character append. The missing definition causes a link error when called.
+Appends the single encoded byte of `c` and returns a reference to the hash object.
 
 #### `append(const void*, size_t)` <a name="sha256-append-pointer"></a>
 
 <!-- signature:riwo.crypto.sha256.append-pointer -->
 
-Declares append from a pointer and byte count. The missing definition causes a link error when called.
+Reads `size` bytes from `data` and returns a reference to the hash object. A null pointer throws `riwo::invalid_argument`.
 
 #### `append(span_t<>)` <a name="sha256-append-span"></a>
 
@@ -247,35 +247,29 @@ Appends bytes from the supplied span and returns the hash by reference.
 
 Appends the exact encoded bytes of the text view and returns the hash by reference.
 
-The header also declares the byte, character, and pointer-and-size overloads above, but the current `sha256.cpp` defines only the span and text `append()` overloads. Calling one of the other declared `append()` overloads currently fails at link time. Use the span or text overload until the missing definitions are supplied.
-
 #### `operator+=(uint8_t)` <a name="sha256-append-operators"></a>
 
 <!-- signature:riwo.crypto.sha256.plus-byte -->
 
-Declares single-byte append with a `void` return. The missing definition causes a link error when called.
+Appends one byte and returns `void`.
 
 #### `operator+=(char)` <a name="sha256-plus-char"></a>
 
 <!-- signature:riwo.crypto.sha256.plus-char -->
 
-Declares single-character append with a `void` return. The missing definition causes a link error when called.
+Appends one character's encoded byte and returns `void`.
 
 #### `operator+=(span_t<>)` <a name="sha256-plus-span"></a>
 
 <!-- signature:riwo.crypto.sha256.plus-span -->
 
-Declares span append with a `sha256&` return. The missing definition causes a link error when called.
+Appends the byte span and returns `sha256&` for chaining.
 
 #### `operator+=(std::string_view)` <a name="sha256-plus-text"></a>
 
 <!-- signature:riwo.crypto.sha256.plus-text -->
 
-Declares text view append with a `sha256&` return. The missing definition causes a link error when called.
-
-These operators append the corresponding input. The byte and character overloads return `void`; the span and text overloads return `sha256&` for chaining.
-
-The header declares all four `operator+=` overloads, but the current `sha256.cpp` defines none of them. Calling any of these declarations currently fails at link time. Use the implemented `append()` overloads until the operator definitions are supplied.
+Appends the encoded bytes of the text view and returns `sha256&` for chaining.
 
 #### `finalize()` <a name="sha256-finalize"></a>
 

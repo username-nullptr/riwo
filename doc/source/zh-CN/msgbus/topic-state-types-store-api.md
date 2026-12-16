@@ -8,6 +8,8 @@
 
 用于保存一条不透明主题状态记录的抽象存储接口。权威端或副本需要保留会话状态时，为该会话提供专用存储。
 
+同一存储实例的 `load()` 和 `replace()` 始终串行执行，连续调用可能在不同的工作线程上运行。不同实例可以并行读写。自定义存储若共用同一底层资源，应自行同步对该资源的访问。会话关闭完成后，其他会话才能取得该实例的租约。
+
 ### `store` 的成员 <a name="topic-state-types-store-riwo.msgbus.topic-state.store"></a>
 
 #### `store::lease` <a name="topic-state.store.lease"></a>

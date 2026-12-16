@@ -56,6 +56,7 @@ int main(int argc, const char *const argv[])
 		{"topic state coroutine device apply", topic_state_coroutine_apply},
 		{"topic state refresh across verification windows", topic_state_refresh_retry},
 		{"topic state durable commit recovery and snapshot repair", topic_state_recovery},
+		{"topic state compact receipts and legacy recovery", topic_state_receipts},
 		{"topic state storage worker and close drain", topic_state_storage_io},
 		{"topic state across UDP domains", topic_state_udp},
 		{"UDP configuration and metadata limits", udp_configuration},
