@@ -39,7 +39,9 @@ int main()
 
 ## 线程与生命周期 <a name="threading-and-lifetime"></a>
 
-默认循环同一时刻只允许启动一次。`exec()` 会阻塞调用线程，在调用期间驱动默认上下文 `riwo::io_context()`。显式交给其他上下文的任务需要由对应的上下文执行。要在调用线程上驱动独立上下文，使用 [exec(io_context_t &)](execution-scheduling-api.md#exec-context) 重载。
+默认循环同一时刻只允许启动一次。`exec()` 会阻塞调用线程，在调用期间驱动默认上下文 `riwo::io_context()`。调用 `riwo::exit(code)` 可请求停止默认循环。
+
+要在调用线程上驱动独立上下文 `ioc`，使用 [`exec(ioc)`](execution-scheduling-api.md#exec-context) 重载。它在所有任务完成后仍会等待新任务。调用 `ioc.stop()` 可请求停止该上下文。
 
 保持回调引用的对象存活，直到回调不再使用它们。关闭时，让操作完成或请求取消，等需要处理的完成回调执行后再调用 `exit()`。如果循环运行在另一个线程上，等到 `exec()` 返回后才能确认循环已停止。留在队列中的回调可能在重新启动循环后执行。
 

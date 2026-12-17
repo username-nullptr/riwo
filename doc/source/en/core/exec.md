@@ -39,7 +39,9 @@ The program prints one line and exits with status `0`. Returning the result from
 
 ## Threading and lifetime <a name="threading-and-lifetime"></a>
 
-Start one instance of the default loop at a time. `exec()` blocks its caller and drives the default context, `riwo::io_context()`, for the duration of the call. Work explicitly assigned to a different context needs that context to run too. Use the [exec(io_context_t &)](execution-scheduling-api.md#exec-context) overload to drive a separate context on the calling thread.
+Start one instance of the default loop at a time. `exec()` blocks its caller and drives the default context, `riwo::io_context()`, for the duration of the call. Call `riwo::exit(code)` to request that the default loop stop.
+
+Use the [`exec(ioc)`](execution-scheduling-api.md#exec-context) overload to drive an independent context on the calling thread. It keeps waiting for new work after all tasks finish. Call `ioc.stop()` to request that the context stop.
 
 Keep any objects referenced by queued callbacks alive through their use. During shutdown, let operations finish or request cancellation, then let the required completion handlers run before calling `exit()`. If the loop runs on another thread, wait for `exec()` to return before assuming it has stopped. Callbacks left in the queue can run if you start the loop again.
 

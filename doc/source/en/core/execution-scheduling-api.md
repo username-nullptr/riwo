@@ -50,13 +50,15 @@ Returns the default context's executor by value. Pass it explicitly when an oper
 
 <!-- signature:riwo.core.exec-context -->
 
-Runs the supplied context on the calling thread until its work is exhausted or the context is stopped. This overload does not change the lifecycle state queried by `is_run()`, which reports only the default loop.
+Calls `ioc.run()` on the calling thread. `exec(ioc)` holds an Asio `executor_work_guard` for the duration of the call, so the loop keeps waiting for new work even after all tasks finish. To stop an independent context, call `ioc.stop()` from a handler or another thread.
+
+This overload does not call `ioc.restart()` automatically. If `ioc` is already stopped, `exec(ioc)` returns immediately. To reuse the context, wait for all calls running it to return, then call `ioc.restart()`. This overload leaves the default loop's state reported by `is_run()` unchanged.
 
 #### `exec_detach(io_context_t&)` <a name="exec-detach"></a>
 
 <!-- signature:riwo.core.exec-detach -->
 
-Starts `exec(ioc)` on a detached thread. The context must outlive that thread and all its handlers. Use an owned thread and join it yourself when the application needs an explicit shutdown and lifetime boundary.
+Starts [`exec(ioc)`](execution-scheduling-api.md#exec-context) on a detached thread. The thread keeps waiting for work when the queue is empty. `ioc.stop()` returns after requesting a stop. Keep the context alive until the thread exits. If you need to wait for the thread to finish, run `exec(ioc)` on a thread you own and call `join()` on it.
 
 #### `is_run()` <a name="is-run"></a>
 

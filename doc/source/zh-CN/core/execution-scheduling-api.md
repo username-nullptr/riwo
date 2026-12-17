@@ -50,13 +50,15 @@ target_link_libraries(app PRIVATE Riwo::core)
 
 <!-- signature:riwo.core.exec-context -->
 
-在调用线程上运行给定上下文，直到工作耗尽或上下文停止。该重载不会改变 `is_run()` 查询的生命周期状态，因为 `is_run()` 只报告默认事件循环。
+在调用线程上执行 `ioc.run()`。运行期间，`exec(ioc)` 持有 Asio 的 `executor_work_guard`，即使所有任务都已完成，事件循环也会继续等待新任务。要停止独立上下文的事件循环，请在回调中或从另一个线程调用 `ioc.stop()`。
+
+该重载不会自动调用 `ioc.restart()`。如果 `ioc` 已停止，`exec(ioc)` 会立即返回。要复用该上下文，请等所有运行它的调用都返回后，再调用 `ioc.restart()`。该重载不改变 `is_run()` 报告的默认事件循环状态。
 
 #### `exec_detach(io_context_t&)` <a name="exec-detach"></a>
 
 <!-- signature:riwo.core.exec-detach -->
 
-在分离线程中调用 `exec(ioc)`。上下文必须比该线程及其所有处理器活得更久。需要明确关闭和生命周期边界时，应自行持有线程并等待它结束。
+在分离线程中调用 [`exec(ioc)`](execution-scheduling-api.md#exec-context)。队列清空后，线程仍会等待新任务。`ioc.stop()` 发出停止请求后即返回，上下文必须保持有效，直到线程退出。需要确认线程已退出时，请自行创建线程运行 `exec(ioc)`，并调用 `join()` 等待它结束。
 
 #### `is_run()` <a name="is-run"></a>
 
