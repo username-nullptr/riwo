@@ -20,12 +20,12 @@ class RIWO_MSGBUS_API store
 
 public:
 	class lease;
-	using record_type = std::vector<std::byte>;
+	using record_t = std::vector<std::byte>;
 
 	store() = default;
 	virtual ~store() = 0;
 
-	[[nodiscard]] virtual sys_expected<optional<record_type>> load() = 0;
+	[[nodiscard]] virtual sys_expected<optional<record_t>> load() = 0;
 	[[nodiscard]] virtual sys_expected<void> replace(std::span<const std::byte> record) = 0;
 
 private:

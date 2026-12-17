@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "session.h"
+#include "memory_store.h"
 #include <riwo/msgbus/detail/domain_state.h>
 #include <riwo/msgbus/subscription.h>
 #include <riwo/msgbus/publisher.h>
@@ -228,18 +229,30 @@ error_code session::attach(std::shared_ptr<store> record_store)
 	return {};
 }
 
-awaitable<sys_expected<optional<store::record_type>>> session::load_record()
+awaitable<sys_expected<optional<store::record_t>>> session::load_record()
 {
-	return run_store_io([record_store = m_store->get()]{
-		return record_store->load();
-	});
+	// A fresh in-memory session needs no worker. Copying an existing record
+	// on reopen can be expensive, so keep that work off the domain strand.
+	auto &target = m_store->get();
+	if( auto *memory = dynamic_cast<memory_store*>(target.get()); memory and not memory->has_record() )
+		co_return optional<store::record_t>{};
+
+	auto work = [target]{ return target->load(); };
+	co_return co_await run_store_io(std::move(work));
 }
 
-awaitable<error_code> session::save_record(store::record_type record)
+awaitable<error_code> session::save_record(store::record_t record)
 {
 	if( not storage_ok() )
 		co_return make_error_code(errc::state_storage_failed);
 
+	// run_next() and the lease already serialize access. Only the built-in
+	// store can take ownership without running arbitrary code on the strand.
+	if( auto *memory = dynamic_cast<memory_store*>(m_store->get().get()) )
+	{
+		memory->replace_owned(std::move(record));
+		co_return error_code{};
+	}
 	m_storage_pending = true;
 	auto work = [record_store = m_store->get(), record = std::move(record)]{
 		return record_store->replace(record);

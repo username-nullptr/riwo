@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
 // SPDX-License-Identifier: MIT
 
+#include "detail/memory_store.h"
 #include <riwo/msgbus/topic_state/store.h>
 #include <riwo/msgbus/options.h>
 
@@ -52,27 +53,6 @@ store::lease::~lease()
 
 namespace
 {
-
-class RIWO_DECL_HIDDEN memory_store final : public store
-{
-	RIWO_DISABLE_COPY_MOVE(memory_store)
-
-public:
-	memory_store() = default;
-	~memory_store() override = default;
-
-	[[nodiscard]] sys_expected<optional<record_type>> load() override {
-		return m_record;
-	}
-	[[nodiscard]] sys_expected<void> replace(std::span<const std::byte> record) override
-	{
-		m_record.emplace(record.begin(), record.end());
-		return {};
-	}
-
-private:
-	optional<record_type> m_record {};
-};
 
 #ifdef _WIN32
 
@@ -247,13 +227,13 @@ public:
 		return m_lock == invalid_file_v ? file_error() : error_code{};
 	}
 
-	sys_expected<optional<record_type>> load() override
+	sys_expected<optional<record_t>> load() override
 	{
 		std::error_code error {};
 		const auto size = std::filesystem::file_size(m_path, error);
 
 		if( error == std::errc::no_such_file_or_directory )
-			return optional<record_type>{};
+			return optional<record_t>{};
 
 		if( error )
 			return sys_unexpected(error_code(error));
@@ -261,7 +241,7 @@ public:
 		if( size > m_limit )
 			return sys_unexpected(make_error_code(errc::message_too_large));
 
-		record_type record(static_cast<size_t>(size));
+		record_t record(static_cast<size_t>(size));
 
 		if( std::ifstream input(m_path, std::ios::binary);
 			not input or (
@@ -296,7 +276,7 @@ private:
 
 store_ptr make_memory_store()
 {
-	return std::make_shared<memory_store>();
+	return std::make_shared<detail::memory_store>();
 }
 
 sys_expected<store_ptr> make_file_store(const std::filesystem::path &path, size_t max_record_bytes)

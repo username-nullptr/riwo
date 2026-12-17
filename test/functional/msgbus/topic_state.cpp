@@ -6,6 +6,7 @@
 #include <riwo/msgbus/backend/udp.h>
 #include <algorithm>
 #include <atomic>
+#include <thread>
 
 namespace riwo::test::msgbus
 {
@@ -51,7 +52,7 @@ class gated_store final : public ts::store
 public:
 	explicit gated_store(std::shared_ptr<ts::store> storage) : m_storage(std::move(storage)) {}
 
-	sys_expected<optional<record_type>> load() override { return m_storage->load(); }
+	sys_expected<optional<record_t>> load() override { return m_storage->load(); }
 
 	sys_expected<void> replace(std::span<const std::byte> record) override
 	{
@@ -74,6 +75,65 @@ private:
 	std::promise<void> m_release;
 	std::future<void> m_gate = m_release.get_future();
 };
+
+asio::awaitable<void> memory_store_case(asio::io_context &io)
+{
+	rb::participant bus(io, "plant");
+	co_await bus.open(use_awaitable);
+
+	// Occupy every storage worker with a custom store. Even a wrapper around
+	// an in-memory store can block, so it must stay off the domain strand.
+	const auto workers = std::clamp(std::thread::hardware_concurrency(), 2u, 4u);
+	std::vector<ts::authority> slow(workers);
+	std::vector<std::shared_ptr<gated_store>> gates;
+	std::vector<std::future<void>> opening;
+	for(size_t i = 0; i < slow.size(); ++i)
+	{
+		auto gate = std::make_shared<gated_store>(ts::make_memory_store());
+		gate->block_next = true;
+		gates.push_back(gate);
+		opening.push_back(slow[i].open(bus.domain(), {"slow/" + std::to_string(i)},
+			{.store = gate}, riwo::use_future));
+		co_await eventually(io, [&] { return gate->writing.load(); });
+	}
+
+	const ts::binding binding {"memory"};
+	auto store = ts::make_memory_store();
+	auto owner = co_await bus.authority_state(binding, {.store = store}, use_awaitable);
+	auto writer = co_await bus.replica_state(binding, make_replica_options("writer", {}), use_awaitable);
+	(void)co_await writer.refresh(use_awaitable);
+	writer.set(value_of(42).bytes()).value();
+	const auto result = co_await writer.commit(use_awaitable);
+	RIWO_TEST_CHECK(result.status == ts::commit_status::committed);
+	RIWO_TEST_CHECK(not ts::store::lease::acquire(store));
+	co_await writer.close(use_awaitable);
+	co_await owner.close(use_awaitable);
+
+	for(auto &gate : gates)
+		gate->release();
+	for(auto &ready : opening)
+	{
+		co_await eventually(io, [&] { return ready.wait_for(0ms) == std::future_status::ready; });
+		ready.get();
+	}
+	for(auto &other : slow)
+		co_await other.close(use_awaitable);
+
+	co_await owner.open(bus.domain(), binding, {.store = store}, use_awaitable);
+	co_await writer.open(bus.domain(), binding, make_replica_options("reader", {}), use_awaitable);
+	const auto restored = co_await writer.refresh(use_awaitable);
+	RIWO_TEST_CHECK(restored.confirmed);
+	RIWO_TEST_CHECK(restored.confirmed->version() == result.version);
+	RIWO_TEST_CHECK(restored.confirmed->desired == value_of(42));
+	co_await writer.close(use_awaitable);
+	co_await owner.close(use_awaitable);
+
+	// A zero-length record is present but invalid. Never silently initialize over it.
+	store->replace({}).value();
+	auto invalid = co_await bus.authority_state(binding, {.store = store}, as_expected(use_awaitable));
+	RIWO_TEST_CHECK(not invalid and invalid.error() == rb::errc::state_protocol_error);
+	co_await bus.close(use_awaitable);
+}
 
 asio::awaitable<void> storage_io_case(asio::io_context &io, const std::filesystem::path &directory)
 {
@@ -971,6 +1031,12 @@ void topic_state_receipts()
 {
 	asio::io_context io;
 	run(io, receipt_case(io));
+}
+
+void topic_state_memory_store()
+{
+	asio::io_context io;
+	run(io, memory_store_case(io));
 }
 
 void topic_state_storage_io()

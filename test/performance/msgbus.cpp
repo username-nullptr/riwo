@@ -116,6 +116,41 @@ duration_t measure_registration(size_t iterations)
 	return measured.get();
 }
 
+duration_t measure_memory_commits(size_t iterations)
+{
+	asio::io_context io;
+	auto measured = asio::co_spawn(io, [&]() -> riwo::awaitable<duration_t> {
+		rb::participant bus(io, "performance");
+		co_await bus.open(use_awaitable);
+		const rb::topic_state::binding target {"config"};
+		auto owner = co_await bus.authority_state(target, {}, use_awaitable);
+		auto writer = co_await bus.replica_state(target, {.replica_id = "writer"}, use_awaitable);
+		const auto initial = co_await writer.refresh(use_awaitable);
+		auto revision = initial.confirmed.value().config_revision;
+		std::array<std::byte, 1024> data {};
+		const auto commit = [&]() -> riwo::awaitable<void> {
+			data.front() ^= std::byte{1};
+			writer.set(data).value();
+			const auto result = co_await writer.commit(use_awaitable);
+			RIWO_TEST_CHECK(result.status == rb::topic_state::commit_status::committed);
+			++revision;
+			RIWO_TEST_CHECK_EQ(result.version.revision, revision);
+		};
+		for(size_t i = 0; i < 32; ++i)
+			co_await commit();
+		const auto begin = clock_t::now();
+		for(size_t i = 0; i < iterations; ++i)
+			co_await commit();
+		const auto elapsed = clock_t::now() - begin;
+		co_await writer.close(use_awaitable);
+		co_await owner.close(use_awaitable);
+		co_await bus.close(use_awaitable);
+		co_return elapsed;
+	}, riwo::use_future);
+	io.run();
+	return measured.get();
+}
+
 duration_t measure_udp(size_t iterations, size_t payload_size)
 {
 	using asio::ip::udp;
@@ -176,6 +211,8 @@ void local_workloads()
 	report_median("msgbus/local reliable delivery, four exact/wildcard subscribers, 64 KiB (median of 3)",
 		large_iterations, [](size_t count) { return measure_local(count, 64 * 1024, 4); });
 	report_median("msgbus/local subscribe and close (median of 3)", lifecycle_iterations, measure_registration, "cycle");
+	report_median("msgbus/local in-memory topic state, 1 KiB (median of 3)",
+		large_iterations, measure_memory_commits, "commit");
 }
 
 void udp_workloads()

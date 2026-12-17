@@ -57,6 +57,7 @@ int main(int argc, const char *const argv[])
 		{"topic state refresh across verification windows", topic_state_refresh_retry},
 		{"topic state durable commit recovery and snapshot repair", topic_state_recovery},
 		{"topic state compact receipts and legacy recovery", topic_state_receipts},
+		{"topic state memory commits while storage workers are busy", topic_state_memory_store},
 		{"topic state storage worker and close drain", topic_state_storage_io},
 		{"topic state across UDP domains", topic_state_udp},
 		{"UDP configuration and metadata limits", udp_configuration},

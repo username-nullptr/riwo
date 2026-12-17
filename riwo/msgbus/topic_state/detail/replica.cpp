@@ -228,7 +228,7 @@ public:
 		if( not storage_ok() )
 			co_return op->finish({}, unknown());
 
-		optional<store::record_type> record {};
+		optional<store::record_t> record {};
 		if( resolve )
 		{
 			if( not m_record.pending )
@@ -536,7 +536,7 @@ private:
 		co_return error_code{};
 	}
 
-	[[nodiscard]] sys_expected<store::record_type> freeze()
+	[[nodiscard]] sys_expected<store::record_t> freeze()
 	{
 		replica_record proposed {};
 		{

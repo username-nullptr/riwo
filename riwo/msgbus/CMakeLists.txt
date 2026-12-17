@@ -42,6 +42,7 @@ install(FILES ../msgbus.h
 install(DIRECTORY ./
 	DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/riwo/msgbus
 	FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp" PATTERN "*.ipp"
+	PATTERN "memory_store.h" EXCLUDE
 	PATTERN "poll_timer.h" EXCLUDE
 	PATTERN "mapping.h" EXCLUDE
 )

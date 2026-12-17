@@ -53,8 +53,8 @@ protected:
 	[[nodiscard]] size_t dropped() const;
 	[[nodiscard]] error_code attach(std::shared_ptr<store> record_store);
 
-	[[nodiscard]] awaitable<sys_expected<optional<store::record_type>>> load_record();
-	[[nodiscard]] awaitable<error_code> save_record(store::record_type record);
+	[[nodiscard]] awaitable<sys_expected<optional<store::record_t>>> load_record();
+	[[nodiscard]] awaitable<error_code> save_record(store::record_t record);
 
 	[[nodiscard]] bool storage_ok() const noexcept;
 	[[nodiscard]] bool storage_pending() const noexcept;

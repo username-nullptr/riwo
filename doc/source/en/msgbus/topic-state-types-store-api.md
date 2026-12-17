@@ -60,6 +60,8 @@ Shared ownership handle for a store. Passing the handle around does not acquire 
 
 Creates an empty, in-memory record store. Use it for simulations or state that can be lost when the store is destroyed or the process restarts.
 
+A session can open a fresh memory store and transfer ownership of encoded records to it on the domain strand, even when all storage workers are busy. Reopening a populated store still uses a worker to copy its record. Direct calls to `replace()` copy the supplied bytes, and `load()` returns an independent copy.
+
 #### `make_file_store(path, max_record_bytes)` <a name="topic-state.make-file-store"></a>
 
 <!-- signature:riwo.msgbus.topic-state.make-file-store -->
@@ -260,7 +262,7 @@ Configures the route prefix, maximum configuration or actual value size, subscri
 
 ## Behavior <a name="behavior"></a>
 
-Choose one store per open session. Use a file store when operation receipts or confirmed state must survive process restart. Give the authority and each replica their own record path. The session serializes `load()` and `replace()` on its storage worker, so a custom store can treat them as whole-record operations.
+Choose one store per open session. Use a file store when operation receipts or confirmed state must survive process restart. Give the authority and each replica their own record path. For file and custom stores, the session runs `load()` and `replace()` serially on storage workers. This also applies to custom stores that wrap an in-memory store.
 
 Keep the binding's generation and revision together when carrying a snapshot between workflows. Start a new generation when migrating a fenced authority. Within a generation, use the snapshot's `state_seq` to order observed state updates. Commit acceptance and device application are separate events.
 

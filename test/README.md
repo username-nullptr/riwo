@@ -237,8 +237,9 @@ the HTTP/1 loopback case. Running `riwo.test.performance.http` directly
 without a case filter still runs every enabled benchmark.
 
 With `RIWO_BUILD_MSGBUS=ON`, `riwo.performance.msgbus` reports median timings
-for local publish and subscriber fanout, subscription lifecycles, and UDP
-send-to-receive timing with both single-datagram and fragmented payloads.
+for local publish and subscriber fanout, subscription lifecycles, 1 KiB
+in-memory topic-state commits, and UDP send-to-receive timing with both
+single-datagram and fragmented payloads.
 
 ## Sanitizer profiles
 

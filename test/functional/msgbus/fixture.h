@@ -50,6 +50,7 @@ void topic_state_coroutine_apply();
 void topic_state_refresh_retry();
 void topic_state_recovery();
 void topic_state_receipts();
+void topic_state_memory_store();
 void topic_state_storage_io();
 void topic_state_udp();
 void udp_backend();
