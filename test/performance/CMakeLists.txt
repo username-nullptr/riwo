@@ -15,7 +15,7 @@ endif ()
 
 if (RIWO_BUILD_HTTP)
 	add_riwo_performance_test(http http.cpp riwo.http --case "HTTP loopback throughput")
-	set(http_benchmark $<TARGET_FILE:riwo.test.performance.http>)
+	set(http_benchmark riwo.test.performance.http)
 
 	add_riwo_performance_ctest(http.concurrent ${http_benchmark}
 		--case "HTTP concurrent loopback throughput"

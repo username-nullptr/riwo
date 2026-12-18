@@ -18,7 +18,7 @@
 
 独占使用守卫的前置声明。会话在读取或替换记录前取得守卫。
 
-#### `store::record_type` <a name="topic-state.store.record-type"></a>
+#### `store::record_t` <a name="topic-state.store.record-type"></a>
 
 <!-- signature:riwo.msgbus.topic-state.store.record-type -->
 

@@ -18,7 +18,7 @@ Calls to `load()` and `replace()` on one store run serially and may use differen
 
 Forward declaration of the exclusive-use guard. A session acquires the guard before reading or replacing the record.
 
-#### `store::record_type` <a name="topic-state.store.record-type"></a>
+#### `store::record_t` <a name="topic-state.store.record-type"></a>
 
 <!-- signature:riwo.msgbus.topic-state.store.record-type -->
 

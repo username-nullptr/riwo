@@ -332,16 +332,25 @@ asio::awaitable<void> edit_case(asio::io_context &io)
 
 	replica_t b, independent, viewer;
 	RIWO_TEST_CHECK(not b.get());
-	auto ao = make_replica_options("a", {});
-	auto bo = make_replica_options("b", {});
+	// Four replicas share a strand here. Keep normal request deadlines for
+	// this conflict test, reserving short timeouts for lost-reply scenarios.
+	auto edit_options = [](std::string id, ts::store_ptr store) {
+		ts::replica_options options;
+		options.replica_id = std::move(id);
+		options.store = std::move(store);
+		options.poll_interval = 20ms;
+		return options;
+	};
+	auto ao = edit_options("a", {});
+	auto bo = edit_options("b", {});
 	auto invalid = co_await bus.replica_state(pump, {}, as_expected(use_awaitable));
 	RIWO_TEST_CHECK(not invalid and invalid.error() == rb::errc::invalid_configuration);
 	auto a = co_await bus.replica_state(pump, std::move(ao), use_awaitable);
 	static_assert(std::same_as<decltype(a), replica_t>);
 	RIWO_TEST_CHECK(a.get_executor() == strand);
 	co_await b.open(bus.domain(), pump, bo, use_awaitable);
-	co_await independent.open(bus.domain(), fan, make_replica_options("a", ts::make_memory_store()), use_awaitable);
-	co_await viewer.open(bus.domain(), pump, make_replica_options("viewer", ts::make_memory_store()), use_awaitable);
+	co_await independent.open(bus.domain(), fan, edit_options("a", ts::make_memory_store()), use_awaitable);
+	co_await viewer.open(bus.domain(), pump, edit_options("viewer", ts::make_memory_store()), use_awaitable);
 	const auto start = (co_await a.refresh(use_awaitable)).confirmed->version();
 	const auto from_b = (co_await b.refresh(use_awaitable)).confirmed->version();
 	RIWO_TEST_CHECK(start == from_b);

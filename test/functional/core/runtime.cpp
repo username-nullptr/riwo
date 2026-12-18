@@ -158,7 +158,9 @@ void cross_thread_delayed_cancellation()
 {
 	riwo::io_context_t context;
 	std::atomic_bool invoked = false;
-	auto cancel = riwo::post(context, 50ms, [&] { invoked = true; });
+	// Thread creation can take longer than a short timer under emulation.
+	// Successful cancellation completes immediately.
+	auto cancel = riwo::post(context, 5s, [&] { invoked = true; });
 	auto runner = std::async(std::launch::async, [&] { context.run(); });
 
 	cancel();

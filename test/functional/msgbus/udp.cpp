@@ -73,6 +73,13 @@ asio::awaitable<void> udp_roundtrip(asio::io_context &io, std::vector<rb::messag
 	co_await different_group.open(use_awaitable);
 
 	{
+		// Backend acceptance does not imply delivery. Receive the queue-limit
+		// message before installing the wildcard subscriber below.
+		bool delivered = false;
+		auto limit_sub = co_await receive.subscribe("send/limit", [&](rb::message value) {
+			RIWO_TEST_CHECK_EQ(value.bytes().size(), std::size_t{4096});
+			delivered = true;
+		}, use_awaitable);
 		auto publisher = transmit.publisher("send/limit").value();
 		auto first = publisher.publish(std::string(4096, 'x'),
 			{.deadline = std::chrono::steady_clock::now() + 2s}, riwo::as_expected(riwo::use_future));
@@ -83,6 +90,8 @@ asio::awaitable<void> udp_roundtrip(asio::io_context &io, std::vector<rb::messag
 		});
 		RIWO_TEST_CHECK(first.get().value().confirmed == rb::acknowledgement::backend_accepted);
 		RIWO_TEST_CHECK(second.get().error() == rb::errc::queue_full);
+		co_await wait_until(io, [&] { return delivered; });
+		co_await limit_sub.close(use_awaitable);
 		co_await publisher.close(use_awaitable);
 	}
 

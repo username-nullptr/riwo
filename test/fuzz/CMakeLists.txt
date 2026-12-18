@@ -107,7 +107,7 @@ function(add_riwo_fuzzer module name source library)
 		endif ()
 	endif ()
 
-	add_riwo_ctest(${target} $<TARGET_FILE:${target}> ${fuzzer_arguments})
+	add_riwo_ctest(${target} ${target} ${fuzzer_arguments})
 	set(fuzzer_environment
 		"ASAN_OPTIONS=detect_leaks=0:halt_on_error=1:abort_on_error=1"
 	)

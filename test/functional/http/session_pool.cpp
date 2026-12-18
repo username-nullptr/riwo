@@ -197,11 +197,11 @@ void drain(riwo::io_context_t &context)
 	context.run();
 }
 
-void drain_for(riwo::io_context_t &context,
-	std::chrono::milliseconds duration)
+// Process all work posted by the fake sessions without waiting for pool timers.
+void drain_ready(riwo::io_context_t &context)
 {
 	context.restart();
-	riwo::ignore_unused(context.run_for(duration));
+	context.poll();
 }
 
 http::request_head make_head(std::string url)
@@ -364,23 +364,23 @@ void capacity_and_fair_queue()
 
 	open("/two");
 	open("/three");
-	drain_for(context, std::chrono::milliseconds(10));
+	drain_ready(context);
 	RIWO_TEST_CHECK_EQ(completed.size(), 1U);
 	RIWO_TEST_CHECK_EQ(pool->waiter_count(), 2U);
 	RIWO_TEST_CHECK_EQ(factory->sessions.size(), 1U);
 
 	first->release_stream(true);
-	drain_for(context, std::chrono::milliseconds(10));
+	drain_ready(context);
 	RIWO_TEST_CHECK_EQ(completed.size(), 2U);
 	RIWO_TEST_CHECK_EQ(completed.at(1), "/two");
 	RIWO_TEST_CHECK_EQ(factory->sessions.size(), 1U);
 	RIWO_TEST_CHECK_EQ(first->opened_targets.size(), 2U);
 	active.erase("/one");
-	drain_for(context, std::chrono::milliseconds(1));
+	drain_ready(context);
 	RIWO_TEST_CHECK(first->busy);
 
 	first->release_stream(true);
-	drain_for(context, std::chrono::milliseconds(10));
+	drain_ready(context);
 	RIWO_TEST_CHECK_EQ(completed.size(), 3U);
 	RIWO_TEST_CHECK_EQ(completed.at(2), "/three");
 	RIWO_TEST_CHECK_EQ(first->opened_targets.back(), "/three");
@@ -643,6 +643,39 @@ void socks5_negotiation()
 	}
 }
 
+void queued_connect_timeout()
+{
+	using namespace std::chrono_literals;
+	riwo::io_context_t context;
+	asio::ip::tcp::acceptor listener(context, {asio::ip::address_v4::loopback(), 0});
+	http::client_config config;
+	config.proxy.use_environment = false;
+	config.timeout.connect = 1ms;
+	const auto head = make_head(std::format("http://127.0.0.1:{}/", listener.local_endpoint().port()));
+	const auto key = detail::make_session_key(head, config);
+	auto connector = detail::make_default_connector(context.get_executor());
+	detail::negotiated_transport transport;
+	riwo::error_code result;
+	int completions = 0;
+	connector->connect_async(key, config,
+		[&](riwo::error_code error, detail::negotiated_transport value) {
+			++completions;
+			result = error;
+			transport = std::move(value);
+		});
+
+	// Let I/O and its deadline become ready together. Drain even after
+	// completion: a queued timer must not close a handed-off transport.
+	while( context.run_one() )
+		std::this_thread::sleep_for(2ms);
+
+	RIWO_TEST_CHECK_EQ(completions, 1);
+	if( result )
+		RIWO_TEST_CHECK_EQ(result, asio::error::make_error_code(asio::error::timed_out));
+	else
+		RIWO_TEST_CHECK(transport.stream and transport.stream->is_open());
+}
+
 void async_connect_does_not_block()
 {
 	riwo::io_context_t context;
@@ -681,6 +714,7 @@ int main(int argc, const char *const argv[])
 		{"HTTP/1 pool reuses connection", h1_pool_reuses_connection},
 		{"HTTP/1 server keep-alive", h1_server_keep_alive},
 		{"SOCKS5 negotiation", socks5_negotiation},
+		{"queued connect timeout", queued_connect_timeout},
 		{"async connector does not block", async_connect_does_not_block}
 	});
 }

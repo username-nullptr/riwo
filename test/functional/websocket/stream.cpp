@@ -836,7 +836,7 @@ void test_manual_control_rejected_in_automatic_mode()
 	RIWO_TEST_CHECK_EQ(error,
 		std::make_error_code(std::errc::operation_not_permitted));
 	auto pong = stream.pong(riwo::use_future);
-	context.run_for(std::chrono::milliseconds(2));
+	context.poll();
 	try
 	{
 		riwo::ignore_unused(pong.get());
@@ -2010,7 +2010,9 @@ void test_control_callbacks_and_payload_rewrite()
 		return std::string("ignored");
 	});
 	auto received = stream.read<std::string>(riwo::use_future);
-	context.run_for(std::chrono::milliseconds(10));
+	// Drain the in-memory reads and queued pong writes without waiting for
+	// the one-hour ping timer or imposing a wall-clock budget on handlers.
+	context.poll();
 
 	RIWO_TEST_CHECK_EQ(received.get().body, "reply");
 	RIWO_TEST_CHECK_EQ(pings,
@@ -2056,7 +2058,7 @@ void test_coroutine_control_callbacks()
 	});
 
 	auto received = stream.read<std::string>(riwo::use_future);
-	context.run_for(std::chrono::milliseconds(10));
+	context.poll();
 
 	RIWO_TEST_CHECK_EQ(received.get().body, "reply");
 	RIWO_TEST_CHECK_EQ(ping_payload, "ping");
@@ -2360,7 +2362,7 @@ void test_auto_pong_during_async_write()
 	RIWO_TEST_CHECK(not error);
 	auto written = stream.write_text("hello", riwo::use_future);
 	auto received = stream.read<std::string>(riwo::use_future);
-	context.run_for(std::chrono::milliseconds(10));
+	context.poll();
 	RIWO_TEST_CHECK_EQ(written.get(), size_t {5});
 	RIWO_TEST_CHECK_EQ(received.get().body, "reply");
 	RIWO_TEST_CHECK(stream.is_open());

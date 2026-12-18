@@ -116,8 +116,14 @@ elseif (CMAKE_CXX_COMPILER_ID MATCHES "MSVC")
 	if (MSVC_VERSION LESS 1930)
 		message(FATAL_ERROR "The minimum version of 'MSVC' required is 1930 (VS2022).")
 	endif ()
+
 	add_definitions(-D_CRT_SECURE_NO_WARNINGS -D_WIN32_WINNT=0x0A00)
 	add_compile_options(/Zc:preprocessor /bigobj)
+
+	# CMake omits its usual C++ exception flags for 32-bit Windows on ARM.
+	if (MSVC_CXX_ARCHITECTURE_ID STREQUAL "ARMV7")
+		add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/EHsc>)
+	endif ()
 
 else ()
 	message(STATUS "Unknow compiler: " ${CMAKE_CXX_COMPILER_ID} " (" ${CMAKE_CXX_COMPILER_VERSION} ").")

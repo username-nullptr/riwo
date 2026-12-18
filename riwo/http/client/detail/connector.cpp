@@ -828,23 +828,51 @@ void mix(size_t &seed, size_t value) noexcept
 }
 #endif //RIWO_OPENSSL_SUPPORT
 
-template <typename Cancel>
-void arm_async_timeout
-(asio::steady_timer &timer, std::chrono::milliseconds timeout, bool &expired, Cancel &&cancel)
+// The coroutine and its timer run on one strand. A successful wait may already
+// be queued when cancel() runs, so retire its phase before moving the socket
+// or starting another operation. Unwinding also retires the weak reference.
+class connect_deadline
 {
-	if( timeout.count() <= 0 )
-		return ;
+public:
+	connect_deadline(const asio::any_io_executor &executor, std::chrono::milliseconds timeout) :
+		m_timer(executor), m_timeout(timeout) {}
 
-	timer.expires_after(timeout);
-	timer.async_wait(
-	[&expired, cancel = std::forward<Cancel>(cancel)](error_code error) mutable
+	template <typename Cancel>
+	void arm(Cancel cancel)
 	{
-		if( error )
+		if( m_timeout.count() <= 0 )
 			return ;
-		expired = true;
-		cancel();
-	});
-}
+
+		m_expired = std::make_shared<bool>(false);
+		m_timer.expires_after(m_timeout);
+
+		m_timer.async_wait(
+		[phase = std::weak_ptr(m_expired), cancel = std::move(cancel)](error_code error)
+		{
+			if( auto expired = phase.lock(); expired and not error )
+			{
+				*expired = true;
+				cancel();
+			}
+		});
+	}
+
+	[[nodiscard]] bool finish()
+	{
+		if( not m_expired )
+			return false;
+
+		bool expired = *m_expired;
+		m_expired.reset();
+		m_timer.cancel();
+		return expired;
+	}
+
+private:
+	asio::steady_timer m_timer;
+	std::chrono::milliseconds m_timeout {};
+	std::shared_ptr<bool> m_expired {};
+};
 
 [[nodiscard]] asio::awaitable<sys_expected<negotiated_transport>>
 connect_async_impl(asio::any_io_executor executor, session_key key, client_config config)
@@ -854,21 +882,18 @@ try
 	if( not selected )
 		co_return sys_unexpected(selected.error());
 
-	error_code error;
+	error_code error {};
 	auto proxy = parse_proxy(key);
 
 	if( key.proxy.endpoint and not proxy )
 		co_return sys_unexpected(make_error_code(errc::invalid_target));
 
-	const auto connect_host = proxy ? proxy->host : key.host;
-	const auto connect_port = proxy ? proxy->port : key.port;
-	const auto connect_timeout = config.timeout.connect;
+	auto connect_host = proxy ? proxy->host : key.host;
+	auto connect_port = proxy ? proxy->port : key.port;
+	connect_deadline deadline(co_await asio::this_coro::executor, config.timeout.connect);
 
 	asio::ip::tcp::resolver resolver(executor);
-	asio::steady_timer resolve_timer(executor);
-	bool resolve_expired = false;
-
-	arm_async_timeout(resolve_timer, connect_timeout, resolve_expired, [&resolver] {
+	deadline.arm([&resolver]{
 		resolver.cancel();
 	});
 	auto resolve_result = co_await resolver.async_resolve (
@@ -877,9 +902,8 @@ try
 	);
 	auto resolve_error = std::get<0>(resolve_result);
 	auto results = std::move(std::get<1>(resolve_result));
-	resolve_timer.cancel();
 
-	if( resolve_expired )
+	if( deadline.finish() )
 		co_return sys_unexpected(asio::error::make_error_code(asio::error::timed_out));
 
 	if( resolve_error )
@@ -889,21 +913,16 @@ try
 		co_return sys_unexpected(asio::error::make_error_code(asio::error::host_not_found));
 
 	auto tcp = std::make_shared<tcp_connection>(executor);
-	asio::steady_timer connect_timer(executor);
-	bool connect_expired = false;
-
-	arm_async_timeout(connect_timer, connect_timeout, connect_expired, [&tcp]
+	deadline.arm([&tcp]
 	{
 		error_code ignored_error {};
 		ignored_error = tcp->socket().close(ignored_error);
 	});
-	auto [connect_error, endpoint] = co_await asio::async_connect(
+	auto [connect_error, endpoint] = co_await asio::async_connect (
 		tcp->socket(), results, asio::as_tuple(asio::use_awaitable)
 	);
 	RIWO_UNUSED(endpoint);
-	connect_timer.cancel();
-
-	if( connect_expired )
+	if( deadline.finish() )
 		co_return sys_unexpected(asio::error::make_error_code(asio::error::timed_out));
 
 	if( connect_error )
@@ -915,18 +934,13 @@ try
 
 	if( proxy and proxy->type == proxy_type::socks5 )
 	{
-		asio::steady_timer proxy_timer(executor);
-		bool proxy_expired = false;
-
-		arm_async_timeout(proxy_timer, connect_timeout, proxy_expired, [&tcp]
+		deadline.arm([&tcp]
 		{
 			error_code ignored_error {};
 			ignored_error = tcp->socket().close(ignored_error);
 		});
 		error = co_await socks5_connect_async(tcp->socket(), key);
-		proxy_timer.cancel();
-
-		if( proxy_expired )
+		if( deadline.finish() )
 			error = asio::error::make_error_code(asio::error::timed_out);
 
 		if( error )
@@ -953,11 +967,8 @@ try
 #if RIWO_OPENSSL_SUPPORT
 	if( proxy and proxy->type == proxy_type::http )
 	{
-		const auto request = proxy_connect_request(key);
-		asio::steady_timer proxy_timer(executor);
-		bool proxy_expired = false;
-
-		arm_async_timeout(proxy_timer, connect_timeout, proxy_expired, [&tcp]
+		auto request = proxy_connect_request(key);
+		deadline.arm([&tcp]
 		{
 			error_code ignored_error {};
 			ignored_error = tcp->socket().close(ignored_error);
@@ -980,8 +991,7 @@ try
 			read_error = std::get<0>(read);
 			read_size = std::get<1>(read);
 		}
-		proxy_timer.cancel();
-		if( proxy_expired )
+		if( deadline.finish() )
 			co_return sys_unexpected(asio::error::make_error_code(asio::error::timed_out));
 
 		if( write_error )
@@ -991,19 +1001,19 @@ try
 			co_return sys_unexpected(read_error);
 
 		RIWO_UNUSED(read_size);
-		const auto first = reply.find(' ');
+		auto first = reply.find(' ');
 
-		const auto second = first == std::string::npos ?
+		auto second = first == std::string::npos ?
 			std::string::npos : reply.find(' ', first + 1);
 
 		if( first == std::string::npos or second == std::string::npos )
 			co_return sys_unexpected(make_error_code(errc::connection_protocol_error));
 
-		const auto code_text = std::string_view(reply)
+		auto code_text = std::string_view(reply)
 			.substr(first + 1, second - first - 1);
 
 		uint16_t code = 0;
-		const auto parsed_code = std::from_chars (
+		auto parsed_code = std::from_chars (
 			code_text.data(), code_text.data() + code_text.size(), code
 		);
 		if( parsed_code.ec != std::errc{} or
@@ -1039,10 +1049,7 @@ try
 	) != 0 )
 		co_return sys_unexpected(make_error_code(errc::negotiation_failed));
 
-	asio::steady_timer handshake_timer(executor);
-	bool handshake_expired = false;
-
-	arm_async_timeout(handshake_timer, connect_timeout, handshake_expired, [&socket]
+	deadline.arm([&socket]
 	{
 		error_code ignored_error {};
 		ignored_error = socket.next_layer().close(ignored_error);
@@ -1050,9 +1057,7 @@ try
 	auto [handshake_error] = co_await socket.async_handshake (
 		asio::ssl::stream_base::client, asio::as_tuple(asio::use_awaitable)
 	);
-	handshake_timer.cancel();
-
-	if( handshake_expired )
+	if( deadline.finish() )
 		co_return sys_unexpected(asio::error::make_error_code(asio::error::timed_out));
 
 	if( handshake_error )
@@ -1363,7 +1368,8 @@ public:
 	(const session_key &key, const client_config &config, connect_handler_t handler) override
 	{
 		auto executor = m_exec;
-		asio::co_spawn(executor, connect_async_impl(executor, key, config), [handler = std::move(handler)]
+		asio::co_spawn(asio::make_strand(executor),
+		connect_async_impl(executor, key, config), [handler = std::move(handler)]
 		(const std::exception_ptr &exception, sys_expected<negotiated_transport> result) mutable
 		{
 			if( exception )

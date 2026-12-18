@@ -531,8 +531,8 @@ class RIWO_WEBSOCKET_TAPI basic_client<Exec>::impl :
 		using allocator_t = asio::associated_allocator_t<Handler>;
 		using cancellation_slot_t = asio::associated_cancellation_slot_t<Handler>;
 
-		open_handler_operation(ptr_t owner, Handler value, const executor_t &fallback_executor) :
-			open_operation(std::move(owner), &self_t::complete_handler),
+		open_handler_operation(ptr_t owner_value, Handler value, const executor_t &fallback_executor) :
+			open_operation(std::move(owner_value), &self_t::complete_handler),
 			handler(std::move(value)),
 			executor(asio::get_associated_executor(handler, fallback_executor)),
 			allocator(asio::get_associated_allocator(handler)),

@@ -120,7 +120,7 @@ if (RIWO_BUILD_TOOLKIT)
 
 	foreach (scenario shutdown cycle deinit-only)
 		add_riwo_ctest(riwo.toolkit.modules.${scenario}
-			$<TARGET_FILE:riwo.test.toolkit.modules> --case ${scenario} --repeat 1
+			riwo.test.toolkit.modules --case ${scenario} --repeat 1
 		)
 		configure_riwo_functional_test(riwo.toolkit.modules.${scenario})
 	endforeach ()

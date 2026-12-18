@@ -42,7 +42,7 @@ endfunction()
 # per-process ASLR-disabled launcher instead of requiring developers to know the
 # platform-specific setarch workaround.  The personality is inherited by
 # interoperability peers spawned by Python as well.
-if (RIWO_ENABLE_TEST_TSAN AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+if (RIWO_ENABLE_TEST_TSAN AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT CMAKE_CROSSCOMPILING)
 	find_program(RIWO_TEST_SETARCH_EXECUTABLE NAMES setarch)
 	if (RIWO_TEST_SETARCH_EXECUTABLE)
 		execute_process (
@@ -64,8 +64,14 @@ if (RIWO_ENABLE_TEST_TSAN AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif ()
 
 
-function(add_riwo_ctest test_name)
-	add_test(NAME ${test_name} COMMAND ${RIWO_TEST_LAUNCHER} ${ARGN})
+function(add_riwo_ctest test_name command)
+	# CMake applies CROSSCOMPILING_EMULATOR only to an executable target in
+	# command position. The native TSan launcher needs the executable path.
+	if (RIWO_TEST_LAUNCHER AND TARGET "${command}")
+		set(command "$<TARGET_FILE:${command}>")
+	endif ()
+
+	add_test(NAME ${test_name} COMMAND ${RIWO_TEST_LAUNCHER} "${command}" ${ARGN})
 
 	# CTest may be launched from an environment whose PATH contains another
 	# MinGW distribution.  Put the runtime matching CMAKE_CXX_COMPILER first for
@@ -196,7 +202,7 @@ function(add_riwo_functional_test name source library)
 	set(test_target riwo.test.${name})
 	add_riwo_test_program(${test_target} ${source} ${library})
 
-	add_riwo_ctest(riwo.${name} $<TARGET_FILE:${test_target}> ${ARGN})
+	add_riwo_ctest(riwo.${name} ${test_target} ${ARGN})
 	configure_riwo_functional_test(riwo.${name})
 endfunction()
 
@@ -229,7 +235,7 @@ function(add_riwo_stress_test name source library)
 	target_compile_definitions(${test_target} PRIVATE
 		RIWO_STRESS_SCALE=${RIWO_STRESS_SCALE}
 	)
-	add_riwo_stress_ctest(${name} $<TARGET_FILE:${test_target}> ${ARGN})
+	add_riwo_stress_ctest(${name} ${test_target} ${ARGN})
 endfunction()
 
 
@@ -249,7 +255,7 @@ function(add_riwo_performance_test name source library)
 	target_compile_definitions(${test_target} PRIVATE
 		RIWO_PERFORMANCE_SCALE=${RIWO_PERFORMANCE_SCALE}
 	)
-	add_riwo_performance_ctest(${name} $<TARGET_FILE:${test_target}> ${ARGN})
+	add_riwo_performance_ctest(${name} ${test_target} ${ARGN})
 endfunction()
 
 

@@ -89,7 +89,7 @@ function(add_riwo_consumer_runtime_test target)
 		)
 	endif ()
 
-	add_test(NAME ${target} COMMAND $<TARGET_FILE:${target}>)
+	add_test(NAME ${target} COMMAND ${target})
 endfunction()
 
 

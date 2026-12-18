@@ -211,7 +211,6 @@ void child_process_io()
 #endif
 	RIWO_TEST_CHECK(started.has_value());
 	RIWO_TEST_CHECK(child.joinable());
-	RIWO_TEST_CHECK(child.pid() != 0);
 	const auto output = child.read<std::string>();
 	const auto exit_code = child.join();
 	RIWO_TEST_CHECK_EQ(exit_code, 0);
@@ -286,11 +285,10 @@ void child_process_state_errors()
 	RIWO_TEST_CHECK_EQ(child.state(), riwo::system::process_state::idle);
 	RIWO_TEST_CHECK(not child.joinable());
 
-#if defined(_WIN32)
-	RIWO_TEST_CHECK(child.start("cmd.exe", "/C", "ping -n 2 127.0.0.1 >nul"));
-#else
-	RIWO_TEST_CHECK(child.start(shell_program, "-c", "sleep 0.05"));
-#endif
+	// Keep stdin open so the child cannot exit normally before kill(), even
+	// if the parent is descheduled after the timed join.
+	RIWO_TEST_CHECK(child.start(fixture_command(), "--copy-stdin"));
+	RIWO_TEST_CHECK(child.pid() != 0);
 	auto duplicate = child.start();
 	RIWO_TEST_CHECK(not duplicate);
 	RIWO_TEST_CHECK(duplicate.error() == std::errc::device_or_resource_busy);
