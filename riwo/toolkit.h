@@ -4,10 +4,10 @@
 #ifndef RIWO_TOOLKIT_H
 #define RIWO_TOOLKIT_H
 
+#include <riwo/toolkit/args_parser.h>
 #include <riwo/toolkit/modules.h>
 #include <riwo/toolkit/logger.h>
-#include <riwo/toolkit/args_parser.h>
-#include <riwo/toolkit/ini.h>
 #include <riwo/toolkit/config.h>
+#include <riwo/toolkit/ini.h>
 
 #endif //RIWO_TOOLKIT_H

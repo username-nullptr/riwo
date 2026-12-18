@@ -26,6 +26,6 @@ The example exits with status 0 after reporting both changes. The path is genera
 
 ## Follow the control flow <a name="control-flow"></a>
 
-`directory_watcher<>::open()` binds a watcher to the temporary directory. The first `wait(2s)` performs a synchronous scan without running the I/O context, so the file creation is observed before the asynchronous operation starts. The future-based `wait()` is then initiated with a two-second deadline. Removing the file queues the notification, and `context.run()` delivers it. The future returns the removed path, after which the temporary resources are released.
+`directory_watcher::open()` binds a watcher to the temporary directory. The first `wait(2s)` performs a synchronous scan without running the I/O context, so the file creation is observed before the asynchronous operation starts. The future-based `wait()` is then initiated with a two-second deadline. Removing the file queues the notification, and `context.run()` delivers it. The future returns the removed path, after which the temporary resources are released.
 
 The [System module overview](../modules/system-index.md) describes the module, and the [example catalog](../examples/catalog.md) lists all System targets.

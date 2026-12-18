@@ -50,91 +50,91 @@ Public data members:
 
 <!-- signature:riwo.system.filesystem.riwo.system.directory_watcher -->
 
-Periodically compares immediate directory entries and completes wait() when changes are observed.
+Alias for `basic_directory_watcher<>`, which uses `asio::any_io_executor`.
 
-### `riwo::system::directory_watcher::executor_type` <a name="riwo-system-filesystem-riwo-system-directory-watcher-executor-type"></a>
+### `riwo::system::basic_directory_watcher` <a name="riwo-system-filesystem-riwo-system-basic-directory-watcher"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.executor_type -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher -->
+
+Compares snapshots of immediate directory entries during `wait()`. Use `basic_directory_watcher<Exec>` to select the executor type.
+
+### `riwo::system::basic_directory_watcher::executor_type` <a name="riwo-system-filesystem-riwo-system-directory-watcher-executor-type"></a>
+
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.executor_type -->
 
 Executor type on which watcher operations are scheduled.
 
-### `riwo::system::directory_watcher::executor_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-executor-t"></a>
+### `riwo::system::basic_directory_watcher::executor_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-executor-t"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.executor_t -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.executor_t -->
 
 Short alias for executor_type.
 
-### `riwo::system::directory_watcher::path_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-path-t"></a>
+### `riwo::system::basic_directory_watcher::path_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-path-t"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.path_t -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.path_t -->
 
 Filesystem path type used for watched directories and changed entries.
 
-### `riwo::system::directory_watcher::changes_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-changes-t"></a>
+### `riwo::system::basic_directory_watcher::changes_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-changes-t"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.changes_t -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.changes_t -->
 
 Vector of directory_change records returned by wait().
 
-### `riwo::system::directory_watcher::clock_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-clock-t"></a>
+### `riwo::system::basic_directory_watcher::basic_directory_watcher default constructor` <a name="riwo-system-filesystem-riwo-system-directory-watcher-default-constructor"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.clock_t -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.default-constructor -->
 
-Monotonic clock used for watcher intervals and timed waits.
+Creates an empty watcher. Assign a watcher returned by `open()` to start using it. On a default-constructed or moved-from watcher, `cancel()` has no effect and `wait()` reports `std::errc::invalid_argument`.
 
-### `riwo::system::directory_watcher::interval_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-interval-t"></a>
+### `riwo::system::basic_directory_watcher::basic_directory_watcher move constructor` <a name="riwo-system-filesystem-riwo-system-directory-watcher-directory-watcher"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.interval_t -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.basic_directory_watcher -->
 
-Duration type used to configure the polling interval.
+Transfers the watcher and any pending wait from `other`.
 
-### `riwo::system::directory_watcher::directory_watcher` <a name="riwo-system-filesystem-riwo-system-directory-watcher-directory-watcher"></a>
+### `riwo::system::basic_directory_watcher::operator =` <a name="riwo-system-filesystem-riwo-system-directory-watcher-operator-equals"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.directory_watcher -->
-
-Periodically compares immediate directory entries and completes wait() when changes are observed.
-
-### `riwo::system::directory_watcher::operator =` <a name="riwo-system-filesystem-riwo-system-directory-watcher-operator-equals"></a>
-
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.operator-equals -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.operator-equals -->
 
 Moves ownership from other into this object.
 
-### `riwo::system::directory_watcher::~directory_watcher` <a name="riwo-system-filesystem-riwo-system-directory-watcher-destructor"></a>
+### `riwo::system::basic_directory_watcher::~basic_directory_watcher` <a name="riwo-system-filesystem-riwo-system-directory-watcher-destructor"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.destructor -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.destructor -->
 
 Releases resources owned by this object.
 
-### `riwo::system::directory_watcher::open overload 1` <a name="riwo-system-filesystem-riwo-system-directory-watcher-open"></a>
+### `riwo::system::basic_directory_watcher::open overload 1` <a name="riwo-system-filesystem-riwo-system-directory-watcher-open"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.open -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.open -->
 
-Opens an existing directory for polling. This overload uses the supplied scheduler. The interval controls how often snapshots are compared.
+Opens an existing directory on the supplied scheduler. The polling interval accepts a positive `std::chrono::duration` such as `2.5ms` and defaults to `100ms`. Fractional clock ticks round up. An out-of-range interval returns `std::errc::invalid_argument`.
 
-### `riwo::system::directory_watcher::open overload 2` <a name="riwo-system-filesystem-riwo-system-directory-watcher-open-overload-2"></a>
+### `riwo::system::basic_directory_watcher::open overload 2` <a name="riwo-system-filesystem-riwo-system-directory-watcher-open-overload-2"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.open.overload-2 -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.open.overload-2 -->
 
-Opens an existing directory for polling on a compatible default I/O executor. The interval controls how often snapshots are compared.
+Uses the default I/O executor. The same interval rules apply, including the `100ms` default.
 
-### `riwo::system::directory_watcher::wait` <a name="riwo-system-filesystem-riwo-system-directory-watcher-wait"></a>
+### `riwo::system::basic_directory_watcher::wait` <a name="riwo-system-filesystem-riwo-system-directory-watcher-wait"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.wait -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.wait -->
 
 Waits for the next batch of created, modified, or removed immediate entries. At most one wait may be active. A time point or completion token selects synchronous or asynchronous completion.
 
-### `riwo::system::directory_watcher::cancel` <a name="riwo-system-filesystem-riwo-system-directory-watcher-cancel"></a>
+### `riwo::system::basic_directory_watcher::cancel` <a name="riwo-system-filesystem-riwo-system-directory-watcher-cancel"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.cancel -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.cancel -->
 
 Cancels the active wait and timer. Start another wait to observe later directory changes.
 
-### `riwo::system::directory_watcher::get_executor` <a name="riwo-system-filesystem-riwo-system-directory-watcher-get-executor"></a>
+### `riwo::system::basic_directory_watcher::get_executor` <a name="riwo-system-filesystem-riwo-system-directory-watcher-get-executor"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.get_executor -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.get_executor -->
 
-Returns the executor associated with this watcher. Its execution context must outlive the watcher.
+Returns the executor associated with this watcher. Its execution context must outlive the watcher. An empty watcher returns an empty `asio::any_io_executor`. For other executor types it returns the default I/O executor if compatible, or throws `std::system_error` otherwise.
 
 ### `riwo::system::file_lock` <a name="riwo-system-filesystem-riwo-system-file-lock"></a>
 
@@ -142,17 +142,23 @@ Returns the executor associated with this watcher. Its execution context must ou
 
 Holds an exclusive inter-process lock associated with a persistent lock-file path.
 
-### `riwo::system::file_lock::file_lock` <a name="riwo-system-filesystem-riwo-system-file-lock-file-lock"></a>
+### `riwo::system::file_lock::file_lock default constructor` <a name="riwo-system-filesystem-riwo-system-file-lock-default-constructor"></a>
+
+<!-- signature:riwo.system.filesystem.riwo.system.file_lock.default-constructor -->
+
+Creates an object that holds no lock. Its `owns_lock()` returns `false` and `unlock()` has no effect.
+
+### `riwo::system::file_lock::file_lock move constructor` <a name="riwo-system-filesystem-riwo-system-file-lock-file-lock"></a>
 
 <!-- signature:riwo.system.filesystem.riwo.system.file_lock.file_lock -->
 
-Holds an exclusive inter-process lock associated with a persistent lock-file path.
+Takes ownership of the lock held by `other`. The source no longer holds a lock.
 
 ### `riwo::system::file_lock::operator =` <a name="riwo-system-filesystem-riwo-system-file-lock-operator-equals"></a>
 
 <!-- signature:riwo.system.filesystem.riwo.system.file_lock.operator-equals -->
 
-Moves ownership from other into this object.
+Releases the current lock and takes ownership of the lock held by `other`.
 
 ### `riwo::system::file_lock::~file_lock` <a name="riwo-system-filesystem-riwo-system-file-lock-destructor"></a>
 
@@ -201,11 +207,17 @@ Resolves per-user configuration, data, cache, and state paths for an application
 
 Owns a generated temporary file or directory and removes it when destroyed.
 
-### `riwo::system::basic_temp_path::basic_temp_path` <a name="riwo-system-filesystem-riwo-system-basic-temp-path-basic-temp-path"></a>
+### `riwo::system::basic_temp_path::basic_temp_path default constructor` <a name="riwo-system-filesystem-riwo-system-basic-temp-path-default-constructor"></a>
+
+<!-- signature:riwo.system.filesystem.riwo.system.basic_temp_path.default-constructor -->
+
+Creates an empty owner without touching the filesystem. Both `path()` and `release()` return an empty path, and `remove()` succeeds without deleting anything.
+
+### `riwo::system::basic_temp_path::basic_temp_path move constructor` <a name="riwo-system-filesystem-riwo-system-basic-temp-path-basic-temp-path"></a>
 
 <!-- signature:riwo.system.filesystem.riwo.system.basic_temp_path.basic_temp_path -->
 
-Owns a generated temporary file or directory and removes it when destroyed.
+Takes the path and cleanup responsibility from `other`, leaving it empty.
 
 ### `riwo::system::basic_temp_path::operator =` <a name="riwo-system-filesystem-riwo-system-basic-temp-path-operator-equals"></a>
 

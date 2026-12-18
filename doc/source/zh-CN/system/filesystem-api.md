@@ -50,91 +50,91 @@ target_link_libraries(app PRIVATE Riwo::system)
 
 <!-- signature:riwo.system.filesystem.riwo.system.directory_watcher -->
 
-定期比较目录直接子项，并在 wait() 观察到变化时完成操作。
+`directory_watcher` 是 `basic_directory_watcher<>` 的别名，默认执行器类型为 `asio::any_io_executor`。
 
-### `riwo::system::directory_watcher::executor_type` <a name="riwo-system-filesystem-riwo-system-directory-watcher-executor-type"></a>
+### `riwo::system::basic_directory_watcher` <a name="riwo-system-filesystem-riwo-system-basic-directory-watcher"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.executor_type -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher -->
+
+在 `wait()` 期间定期比较目录直接子项的快照。可通过 `basic_directory_watcher<Exec>` 指定执行器类型。
+
+### `riwo::system::basic_directory_watcher::executor_type` <a name="riwo-system-filesystem-riwo-system-directory-watcher-executor-type"></a>
+
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.executor_type -->
 
 用于调度目录监视器操作的执行器类型。
 
-### `riwo::system::directory_watcher::executor_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-executor-t"></a>
+### `riwo::system::basic_directory_watcher::executor_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-executor-t"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.executor_t -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.executor_t -->
 
 executor_type 的简写别名。
 
-### `riwo::system::directory_watcher::path_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-path-t"></a>
+### `riwo::system::basic_directory_watcher::path_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-path-t"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.path_t -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.path_t -->
 
 监视目录和变化项使用的文件系统路径类型。
 
-### `riwo::system::directory_watcher::changes_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-changes-t"></a>
+### `riwo::system::basic_directory_watcher::changes_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-changes-t"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.changes_t -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.changes_t -->
 
 wait() 返回的 directory_change 记录向量。
 
-### `riwo::system::directory_watcher::clock_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-clock-t"></a>
+### `riwo::system::basic_directory_watcher::basic_directory_watcher 默认构造` <a name="riwo-system-filesystem-riwo-system-directory-watcher-default-constructor"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.clock_t -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.default-constructor -->
 
-用于监视间隔和定时等待的单调时钟。
+创建空监视器。可以将 `open()` 成功返回的监视器移动赋值给它。默认构造或移出后的空对象调用 `cancel()` 不执行任何操作，调用 `wait()` 会报告 `std::errc::invalid_argument`。
 
-### `riwo::system::directory_watcher::interval_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-interval-t"></a>
+### `riwo::system::basic_directory_watcher::basic_directory_watcher 移动构造` <a name="riwo-system-filesystem-riwo-system-directory-watcher-directory-watcher"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.interval_t -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.basic_directory_watcher -->
 
-配置轮询间隔使用的时长类型。
+从 `other` 接管监视器及其尚未完成的等待操作。
 
-### `riwo::system::directory_watcher::directory_watcher` <a name="riwo-system-filesystem-riwo-system-directory-watcher-directory-watcher"></a>
+### `riwo::system::basic_directory_watcher::operator =` <a name="riwo-system-filesystem-riwo-system-directory-watcher-operator-equals"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.directory_watcher -->
-
-定期比较目录直接子项，并在 wait() 观察到变化时完成操作。
-
-### `riwo::system::directory_watcher::operator =` <a name="riwo-system-filesystem-riwo-system-directory-watcher-operator-equals"></a>
-
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.operator-equals -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.operator-equals -->
 
 将 other 的所有权移动到此对象。
 
-### `riwo::system::directory_watcher::~directory_watcher` <a name="riwo-system-filesystem-riwo-system-directory-watcher-destructor"></a>
+### `riwo::system::basic_directory_watcher::~basic_directory_watcher` <a name="riwo-system-filesystem-riwo-system-directory-watcher-destructor"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.destructor -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.destructor -->
 
 释放此对象拥有的资源。
 
-### `riwo::system::directory_watcher::open 重载 1` <a name="riwo-system-filesystem-riwo-system-directory-watcher-open"></a>
+### `riwo::system::basic_directory_watcher::open 重载 1` <a name="riwo-system-filesystem-riwo-system-directory-watcher-open"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.open -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.open -->
 
-打开现有目录并开始轮询。此重载使用传入的调度器。轮询间隔决定比较目录快照的频率。
+使用传入的调度器打开现有目录。轮询间隔接受正的 `std::chrono::duration`，例如 `2.5ms`，默认值为 `100ms`。间隔会向上取整到时钟刻度。间隔超出有效范围时返回 `std::errc::invalid_argument`。
 
-### `riwo::system::directory_watcher::open 重载 2` <a name="riwo-system-filesystem-riwo-system-directory-watcher-open-overload-2"></a>
+### `riwo::system::basic_directory_watcher::open 重载 2` <a name="riwo-system-filesystem-riwo-system-directory-watcher-open-overload-2"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.open.overload-2 -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.open.overload-2 -->
 
-在兼容的默认 I/O 执行器上打开现有目录并开始轮询。轮询间隔决定比较目录快照的频率。
+使用默认 I/O 执行器。轮询间隔规则与上一重载相同，默认值为 `100ms`。
 
-### `riwo::system::directory_watcher::wait` <a name="riwo-system-filesystem-riwo-system-directory-watcher-wait"></a>
+### `riwo::system::basic_directory_watcher::wait` <a name="riwo-system-filesystem-riwo-system-directory-watcher-wait"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.wait -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.wait -->
 
 等待下一批新建、修改或移除的直接子项。任一时刻只能有一个活动等待操作。时间点或完成令牌决定同步或异步完成方式。
 
-### `riwo::system::directory_watcher::cancel` <a name="riwo-system-filesystem-riwo-system-directory-watcher-cancel"></a>
+### `riwo::system::basic_directory_watcher::cancel` <a name="riwo-system-filesystem-riwo-system-directory-watcher-cancel"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.cancel -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.cancel -->
 
 取消当前等待操作和定时器。之后再次调用 wait() 可继续观察目录变化。
 
-### `riwo::system::directory_watcher::get_executor` <a name="riwo-system-filesystem-riwo-system-directory-watcher-get-executor"></a>
+### `riwo::system::basic_directory_watcher::get_executor` <a name="riwo-system-filesystem-riwo-system-directory-watcher-get-executor"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher.get_executor -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.get_executor -->
 
-返回此监视器关联的执行器。其执行上下文必须比监视器对象活得更久。
+返回此监视器关联的执行器。其执行上下文必须比监视器对象活得更久。 空监视器的 `asio::any_io_executor` 为空。其他类型在兼容时使用默认 I/O 执行器，否则抛出 `std::system_error`。
 
 ### `riwo::system::file_lock` <a name="riwo-system-filesystem-riwo-system-file-lock"></a>
 
@@ -142,17 +142,23 @@ wait() 返回的 directory_change 记录向量。
 
 持有与持久锁文件路径关联的进程间排他锁。
 
-### `riwo::system::file_lock::file_lock` <a name="riwo-system-filesystem-riwo-system-file-lock-file-lock"></a>
+### `riwo::system::file_lock::file_lock 默认构造` <a name="riwo-system-filesystem-riwo-system-file-lock-default-constructor"></a>
+
+<!-- signature:riwo.system.filesystem.riwo.system.file_lock.default-constructor -->
+
+创建不持有锁的对象。此时 `owns_lock()` 返回 `false`，调用 `unlock()` 不执行任何操作。
+
+### `riwo::system::file_lock::file_lock 移动构造` <a name="riwo-system-filesystem-riwo-system-file-lock-file-lock"></a>
 
 <!-- signature:riwo.system.filesystem.riwo.system.file_lock.file_lock -->
 
-持有与持久锁文件路径关联的进程间排他锁。
+接管 `other` 持有的锁。移动后，`other` 不再持锁。
 
 ### `riwo::system::file_lock::operator =` <a name="riwo-system-filesystem-riwo-system-file-lock-operator-equals"></a>
 
 <!-- signature:riwo.system.filesystem.riwo.system.file_lock.operator-equals -->
 
-将 other 的所有权移动到此对象。
+释放当前持有的锁，再接管 `other` 持有的锁。
 
 ### `riwo::system::file_lock::~file_lock` <a name="riwo-system-filesystem-riwo-system-file-lock-destructor"></a>
 
@@ -201,11 +207,17 @@ wait() 返回的 directory_change 记录向量。
 
 拥有自动生成的临时文件或目录，并在对象销毁时删除。
 
-### `riwo::system::basic_temp_path::basic_temp_path` <a name="riwo-system-filesystem-riwo-system-basic-temp-path-basic-temp-path"></a>
+### `riwo::system::basic_temp_path::basic_temp_path 默认构造` <a name="riwo-system-filesystem-riwo-system-basic-temp-path-default-constructor"></a>
+
+<!-- signature:riwo.system.filesystem.riwo.system.basic_temp_path.default-constructor -->
+
+构造空对象，不创建文件或目录。此时 `path()` 和 `release()` 均返回空路径，`remove()` 直接返回成功。
+
+### `riwo::system::basic_temp_path::basic_temp_path 移动构造` <a name="riwo-system-filesystem-riwo-system-basic-temp-path-basic-temp-path"></a>
 
 <!-- signature:riwo.system.filesystem.riwo.system.basic_temp_path.basic_temp_path -->
 
-拥有自动生成的临时文件或目录，并在对象销毁时删除。
+接管 `other` 的路径及清理责任，移动后 `other` 为空。
 
 ### `riwo::system::basic_temp_path::operator =` <a name="riwo-system-filesystem-riwo-system-basic-temp-path-operator-equals"></a>
 

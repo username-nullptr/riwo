@@ -23,9 +23,9 @@ struct directory_change
 // Watch the immediate entries of an existing directory. Changes are coalesced
 // between snapshots. The executor's context must outlive the watcher.
 template <concepts::exec Exec = asio::any_io_executor>
-class RIWO_SYSTEM_TAPI directory_watcher
+class RIWO_SYSTEM_TAPI basic_directory_watcher
 {
-	RIWO_DISABLE_COPY(directory_watcher)
+	RIWO_DISABLE_COPY(basic_directory_watcher)
 
 public:
 	using executor_type = Exec;
@@ -34,22 +34,23 @@ public:
 	using path_t = std::filesystem::path;
 	using changes_t = std::vector<directory_change>;
 
-	using clock_t = std::chrono::steady_clock;
-	using interval_t = clock_t::duration;
+public:
+	basic_directory_watcher() noexcept = default;
+	~basic_directory_watcher();
+
+	basic_directory_watcher(basic_directory_watcher &&other) noexcept = default;
+	basic_directory_watcher &operator=(basic_directory_watcher &&other) noexcept;
 
 public:
-	directory_watcher(directory_watcher &&other) noexcept;
-	directory_watcher &operator=(directory_watcher &&other) noexcept;
-	~directory_watcher();
-
-public:
-	template <concepts::sched Scheduler>
-	[[nodiscard]] static sys_expected<directory_watcher> open(Scheduler &&scheduler,
-		const path_t &directory, interval_t interval = std::chrono::milliseconds(100)
+	template <concepts::sched Scheduler,
+		typename Rep = milliseconds::rep, typename Period = milliseconds::period>
+	[[nodiscard]] static sys_expected<basic_directory_watcher> open(Scheduler &&scheduler,
+		const path_t &directory, const duration<Rep,Period> &interval = milliseconds(100)
 	) requires concepts::match_sched<Scheduler,executor_t>;
 
-	[[nodiscard]] static sys_expected<directory_watcher> open (
-		const path_t &directory, interval_t interval = std::chrono::milliseconds(100)
+	template <typename Rep = milliseconds::rep, typename Period = milliseconds::period>
+	[[nodiscard]] static sys_expected<basic_directory_watcher> open (
+		const path_t &directory, const duration<Rep,Period> &interval = milliseconds(100)
 	) requires concepts::match_sched<io_executor_t,executor_t>;
 
 public:
@@ -59,19 +60,14 @@ public:
 		concepts::tf_opt_token<Token,error_code,changes_t> or concepts::time_p<Token>;
 
 	void cancel() noexcept;
-	[[nodiscard]] executor_t get_executor() const noexcept;
+	[[nodiscard]] executor_t get_executor() const noexcept(concepts::match_def_exec<executor_t>);
 
 private:
-	using strand_t = asio::strand<executor_t>;
 	class impl;
-
-	strand_t m_strand;
 	std::shared_ptr<impl> m_impl {};
-
-	directory_watcher(const strand_t &strand,
-		std::shared_ptr<impl> implementation
-	) noexcept;
 };
+
+using directory_watcher = basic_directory_watcher<>;
 
 } //namespace riwo::system
 #include <riwo/system/detail/directory_watcher.h>

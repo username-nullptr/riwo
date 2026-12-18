@@ -26,6 +26,6 @@ Windows 上使用 `directory_watcher.exe`。Visual Studio 多配置构建的程�
 
 ## 跟踪控制流程 <a name="control-flow"></a>
 
-`directory_watcher<>::open()` 将监视器绑定到临时目录。第一次 `wait(2s)` 进行同步扫描，不需要运行 I/O 上下文，因此会在启动异步操作前观察到文件创建。随后程序以 future 形式启动带两秒期限的 `wait()`，删除文件并调用 `context.run()` 投递通知。future 返回已删除文件的路径后，临时资源随作用域结束释放。
+`directory_watcher::open()` 将监视器绑定到临时目录。第一次 `wait(2s)` 进行同步扫描，不需要运行 I/O 上下文，因此会在启动异步操作前观察到文件创建。随后程序以 future 形式启动带两秒期限的 `wait()`，删除文件并调用 `context.run()` 投递通知。future 返回已删除文件的路径后，临时资源随作用域结束释放。
 
 [System 模块概览](../modules/system-index.md) 介绍模块能力，[示例目录](../examples/catalog.md) 列出所有 System 目标。

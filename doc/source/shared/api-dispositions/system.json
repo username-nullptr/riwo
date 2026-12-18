@@ -13,7 +13,7 @@
     "riwo/system/temporary.h",
     "riwo/system/user.h"
   ],
-  "candidate_count": 184,
+  "candidate_count": 186,
   "dispositions": [
     {
       "header": "riwo/system/global.h",

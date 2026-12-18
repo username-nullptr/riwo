@@ -17,74 +17,40 @@ namespace riwo::system
 
 class RIWO_DECL_HIDDEN file_lock::impl
 {
-	RIWO_DISABLE_COPY(impl)
+	RIWO_DISABLE_COPY_MOVE(impl)
 
 public:
-	impl(std::intptr_t handle) noexcept :
-		m_handle(handle) {}
-
-	impl(impl &&other) noexcept :
-		m_handle(std::exchange(other.m_handle, -1)) {}
-
-	impl &operator=(impl &&other) noexcept
+	impl() = default;
+	~impl()
 	{
-		unlock();
-		m_handle = std::exchange(other.m_handle, -1);
-		return *this;
-	}
-
-public:
-	[[nodiscard]] bool owns_lock() const noexcept {
-		return m_handle != -1;
-	}
-
-	void unlock() noexcept
-	{
-		if( not owns_lock() )
+#ifdef _WIN32
+		if( handle == INVALID_HANDLE_VALUE )
 			return ;
 
-		const auto handle = std::exchange(m_handle, -1);
-#ifdef _WIN32
 		OVERLAPPED range {};
-		const auto file = reinterpret_cast<HANDLE>(handle);
-
-		UnlockFileEx(file, 0, 1, 0, &range);
-		CloseHandle(file);
-
+		UnlockFileEx(handle, 0, 1, 0, &range);
+		CloseHandle(handle);
 #else //_WIN32
-		const auto file = static_cast<int>(handle);
-		while( ::flock(file, LOCK_UN) < 0 and errno == EINTR ) {}
-		::close(file);
+		if( handle < 0 )
+			return ;
+
+		while( ::flock(handle, LOCK_UN) < 0 and errno == EINTR ) {}
+		::close(handle);
 #endif //_WIN32
 	}
 
-	std::intptr_t m_handle = 0;
+#ifdef _WIN32
+	HANDLE handle = INVALID_HANDLE_VALUE;
+#else //_WIN32
+	int handle = -1;
+#endif //_WIN32
 };
 
+file_lock::file_lock() noexcept = default;
+file_lock::~file_lock() = default;
 
-file_lock::file_lock(std::intptr_t handle) noexcept :
-	m_impl(std::make_unique<impl>(handle))
-{
-
-}
-
-file_lock::file_lock(file_lock &&other) noexcept :
-	m_impl(std::make_unique<impl>(std::move(*other.m_impl)))
-{
-
-}
-
-file_lock &file_lock::operator=(file_lock &&other) noexcept
-{
-	if( this != &other )
-		*m_impl = std::move(*other.m_impl);
-	return *this;
-}
-
-file_lock::~file_lock()
-{
-	unlock();
-}
+file_lock::file_lock(file_lock &&other) noexcept = default;
+file_lock &file_lock::operator=(file_lock &&other) noexcept = default;
 
 sys_expected<optional<file_lock>> file_lock::try_lock(const std::filesystem::path &path)
 {
@@ -92,8 +58,11 @@ sys_expected<optional<file_lock>> file_lock::try_lock(const std::filesystem::pat
 	if( path.empty() or path.native().find(path_t::value_type{}) != path_t::string_type::npos )
 		return sys_unexpected(make_system_error_code(std::errc::invalid_argument));
 
+	optional<file_lock> lock(std::in_place);
+	lock->m_impl = std::make_unique<impl>();
+
 #ifdef _WIN32
-	const auto handle = CreateFileW (
+	auto handle = CreateFileW (
 		path.c_str(), GENERIC_READ | GENERIC_WRITE,
 		FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
 		OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr
@@ -103,13 +72,15 @@ sys_expected<optional<file_lock>> file_lock::try_lock(const std::filesystem::pat
 
 	OVERLAPPED range {};
 	if( LockFileEx(handle, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &range) )
-		return std::optional(file_lock(reinterpret_cast<std::intptr_t>(handle)));
-
-	const DWORD error = GetLastError();
+	{
+		lock->m_impl->handle = handle;
+		return lock;
+	}
+	DWORD error = GetLastError();
 	CloseHandle(handle);
 
 	if( error == ERROR_LOCK_VIOLATION )
-		return std::optional<file_lock> {};
+		return optional<file_lock> {};
 
 	return sys_unexpected(error_code(static_cast<int>(error), system_category()));
 
@@ -130,13 +101,15 @@ sys_expected<optional<file_lock>> file_lock::try_lock(const std::filesystem::pat
 	while( result < 0 and errno == EINTR );
 
 	if( result == 0 )
-		return std::optional(file_lock(file));
-
-	const int error = errno;
+	{
+		lock->m_impl->handle = file;
+		return lock;
+	}
+	int error = errno;
 	::close(file);
 
 	if( error == EWOULDBLOCK )
-		return std::optional<file_lock> {};
+		return optional<file_lock> {};
 
 	return sys_unexpected(error_code(error, riwo::system_category()));
 #endif //_WIN32
@@ -144,12 +117,12 @@ sys_expected<optional<file_lock>> file_lock::try_lock(const std::filesystem::pat
 
 bool file_lock::owns_lock() const noexcept
 {
-	return m_impl->owns_lock();
+	return m_impl != nullptr;
 }
 
 void file_lock::unlock() noexcept
 {
-	m_impl->unlock();
+	m_impl.reset();
 }
 
 } //namespace riwo::system

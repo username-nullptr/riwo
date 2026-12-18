@@ -6,6 +6,7 @@
 
 #include <riwo/system/global.h>
 #include <riwo/core/sys_expected.h>
+#include <memory>
 
 namespace riwo::system
 {
@@ -16,9 +17,11 @@ class basic_temp_path
 	RIWO_DISABLE_COPY(basic_temp_path)
 
 public:
+	basic_temp_path() noexcept = default;
+	~basic_temp_path();
+
 	basic_temp_path(basic_temp_path &&other) noexcept;
 	basic_temp_path &operator=(basic_temp_path &&other) noexcept;
-	~basic_temp_path();
 
 public:
 	[[nodiscard]] static expected<basic_temp_path,error_code>
@@ -31,8 +34,8 @@ public:
 	[[nodiscard]] const std::filesystem::path &path() const noexcept;
 
 private:
-	explicit basic_temp_path(std::filesystem::path path) noexcept;
-	std::filesystem::path m_path {};
+	class impl;
+	std::unique_ptr<impl> m_impl {};
 };
 
 using temp_file = basic_temp_path<false>;

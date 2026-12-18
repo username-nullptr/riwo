@@ -16,7 +16,7 @@ try
 	riwo::sys_expected_loc_throw(scratch, "Create watched directory");
 
 	asio::io_context context;
-	auto watcher = directory_watcher<>::open(context, scratch->path());
+	auto watcher = directory_watcher::open(context, scratch->path());
 	riwo::sys_expected_loc_throw(watcher, "Open directory watcher");
 
 	auto file = temp_file::create(scratch->path());
