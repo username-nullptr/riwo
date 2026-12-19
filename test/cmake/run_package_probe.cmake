@@ -32,6 +32,10 @@ set(probe_command
 	-B "${probe_binary_dir}"
 	-G "${TEST_GENERATOR}"
 )
+if (TEST_CROSS_CACHE)
+	list(APPEND probe_command -C "${TEST_CROSS_CACHE}")
+endif ()
+
 if (TEST_GENERATOR_PLATFORM)
 	list(APPEND probe_command -A "${TEST_GENERATOR_PLATFORM}")
 endif ()

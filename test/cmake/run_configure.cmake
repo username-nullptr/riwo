@@ -23,6 +23,10 @@ set(configure_command
 	-B "${TEST_BINARY_DIR}"
 	-G "${TEST_GENERATOR}"
 )
+if (TEST_CROSS_CACHE)
+	list(APPEND configure_command -C "${TEST_CROSS_CACHE}")
+endif ()
+
 if (TEST_GENERATOR_PLATFORM)
 	list(APPEND configure_command -A "${TEST_GENERATOR_PLATFORM}")
 endif ()

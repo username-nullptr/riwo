@@ -3,6 +3,37 @@
 
 set(riwo_cmake_test_work_dir "${CMAKE_CURRENT_BINARY_DIR}/work")
 
+# A cross build can select its target on the command line, independently
+# of a toolchain file. Seed each nested project with those same settings.
+# An initial cache preserves list arguments (notably the emulator and its
+# arguments) while allowing individual probes to override search paths.
+if (CMAKE_CROSSCOMPILING)
+	set(riwo_cross_cache "${CMAKE_CURRENT_BINARY_DIR}/cross-cache.cmake")
+	set(riwo_cross_settings "")
+
+	foreach (variable IN ITEMS
+		CMAKE_SYSTEM_NAME CMAKE_SYSTEM_VERSION CMAKE_SYSTEM_PROCESSOR
+		CMAKE_SYSROOT CMAKE_SYSROOT_COMPILE CMAKE_SYSROOT_LINK
+		CMAKE_C_COMPILER_TARGET CMAKE_CXX_COMPILER_TARGET
+		CMAKE_C_COMPILER_EXTERNAL_TOOLCHAIN CMAKE_CXX_COMPILER_EXTERNAL_TOOLCHAIN
+		CMAKE_CROSSCOMPILING_EMULATOR CMAKE_TRY_COMPILE_TARGET_TYPE
+		CMAKE_FIND_ROOT_PATH CMAKE_FIND_ROOT_PATH_MODE_PROGRAM
+		CMAKE_FIND_ROOT_PATH_MODE_LIBRARY CMAKE_FIND_ROOT_PATH_MODE_INCLUDE
+		CMAKE_FIND_ROOT_PATH_MODE_PACKAGE CMAKE_DISABLE_FIND_PACKAGE_PkgConfig
+		CMAKE_OSX_ARCHITECTURES CMAKE_OSX_SYSROOT CMAKE_OSX_DEPLOYMENT_TARGET
+		ANDROID_ABI ANDROID_PLATFORM ANDROID_STL
+	)
+		if (DEFINED CACHE{${variable}})
+			string(APPEND riwo_cross_settings
+				"set(${variable} [==[$CACHE{${variable}}]==] CACHE STRING \"\")\n"
+			)
+		endif ()
+	endforeach ()
+
+	file(WRITE "${riwo_cross_cache}" "${riwo_cross_settings}")
+	set(riwo_cross_cache_arg "-DTEST_CROSS_CACHE=${riwo_cross_cache}")
+endif ()
+
 function(add_riwo_configure_case name)
 	cmake_parse_arguments(CASE "SUCCESS;TOGGLE_HTTP2" "ASIO;ERROR;HTTP2;ZLIB"
 		"OPTIONS;COMPONENTS" ${ARGN}
@@ -21,6 +52,7 @@ function(add_riwo_configure_case name)
 
 	add_test(NAME riwo.cmake.configure.${name}
 		COMMAND ${CMAKE_COMMAND}
+			${riwo_cross_cache_arg}
 			"-DTEST_NAME=${name}"
 			"-DTEST_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
 			"-DTEST_BINARY_DIR=${riwo_cmake_test_work_dir}/c-${case_work_id}"
@@ -73,6 +105,7 @@ function(add_riwo_package_probe_case name)
 
 	add_test(NAME riwo.cmake.package.${name}
 		COMMAND ${CMAKE_COMMAND}
+			${riwo_cross_cache_arg}
 			"-DTEST_NAME=${name}"
 			"-DTEST_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
 			"-DTEST_BINARY_DIR=${riwo_cmake_test_work_dir}/p-${case_work_id}"
@@ -307,8 +340,15 @@ add_riwo_configure_case(invalid-asio-provider
 	ERROR "Invalid RIWO_ASIO_PROVIDER='INVALID'"
 	OPTIONS "RIWO_ASIO_PROVIDER=invalid"
 )
+# These header fixtures live outside the target sysroot. Treat their source
+# tree as a staging area without opening the search to host system headers.
+if (CMAKE_CROSSCOMPILING)
+	set(riwo_header_fixture_option "CMAKE_STAGING_PREFIX=${PROJECT_SOURCE_DIR}")
+endif ()
+
 add_riwo_configure_case(external-header-providers SUCCESS
 	OPTIONS
+		${riwo_header_fixture_option}
 		"RIWO_ASIO_PROVIDER=external"
 		"RIWO_ASIO_INSTALL_PREFIX=${PROJECT_SOURCE_DIR}/3rd_party/asio"
 		"RIWO_USE_BUNDLED_SPDLOG=OFF"
@@ -318,6 +358,7 @@ add_riwo_configure_case(external-header-providers SUCCESS
 set(riwo_legacy_asio_dir "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/asio-legacy")
 
 set(riwo_asio_header_options
+	${riwo_header_fixture_option}
 	"RIWO_ASIO_PROVIDER=EXTERNAL"
 	"CMAKE_DISABLE_FIND_PACKAGE_asio=TRUE"
 	"CMAKE_DISABLE_FIND_PACKAGE_Asio=TRUE"
@@ -387,12 +428,39 @@ endif ()
 
 if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 	set(riwo_clang_fuzz_options)
+	set(riwo_clang_fuzzer_expectation SUCCESS)
 
 	if (MSVC)
 		list(APPEND riwo_clang_fuzz_options "RIWO_BUILD_STATIC=ON")
+
+	elseif (CMAKE_CROSSCOMPILING)
+		# The host Clang installation may lack compiler-rt for the target.
+		# Verify the driver's link capability independently of Riwo.
+		include(CMakePushCheckState)
+		include(CheckCXXSourceCompiles)
+
+		cmake_push_check_state(RESET)
+
+		set(CMAKE_REQUIRED_FLAGS "-fsanitize=fuzzer,address,undefined")
+		set(CMAKE_REQUIRED_LINK_OPTIONS -fsanitize=fuzzer,address,undefined)
+
+		unset(RIWO_CMAKE_CLANG_FUZZ_RUNTIME_AVAILABLE CACHE)
+
+		check_cxx_source_compiles([=[
+#include <cstddef>
+#include <cstdint>
+extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t*, std::size_t) { return 0; }
+]=] RIWO_CMAKE_CLANG_FUZZ_RUNTIME_AVAILABLE)
+
+		cmake_pop_check_state()
+
+		if (NOT RIWO_CMAKE_CLANG_FUZZ_RUNTIME_AVAILABLE)
+			set(riwo_clang_fuzzer_expectation ERROR
+				"libFuzzer is unavailable for the selected compiler and C[+][+] runtime")
+		endif ()
 	endif ()
 
-	add_riwo_configure_case(clang-fuzzer-with-stress SUCCESS
+	add_riwo_configure_case(clang-fuzzer-with-stress ${riwo_clang_fuzzer_expectation}
 		OPTIONS
 			${riwo_clang_fuzz_options}
 			"BUILD_TESTING=ON"
@@ -405,7 +473,7 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 			"RIWO_BUILD_TOOLKIT=OFF"
 		COMPONENTS core crypto system
 	)
-	add_riwo_configure_case(http-fuzzer SUCCESS
+	add_riwo_configure_case(http-fuzzer ${riwo_clang_fuzzer_expectation}
 		OPTIONS
 			${riwo_clang_fuzz_options}
 			"BUILD_TESTING=ON"
@@ -481,17 +549,20 @@ add_riwo_configure_case(invalid-seed
 )
 
 set(riwo_unavailable_dependency_probe_options
-	# Keep the consumer's search isolated even when vcpkg injects installed headers.
-	"CMAKE_TOOLCHAIN_FILE="
 	"CMAKE_DISABLE_FIND_PACKAGE_spdlog=TRUE"
 	"CMAKE_FIND_ROOT_PATH=${riwo_cmake_test_work_dir}/unavailable-root"
 	"CMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY"
 )
+if (NOT CMAKE_CROSSCOMPILING)
+	# Isolate native vcpkg searches without dropping a cross toolchain.
+	list(APPEND riwo_unavailable_dependency_probe_options "CMAKE_TOOLCHAIN_FILE=")
+endif ()
+
 set(riwo_external_spdlog_options
+	${riwo_header_fixture_option}
 	"RIWO_USE_BUNDLED_SPDLOG=OFF"
 	"RIWO_SPDLOG_INSTALL_PREFIX=${PROJECT_SOURCE_DIR}/3rd_party/spdlog"
 )
-
 add_riwo_package_probe_case(system-component-found FOUND
 	COMPONENT system
 	OPTIONS "RIWO_BUILD_CORO=OFF"
@@ -579,6 +650,7 @@ add_riwo_package_probe_case(external-asio-consumer-prefers-explicit-header-prefi
 	OPTIONS ${riwo_asio_explicit_prefix_options}
 	COMPONENTS core crypto system coro
 	PROBE_OPTIONS
+		${riwo_header_fixture_option}
 		"CMAKE_DISABLE_FIND_PACKAGE_asio=TRUE"
 		"CMAKE_DISABLE_FIND_PACKAGE_Asio=TRUE"
 		"CMAKE_PREFIX_PATH=${riwo_legacy_asio_dir}"
@@ -675,6 +747,7 @@ if (NOT RIWO_BUILD_FUZZ_TESTS)
 
 	add_riwo_ctest(riwo.cmake.install-consumer
 		${CMAKE_COMMAND}
+		${riwo_cross_cache_arg}
 		"-DTEST_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/consumer"
 		"-DTEST_BINARY_DIR=${riwo_cmake_test_work_dir}/consumer-build"
 		"-DTEST_MISSING_BINARY_DIR=${riwo_cmake_test_work_dir}/consumer-missing-build"

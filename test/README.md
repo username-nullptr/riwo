@@ -70,6 +70,14 @@ not modify a system installation.
 When Msgbus is enabled, the consumer publishes and receives a local message
 and opens the UDP backend through the installed API.
 
+For cross builds, the nested CMake checks reuse the toolchain file and target
+settings supplied on the command line, including the sysroot, compiler target,
+and `CMAKE_CROSSCOMPILING_EMULATOR`. On a host that cannot execute the target
+directly, set the emulator to a CMake list such as
+`"-DCMAKE_CROSSCOMPILING_EMULATOR=qemu-aarch64;-L;/path/to/target-root"`.
+The installed consumer runs target executables. To check only configuration
+and package discovery without running them, use `ctest -L cmake -LE install`.
+
 ## Documentation checks
 
 Build `riwo.docs.check` before running `ctest -L docs`. The [documentation guide](../doc/README.md#check-both-manuals) gives the full commands.

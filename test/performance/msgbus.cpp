@@ -5,7 +5,7 @@
 #include "test.h"
 
 #include <riwo/msgbus.h>
-#include <riwo/msgbus/backend/udp.h>
+#include "msgbus_udp.h"
 
 #include <algorithm>
 #include <array>
@@ -158,7 +158,7 @@ duration_t measure_udp(size_t iterations, size_t payload_size)
 	udp::socket port(io, udp::v4());
 	port.set_option(udp::socket::reuse_address(true));
 	port.bind(udp::endpoint(udp::v4(), 0));
-	const rb::udp::config options{.port = port.local_endpoint().port(), .multicast_hops = 0};
+	const auto options = riwo::test::local_udp_config({.port = port.local_endpoint().port(), .multicast_hops = 0});
 	asio::steady_timer arrival(io);
 	rb::message received;
 	const std::string payload(payload_size, 'x');

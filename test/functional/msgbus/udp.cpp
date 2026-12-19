@@ -3,7 +3,7 @@
 
 #include "fixture.h"
 
-#include <riwo/msgbus/backend/udp.h>
+#include "msgbus_udp.h"
 
 #include <algorithm>
 
@@ -52,7 +52,7 @@ asio::awaitable<void> udp_roundtrip(asio::io_context &io, std::vector<rb::messag
 	asio::ip::udp::socket port(io, asio::ip::udp::v4());
 	port.set_option(asio::socket_base::reuse_address(true));
 	port.bind(asio::ip::udp::endpoint(asio::ip::udp::v4(), 0));
-	rb::udp::config udp_options;
+	auto udp_options = local_udp_config();
 	udp_options.port = port.local_endpoint().port();
 	udp_options.datagram_bytes = 256;
 	udp_options.max_payload_bytes = 4096;
@@ -154,9 +154,9 @@ asio::awaitable<void> udp_roundtrip(asio::io_context &io, std::vector<rb::messag
 asio::awaitable<void> udp_legacy_receive(asio::io_context &io, std::vector<rb::message> &received,
 	std::vector<rb::diagnostic_event> &diagnostics)
 {
-	rb::udp::config options;
 	udp::socket sender(io, udp::endpoint(udp::v4(), 0));
 	udp::socket other_sender(io, udp::endpoint(udp::v4(), 0));
+	auto options = local_udp_config({}, {&sender, &other_sender});
 	{
 		udp::socket port(io, udp::endpoint(udp::v4(), 0));
 		options.port = port.local_endpoint().port();
@@ -251,13 +251,13 @@ asio::awaitable<void> udp_rate_limit(asio::io_context &io, std::vector<rb::diagn
 {
 	udp::socket sender(io, udp::endpoint(udp::v4(), 0));
 	udp::socket port(io, udp::endpoint(udp::v4(), 0));
-	const rb::udp::config options{
+	const auto options = local_udp_config({
 		.multicast_group = asio::ip::make_address_v4("239.255.71.86"),
 		.port = port.local_endpoint().port(),
 		.datagram_bytes = 64,
 		.receive_bytes_per_second = 1,
 		.receive_byte_burst = 64
-	};
+	}, {&sender});
 	port.close();
 	rb::participant receiver(io, "plant", {[&](rb::diagnostic_event event) { diagnostics.push_back(std::move(event)); }});
 	receiver.set_backend(rb::udp::make_backend(options)).value();

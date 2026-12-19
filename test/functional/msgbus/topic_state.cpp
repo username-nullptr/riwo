@@ -3,7 +3,7 @@
 
 #include "fixture.h"
 #include <riwo/msgbus/backend/local.h>
-#include <riwo/msgbus/backend/udp.h>
+#include "msgbus_udp.h"
 #include <algorithm>
 #include <atomic>
 #include <thread>
@@ -961,7 +961,7 @@ asio::awaitable<void> udp_state_case(asio::io_context &io)
 	asio::ip::udp::socket port(io, asio::ip::udp::v4());
 	port.set_option(asio::socket_base::reuse_address(true));
 	port.bind({asio::ip::udp::v4(), 0});
-	rb::udp::config udp;
+	auto udp = local_udp_config();
 	udp.port = port.local_endpoint().port();
 	udp.datagram_bytes = 256;
 	rb::basic_participant<asio::io_context::executor_type> owner_bus(io, "plant");

@@ -69,6 +69,10 @@ function(make_consumer_configure_command output_variable binary_dir)
 		-B "${binary_dir}"
 		-G "${TEST_GENERATOR}"
 	)
+	if (TEST_CROSS_CACHE)
+		list(APPEND command -C "${TEST_CROSS_CACHE}")
+	endif ()
+
 	if (TEST_GENERATOR_PLATFORM)
 		list(APPEND command -A "${TEST_GENERATOR_PLATFORM}")
 	endif ()

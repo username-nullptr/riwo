@@ -4,7 +4,7 @@
 #include "test.h"
 
 #include <riwo/msgbus.h>
-#include <riwo/msgbus/backend/udp.h>
+#include "msgbus_udp.h"
 #include <riwo/msgbus/topic_state/detail/protocol.h>
 
 #include <array>
@@ -426,7 +426,9 @@ void udp_fragmented_updates()
 	asio::ip::udp::socket port(io, asio::ip::udp::v4());
 	port.set_option(asio::socket_base::reuse_address(true));
 	port.bind({asio::ip::udp::v4(), 0});
-	const rb::udp::config config {.port = port.local_endpoint().port(), .multicast_hops = 0, .datagram_bytes = 512};
+	const auto config = riwo::test::local_udp_config({
+		.port = port.local_endpoint().port(), .multicast_hops = 0, .datagram_bytes = 512
+	});
 	rb::participant owner_bus(io, "udp-state-stress"), writers(io, "udp-state-stress"), readers(io, "udp-state-stress");
 	for(auto *bus : {&owner_bus, &writers, &readers})
 	{
