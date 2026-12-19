@@ -29,7 +29,7 @@ namespace
 int main(int argc, const char *argv[])
 try {
 	// docs:begin system.dynamic-library.load-symbol
-	const auto path = argc > 1 ?
+	auto path = argc > 1 ?
 		std::filesystem::path(argv[1]) : default_plugin_path();
 
 	riwo::system::library plugin(path);

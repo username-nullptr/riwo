@@ -26,7 +26,7 @@ template <typename Clock, typename Duration>
 [[nodiscard]] bool if_range_matches(const request_head &request,
 	std::string_view etag, std::chrono::system_clock::time_point last_modified) noexcept
 {
-	const auto condition = request.headers.find_first("if-range");
+	auto condition = request.headers.find_first("if-range");
 	if( not condition )
 		return true;
 
@@ -36,7 +36,7 @@ template <typename Clock, typename Duration>
 	if( condition->starts_with('"') )
 		return strong_entity_tag_equal(*condition, etag);
 
-	const auto date = parse_http_date(*condition);
+	auto date = parse_http_date(*condition);
 	return date and std::chrono::floor<std::chrono::seconds>(last_modified) <=
 		std::chrono::floor<std::chrono::seconds>(*date);
 }
@@ -67,20 +67,20 @@ public:
 				std_error = std::make_error_code(std::errc::no_such_file_or_directory);
 			filesystem_error::loc_throw("HTTP file response", path, std_error);
 		}
-		const auto file_size = std::filesystem::file_size(path, std_error);
+		auto file_size = std::filesystem::file_size(path, std_error);
 		if( std_error )
 			filesystem_error::loc_throw("HTTP file response size", path, std_error);
 
-		const auto modified_file_time = std::filesystem::last_write_time(path, std_error);
+		auto modified_file_time = std::filesystem::last_write_time(path, std_error);
 		if( std_error )
 			filesystem_error::loc_throw("HTTP file response last write", path, std_error);
 
-		const auto modified = system_time(modified_file_time);
-		const auto seconds = std::chrono::duration_cast
+		auto modified = system_time(modified_file_time);
+		auto seconds = std::chrono::duration_cast
 			<std::chrono::seconds>(modified.time_since_epoch()).count();
 
-		const auto etag = std::format("\"{:x}-{:x}\"", file_size, seconds);
-		const auto type = options.content_type.value_or(mime_type::get(path));
+		auto etag = std::format("\"{:x}-{:x}\"", file_size, seconds);
+		auto type = options.content_type.value_or(mime_type::get(path));
 
 		head
 		.add_header("Content-Type", type)
@@ -94,7 +94,7 @@ public:
 		if( options.content_disposition )
 			head.add_header("Content-Disposition", *options.content_disposition);
 
-		const auto precondition = evaluate_preconditions (
+		auto precondition = evaluate_preconditions (
 			request.method, request.headers, head.headers, true
 		);
 		if( precondition == precondition_result::not_modified )
@@ -111,7 +111,7 @@ public:
 			total_size = 0;
 			return ;
 		}
-		const auto range_header = request.headers.find_first("range");
+		auto range_header = request.headers.find_first("range");
 		if( (request.method.known() != method::get and  request.method.known() != method::head) or
 			not range_header or not if_range_matches(request, etag, modified) )
 		{
@@ -136,7 +136,7 @@ public:
 			return ;
 		}
 		uint64_t selected_bytes = 0;
-		for(const auto &range : ranges)
+		for(auto &range : ranges)
 		{
 			if( range.length > std::numeric_limits<uint64_t>::max() - selected_bytes )
 			{
@@ -163,11 +163,11 @@ public:
 			return ;
 		}
 
-		const auto boundary = detail::make_multipart_boundary();
+		auto boundary = detail::make_multipart_boundary();
 		head.set_header("Content-Type", "multipart/byteranges; boundary=" + boundary);
 
 		total_size = 0;
-		for(const auto &range : ranges)
+		for(auto &range : ranges)
 		{
 			auto prefix = std::format (
 				"--{}\r\n"
@@ -306,7 +306,7 @@ size_t file_response_source::read_some(const mutable_buffer &buffer, error_code 
 			auto &segment = m_impl->segments[m_impl->segment_index];
 			if( m_impl->prefix_offset < segment.prefix.size() )
 			{
-				const auto count = std::min(buffer.size(),
+				auto count = std::min(buffer.size(),
 					segment.prefix.size() - m_impl->prefix_offset
 				);
 				std::memcpy(output,
@@ -334,13 +334,13 @@ size_t file_response_source::read_some(const mutable_buffer &buffer, error_code 
 						return 0;
 					}
 				}
-				const auto count = static_cast<std::streamsize>(
+				auto count = static_cast<std::streamsize>(
 					std::min<uint64_t>(segment.range.length - m_impl->file_offset,
 						std::min<uint64_t>(buffer.size(), std::numeric_limits<std::streamsize>::max())
 					)
 				);
 				m_impl->file.read(output, count);
-				const auto read = static_cast<size_t>(m_impl->file.gcount());
+				auto read = static_cast<size_t>(m_impl->file.gcount());
 
 				if( read == 0 )
 				{
@@ -352,7 +352,7 @@ size_t file_response_source::read_some(const mutable_buffer &buffer, error_code 
 			}
 			if( m_impl->suffix_offset < segment.suffix.size() )
 			{
-				const auto count = std::min(buffer.size(),
+				auto count = std::min(buffer.size(),
 					segment.suffix.size() - m_impl->suffix_offset
 				);
 				std::memcpy(output,
@@ -368,7 +368,7 @@ size_t file_response_source::read_some(const mutable_buffer &buffer, error_code 
 		}
 		if( m_impl->closing_offset < m_impl->closing.size() )
 		{
-			const auto count = std::min(buffer.size(),
+			auto count = std::min(buffer.size(),
 				m_impl->closing.size() - m_impl->closing_offset
 			);
 			std::memcpy(output,
@@ -390,7 +390,7 @@ void file_response_source::read_some
 (const mutable_buffer &buffer, asio::any_completion_handler<void(error_code,size_t)> handler)
 {
 	error_code error {};
-	const auto size = read_some(buffer, error);
+	auto size = read_some(buffer, error);
 	std::move(handler)(error, size);
 }
 

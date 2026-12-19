@@ -151,7 +151,7 @@ bool is_permessage_deflate_extension(const extension &value) noexcept
 		return (text.size() == 1 and (text[0] == '8' or text[0] == '9')) or
 			   (text.size() == 2 and text[0] == '1' and text[1] >= '0' and text[1] <= '5');
 	};
-	for(const auto &parameter : value.parameters)
+	for(auto &parameter : value.parameters)
 	{
 		if( parameter.name == "server_no_context_takeover" )
 		{

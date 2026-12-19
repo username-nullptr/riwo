@@ -15,10 +15,10 @@ try
 			"[port] [auto|http1|http2]\n";
 		return 2;
 	}
-	const auto port = static_cast<std::uint16_t>(
+	auto port = static_cast<std::uint16_t>(
 		argc > 3 ? std::stoul(argv[3]) : 8443
 	);
-	const auto requirement = http::example::parse_protocol (
+	auto requirement = http::example::parse_protocol (
 		argc > 4 ? argv[4] : "auto"
 	);
 	// docs:begin http.https-server.tls-setup

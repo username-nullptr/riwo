@@ -9,7 +9,7 @@ namespace riwo::http { namespace
 [[nodiscard]] optional<uint64_t> parse_content_length(std::string_view value) noexcept
 {
 	uint64_t result = 0;
-	const auto parsed = std::from_chars (
+	auto parsed = std::from_chars (
 		value.data(), value.data() + value.size(), result
 	);
 	if( parsed.ec != std::errc{} or parsed.ptr != value.data() + value.size() )
@@ -32,7 +32,7 @@ optional<std::string_view> response_head::content_type() const noexcept
 
 optional<uint64_t> response_head::content_length() const noexcept
 {
-	const auto value = header("Content-Length");
+	auto value = header("Content-Length");
 	return value ? parse_content_length(*value) : optional<uint64_t>{};
 }
 

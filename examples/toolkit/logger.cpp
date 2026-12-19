@@ -13,7 +13,7 @@ int main(int argc, const char *argv[])
 	riwo::toolkit::logger::config_t config {};
 	config.path = log_directory;
 
-	for(const auto name : {"default", "network"})
+	for(auto name : {"default", "network"})
 	{
 		auto result = riwo::toolkit::logger::instance(name).set_config(config);
 		if( not result )

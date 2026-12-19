@@ -23,7 +23,7 @@ public:
 
 	[[nodiscard]] size_t drain(const mutable_buffer &target) noexcept
 	{
-		const auto size = std::min(target.size(), pending.size() - pending_offset);
+		auto size = std::min(target.size(), pending.size() - pending_offset);
 		if( size != 0 )
 			std::memcpy(target.data(), pending.data() + pending_offset, size);
 
@@ -52,7 +52,7 @@ public:
 		}
 		for(;;)
 		{
-			const auto read = source->read_some_sync(buffer(input), error);
+			auto read = source->read_some_sync(buffer(input), error);
 			if( error == asio::error::make_error_code(asio::error::eof) )
 			{
 				error.clear();

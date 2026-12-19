@@ -60,12 +60,12 @@ template <concepts::character CharT>
 	std::basic_string<CharT> result {};
 	result.reserve(text.size());
 
-	const auto append_escape = [&result](CharT c)
+	auto append_escape = [&result](CharT c)
 	{
 		result.push_back(static_cast<CharT>('\\'));
 		result.push_back(c);
 	};
-	for(const auto c : text)
+	for(auto c : text)
 	{
 		switch(c)
 		{
@@ -92,7 +92,7 @@ template <concepts::character CharT>
 		default:
 		{
 			using unsigned_char_t = std::make_unsigned_t<CharT>;
-			const auto code = static_cast<unsigned_char_t>(c);
+			auto code = static_cast<unsigned_char_t>(c);
 
 			if( code < 0x20U or code == 0x7fU )
 			{
@@ -123,7 +123,7 @@ template <concepts::character CharT>
 
 	for(size_t i=0; i<text.size(); i++)
 	{
-		const auto c = text[i];
+		auto c = text[i];
 		if( c != static_cast<CharT>('\\') )
 		{
 			if( (identifier and ini_identifier_syntax(c)) or
@@ -136,7 +136,7 @@ template <concepts::character CharT>
 		if( ++i == text.size() )
 			return false;
 
-		switch( const auto escaped = text[i] )
+		switch( auto escaped = text[i] )
 		{
 		case static_cast<CharT>('\\'):
 		case static_cast<CharT>('"'):
@@ -186,7 +186,7 @@ size_t ini_find_outside_string(std::basic_string_view<CharT> text, CharT target)
 
 	for(size_t i=0; i<text.size(); i++)
 	{
-		const auto c = text[i];
+		auto c = text[i];
 		if( escaped )
 		{
 			escaped = false;
@@ -212,10 +212,10 @@ template <concepts::character CharT>
 [[nodiscard]] RIWO_TOOLKIT_TAPI
 std::basic_string<CharT> ini_strip_comment(std::basic_string_view<CharT> text)
 {
-	const auto hash = ini_find_outside_string(text, static_cast<CharT>('#'));
-	const auto semicolon = ini_find_outside_string(text, static_cast<CharT>(';'));
+	auto hash = ini_find_outside_string(text, static_cast<CharT>('#'));
+	auto semicolon = ini_find_outside_string(text, static_cast<CharT>(';'));
 
-	const auto pos = std::min(hash, semicolon);
+	auto pos = std::min(hash, semicolon);
 	return strtls::trimmed(std::basic_string<CharT>(text.substr(0, pos)));
 }
 
@@ -440,7 +440,7 @@ class RIWO_TOOLKIT_TAPI basic_ini<CharT,Exec,Map,MapArgs...>::impl :
 public:
 	using cancellation_state_t = std::shared_ptr<std::atomic_bool>;
 
-	impl(const auto &exec, const path_t &file_name) :
+	impl(auto &exec, const path_t &file_name) :
 		m_exec(exec), m_timer(exec) {
 		set_file_name(file_name);
 	}
@@ -483,7 +483,7 @@ public:
 	}
 
 public:
-	[[nodiscard]] static auto replace(const auto &text) {
+	[[nodiscard]] static auto replace(auto &text) {
 		return detail::ini_replace<char_t>(text);
 	}
 
@@ -598,7 +598,7 @@ public:
 			return ;
 		}
 		namespace fs = std::filesystem;
-		if( const auto parent = destination.parent_path(); not parent.empty() )
+		if( auto parent = destination.parent_path(); not parent.empty() )
 		{
 			fs::create_directories(parent, error);
 			if( error )
@@ -700,7 +700,7 @@ public:
 	template <bool IgnoreMissing, concepts::opt_token<error_code> Token>
 	auto load_impl(Token &&token)
 	{
-		const auto file_name = m_file_name;
+		auto file_name = m_file_name;
 		const cancellation_state_t no_cancellation;
 
 		if constexpr( is_error_code_token_v<Token> )
@@ -793,7 +793,7 @@ public:
 	template <concepts::opt_token<error_code> Token>
 	auto sync(Token &&token)
 	{
-		const auto file_name = m_file_name;
+		auto file_name = m_file_name;
 		const cancellation_state_t no_cancellation {};
 
 		if constexpr( is_error_code_token_v<Token> )

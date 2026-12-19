@@ -15,12 +15,12 @@ try
 			"[upload-file] [auto|http1|http2]\n";
 		return 2;
 	}
-	const auto download_file = std::filesystem::absolute(argv[1]);
+	auto download_file = std::filesystem::absolute(argv[1]);
 
-	const auto port = static_cast<std::uint16_t>(
+	auto port = static_cast<std::uint16_t>(
 		argc > 2 ? std::stoul(argv[2]) : 8083
 	);
-	const auto upload_file = std::filesystem::absolute (
+	auto upload_file = std::filesystem::absolute (
 		argc > 3 ? argv[3] : "riwo-http-exp-uploaded.bin"
 	);
 	http::server_config config;
@@ -44,7 +44,7 @@ try
 	.on_request<http::method::post>("/upload",
 	[upload_file](http::server_exchange &exchange) -> riwo::awaitable<void>
 	{
-		const auto saved = co_await exchange.save_file (
+		auto saved = co_await exchange.save_file (
 			upload_file, riwo::use_awaitable
 		);
 		http::response_head head { http::status::created };

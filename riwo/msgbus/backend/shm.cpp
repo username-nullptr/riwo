@@ -161,7 +161,7 @@ public:
 	void async_publish
 	(message value, reliability delivery, publish_options options, send_handler_t done) override
 	{
-		const auto error = publish(value, delivery, options);
+		auto error = publish(value, delivery, options);
 
 #ifdef RIWO_MSGBUS_SHM_WINDOWS_EVENT
 		if( not error )
@@ -248,7 +248,7 @@ private:
 
 	[[nodiscard]] std::byte *slot(uint32_t sequence) const
 	{
-		const auto index = sequence & (m_options.queue_messages - 1);
+		auto index = sequence & (m_options.queue_messages - 1);
 		return m_region.data() + sizeof(header) + m_stride * index;
 	}
 
@@ -270,7 +270,7 @@ private:
 		if( options.deadline and std::chrono::steady_clock::now() >= *options.deadline )
 			return asio::error::timed_out;
 
-		const auto sequence = latest() + uint32_t{1};
+		auto sequence = latest() + uint32_t{1};
 		auto *storage = slot(sequence);
 
 		shared_counter_t valid_record (
@@ -315,7 +315,7 @@ private:
 			prefix.payload_bytes > m_options.max_payload_bytes )
 			return make_error_code(errc::invalid_message);
 
-		const auto *data = storage + alignment_v + sizeof(prefix);
+		auto *data = storage + alignment_v + sizeof(prefix);
 		const std::string_view topic(reinterpret_cast<const char*>(data), prefix.topic_bytes);
 
 		if( not bus::valid_topic(topic) )
@@ -446,7 +446,7 @@ private:
 
 			for(size_t count=0; m_cursor!=end and count<receive_batch_v and bytes<receive_bytes_v; ++count)
 			{
-				const auto previous_size = batch.size();
+				auto previous_size = batch.size();
 				auto error = read(++m_cursor, batch);
 
 				missed |= error == errc::queue_full;

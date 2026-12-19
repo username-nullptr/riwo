@@ -31,7 +31,7 @@ template <typename Func>
 		if( index != value.size() and (quoted or value[index] != ',') )
 			continue;
 
-		const auto item = detail::trim_ows(value.substr(begin, index - begin));
+		auto item = detail::trim_ows(value.substr(begin, index - begin));
 
 		if( not item.empty() and func(item) )
 			return true;
@@ -83,9 +83,9 @@ optional<entity_tag> parse_entity_tag(std::string_view value) noexcept
 	value.remove_prefix(1);
 	value.remove_suffix(1);
 
-	for(const auto ch : value)
+	for(auto ch : value)
 	{
-		const auto byte = static_cast<unsigned char>(ch);
+		auto byte = static_cast<unsigned char>(ch);
 		if( not (byte == 0x21 or (byte >= 0x23 and byte <= 0x7e) or byte >= 0x80) )
 			return {};
 	}
@@ -95,8 +95,8 @@ optional<entity_tag> parse_entity_tag(std::string_view value) noexcept
 
 bool strong_entity_tag_equal(std::string_view lhs, std::string_view rhs) noexcept
 {
-	const auto left = parse_entity_tag(lhs);
-	const auto right = parse_entity_tag(rhs);
+	auto left = parse_entity_tag(lhs);
+	auto right = parse_entity_tag(rhs);
 
 	return left and right and not left->weak and not right->weak and
 		left->opaque == right->opaque;
@@ -104,8 +104,8 @@ bool strong_entity_tag_equal(std::string_view lhs, std::string_view rhs) noexcep
 
 bool weak_entity_tag_equal(std::string_view lhs, std::string_view rhs) noexcept
 {
-	const auto left = parse_entity_tag(lhs);
-	const auto right = parse_entity_tag(rhs);
+	auto left = parse_entity_tag(lhs);
+	auto right = parse_entity_tag(rhs);
 	return left and right and left->opaque == right->opaque;
 }
 
@@ -131,7 +131,7 @@ optional<std::chrono::system_clock::time_point> parse_http_date(std::string_view
 	if( not parsed )
 		return {};
 
-	const auto seconds = utc_time(&result);
+	auto seconds = utc_time(&result);
 	if( seconds == static_cast<std::time_t>(-1) )
 		return {};
 
@@ -147,7 +147,7 @@ std::string format_http_date(std::chrono::system_clock::time_point value) noexce
 		"Jan", "Feb", "Mar", "Apr", "May", "Jun",
 		"Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
 	};
-	const auto seconds = std::chrono::system_clock::to_time_t(value);
+	auto seconds = std::chrono::system_clock::to_time_t(value);
 	std::tm utc {};
 
 #if defined(_WIN32)
@@ -160,7 +160,7 @@ std::string format_http_date(std::chrono::system_clock::time_point value) noexce
 		return {};
 
 	std::array<char,64> output {};
-	const auto size = std::snprintf (
+	auto size = std::snprintf (
 		output.data(), output.size(),
 		"%.*s, %02d %.*s %04d %02d:%02d:%02d GMT",
 		3, weekdays[static_cast<size_t>(utc.tm_wday)].data(), utc.tm_mday,
@@ -176,10 +176,10 @@ std::string format_http_date(std::chrono::system_clock::time_point value) noexce
 precondition_result evaluate_preconditions(const method &request_method, const fields &request_headers,
 	const fields &representation_headers, bool representation_exists) noexcept
 {
-	const auto current_etag = field_value(representation_headers, "etag");
-	const auto last_modified = field_value(representation_headers, "last-modified");
+	auto current_etag = field_value(representation_headers, "etag");
+	auto last_modified = field_value(representation_headers, "last-modified");
 
-	if( const auto condition = field_value(request_headers, "if-match") )
+	if( auto condition = field_value(request_headers, "if-match") )
 	{
 		const bool matched = any_entity_tag(*condition,
 		[&](std::string_view candidate)
@@ -191,18 +191,18 @@ precondition_result evaluate_preconditions(const method &request_method, const f
 		if( not matched )
 			return precondition_result::precondition_failed;
 	}
-	else if( const auto unmodified_since = field_value(request_headers, "if-unmodified-since");
+	else if( auto unmodified_since = field_value(request_headers, "if-unmodified-since");
 			 unmodified_since and representation_exists and last_modified )
 	{
-		const auto requested = parse_http_date(*unmodified_since);
-		const auto modified = parse_http_date(*last_modified);
+		auto requested = parse_http_date(*unmodified_since);
+		auto modified = parse_http_date(*last_modified);
 
 		if( requested and modified and
 			std::chrono::floor<std::chrono::seconds>(*modified) >
 			std::chrono::floor<std::chrono::seconds>(*requested) )
 			return precondition_result::precondition_failed;
 	}
-	if( const auto condition = field_value(request_headers, "if-none-match") )
+	if( auto condition = field_value(request_headers, "if-none-match") )
 	{
 		const bool matched = any_entity_tag(*condition,
 		[&](std::string_view candidate)
@@ -219,12 +219,12 @@ precondition_result evaluate_preconditions(const method &request_method, const f
 	}
 	else if( request_method.known() == method::get or request_method.known() == method::head )
 	{
-		const auto modified_since = field_value(request_headers, "if-modified-since");
+		auto modified_since = field_value(request_headers, "if-modified-since");
 
 		if( modified_since and representation_exists and last_modified )
 		{
-			const auto requested = parse_http_date(*modified_since);
-			const auto modified = parse_http_date(*last_modified);
+			auto requested = parse_http_date(*modified_since);
+			auto modified = parse_http_date(*last_modified);
 
 			if( requested and modified and
 				std::chrono::floor<std::chrono::seconds>(*modified) <=

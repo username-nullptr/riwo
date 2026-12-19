@@ -22,7 +22,7 @@ const ts::binding fan {
 
 [[nodiscard]] inline ts::value_t encode_speed(std::uint32_t percent)
 {
-	const std::array bytes {static_cast<std::byte>(percent)};
+	std::array bytes {static_cast<std::byte>(percent)};
 	return ts::value_t(bytes);
 }
 

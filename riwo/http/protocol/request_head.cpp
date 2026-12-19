@@ -14,7 +14,7 @@ namespace riwo::http { namespace
 [[nodiscard]] optional<uint64_t> parse_content_length(std::string_view value) noexcept
 {
 	uint64_t result = 0;
-	const auto parsed = std::from_chars (
+	auto parsed = std::from_chars (
 		value.data(), value.data() + value.size(), result
 	);
 	if( parsed.ec != std::errc{} or parsed.ptr != value.data() + value.size() )
@@ -51,7 +51,7 @@ optional<std::string_view> request_head::content_type() const noexcept
 
 optional<uint64_t> request_head::content_length() const noexcept
 {
-	const auto value = header("Content-Length");
+	auto value = header("Content-Length");
 	return value ? parse_content_length(*value) : optional<uint64_t>{};
 }
 
@@ -68,20 +68,20 @@ std::string_view request_head::path() const noexcept
 {
 	if( not target.empty() )
 		return target;
-	const auto value = url.path();
+	auto value = url.path();
 	return value.empty() ? std::string_view("/") : value;
 }
 
 bool request_head::is_http() const noexcept
 {
-	const auto value = scheme.empty() ?
+	auto value = scheme.empty() ?
 		url.protocol() : std::string_view(scheme);
 	return equal_ascii_case_insensitive(value, "http");
 }
 
 bool request_head::is_https() const noexcept
 {
-	const auto value = scheme.empty() ?
+	auto value = scheme.empty() ?
 		url.protocol() : std::string_view(scheme);
 	return equal_ascii_case_insensitive(value, "https");
 }

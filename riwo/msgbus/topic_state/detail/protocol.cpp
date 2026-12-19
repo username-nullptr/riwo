@@ -153,7 +153,7 @@ void write_snapshot(writer &out, const snapshot &value)
 	if( in.flag() )
 		value.actual.emplace(in.bytes(value_limit));
 
-	if( const auto revision = in.number<uint64_t>() )
+	if( auto revision = in.number<uint64_t>() )
 		value.applied_revision = revision;
 
 	value.apply_status = static_cast<apply_status>(in.number<uint8_t>());
@@ -461,7 +461,7 @@ optional<authority_record> decode_authority
 		.head = read_snapshot(in, expected.domain, expected.binding, value_limit),
 		.receipts = {}
 	};
-	const auto count = in.number<uint32_t>();
+	auto count = in.number<uint32_t>();
 
 	if( count > replica_limit )
 		return {};

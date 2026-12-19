@@ -46,9 +46,9 @@ constexpr auto
 {
 	for(;;)
 	{
-		const auto comma = value.find(',');
+		auto comma = value.find(',');
 
-		if( const auto item = trim_ows(value.substr(0, comma));
+		if( auto item = trim_ows(value.substr(0, comma));
 			ascii_equal_case_insensitive(item, wanted) )
 			return true;
 
@@ -116,7 +116,7 @@ public:
 
 	[[nodiscard]] bool token(std::string &result)
 	{
-		const auto begin = m_offset;
+		auto begin = m_offset;
 		while( m_offset < m_value.size() and
 			   is_token_character(static_cast<unsigned char>(m_value[m_offset])) )
 			m_offset++;
@@ -136,7 +136,7 @@ public:
 		result.clear();
 		while( not empty() )
 		{
-			const auto value = static_cast<unsigned char>(m_value[m_offset++]);
+			auto value = static_cast<unsigned char>(m_value[m_offset++]);
 			if( value == '"' )
 				return is_token(result);
 
@@ -145,7 +145,7 @@ public:
 				if( empty() )
 					return false;
 
-				const auto escaped = static_cast<unsigned char>(m_value[m_offset++]);
+				auto escaped = static_cast<unsigned char>(m_value[m_offset++]);
 				if( escaped > 0x7F )
 					return false;
 
@@ -223,7 +223,7 @@ private:
 				reader.skip_ows();
 				std::string parameter_value;
 
-				const auto parsed = reader.next_is('"') ?
+				auto parsed = reader.next_is('"') ?
 					reader.quoted_token(parameter_value) : reader.token(parameter_value);
 
 				if( not parsed )
@@ -255,7 +255,7 @@ private:
 		if( not is_token(values[index]) )
 			return {};
 
-		const auto current = values.begin() +
+		auto current = values.begin() +
 			static_cast<std::vector<std::string>::difference_type>(index);
 
 		if( std::ranges::find(values.begin(), current, values[index]) != current )
@@ -274,7 +274,7 @@ private:
 	std::string result;
 	for(size_t index=0; index<values.size(); index++)
 	{
-		const auto &item = values[index];
+		auto &item = values[index];
 		if( not is_token(item.name) )
 			return {};
 
@@ -282,7 +282,7 @@ private:
 			result += ", ";
 		result += item.name;
 
-		for(const auto &parameter : item.parameters)
+		for(auto &parameter : item.parameters)
 		{
 			if( not is_token(parameter.name) or
 				(parameter.value and not is_token(*parameter.value)) )
@@ -380,15 +380,15 @@ sys_expected<http::fields> make_opening_request_headers
 {
 	return guard_allocation<http::fields>([&]() -> sys_expected<http::fields>
 	{
-		const auto key = trim_ows(request.key);
+		auto key = trim_ows(request.key);
 		if( not is_client_key(key) )
 			return sys_unexpected(make_error_code(errc::invalid_upgrade));
 
-		const auto protocols = serialize_token_list(request.subprotocols);
+		auto protocols = serialize_token_list(request.subprotocols);
 		if( not request.subprotocols.empty() and protocols.empty() )
 			return sys_unexpected(make_error_code(errc::invalid_upgrade));
 
-		const auto extensions = serialize_extension_list(request.extensions);
+		auto extensions = serialize_extension_list(request.extensions);
 		if( not request.extensions.empty() and extensions.empty() )
 			return sys_unexpected(make_error_code(errc::invalid_upgrade));
 
@@ -421,32 +421,32 @@ sys_expected<opening_request> parse_opening_request(const http::method &method,
 			method.known() != http::method::get or version != http::protocol::v1_1 )
 			return sys_unexpected(make_error_code(errc::invalid_upgrade));
 
-		const auto connection = header_value(headers, "Connection");
+		auto connection = header_value(headers, "Connection");
 
-		if( const auto upgrade = header_value(headers, "Upgrade");
+		if( auto upgrade = header_value(headers, "Upgrade");
 			not h2 and
 			(not connection or not contains_header_token(*connection, "upgrade") or
 			not upgrade or
 			not ascii_equal_case_insensitive(trim_ows(*upgrade), "websocket")) )
 			return sys_unexpected(make_error_code(errc::invalid_upgrade));
 
-		if( const auto websocket_version = header_value(headers, sec_websocket_version);
+		if( auto websocket_version = header_value(headers, sec_websocket_version);
 			not websocket_version or trim_ows(*websocket_version) != "13" )
 			return sys_unexpected(make_error_code(errc::unsupported_version));
 
-		const auto key = header_value(headers, sec_websocket_key);
+		auto key = header_value(headers, sec_websocket_key);
 		if( not key or not is_client_key(*key) )
 			return sys_unexpected(make_error_code(errc::invalid_upgrade));
 
 		opening_request result;
 		result.key = trim_ows(*key);
 
-		if( const auto protocols = header_value(headers, sec_websocket_protocol) )
+		if( auto protocols = header_value(headers, sec_websocket_protocol) )
 		{
 			if( not parse_token_list(*protocols, result.subprotocols, true) )
 				return sys_unexpected(make_error_code(errc::invalid_upgrade));
 		}
-		if( const auto extensions = header_value(headers, sec_websocket_extensions) )
+		if( auto extensions = header_value(headers, sec_websocket_extensions) )
 		{
 			if( not parse_extension_list(*extensions, result.extensions) )
 				return sys_unexpected(make_error_code(errc::invalid_upgrade));
@@ -464,7 +464,7 @@ sys_expected<http::fields> make_opening_response_headers
 		if( not accept )
 			return sys_unexpected(accept.error());
 
-		if( const auto offered_protocols = serialize_token_list(request.subprotocols);
+		if( auto offered_protocols = serialize_token_list(request.subprotocols);
 			not request.subprotocols.empty() and offered_protocols.empty() )
 			return sys_unexpected(make_error_code(errc::invalid_upgrade));
 
@@ -474,7 +474,7 @@ sys_expected<http::fields> make_opening_response_headers
 				std::ranges::find(request.subprotocols, *response.subprotocol) == request.subprotocols.end() )
 				return sys_unexpected(make_error_code(errc::unsupported_subprotocol));
 		}
-		const auto extensions = serialize_extension_list(response.extensions);
+		auto extensions = serialize_extension_list(response.extensions);
 		if( not response.extensions.empty() and extensions.empty() )
 			return sys_unexpected(make_error_code(errc::invalid_upgrade));
 
@@ -505,9 +505,9 @@ sys_expected<opening_response> parse_opening_response(const http::status &status
 			status.code() != http::status::switching_protocols )
 			return sys_unexpected(make_error_code(errc::handshake_rejected));
 
-		const auto connection = header_value(headers, "Connection");
+		auto connection = header_value(headers, "Connection");
 
-		if( const auto upgrade = header_value(headers, "Upgrade");
+		if( auto upgrade = header_value(headers, "Upgrade");
 			not h2 and (not connection or not contains_header_token(*connection, "upgrade") or
 			not upgrade or
 			not ascii_equal_case_insensitive(trim_ows(*upgrade), "websocket")) )
@@ -517,12 +517,12 @@ sys_expected<opening_response> parse_opening_response(const http::status &status
 		if( not expected_accept )
 			return sys_unexpected(expected_accept.error());
 
-		if( const auto accept = header_value(headers, sec_websocket_accept);
+		if( auto accept = header_value(headers, sec_websocket_accept);
 			not accept or trim_ows(*accept) != *expected_accept )
 			return sys_unexpected(make_error_code(errc::invalid_accept_key));
 
 		opening_response result {};
-		if( const auto protocol = header_value(headers, sec_websocket_protocol) )
+		if( auto protocol = header_value(headers, sec_websocket_protocol) )
 		{
 			std::vector<std::string> selected {};
 			if( not parse_token_list(*protocol, selected, true) or selected.size() != 1 )
@@ -533,7 +533,7 @@ sys_expected<opening_response> parse_opening_response(const http::status &status
 
 			result.subprotocol = std::move(selected.front());
 		}
-		if( const auto extensions = header_value(headers, sec_websocket_extensions) )
+		if( auto extensions = header_value(headers, sec_websocket_extensions) )
 		{
 			if( not parse_extension_list(*extensions, result.extensions) )
 				return sys_unexpected(make_error_code(errc::invalid_upgrade));

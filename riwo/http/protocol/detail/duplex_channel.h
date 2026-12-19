@@ -209,13 +209,13 @@ auto basic_duplex_channel<Exec>::write(std::span<const const_buffer> buffers, To
 		if constexpr( is_detached_v<token_unbound_t<token_t>> )
 		{
 			size_t total = 0;
-			for(const auto &buffer : buffers)
+			for(auto &buffer : buffers)
 				total += buffer.size();
 
 			auto bytes = std::make_shared<std::vector<std::byte>>(total);
 			size_t offset = 0;
 
-			for(const auto &buffer : buffers)
+			for(auto &buffer : buffers)
 			{
 				if( buffer.size() != 0 )
 					std::memcpy(bytes->data() + offset, buffer.data(), buffer.size());

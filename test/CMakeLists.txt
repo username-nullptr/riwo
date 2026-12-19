@@ -4,7 +4,10 @@
 set(RIWO_TEST_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 set(RIWO_TEST_LAUNCHER)
 
-if (MSVC AND (RIWO_ENABLE_TEST_SANITIZERS OR RIWO_BUILD_FUZZ_TESTS))
+if (riwo_clang_cl_runtime_dir)
+	set(riwo_msvc_sanitizer_runtime_dir "${riwo_clang_cl_runtime_dir}")
+
+elseif (MSVC AND (RIWO_ENABLE_TEST_SANITIZERS OR RIWO_BUILD_FUZZ_TESTS))
 	get_filename_component(riwo_msvc_sanitizer_runtime_dir
 		"${CMAKE_CXX_COMPILER}" DIRECTORY
 	)
@@ -115,6 +118,10 @@ function(add_riwo_test_program test_target source library)
 	if (RIWO_ENABLE_TEST_SANITIZERS OR RIWO_ENABLE_TEST_TSAN)
 		target_link_libraries(${test_target} PRIVATE riwo.test.sanitizer)
 
+	elseif (RIWO_BUILD_FUZZ_TESTS AND riwo_clang_cl_asan_options)
+		target_compile_options(${test_target} PRIVATE -fsanitize=address,undefined /Zi)
+		target_link_options(${test_target} PRIVATE ${riwo_clang_cl_asan_options})
+
 	elseif (RIWO_BUILD_FUZZ_TESTS AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 		# Clang fuzz builds instrument Riwo libraries for libFuzzer. Stress
 		# executables need the matching ASan/UBSan runtime, but must retain their
@@ -159,13 +166,15 @@ function(configure_riwo_sanitized_test test_name)
 			set_property(TEST ${test_name} APPEND PROPERTY ENVIRONMENT
 				"ASAN_OPTIONS=${riwo_asan_options}"
 			)
-			if (NOT MSVC)
+			if (NOT MSVC OR riwo_clang_cl_asan_options)
 				set_property(TEST ${test_name} APPEND PROPERTY ENVIRONMENT
 					"UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1"
 				)
 			endif ()
+
 		else ()
 			set(riwo_tsan_options "halt_on_error=1")
+
 			# Distribution libc++ is not TSan-instrumented. Its future and
 			# condition-variable internals otherwise produce false races (and can
 			# stall waits), while project code remains fully instrumented.

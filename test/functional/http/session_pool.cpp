@@ -403,14 +403,16 @@ void waiter_limits_timeout_and_draining()
 	auto key = detail::make_session_key(
 		make_head("http://example.test/wait"), config);
 
-	std::shared_ptr<http::session_stream> active_stream;
-	pool->open(key, make_head("http://example.test/active"),
-		http::body_spec::empty(),
-		[&](riwo::error_code, std::shared_ptr<http::session_stream> stream) {
-			active_stream = std::move(stream);
-		});
-	drain(context);
+	// Occupy the only slot before starting the timed waiter. An asynchronous
+	// setup request can itself expire under the same short pool deadline.
+	riwo::error_code active_error;
+	auto active_stream = pool->open_sync(key,
+		make_head("http://example.test/active"), http::body_spec::empty(),
+		active_error);
+	RIWO_TEST_CHECK(!active_error);
+	RIWO_TEST_CHECK(active_stream);
 	auto active = factory->sessions.front();
+	RIWO_TEST_CHECK(active->busy);
 
 	bool queued_completed = false;
 	riwo::error_code queued_error;

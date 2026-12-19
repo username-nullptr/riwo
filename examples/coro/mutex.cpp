@@ -21,7 +21,7 @@ int main()
 			riwo::coro::unique_lock lock(mutex);
 			co_await lock.lock();
 
-			const auto value = next_value++;
+			auto value = next_value++;
 			co_await 10_ms;
 
 			std::cout << "worker " << worker << " observed " << value << '\n';

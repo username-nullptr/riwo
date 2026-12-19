@@ -22,11 +22,11 @@ mapping::~mapping()
 
 error_code mapping::open(const std::string &domain, size_t bytes)
 {
-	const auto name =
+	auto name =
 		L"Local\\riwo.msgbus.shm.v1." + std::wstring(domain.begin(), domain.end());
 
-	const auto mutex_name = name + L".mutex";
-	const auto mapping_name = name + L".mapping";
+	auto mutex_name = name + L".mutex";
+	auto mapping_name = name + L".mapping";
 
 	m_mutex = CreateMutexW(nullptr, FALSE, mutex_name.c_str());
 	if( not m_mutex )
@@ -104,7 +104,7 @@ std::byte *mapping::data() const noexcept
 bool mapping::attach_notification(asio::windows::object_handle &target) const
 {
 	HANDLE duplicate = nullptr;
-	const auto process = GetCurrentProcess();
+	auto process = GetCurrentProcess();
 
 	if( not m_event or not DuplicateHandle(process, m_event, process, &duplicate, SYNCHRONIZE, FALSE, 0) )
 		return false;

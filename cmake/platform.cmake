@@ -117,7 +117,6 @@ elseif (CMAKE_CXX_COMPILER_ID MATCHES "MSVC")
 		message(FATAL_ERROR "The minimum version of 'MSVC' required is 1930 (VS2022).")
 	endif ()
 
-	add_definitions(-D_CRT_SECURE_NO_WARNINGS -D_WIN32_WINNT=0x0A00)
 	add_compile_options(/Zc:preprocessor /bigobj)
 
 	# CMake omits its usual C++ exception flags for 32-bit Windows on ARM.
@@ -127,6 +126,11 @@ elseif (CMAKE_CXX_COMPILER_ID MATCHES "MSVC")
 
 else ()
 	message(STATUS "Unknow compiler: " ${CMAKE_CXX_COMPILER_ID} " (" ${CMAKE_CXX_COMPILER_VERSION} ").")
+endif ()
+
+# clang-cl uses the same Windows SDK and CRT as cl.exe.
+if (MSVC)
+	add_definitions(-D_CRT_SECURE_NO_WARNINGS -D_WIN32_WINNT=0x0A00)
 endif ()
 
 set(riwo_build_static_default OFF)

@@ -30,7 +30,7 @@ optional<Value> app_session::attribute_as(core_concepts::text_p<char> auto &&key
 	if( not value )
 		return {};
 
-	if( const auto *result = std::any_cast<Value>(&*value) )
+	if( auto *result = std::any_cast<Value>(&*value) )
 		return *result;
 	return {};
 }

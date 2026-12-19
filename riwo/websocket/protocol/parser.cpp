@@ -20,10 +20,10 @@ public:
 		if( m_header_size < 2 )
 			return 2;
 
-		const auto second = std::to_integer<uint8_t>(m_header_storage[1]);
-		const auto length = second & 0x7F;
+		auto second = std::to_integer<uint8_t>(m_header_storage[1]);
+		auto length = second & 0x7F;
 
-		const auto extended_size = length == 126 ?
+		auto extended_size = length == 126 ?
 			size_t {2} : length == 127 ? size_t {8} : size_t {0};
 
 		return 2 + extended_size + ((second & 0x80) != 0 ? 4 : 0);
@@ -31,10 +31,10 @@ public:
 
 	[[nodiscard]] error_code decode_header() noexcept
 	{
-		const auto first = std::to_integer<uint8_t>(m_header_storage[0]);
-		const auto second = std::to_integer<uint8_t>(m_header_storage[1]);
+		auto first = std::to_integer<uint8_t>(m_header_storage[0]);
+		auto second = std::to_integer<uint8_t>(m_header_storage[1]);
 
-		const auto length_code = static_cast<uint8_t>(second & 0x7F);
+		auto length_code = static_cast<uint8_t>(second & 0x7F);
 		const bool masked = (second & 0x80) != 0;
 
 		m_header = {};
@@ -81,8 +81,8 @@ public:
 		if( not is_known_opcode(m_header.op) )
 			return make_error_code(protocol_errc::reserved_opcode);
 
-		const auto rsv = m_header.rsv.value<uint8_t>();
-		const auto allowed_rsv = m_config.allowed_rsv.value<uint8_t>();
+		auto rsv = m_header.rsv.value<uint8_t>();
+		auto allowed_rsv = m_config.allowed_rsv.value<uint8_t>();
 
 		if( (rsv & ~allowed_rsv) != 0 )
 			return make_error_code(protocol_errc::unexpected_rsv);
@@ -194,7 +194,7 @@ sys_expected<frame_parse_result> frame_parser::parse(const mutable_buffer &input
 	{
 		if( m_impl->m_header_size < 2 )
 		{
-			const auto count = std::min(input.size(), 2 - m_impl->m_header_size);
+			auto count = std::min(input.size(), 2 - m_impl->m_header_size);
 			if( count != 0 )
 			{
 				std::memcpy(m_impl->m_header_storage.data() + m_impl->m_header_size, data, count);
@@ -207,9 +207,9 @@ sys_expected<frame_parse_result> frame_parser::parse(const mutable_buffer &input
 				return result;
 			}
 		}
-		const auto expected_size = m_impl->expected_header_size();
-		const auto available = input.size() - input_offset;
-		const auto count = std::min(available, expected_size - m_impl->m_header_size);
+		auto expected_size = m_impl->expected_header_size();
+		auto available = input.size() - input_offset;
+		auto count = std::min(available, expected_size - m_impl->m_header_size);
 
 		if( count != 0 )
 		{
@@ -238,8 +238,8 @@ sys_expected<frame_parse_result> frame_parser::parse(const mutable_buffer &input
 			return result;
 		}
 	}
-	const auto available = input.size() - input_offset;
-	const auto count = static_cast<size_t>(std::min<uint64_t>(
+	auto available = input.size() - input_offset;
+	auto count = static_cast<size_t>(std::min<uint64_t>(
 		m_impl->m_payload_remaining, available
 	));
 	if( count != 0 )
@@ -302,8 +302,8 @@ sys_expected<close_payload_view> decode_close_payload(const const_buffer &payloa
 	if( payload.size() == 1 or payload.size() > 125 )
 		return sys_unexpected(make_error_code(protocol_errc::invalid_close_payload));
 
-	const auto *data = static_cast<const std::byte*>(payload.data());
-	const auto code = static_cast<uint16_t>(
+	auto *data = static_cast<const std::byte*>(payload.data());
+	auto code = static_cast<uint16_t>(
 		static_cast<uint16_t>(std::to_integer<uint8_t>(data[0])) << 8 |
 		std::to_integer<uint8_t>(data[1])
 	);

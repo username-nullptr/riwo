@@ -1132,14 +1132,14 @@ public:
 		if constexpr( is_awaitable_v<typename func_traits_t::return_type> )
 		{
 			snapshot->slots.reserve(m_slots.size());
-			for(const auto &info : m_slots)
+			for(auto &info : m_slots)
 				snapshot->slots.emplace_back(info.slot);
 		}
 		else
 		{
 			snapshot->nonblock_slots.reserve(m_slots.size());
 			snapshot->block_slots.reserve(m_slots.size());
-			for(const auto &info : m_slots)
+			for(auto &info : m_slots)
 			{
 				if( info.slot->m_block )
 					snapshot->block_slots.emplace_back(info.slot);
@@ -1159,9 +1159,9 @@ public:
 	void cleanup_expired() const
 	{
 		std::lock_guard lock(m_mutex);
-		const auto old_size = m_slots.size();
+		auto old_size = m_slots.size();
 
-		std::erase_if(m_slots, [](const auto &info) {
+		std::erase_if(m_slots, [](auto &info) {
 			return not info.slot->is_valid();
 		});
 		if( m_slots.size() != old_size )
@@ -1184,7 +1184,7 @@ public:
 		if constexpr( std::is_lvalue_reference_v<Func0> )
 		{
 			identity = reinterpret_cast<const void*>(std::addressof(func));
-			it = std::ranges::find_if(m_slots, [identity](const auto &info) {
+			it = std::ranges::find_if(m_slots, [identity](auto &info) {
 				return info.func == identity and info.slot->m_obj == nullptr;
 			});
 		}
@@ -1207,7 +1207,7 @@ public:
 		if constexpr( std::is_lvalue_reference_v<Func0> )
 		{
 			identity = reinterpret_cast<const void*>(std::addressof(func));
-			it = std::ranges::find_if(m_slots, [&observer, identity](const auto &info) {
+			it = std::ranges::find_if(m_slots, [&observer, identity](auto &info) {
 				return info.slot->m_obj == observer.get() and info.func == identity;
 			});
 		}
@@ -1230,7 +1230,7 @@ public:
 		if constexpr( std::is_lvalue_reference_v<Func0> )
 		{
 			identity = reinterpret_cast<const void*>(std::addressof(func));
-			it = std::ranges::find_if(m_slots, [&observer, identity](const auto &info) {
+			it = std::ranges::find_if(m_slots, [&observer, identity](auto &info) {
 				return info.slot->m_obj == observer.get() and info.func == identity;
 			});
 		}
@@ -1248,9 +1248,9 @@ public:
 	void disconnect(Func0 &&func) noexcept
 		requires is_global_slot_v<slot_mode::async,Func0>
 	{
-		const auto identity = reinterpret_cast<const void*>(std::addressof(func));
+		auto identity = reinterpret_cast<const void*>(std::addressof(func));
 
-		auto it = std::ranges::find_if(m_slots, [identity](const auto &info) {
+		auto it = std::ranges::find_if(m_slots, [identity](auto &info) {
 			return info.func == identity and info.slot->m_obj == nullptr;
 		});
 		if( it != m_slots.end() )
@@ -1261,8 +1261,8 @@ public:
 	void disconnect(const Obj &observer, Func0 &&func) noexcept
 		requires is_obj_slot_v<slot_mode::async,Obj,Func0>
 	{
-		const auto identity = reinterpret_cast<const void*>(std::addressof(func));
-		auto it = std::ranges::find_if(m_slots, [&observer, identity](const auto &info) {
+		auto identity = reinterpret_cast<const void*>(std::addressof(func));
+		auto it = std::ranges::find_if(m_slots, [&observer, identity](auto &info) {
 			return info.slot->m_obj == observer.get() and info.func == identity;
 		});
 		if( it != m_slots.end() )
@@ -1363,7 +1363,7 @@ public:
 		std::vector<std::future<void>> futures {};
 
 		bool has_expired = false;
-		auto invoke = [&](const auto &slots)
+		auto invoke = [&](auto &slots)
 		{
 			for(auto &slot : slots)
 			{
@@ -1629,7 +1629,7 @@ auto signal_base<Derived,Func>::disconnect(const Obj &observer) -> derived_t&
 	auto state = m_impl;
 	std::lock_guard lock(state->m_mutex);
 
-	std::erase_if(state->m_slots, [&observer](const auto &item) {
+	std::erase_if(state->m_slots, [&observer](auto &item) {
 		return item.slot->m_obj == observer.get();
 	});
 	state->rebuild_snapshot_locked();

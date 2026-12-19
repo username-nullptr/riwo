@@ -47,7 +47,7 @@ try
 	auto reply = client.get(base + "/login");
 
 	auto body = reply.read_all();
-	const auto store = client.cookie_store();
+	auto store = client.cookie_store();
 
 	std::cout << "Final HTTP status after redirect: "
 		<< reply.status().code() << '\n';
@@ -57,7 +57,7 @@ try
 
 	std::cout << "Stored cookies: " << store->size() << '\n';
 
-	for(const auto &cookie : store->entries())
+	for(auto &cookie : store->entries())
 		print_cookie(cookie);
 	// docs:end http.client.cookies-and-redirect
 	return 0;

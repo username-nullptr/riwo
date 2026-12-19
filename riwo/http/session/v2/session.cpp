@@ -96,7 +96,7 @@ try
 	add_nv(result, ":authority", head.authority);
 	add_nv(result, ":path", head.target.empty() ? "/" : head.target);
 
-	for(const auto &[key, value] : head.headers)
+	for(auto &[key, value] : head.headers)
 	{
 		auto name = lower(key);
 		if( forbidden_header(name) or (name == "te" and lower(value.to_string()) != "trailers") )
@@ -117,7 +117,7 @@ try
 	result.storage.reserve(trailers.size() * 2);
 	result.values.reserve(trailers.size());
 
-	for(const auto &[key, value] : trailers)
+	for(auto &[key, value] : trailers)
 	{
 		auto name = lower(key);
 		if( name.starts_with(':') or forbidden_header(name) or name == "te" )
@@ -133,7 +133,7 @@ catch(...) {
 
 [[nodiscard]] error_code validate(const client_session_config &config) noexcept
 {
-	const auto &value = config.h2;
+	auto &value = config.h2;
 	constexpr uint32_t max_window = 0x7fffffffU;
 
 	if( value.initial_stream_window == 0 or
@@ -150,7 +150,7 @@ catch(...) {
 		value.outbound_connection_buffer == 0 )
 		return make_error_code(errc::operation_not_permitted);
 
-	const auto reserved =
+	auto reserved =
 		static_cast<uint64_t>(value.initial_stream_window) *
 		value.max_concurrent_streams;
 
@@ -401,7 +401,7 @@ public:
 
 		if( m_config.h2.initial_connection_window > 65'535 )
 		{
-			const auto increment = static_cast<int32_t>(
+			auto increment = static_cast<int32_t>(
 				m_config.h2.initial_connection_window - 65'535
 			);
 			if( nghttp2_submit_window_update(m_native, NGHTTP2_FLAG_NONE, 0, increment) != 0 )
@@ -420,7 +420,7 @@ public:
 			if( m_draining or m_closed )
 				return false;
 
-			const auto maximum = std::min<size_t>(
+			auto maximum = std::min<size_t>(
 				m_peer_max_streams, m_config.h2.max_concurrent_streams
 			);
 			auto reserved = m_reservations.load();
@@ -731,7 +731,7 @@ public:
 				value->m_pending_writes.emplace_back(buffer, std::move(handler));
 				return ;
 			}
-			const auto size = buffer.size();
+			auto size = buffer.size();
 			self->enqueue(*value, buffer);
 
 			(void)nghttp2_session_resume_data(self->m_native, value->m_id);
@@ -845,10 +845,10 @@ public:
 		if( m_draining or m_closed )
 			return 0;
 
-		const auto maximum = std::min<size_t>(
+		auto maximum = std::min<size_t>(
 			m_peer_max_streams, m_config.h2.max_concurrent_streams
 		);
-		const auto used = m_active_streams.load() + m_reservations.load();
+		auto used = m_active_streams.load() + m_reservations.load();
 		return used >= maximum ? 0 : maximum - used;
 	}
 
@@ -899,7 +899,7 @@ private:
 			);
 			value->initialize();
 
-			nghttp2_api::data_provider_t provider {};
+			nghttp2_api::data_provider_t provider;
 			nghttp2_api::data_provider_t *provider_ptr = nullptr;
 
 			if( spec.type() != body_spec::mode::empty and spec.type() != body_spec::mode::head )
@@ -908,7 +908,7 @@ private:
 				provider.read_callback = &v2_session::data_read;
 				provider_ptr = &provider;
 			}
-			const auto stream_id = nghttp2_api::submit_request (
+			auto stream_id = nghttp2_api::submit_request (
 				m_native, nullptr, headers->values.data(), headers->values.size(),
 				provider_ptr, value.get()
 			);
@@ -959,7 +959,7 @@ private:
 					self->fail(error ? error : protocol_error());
 					return ;
 				}
-				const auto consumed = nghttp2_api::session_mem_recv (
+				auto consumed = nghttp2_api::session_mem_recv (
 					self->m_native, reinterpret_cast<const uint8_t *>(self->m_read_buffer.data()), size
 				);
 				if( consumed < 0 or static_cast<size_t>(consumed) != size )
@@ -979,7 +979,7 @@ private:
 			return ;
 
 		const uint8_t *data = nullptr;
-		const auto size = nghttp2_api::session_mem_send(m_native, &data);
+		auto size = nghttp2_api::session_mem_send(m_native, &data);
 
 		if( size < 0 )
 			return fail(protocol_error());
@@ -990,10 +990,10 @@ private:
 		if( static_cast<size_t>(size) > m_config.h2.outbound_connection_buffer )
 			return fail(make_error_code(errc::buffer_limit_exceeded));
 
-		const auto batch_limit = std::min<size_t>(
+		auto batch_limit = std::min<size_t>(
 			64 * 1024, m_config.h2.outbound_connection_buffer
 		);
-		const auto peer_frame_size = static_cast<size_t>(
+		auto peer_frame_size = static_cast<size_t>(
 			nghttp2_session_get_remote_settings(m_native, NGHTTP2_SETTINGS_MAX_FRAME_SIZE)
 		);
 		auto expected = static_cast<size_t>(size);
@@ -1006,7 +1006,7 @@ private:
 				   m_write_buffer.size() + peer_frame_size + 9 <= batch_limit )
 			{
 				const uint8_t *next = nullptr;
-				const auto next_size = nghttp2_api::session_mem_send(m_native, &next);
+				auto next_size = nghttp2_api::session_mem_send(m_native, &next);
 
 				if( next_size < 0 )
 					return fail(protocol_error());
@@ -1044,7 +1044,7 @@ private:
 		for(;;)
 		{
 			const uint8_t *data = nullptr;
-			const auto size = nghttp2_api::session_mem_send(m_native, &data);
+			auto size = nghttp2_api::session_mem_send(m_native, &data);
 			if( size < 0 )
 			{
 				error = protocol_error();
@@ -1053,7 +1053,7 @@ private:
 			if( size == 0 )
 				return ;
 
-			const auto written = m_transport->write_sync (
+			auto written = m_transport->write_sync (
 				const_buffer(data, static_cast<size_t>(size)), error
 			);
 			if( error or written != static_cast<size_t>(size) )
@@ -1071,7 +1071,7 @@ private:
 		if( error )
 			return false;
 
-		const auto size = m_transport->read_some_sync (
+		auto size = m_transport->read_some_sync (
 			buffer(m_read_buffer), error
 		);
 		if( error or size == 0 )
@@ -1081,7 +1081,7 @@ private:
 			fail_sync(error);
 			return false;
 		}
-		const auto consumed = nghttp2_api::session_mem_recv (
+		auto consumed = nghttp2_api::session_mem_recv (
 			m_native, reinterpret_cast<const uint8_t *>(m_read_buffer.data()), size
 		);
 		if( consumed < 0 or static_cast<size_t>(consumed) != size )
@@ -1179,10 +1179,10 @@ private:
 
 	void receive_body(v2_stream &value, const uint8_t *data, size_t size)
 	{
-		const auto direct = value.m_pending_read_handler and value.m_pending_read_buffer ?
+		auto direct = value.m_pending_read_handler and value.m_pending_read_buffer ?
 			std::min(size, value.m_pending_read_buffer->size()) : 0;
 
-		const auto queued = size - direct;
+		auto queued = size - direct;
 		std::vector<std::byte> remainder(queued);
 
 		if( queued != 0 )
@@ -1215,8 +1215,8 @@ private:
 		while( copied < buffer.size() and not value.m_inbound_chunks.empty() )
 		{
 			auto &chunk = value.m_inbound_chunks.front();
-			const auto available = chunk.size() - value.m_inbound_offset;
-			const auto count = std::min(available, buffer.size() - copied);
+			auto available = chunk.size() - value.m_inbound_offset;
+			auto count = std::min(available, buffer.size() - copied);
 
 			std::memcpy (
 				static_cast<std::byte *>(buffer.data()) + copied,
@@ -1279,7 +1279,7 @@ private:
 			auto item = std::move(pending);
 			value.m_pending_writes.pop_front();
 
-			const auto size = item.buffer.size();
+			auto size = item.buffer.size();
 			enqueue(value, item.buffer);
 
 			std::move(item.handler)(error_code{}, size);
@@ -1391,7 +1391,7 @@ private:
 			return 0;
 
 		auto &value = *found->second;
-		const auto header_limit = std::min (
+		auto header_limit = std::min (
 			self.m_config.h2.max_header_list_size,
 			self.m_config.reply_limits.max_header_list_size
 		);
@@ -1420,7 +1420,7 @@ private:
 		if( header_name == ":status" )
 		{
 			uint16_t status = 0;
-			const auto parsed = std::from_chars (
+			auto parsed = std::from_chars (
 				header_value.data(), header_value.data() + header_value.size(), status
 			);
 			if( value.m_collecting_trailers or value.m_header_status or
@@ -1470,7 +1470,7 @@ private:
 		}
 		if( frame->hd.type == NGHTTP2_SETTINGS and not (frame->hd.flags & NGHTTP2_FLAG_ACK) )
 		{
-			const auto peer = nghttp2_session_get_remote_settings (
+			auto peer = nghttp2_session_get_remote_settings (
 				self.m_native, NGHTTP2_SETTINGS_MAX_CONCURRENT_STREAMS
 			);
 			self.m_peer_max_streams = std::min<uint64_t>(
@@ -1611,9 +1611,9 @@ private:
 		while( copied < length and not value.m_outbound_chunks.empty() )
 		{
 			auto &chunk = value.m_outbound_chunks.front();
-			const auto available = chunk.size() - value.m_outbound_offset;
+			auto available = chunk.size() - value.m_outbound_offset;
 
-			const auto count = std::min(available, length - copied);
+			auto count = std::min(available, length - copied);
 			std::memcpy(buffer + copied, chunk.data() + value.m_outbound_offset, count);
 
 			copied += count;

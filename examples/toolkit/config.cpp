@@ -134,7 +134,7 @@ int main(int argc, const char *const argv[])
 	{
 		std::cout << key << " = ";
 
-		std::visit([](const auto &value) {
+		std::visit([](auto &value) {
 			std::cout << value;
 		}, entry.value);
 

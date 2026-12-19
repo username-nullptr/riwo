@@ -16,7 +16,7 @@ namespace riwo::http::detail { namespace
 
 [[nodiscard]] bool valid_trailers(const body_spec &spec, const fields &values) noexcept
 {
-	for(const auto &value : values)
+	for(auto &value : values)
 	{
 		if( std::ranges::none_of(spec.trailers().names,
 			[&](const std::string &name) {
@@ -90,7 +90,7 @@ size_t body_writer_state::write(const const_buffer &buffer, error_code &error) n
 
 	if( auto length = m_spec.length() )
 	{
-		const auto remaining = *length - std::min(*length, m_accepted);
+		auto remaining = *length - std::min(*length, m_accepted);
 		if( buffer.size() > remaining )
 		{
 			accepted_buffer = const_buffer(buffer.data(), static_cast<size_t>(remaining));
@@ -146,7 +146,7 @@ void body_writer_state::write(const const_buffer &buffer, write_handler_t handle
 
 	if( auto length = m_spec.length() )
 	{
-		const auto remaining = *length - std::min(*length, m_accepted);
+		auto remaining = *length - std::min(*length, m_accepted);
 		if( buffer.size() > remaining )
 		{
 			accepted_buffer = const_buffer(buffer.data(), static_cast<size_t>(remaining));

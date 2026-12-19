@@ -53,6 +53,20 @@ public:
 			m_response_body = make_body_writer_state();
 	}
 
+	[[nodiscard]] bool accepts_gzip() const noexcept
+	{
+#if RIWO_HTTP_ZLIB_SUPPORT
+		if( not m_compression_enabled or m_request.has_header("range") )
+			return false;
+
+		auto accepts = m_request.header("accept-encoding");
+		return accepts and content_coding_quality(*accepts, "gzip") > 0.;
+
+#else //RIWO_HTTP_ZLIB_SUPPORT
+		return false;
+#endif //RIWO_HTTP_ZLIB_SUPPORT
+	}
+
 public:
 	session_stream_ptr m_stream {};
 	request_head m_request {};
@@ -95,24 +109,13 @@ server_exchange_state::~server_exchange_state() = default;
 bool server_exchange_state::should_compress
 (const response_head &head, optional<uint64_t> length) const noexcept
 {
-#if RIWO_HTTP_ZLIB_SUPPORT
-	if( not m_impl->m_compression_enabled or not head.status.allows_body() or
+	if( not head.status.allows_body() or
 		(length and *length < m_impl->m_compression_minimum) or
-		head.headers.find_first("content-encoding") or
-		m_impl->m_request.headers.find_first("range") )
+		head.headers.find_first("content-encoding") or not m_impl->accepts_gzip() )
 		return false;
 
-	const auto accepts = m_impl->m_request.headers.find_first("accept-encoding");
-	if( not accepts or content_coding_quality(*accepts, "gzip") <= 0. )
-		return false;
-
-	const auto type = head.headers.find_first("content-type");
+	auto type = head.headers.find_first("content-type");
 	return type and is_compressible_mime_type(*type);
-
-#else //RIWO_HTTP_ZLIB_SUPPORT
-	ignore_unused(head, length);
-	return false;
-#endif //RIWO_HTTP_ZLIB_SUPPORT
 }
 
 bool server_exchange_state::prepare_compression(response_head &head, optional<uint64_t> length)
@@ -124,9 +127,9 @@ bool server_exchange_state::prepare_compression(response_head &head, optional<ui
 	head.headers.erase("Content-Length");
 
 	bool varies_on_encoding = false;
-	for(const auto &vary : head.headers.find_all("vary"))
+	for(auto &vary : head.headers.find_all("vary"))
 	{
-		const auto value = vary.value.to_string();
+		auto value = vary.value.to_string();
 		if( comma_list_contains(value, "accept-encoding") or comma_list_contains(value, "*") )
 		{
 			varies_on_encoding = true;
@@ -136,12 +139,49 @@ bool server_exchange_state::prepare_compression(response_head &head, optional<ui
 	if( not varies_on_encoding )
 		head.headers.add("Vary", "Accept-Encoding");
 
-	if( const auto etag_value = head.headers.find_first("etag") )
+	if( auto etag_value = head.headers.find_first("etag") )
 	{
 		if( auto etag = parse_entity_tag(*etag_value) )
 			head.headers.set("ETag", "W/\"" + etag->opaque + "-gzip\"");
 	}
 	return true;
+}
+
+optional<file_response_source> server_exchange_state::prepare_file
+(response_head &head, std::filesystem::path path, file_response_options options)
+{
+	auto &req = request();
+
+	// Ranges always use the original file. For negotiated responses, evaluate
+	// conditions only after selecting the representation and its validator.
+	if( m_impl->accepts_gzip() and (req.has_header("if-none-match") or
+		req.has_header("if-match") or req.has_header("if-modified-since") or
+		req.has_header("if-unmodified-since")) )
+	{
+		file_response_source source(std::move(path), request_head{}, std::move(options));
+		head = source.response();
+
+		(void)prepare_compression(head, source.size());
+		auto result = evaluate_preconditions(req.method, req.headers, head.headers);
+
+		if( result == precondition_result::proceed )
+		{
+			// respond() applies the encoding when it wraps the actual body.
+			head = source.response();
+			return source;
+		}
+		head.status = result == precondition_result::not_modified ?
+			status::not_modified : status::precondition_failed;
+
+		head.headers.erase("Content-Encoding");
+		return nullopt;
+	}
+	file_response_source source(std::move(path), req, std::move(options));
+	head = source.response();
+
+	if( not source.has_body() )
+		return nullopt;
+	return source;
 }
 
 void server_exchange_state::respond

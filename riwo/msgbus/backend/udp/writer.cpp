@@ -138,9 +138,9 @@ void writer::send(const std::shared_ptr<send_operation> &operation)
 		finish(operation, asio::error::timed_out);
 		return ;
 	}
-	const auto payload = operation->value.bytes();
+	auto payload = operation->value.bytes();
 
-	const auto chunk = payload.subspan(operation->offset,
+	auto chunk = payload.subspan(operation->offset,
 		std::min(operation->stride, payload.size() - operation->offset)
 	);
 	write_fragment_index(operation->header, operation->index);

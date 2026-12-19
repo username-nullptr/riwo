@@ -64,7 +64,7 @@ public:
 		if( auto error = available() )
 			co_return error;
 
-		const auto &head = m_record.head;
+		auto &head = m_record.head;
 		if( version.generation != binding.generation )
 			co_return make_error_code(errc::state_generation_mismatch);
 
@@ -107,7 +107,7 @@ public:
 		if( auto error = available() )
 			return error;
 
-		const auto &head = m_record.head;
+		auto &head = m_record.head;
 		if( version.generation != binding.generation )
 			return make_error_code(errc::state_generation_mismatch);
 
@@ -341,7 +341,7 @@ private:
 
 	[[nodiscard]] awaitable<void> commit(const packet &packet)
 	{
-		const auto before = m_record.head.config_revision;
+		auto before = m_record.head.config_revision;
 		auto receipt = co_await process(packet);
 
 		if( not is_ready() )
@@ -400,8 +400,8 @@ private:
 		if( available() )
 			co_return ;
 
-		const auto version = m_record.head.version();
-		const auto desired = m_record.head.desired;
+		auto version = m_record.head.version();
+		auto desired = m_record.head.desired;
 		apply_report outcome {};
 		try {
 			outcome = co_await m_options.apply(version, desired.bytes());
@@ -503,7 +503,7 @@ void report_authority(authority_state_ptr state, version version, apply_report r
 	asio::cancellation_slot cancel, msgbus::detail::completion_t<> done)
 {
 	post_request(std::move(state), cancel, std::move(done),
-	[version, result = std::move(result)](auto &current, const auto &op) mutable -> awaitable<void> {
+	[version, result = std::move(result)](auto &current, auto &op) mutable -> awaitable<void> {
 		op->finish(co_await current.report(version, std::move(result)));
 	});
 }
@@ -512,7 +512,7 @@ void execute_authority(authority_state_ptr state, version version, std::function
 	asio::cancellation_slot cancel, msgbus::detail::completion_t<> done)
 {
 	post_request(std::move(state), cancel, std::move(done),
-	[version, command = std::move(command)](auto &current, const auto &op) -> awaitable<void>
+	[version, command = std::move(command)](auto &current, auto &op) -> awaitable<void>
 	{
 		op->finish(current.execute(version, command));
 		co_return ;

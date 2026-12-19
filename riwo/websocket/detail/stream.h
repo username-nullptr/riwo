@@ -343,7 +343,7 @@ auto basic_stream<Exec>::write_frame(const basic_data_frame<Buffer> &frame, Toke
 		if constexpr( is_detached_v<token_unbound_t<Token>> )
 		{
 			try {
-				if( const auto *data = static_cast<const std::byte*>(body.data());
+				if( auto *data = static_cast<const std::byte*>(body.data());
 					body.size() != 0 and data == nullptr )
 					buffer_error = make_system_error_code(std::errc::invalid_argument);
 				else
@@ -477,7 +477,7 @@ auto basic_stream<Exec>::write
 		{
 			try {
 				size_t size = 0;
-				for(const auto &input : buffers)
+				for(auto &input : buffers)
 				{
 					if( input.size() != 0 and input.data() == nullptr )
 					{
@@ -496,7 +496,7 @@ auto basic_stream<Exec>::write
 					payload_owner = std::make_shared<std::vector<std::byte>>(size);
 					size_t offset = 0;
 
-					for(const auto &input : buffers)
+					for(auto &input : buffers)
 					{
 						if( input.size() == 0 )
 							continue;

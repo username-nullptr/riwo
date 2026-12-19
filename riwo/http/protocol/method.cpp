@@ -84,7 +84,7 @@ void method::initialize(std::string token, method_properties properties)
 
 	if( m_known )
 	{
-		const auto expected =
+		auto expected =
 			known_methods[static_cast<size_t>(*m_known)].properties;
 
 		if( m_properties != expected )

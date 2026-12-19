@@ -151,7 +151,7 @@ try
 	if( not supported_extension_offers(request.extensions) )
 		return make_error_code(errc::unsupported_extension);
 
-	for(const auto &field : request.headers)
+	for(auto &field : request.headers)
 	{
 		if( websocket_owned_request_header(field.name) )
 			return make_error_code(errc::invalid_upgrade);
@@ -241,10 +241,10 @@ try
 	http::request result(use_extended_connect ?
 		http::method::connect : http::method::get, std::move(*target)
 	);
-	for(const auto &[name, value] : request.headers)
+	for(auto &[name, value] : request.headers)
 		result.headers().add(name, value);
 
-	for(const auto &[name, value] : *handshake)
+	for(auto &[name, value] : *handshake)
 	{
 		if( not use_extended_connect and
 			(equal_ci(name, "Connection") or
@@ -294,7 +294,7 @@ open_response_decision evaluate_open_response(const http::response_head &respons
 			auto probe = request;
 			probe.endpoint = url::resolve(endpoint, *location);
 
-			const auto stream = request.stream_options.value_or(stream_config{});
+			auto stream = request.stream_options.value_or(stream_config{});
 			if( auto error = validate_open_request(probe, stream) )
 			{
 				result.error = error;
@@ -338,7 +338,7 @@ open_response_decision evaluate_open_response(const http::response_head &respons
 
 std::chrono::milliseconds remaining_timeout(std::chrono::steady_clock::time_point deadline) noexcept
 {
-	const auto now = std::chrono::steady_clock::now();
+	auto now = std::chrono::steady_clock::now();
 	if( now >= deadline )
 		return std::chrono::milliseconds::zero();
 

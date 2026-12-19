@@ -141,7 +141,7 @@ try
 		error = asio::error::make_error_code(asio::error::timed_out);
 		return ;
 	}
-	const auto deadline = std::chrono::steady_clock::now() + timeout;
+	auto deadline = std::chrono::steady_clock::now() + timeout;
 	auto endpoint = request.endpoint;
 	size_t redirects = 0;
 	for(;;)
@@ -169,7 +169,7 @@ try
 		if( error )
 			return ;
 
-		const auto selected_protocol = exchange.selected_protocol();
+		auto selected_protocol = exchange.selected_protocol();
 		auto decision = evaluate_open_response(reply_head_value,
 			prepared->opening, request, endpoint, selected_protocol, redirects
 		);
@@ -252,7 +252,7 @@ co_open(http::basic_client<Exec> *http_client, connect_request request,
 				std::move(result)
 			};
 		}
-		const auto deadline = std::chrono::steady_clock::now() + timeout;
+		auto deadline = std::chrono::steady_clock::now() + timeout;
 		auto endpoint = request.endpoint;
 		size_t redirects = 0;
 		for(;;)
@@ -313,7 +313,7 @@ co_open(http::basic_client<Exec> *http_client, connect_request request,
 					std::move(result)
 				};
 			}
-			const auto selected_protocol = exchange->selected_protocol();
+			auto selected_protocol = exchange->selected_protocol();
 			auto decision = evaluate_open_response(reply_head_value,
 				prepared->opening, request, endpoint, selected_protocol, redirects
 			);
@@ -452,9 +452,9 @@ template <core_concepts::exec Exec, typename Token>
 RIWO_WEBSOCKET_TAPI auto external_open(http::basic_client<Exec> &http_client,
 	connect_request request, basic_open_diagnostics<Exec> *diagnostics, Token &&token)
 {
-	const auto stream_options = request.stream_options.value_or(stream_config{});
-	const auto timeout = request.handshake_timeout.value_or(std::chrono::milliseconds(30000));
-	const auto use_extended_connect = extended_connect(http_client.config());
+	auto stream_options = request.stream_options.value_or(stream_config{});
+	auto timeout = request.handshake_timeout.value_or(std::chrono::milliseconds(30000));
+	auto use_extended_connect = extended_connect(http_client.config());
 
 	if constexpr( is_error_code_token_v<Token> )
 	{
@@ -652,8 +652,8 @@ public:
 			self->retain_operation(operation);
 			operation->arm_cancellation(operation);
 
-			const auto stream_options = *request.stream_options;
-			const auto timeout = *request.handshake_timeout;
+			auto stream_options = *request.stream_options;
+			auto timeout = *request.handshake_timeout;
 
 			detail::start_handshake_io<stream_t>(
 				self->m_exec, [
@@ -686,8 +686,8 @@ public:
 			}
 			guard {m_pending_open_count};
 
-			const auto stream_options = *request.stream_options;
-			const auto timeout = *request.handshake_timeout;
+			auto stream_options = *request.stream_options;
+			auto timeout = *request.handshake_timeout;
 			stream_t result(m_exec, stream_options);
 
 			detail::open_sync(m_http, std::move(request), diagnostics,
@@ -724,7 +724,7 @@ public:
 	void retain_operation(const std::shared_ptr<open_operation> &operation)
 	{
 		std::lock_guard lock(m_mutex);
-		std::erase_if(m_operations, [](const auto &item) {
+		std::erase_if(m_operations, [](auto &item) {
 			return item.expired();
 		});
 		m_operations.emplace_back(operation);
@@ -739,7 +739,7 @@ public:
 		m_pending_open_count.fetch_sub(1, std::memory_order_relaxed);
 		std::lock_guard lock(m_mutex);
 
-		std::erase_if(m_operations, [&](const auto &item)
+		std::erase_if(m_operations, [&](auto &item)
 		{
 			auto value = item.lock();
 			return not value or value == operation;

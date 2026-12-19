@@ -46,7 +46,7 @@ public:
 int main(int argc, const char *argv[])
 try
 {
-	const auto port = static_cast<std::uint16_t>(
+	auto port = static_cast<std::uint16_t>(
 		argc > 1 ? std::stoul(argv[1]) : 8081
 	);
 	riwo::io_context_t context;

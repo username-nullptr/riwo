@@ -58,7 +58,7 @@ namespace
 
 using native_file_t = HANDLE;
 
-const auto invalid_file_v = INVALID_HANDLE_VALUE;
+auto invalid_file_v = INVALID_HANDLE_VALUE;
 
 [[nodiscard]] error_code file_error()
 {
@@ -82,7 +82,7 @@ void close_file(native_file_t file)
 [[nodiscard]] error_code replace_file(const std::filesystem::path &destination,
 	const std::filesystem::path &temporary, std::span<const std::byte> record)
 {
-	const auto file = CreateFileW(temporary.c_str(),
+	auto file = CreateFileW(temporary.c_str(),
 		GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr
 	);
 	if( file == invalid_file_v )
@@ -92,7 +92,7 @@ void close_file(native_file_t file)
 	while( not record.empty() )
 	{
 		DWORD written = 0;
-		const auto amount = static_cast<DWORD>(
+		auto amount = static_cast<DWORD>(
 			(std::min)(record.size(), size_t{1024 * 1024}
 		));
 		if( not WriteFile(file, record.data(), amount, &written, nullptr) )
@@ -135,7 +135,7 @@ void close_file(native_file_t file) {
 
 [[nodiscard]] native_file_t lock_store(const std::filesystem::path &path)
 {
-	const auto file = open(path.c_str(),
+	auto file = open(path.c_str(),
 		O_RDWR | O_CREAT | O_CLOEXEC, 0600
 	);
 	if( file == invalid_file_v )
@@ -144,7 +144,7 @@ void close_file(native_file_t file) {
 	if( flock(file, LOCK_EX | LOCK_NB) == 0 )
 		return file;
 
-	const auto error = errno;
+	auto error = errno;
 	close_file(file);
 
 	errno = error;
@@ -154,7 +154,7 @@ void close_file(native_file_t file) {
 [[nodiscard]] error_code replace_file(const std::filesystem::path &destination,
 	const std::filesystem::path &temporary, std::span<const std::byte> record)
 {
-	const auto file = open(temporary.c_str(),
+	auto file = open(temporary.c_str(),
 		O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600
 	);
 	if( file == invalid_file_v )
@@ -163,7 +163,7 @@ void close_file(native_file_t file) {
 	error_code error {};
 	while( not record.empty() )
 	{
-		const auto written = write(file,
+		auto written = write(file,
 			record.data(), (std::min)(record.size(), {1024 * 1024})
 		);
 		if( written < 0 and errno == EINTR )
@@ -189,7 +189,7 @@ void close_file(native_file_t file) {
 	if( rename(temporary.c_str(), destination.c_str()) < 0 )
 		return file_error();
 
-	const auto directory = open(destination.parent_path().c_str(),
+	auto directory = open(destination.parent_path().c_str(),
 		O_RDONLY | O_DIRECTORY | O_CLOEXEC
 	);
 	if( directory == invalid_file_v )
@@ -230,7 +230,7 @@ public:
 	sys_expected<optional<record_t>> load() override
 	{
 		std::error_code error {};
-		const auto size = std::filesystem::file_size(m_path, error);
+		auto size = std::filesystem::file_size(m_path, error);
 
 		if( error == std::errc::no_such_file_or_directory )
 			return optional<record_t>{};

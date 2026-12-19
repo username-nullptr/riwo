@@ -24,7 +24,7 @@ namespace fs = std::filesystem;
 
 [[nodiscard]] sys_expected<entry_metadata_t> read_entry(const fs::path &path)
 {
-	const auto handle = CreateFileW(path.c_str(), 0,
+	auto handle = CreateFileW(path.c_str(), 0,
 		FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
 		OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, nullptr
 	);
@@ -34,7 +34,7 @@ namespace fs = std::filesystem;
 	BY_HANDLE_FILE_INFORMATION metadata {};
 	const BOOL success = GetFileInformationByHandle(handle, &metadata);
 
-	const auto reason = success ? ERROR_SUCCESS : GetLastError();
+	auto reason = success ? ERROR_SUCCESS : GetLastError();
 	CloseHandle(handle);
 
 	if( not success )
@@ -59,11 +59,11 @@ namespace fs = std::filesystem;
 		return sys_unexpected(error_code(errno, riwo::system_category()));
 
 #ifdef __APPLE__
-	const auto &modified = metadata.st_mtimespec;
-	const auto &changed = metadata.st_ctimespec;
+	auto &modified = metadata.st_mtimespec;
+	auto &changed = metadata.st_ctimespec;
 #else //__APPLE__
-	const auto &modified = metadata.st_mtim;
-	const auto &changed = metadata.st_ctim;
+	auto &modified = metadata.st_mtim;
+	auto &changed = metadata.st_ctim;
 #endif //__APPLE__
 
 	return entry_metadata_t {
@@ -86,7 +86,7 @@ sys_expected<directory_snapshot_t> scan_directory(const fs::path &directory)
 
 	for(; not error and entry != fs::directory_iterator{}; entry.increment(error))
 	{
-		const auto &path = entry->path();
+		auto &path = entry->path();
 
 		if( auto metadata = read_entry(path) )
 			snapshot.emplace(path, *metadata);
@@ -103,15 +103,15 @@ std::vector<directory_change> compare_directory_snapshots
 (const directory_snapshot_t &previous, const directory_snapshot_t &current)
 {
 	std::vector<directory_change> changes {};
-	for(const auto &[path, metadata] : previous)
+	for(auto &[path, metadata] : previous)
 	{
-		if( const auto entry = current.find(path); entry == current.end() )
+		if( auto entry = current.find(path); entry == current.end() )
 			changes.push_back({.kind = directory_change_kind::removed, .path = path});
 
 		else if( entry->second != metadata )
 			changes.push_back({.kind = directory_change_kind::modified, .path = path});
 	}
-	for(const auto &path: current | std::views::keys)
+	for(auto &path: current | std::views::keys)
 	{
 		if( not previous.contains(path) )
 			changes.push_back({directory_change_kind::created, path});

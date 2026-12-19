@@ -61,7 +61,7 @@ receive_event_result receive_engine::next_event(receive_target target) noexcept
 		error_code read_error;
 		auto storage = m_buffer.read_storage();
 
-		const auto size = m_owner.read_transport (
+		auto size = m_owner.read_transport (
 			mutable_buffer(storage->data(), storage->size()), read_error
 		);
 		if( auto error = m_buffer.commit_read(size) )

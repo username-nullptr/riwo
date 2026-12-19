@@ -8,7 +8,6 @@
 #include <riwo/core/jthread.h>
 #include <array>
 #include <map>
-#include <thread>
 
 namespace
 {
@@ -29,6 +28,11 @@ struct peer_stream
 
 struct peer_state
 {
+	explicit peer_state(riwo::io_context_t &context) : socket(context) {}
+
+	// Keep the connection alive until the client has consumed the final frames.
+	// Closing it with unread control frames can reset the connection on Windows.
+	asio::ip::tcp::socket socket;
 	enum class behavior { response, reset, reset_once, goaway, redirect_once };
 	nghttp2_session *session = nullptr;
 	std::map<int32_t,peer_stream> streams;
@@ -210,7 +214,7 @@ void flush_peer(asio::ip::tcp::socket &socket, peer_state &state)
 
 void run_peer(asio::ip::tcp::acceptor &acceptor, peer_state &state)
 {
-	asio::ip::tcp::socket socket(acceptor.get_executor());
+	auto &socket = state.socket;
 	acceptor.accept(socket);
 	nghttp2_session_callbacks *callbacks = nullptr;
 	RIWO_TEST_CHECK_EQ(nghttp2_session_callbacks_new(&callbacks), 0);
@@ -245,10 +249,6 @@ void run_peer(asio::ip::tcp::acceptor &acceptor, peer_state &state)
 			static_cast<nghttp2_api::ssize_type_t>(size));
 		flush_peer(socket, state);
 	}
-	std::this_thread::sleep_for(std::chrono::milliseconds(20));
-	riwo::error_code ignored;
-	socket.shutdown(asio::ip::tcp::socket::shutdown_both, ignored);
-
 	nghttp2_session_del(state.session);
 	state.session = nullptr;
 	nghttp2_session_callbacks_del(callbacks);
@@ -264,7 +264,7 @@ void prior_knowledge_body_and_trailers()
 	riwo::io_context_t context;
 	asio::ip::tcp::acceptor acceptor(context,
 		{asio::ip::address_v4::loopback(), 0});
-	peer_state state;
+	peer_state state(context);
 	state.response_body.assign(192 * 1024, 'r');
 	riwo::jthread server([&] { run_peer(acceptor, state); });
 
@@ -302,7 +302,7 @@ void multiplexed_async_requests()
 	riwo::io_context_t context;
 	asio::ip::tcp::acceptor acceptor(context,
 		{asio::ip::address_v4::loopback(), 0});
-	peer_state state;
+	peer_state state(context);
 	state.expected_streams = 2;
 	riwo::jthread server([&] { run_peer(acceptor, state); });
 
@@ -344,7 +344,7 @@ void reset_and_goaway_errors()
 		riwo::io_context_t context;
 		asio::ip::tcp::acceptor acceptor(context,
 			{asio::ip::address_v4::loopback(), 0});
-		peer_state state;
+		peer_state state(context);
 		state.action = action;
 		riwo::jthread server([&] { run_peer(acceptor, state); });
 		http::client_config config;
@@ -367,7 +367,7 @@ void refused_stream_retries_async()
 	riwo::io_context_t context;
 	asio::ip::tcp::acceptor acceptor(context,
 		{asio::ip::address_v4::loopback(), 0});
-	peer_state state;
+	peer_state state(context);
 	state.action = peer_state::behavior::reset_once;
 	riwo::jthread server([&] { run_peer(acceptor, state); });
 	http::client_config config;
@@ -401,7 +401,7 @@ void redirect_rewinds_replayable_source()
 	riwo::io_context_t context;
 	asio::ip::tcp::acceptor acceptor(context,
 		{asio::ip::address_v4::loopback(), 0});
-	peer_state state;
+	peer_state state(context);
 	state.action = peer_state::behavior::redirect_once;
 	state.expected_streams = 2;
 	riwo::jthread server([&] { run_peer(acceptor, state); });

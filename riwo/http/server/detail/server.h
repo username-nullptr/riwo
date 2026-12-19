@@ -115,7 +115,7 @@ public:
 		std::lock_guard lock(m_routes_write_mutex);
 
 		auto current = load_routes();
-		for(const auto &value : current->routes)
+		for(auto &value : current->routes)
 		{
 			if( value.pattern.text() != path )
 				continue;
@@ -198,7 +198,7 @@ private:
 			values.emplace_back(method::options);
 
 		std::string result {};
-		for(const auto &value : values)
+		for(auto &value : values)
 		{
 			if( not result.empty() )
 				result += ", ";
@@ -228,7 +228,7 @@ private:
 			bool stopped = false;
 			for(; entered<chain.size(); ++entered)
 			{
-				const auto &middleware_value = chain[entered];
+				auto &middleware_value = chain[entered];
 				if( middleware_value and co_await middleware_value->before(exchange) )
 				{
 					++entered;
@@ -241,7 +241,7 @@ private:
 
 			while( entered != 0 )
 			{
-				if( const auto &middleware_value = chain[--entered] )
+				if( auto &middleware_value = chain[--entered] )
 					(void)co_await middleware_value->after(exchange);
 			}
 		}
@@ -249,7 +249,7 @@ private:
 		{
 			while( entered != 0 )
 			{
-				const auto &middleware_value = chain[--entered];
+				auto &middleware_value = chain[--entered];
 				try {
 					if( middleware_value and middleware_value->exception(exchange, exception) )
 						co_return ;
@@ -289,10 +289,10 @@ private:
 		if( m_config.default_responses.html )
 		{
 			head.headers.add("Content-Type", "text/html; charset=utf-8");
-			const auto title = response_status == status::ok ?
+			auto title = response_status == status::ok ?
 				std::string("Welcome to RIWO") : std::string("RIWO");
 
-			const auto detail = response_status == status::ok ? std::string{} :
+			auto detail = response_status == status::ok ? std::string{} :
 				std::format("<h2>{} ({})</h2>", response_status.text(), response_status.code());
 
 			body = std::format (
@@ -412,7 +412,7 @@ public:
 	{
 		error.clear();
 		try {
-			const auto selected = transport.selected_protocol;
+			auto selected = transport.selected_protocol;
 			auto connection = detail::make_connection(std::move(transport));
 			auto self = this->shared_from_this();
 
@@ -459,7 +459,7 @@ private:
 			auto target = std::string_view(target_storage);
 			auto query_text = std::string_view{};
 
-			if( const auto query = target.find('?'); query != std::string_view::npos )
+			if( auto query = target.find('?'); query != std::string_view::npos )
 			{
 				query_text = target.substr(query + 1);
 				target = target.substr(0, query);
@@ -527,9 +527,9 @@ private:
 				auto all_methods = [routes]
 				{
 					std::vector<method> values {};
-					for(const auto &route_entry : routes->routes)
+					for(auto &route_entry : routes->routes)
 					{
-						for(const auto &value : route_entry.methods)
+						for(auto &value : route_entry.methods)
 						{
 							if( std::ranges::none_of(values, [&value](const method &item) {
 									return item == value;
@@ -562,9 +562,9 @@ private:
 				else if( not path_matches.empty() )
 				{
 					std::vector<method> allowed {};
-					for(const auto *candidate : path_matches)
+					for(auto *candidate : path_matches)
 					{
-						for(const auto &value : candidate->methods)
+						for(auto &value : candidate->methods)
 						{
 							if( std::ranges::find(allowed, value) == allowed.end() )
 								allowed.emplace_back(value);

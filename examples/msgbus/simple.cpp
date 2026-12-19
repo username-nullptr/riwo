@@ -32,7 +32,7 @@ namespace rb = riwo::msgbus;
 	const rb::subscribe_options options {
 		.executor = callbacks.get_executor()
 	};
-	const auto print = [](const rb::message &value)
+	auto print = [](const rb::message &value)
 	{
 		std::cout << value.source.domain << '/' << value.source.topic
 			<< " = " << value.text() << '\n';

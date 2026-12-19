@@ -42,7 +42,7 @@ domain_state_ptr find_simple_domain(std::string_view name)
 		auto &registry = registrations();
 		std::lock_guard lock(registry.mutex);
 
-		if( const auto pos = registry.find(name); pos != registry.domains.end() )
+		if( auto pos = registry.find(name); pos != registry.domains.end() )
 			state = pos->second.lock();
 	}
 	locked_domain reference(state);
@@ -54,14 +54,14 @@ void remove_simple_domain(std::string_view name)
 	auto &registry = registrations();
 	std::lock_guard lock(registry.mutex);
 
-	if( const auto pos = registry.find(name); pos != registry.domains.end() )
+	if( auto pos = registry.find(name); pos != registry.domains.end() )
 		registry.domains.erase(pos);
 }
 
 sys_expected<void> open_simple_publisher(const domain_state_ptr &state, publisher &sender, std::string topic)
 {
 	locked_domain reference(state);
-	if( const auto *owner = reference.get() )
+	if( auto *owner = reference.get() )
 		return sender.open(*owner, std::move(topic));
 	return sys_unexpected(error_code(asio::error::operation_aborted));
 }
@@ -75,7 +75,7 @@ void set_domain(const domain &dom)
 		auto &[mutex, domains] = registrations();
 		std::lock_guard lock(mutex);
 
-		std::erase_if(domains, [](const auto &entry) { return entry.second.expired(); });
+		std::erase_if(domains, [](auto &entry) { return entry.second.expired(); });
 		domains.insert_or_assign(state->name(), state);
 	}
 }
@@ -92,7 +92,7 @@ void unset_domain(const domain &dom)
 		auto &[mutex, domains] = registrations();
 		std::lock_guard lock(mutex);
 
-		if( const auto pos = domains.find(state->name());
+		if( auto pos = domains.find(state->name());
 			pos != domains.end() and
 			not pos->second.owner_before(state) and not state.owner_before(pos->second) )
 			domains.erase(pos);

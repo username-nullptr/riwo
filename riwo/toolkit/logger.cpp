@@ -57,7 +57,7 @@ constexpr std::string_view g_flush_barrier_name =
 	// riwo.toolkit is being detached makes MinGW join its worker under the Windows
 	// loader lock and deadlocks process shutdown. The indirection also leaves a
 	// stable pool for every logger without creating one worker per logger.
-	static const auto *pool = new std::shared_ptr (
+	static auto *pool = new std::shared_ptr (
 		std::make_shared<spdlog::details::thread_pool>(8192, 1)
 	);
 	return *pool;
@@ -65,7 +65,7 @@ constexpr std::string_view g_flush_barrier_name =
 
 size_t utf8_sequence_size(std::string_view text)
 {
-	const auto first = static_cast<unsigned char>(text.front());
+	auto first = static_cast<unsigned char>(text.front());
 	size_t count = 0;
 
 	if( first >= 0xc2 and first <= 0xdf )
@@ -115,7 +115,7 @@ void append_json_string(std::string &out, std::string_view text)
 		else if( byte < 0x80 )
 			out += text.front();
 
-		else if( const auto count = utf8_sequence_size(text); count != 0 )
+		else if( auto count = utf8_sequence_size(text); count != 0 )
 		{
 			out.append(text.substr(0, count));
 			text.remove_prefix(count);
@@ -135,7 +135,7 @@ void append_fields(std::string &out, const logger::fields_t *context)
 	if( context )
 	{
 		bool first = true;
-		for(const auto &[key, value] : *context)
+		for(auto &[key, value] : *context)
 		{
 			if( not std::exchange(first, false) )
 				out += ',';
@@ -176,7 +176,7 @@ std::string make_json_record(std::string_view name, spd_level_t level,
 	append_json_string(out, name);
 	out += ",\"level\":";
 
-	const auto label = spdlog::level::to_string_view(level);
+	auto label = spdlog::level::to_string_view(level);
 	append_json_string(out, {label.data(), label.size()});
 
 	out += ",\"message\":";
@@ -337,7 +337,7 @@ public:
 
 		for(size_t index = 1; index < m_file_loggers.size(); ++index)
 		{
-			const auto &logger = m_file_loggers[index].object;
+			auto &logger = m_file_loggers[index].object;
 			if( logger and logger->level() == level )
 				return true;
 		}
@@ -347,7 +347,7 @@ public:
 	void flush()
 	{
 		m_terminal_logger->flush();
-		for(const auto &file : m_file_loggers)
+		for(auto &file : m_file_loggers)
 		{
 			if( not file.object )
 				continue;
@@ -465,13 +465,13 @@ private:
 		try {
 			for(size_t index = 0; index < replacement.size(); ++index)
 			{
-				const auto &current = m_file_loggers[index].object;
+				auto &current = m_file_loggers[index].object;
 				if( current and spdlog::get(current->name()) == current )
 				{
 					spdlog::drop(current->name());
 					removed[index] = current;
 				}
-				if( const auto &next = replacement[index].object )
+				if( auto &next = replacement[index].object )
 					spdlog::initialize_logger(next);
 			}
 			apply_config(replacement, conf);
@@ -479,11 +479,11 @@ private:
 		catch(...) {
 			for(size_t index = 0; index < replacement.size(); ++index)
 			{
-				const auto &next = replacement[index].object;
+				auto &next = replacement[index].object;
 				try {
 					if( next and spdlog::get(next->name()) == next )
 						spdlog::drop(next->name());
-					if( const auto &previous = removed[index] )
+					if( auto &previous = removed[index] )
 						spdlog::register_logger(previous);
 				}
 				catch(...) {
@@ -594,7 +594,7 @@ private:
 		};
 		for(size_t i=0; i<files.size(); ++i)
 		{
-			if( const auto &logger = files[i].object )
+			if( auto &logger = files[i].object )
 			{
 				logger->set_formatter(std::move(formatters[i]));
 				logger->set_level(levels[i]);

@@ -13,7 +13,7 @@ namespace riwo::http { namespace
 		invalid_argument::loc_throw("invalid multipart disposition parameter");
 
 	std::string result = "\"";
-	for(const auto current : value)
+	for(auto current : value)
 	{
 		if( current == '\\' or current == '"' )
 			result.push_back('\\');
@@ -32,9 +32,9 @@ try
 	);
 	while( not rest.empty() )
 	{
-		const auto semicolon = rest.find(';');
-		const auto item = detail::trim_ows(rest.substr(0, semicolon));
-		const auto equal = item.find('=');
+		auto semicolon = rest.find(';');
+		auto item = detail::trim_ows(rest.substr(0, semicolon));
+		auto equal = item.find('=');
 
 		if( equal != std::string_view::npos and
 			strtls::ascii_equal(detail::trim_ows(item.substr(0, equal)), wanted, false) )
@@ -128,15 +128,15 @@ std::string multipart_form::content_type() const
 std::string multipart_form::body() const
 {
 	std::string result {};
-	for(const auto &part : m_parts)
+	for(auto &part : m_parts)
 	{
 		if( part.data.find("\r\n--" + m_boundary) != std::string::npos )
 			invalid_argument::loc_throw("multipart boundary occurs in part data");
 
 		result += "--" + m_boundary + "\r\n";
-		for(const auto &header : part.headers)
+		for(auto &header : part.headers)
 		{
-			const auto value = header.value.to_string();
+			auto value = header.value.to_string();
 
 			if( header.name.find_first_of("\r\n:") == std::string::npos and
 				value.find_first_of("\r\n") == std::string::npos )
@@ -168,7 +168,7 @@ try
 	if( not boundary )
 		return sys_unexpected(make_system_error_code(std::errc::invalid_argument));
 
-	const auto delimiter = "--" + *boundary;
+	auto delimiter = "--" + *boundary;
 	if( not body.starts_with(delimiter) )
 		return sys_unexpected(make_system_error_code(std::errc::protocol_error));
 
@@ -183,7 +183,7 @@ try
 			return sys_unexpected(make_system_error_code(std::errc::protocol_error));
 
 		cursor += 2;
-		const auto header_end = body.find("\r\n\r\n", cursor);
+		auto header_end = body.find("\r\n\r\n", cursor);
 
 		if( header_end == std::string_view::npos )
 			return sys_unexpected(make_system_error_code(std::errc::protocol_error));
@@ -193,9 +193,9 @@ try
 
 		while( not header_text.empty() )
 		{
-			const auto line_end = header_text.find("\r\n");
-			const auto line = header_text.substr(0, line_end);
-			const auto colon = line.find(':');
+			auto line_end = header_text.find("\r\n");
+			auto line = header_text.substr(0, line_end);
+			auto colon = line.find(':');
 
 			if( colon == std::string_view::npos )
 				return sys_unexpected(make_system_error_code(std::errc::protocol_error));
@@ -209,7 +209,7 @@ try
 
 			header_text.remove_prefix(line_end + 2);
 		}
-		const auto disposition =
+		auto disposition =
 			part.headers.find_first("content-disposition");
 
 		if( not disposition or
@@ -226,7 +226,7 @@ try
 			return sys_unexpected(make_system_error_code(std::errc::protocol_error));
 
 		cursor = header_end + 4;
-		const auto next = body.find("\r\n" + delimiter, cursor);
+		auto next = body.find("\r\n" + delimiter, cursor);
 
 		if( next == std::string_view::npos )
 			return sys_unexpected(make_system_error_code(std::errc::protocol_error));

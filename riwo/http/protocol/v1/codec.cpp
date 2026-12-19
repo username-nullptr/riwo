@@ -54,11 +54,11 @@ try
 
 	while( not block.empty() )
 	{
-		const auto end = block.find("\r\n");
+		auto end = block.find("\r\n");
 		if( end == std::string_view::npos )
 			return sys_unexpected(make_error_code(errc::connection_protocol_error));
 
-		const auto line = block.substr(0, end);
+		auto line = block.substr(0, end);
 		block.remove_prefix(end + 2);
 
 		if( line.empty() )
@@ -68,13 +68,13 @@ try
 			return sys_unexpected(make_error_code(errc::header_limit_exceeded));
 
 		total += line.size();
-		const auto colon = line.find(':');
+		auto colon = line.find(':');
 
 		if( colon == 0 or colon == std::string_view::npos )
 			return sys_unexpected(make_error_code(errc::connection_protocol_error));
 
-		const auto name = line.substr(0, colon);
-		const auto value = http::detail::trim_ows(line.substr(colon + 1));
+		auto name = line.substr(0, colon);
+		auto value = http::detail::trim_ows(line.substr(colon + 1));
 
 		if( name.size() > limits.max_field_name_size or value.size() > limits.max_field_value_size )
 			return sys_unexpected(make_error_code(errc::header_limit_exceeded));
@@ -120,7 +120,7 @@ sys_expected<serialized_head> serialize_response_head
 (const response_head &head,const body_spec &spec, protocol version, connection_disposition disposition) noexcept
 {
 	auto wire = detail::serialize_response(head, spec, version,
-		disposition == connection_disposition::close
+		nullptr, disposition == connection_disposition::close
 	);
 	if( not wire )
 		return sys_unexpected(wire.error());
@@ -175,9 +175,9 @@ request_parser::ingest(const const_buffer &input) noexcept
 		return sys_unexpected(make_error_code(errc::operation_not_permitted));
 	try
 	{
-		const auto text = as_chars(input);
-		const auto old_size = m_impl->pending.size();
-		const auto marker_in_input = text.find("\r\n\r\n");
+		auto text = as_chars(input);
+		auto old_size = m_impl->pending.size();
+		auto marker_in_input = text.find("\r\n\r\n");
 
 		size_t take = text.size();
 		if( marker_in_input != std::string_view::npos and old_size == 0 )
@@ -185,7 +185,7 @@ request_parser::ingest(const const_buffer &input) noexcept
 		else
 		{
 			m_impl->pending.append(text);
-			const auto marker = m_impl->pending.find("\r\n\r\n");
+			auto marker = m_impl->pending.find("\r\n\r\n");
 
 			if( marker != std::string::npos )
 				take = marker + 4 > old_size ? marker + 4 - old_size : 0;
@@ -287,11 +287,11 @@ response_parser::ingest(const const_buffer &input) noexcept
 		return sys_unexpected(make_error_code(errc::operation_not_permitted));
 	try
 	{
-		const auto text = as_chars(input);
-		const auto old_size = m_impl->pending.size();
+		auto text = as_chars(input);
+		auto old_size = m_impl->pending.size();
 
 		m_impl->pending.append(text);
-		const auto marker = m_impl->pending.find("\r\n\r\n");
+		auto marker = m_impl->pending.find("\r\n\r\n");
 
 		if( marker == std::string::npos )
 		{
@@ -303,8 +303,8 @@ response_parser::ingest(const const_buffer &input) noexcept
 				.consumed = text.size(), .needs_input = true
 			};
 		}
-		const auto total = marker + 4;
-		const auto take = total > old_size ? total - old_size : 0;
+		auto total = marker + 4;
+		auto take = total > old_size ? total - old_size : 0;
 
 		m_impl->pending.resize(total);
 		auto parsed = detail::parse_response (
@@ -391,7 +391,7 @@ sys_expected<chunk_decode_result> chunk_decoder::ingest(const const_buffer &inpu
 try
 {
 	chunk_decode_result result;
-	const auto text = as_chars(input);
+	auto text = as_chars(input);
 	size_t offset = 0;
 	while( offset < text.size() )
 	{
@@ -400,7 +400,7 @@ try
 
 		if( m_impl->current == impl::state::data )
 		{
-			const auto count = static_cast<size_t>(std::min<uint64_t>(
+			auto count = static_cast<size_t>(std::min<uint64_t>(
 				m_impl->remaining, text.size() - offset
 			));
 			result.data.resize(count);
@@ -439,7 +439,7 @@ try
 			m_impl->current = impl::state::size;
 			continue;
 		}
-		const auto marker = m_impl->pending.find("\r\n");
+		auto marker = m_impl->pending.find("\r\n");
 		if( marker == std::string::npos )
 		{
 			if( m_impl->pending.size() > m_impl->limits.max_header_list_size )

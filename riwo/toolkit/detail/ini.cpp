@@ -65,7 +65,7 @@ using path_t = std::filesystem::path;
 path_t ini_tmp_file(const path_t &file_name)
 {
 	static std::atomic_uint64_t sequence {0};
-	const auto unique = sequence.fetch_add(1, std::memory_order_relaxed);
+	auto unique = sequence.fetch_add(1, std::memory_order_relaxed);
 #ifdef _WIN32
 	auto result = file_name;
 	result += L".riwo.tmp." + std::to_wstring(GetCurrentProcessId()) +
@@ -123,7 +123,7 @@ std::shared_ptr<std::atomic_bool> ini_cancellation_registry::add()
 	auto state = std::make_shared<std::atomic_bool>(false);
 	std::lock_guard lock(m_mutex);
 
-	std::erase_if(m_operations, [](const auto &operation) {
+	std::erase_if(m_operations, [](auto &operation) {
 		return operation.expired();
 	});
 	m_operations.emplace_back(state);

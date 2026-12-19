@@ -43,7 +43,7 @@ using server_stream_impl_ptr = std::shared_ptr<server_stream_impl>;
 
 [[nodiscard]] error_code validate(const server_session_config &config) noexcept
 {
-	const auto &limits = config.request_limits;
+	auto &limits = config.request_limits;
 
 	if( limits.max_start_line_size == 0 or
 		limits.max_field_name_size == 0 or
@@ -53,7 +53,7 @@ using server_stream_impl_ptr = std::shared_ptr<server_stream_impl>;
 		limits.max_discard_body == 0 )
 		return make_error_code(errc::operation_not_permitted);
 
-	const auto &value = config.h2;
+	auto &value = config.h2;
 	constexpr uint32_t maximum_window = 0x7fffffffU;
 
 	if( value.initial_stream_window == 0 or
@@ -72,7 +72,7 @@ using server_stream_impl_ptr = std::shared_ptr<server_stream_impl>;
 		value.outbound_connection_buffer == 0 )
 		return make_error_code(errc::operation_not_permitted);
 
-	const auto reserved = static_cast<uint64_t>
+	auto reserved = static_cast<uint64_t>
 		(value.initial_stream_window) * value.max_concurrent_streams;
 
 	return reserved > value.inbound_connection_buffer ?
@@ -118,7 +118,7 @@ void add_nv(nv_block &block, std::string name, std::string value)
 (const response_head &head, const body_spec &spec, size_t limit) noexcept
 try
 {
-	const auto code = head.status.code();
+	auto code = head.status.code();
 	const bool body_allowed = head.status.allows_body();
 
 	if( not body_allowed and spec.type() != body_spec::mode::empty )
@@ -134,7 +134,7 @@ try
 	if( decoded_size > limit )
 		return sys_unexpected(make_error_code(errc::header_limit_exceeded));
 
-	for(const auto &[key, value] : head.headers)
+	for(auto &[key, value] : head.headers)
 	{
 		auto name = lower(key);
 		if( name.starts_with(':') or forbidden_header(name) )
@@ -178,7 +178,7 @@ try
 	result.values.reserve(trailers.size());
 
 	size_t decoded_size = 0;
-	for(const auto &[key, value] : trailers)
+	for(auto &[key, value] : trailers)
 	{
 		auto name = lower(key);
 		if( name.starts_with(':') or forbidden_header(name) or name == "te" or
@@ -464,7 +464,7 @@ public:
 
 		if( m_config.h2.initial_connection_window > 65'535 )
 		{
-			const auto increment = static_cast<int32_t>(
+			auto increment = static_cast<int32_t>(
 				m_config.h2.initial_connection_window - 65'535
 			);
 			if( nghttp2_submit_window_update(m_native, NGHTTP2_FLAG_NONE, 0, increment) != 0 )
@@ -472,7 +472,7 @@ public:
 		}
 		if( not m_initial_input.empty() )
 		{
-			const auto consumed = nghttp2_api::session_mem_recv(m_native,
+			auto consumed = nghttp2_api::session_mem_recv(m_native,
 				reinterpret_cast<const uint8_t *>(m_initial_input.data()),
 				m_initial_input.size()
 			);
@@ -785,7 +785,7 @@ public:
 				});
 				return ;
 			}
-			const auto size = buffer.size();
+			auto size = buffer.size();
 			self->enqueue(*value, buffer);
 
 			(void)nghttp2_session_resume_data(self->m_native, value->m_id);
@@ -881,10 +881,10 @@ private:
 			error = headers.error();
 			return ;
 		}
-		nghttp2_api::data_provider_t provider {};
+		nghttp2_api::data_provider_t provider;
 		nghttp2_api::data_provider_t *provider_ptr = nullptr;
 
-		const auto mode = spec.type();
+		auto mode = spec.type();
 		const bool head_request = value.m_request.method.known() == method::head;
 
 		if( mode != body_spec::mode::empty and
@@ -922,7 +922,7 @@ private:
 				if( error or size == 0 )
 					return self->fail(error ? error : protocol_error());
 
-				const auto consumed = nghttp2_api::session_mem_recv(
+				auto consumed = nghttp2_api::session_mem_recv(
 					self->m_native, reinterpret_cast<const uint8_t*>(self->m_read_buffer.data()), size
 				);
 				if( consumed < 0 or static_cast<size_t>(consumed) != size )
@@ -940,7 +940,7 @@ private:
 			return ;
 
 		const uint8_t *data = nullptr;
-		const auto size = nghttp2_api::session_mem_send(m_native, &data);
+		auto size = nghttp2_api::session_mem_send(m_native, &data);
 
 		if( size < 0 )
 			return fail(protocol_error());
@@ -951,10 +951,10 @@ private:
 		if( static_cast<size_t>(size) > m_config.h2.outbound_connection_buffer )
 			return fail(make_error_code(errc::buffer_limit_exceeded));
 
-		const auto batch_limit = std::min<size_t>(
+		auto batch_limit = std::min<size_t>(
 			64 * 1024, m_config.h2.outbound_connection_buffer
 		);
-		const auto peer_frame_size = static_cast<size_t>(
+		auto peer_frame_size = static_cast<size_t>(
 			nghttp2_session_get_remote_settings(m_native, NGHTTP2_SETTINGS_MAX_FRAME_SIZE)
 		);
 		auto expected = static_cast<size_t>(size);
@@ -968,7 +968,7 @@ private:
 				   m_write_buffer.size() + peer_frame_size + 9 <= batch_limit )
 			{
 				const uint8_t *next = nullptr;
-				const auto next_size = nghttp2_api::session_mem_send(m_native, &next);
+				auto next_size = nghttp2_api::session_mem_send(m_native, &next);
 
 				if( next_size < 0 )
 					return fail(protocol_error());
@@ -1061,10 +1061,10 @@ private:
 
 	void receive_body(server_stream_impl &value, const uint8_t *data, size_t size)
 	{
-		const auto direct = value.m_pending_read_handler and value.m_pending_read_buffer ?
+		auto direct = value.m_pending_read_handler and value.m_pending_read_buffer ?
 			std::min(size, value.m_pending_read_buffer->size()) : 0;
 
-		const auto queued = size - direct;
+		auto queued = size - direct;
 		std::vector<std::byte> remainder(queued);
 
 		if( queued != 0 )
@@ -1099,8 +1099,8 @@ private:
 		{
 			auto &chunk = value.m_inbound_chunks.front();
 
-			const auto available = chunk.size() - value.m_inbound_offset;
-			const auto count = std::min(available, buffer.size() - copied);
+			auto available = chunk.size() - value.m_inbound_offset;
+			auto count = std::min(available, buffer.size() - copied);
 
 			std::memcpy(static_cast<std::byte*>(buffer.data()) + copied,
 				chunk.data() + value.m_inbound_offset, count
@@ -1158,7 +1158,7 @@ private:
 		auto item = std::move(pending);
 		value.m_pending_write.reset();
 
-		const auto size = item.buffer.size();
+		auto size = item.buffer.size();
 		enqueue(value, item.buffer);
 
 		std::move(item.handler)(error_code{}, size);
@@ -1267,7 +1267,7 @@ private:
 				);
 			}
 			optional<uint64_t> content_length_value;
-			for(const auto &field : value.m_request.headers)
+			for(auto &field : value.m_request.headers)
 			{
 				if( lower(field.name) != "content-length" )
 					continue;
@@ -1275,7 +1275,7 @@ private:
 				const std::string_view content_length = field.value.to_string();
 				uint64_t length = 0;
 
-				const auto parsed = std::from_chars(content_length.data(),
+				auto parsed = std::from_chars(content_length.data(),
 					content_length.data() + content_length.size(), length
 				);
 				if( parsed.ec != std::errc{} or
@@ -1349,7 +1349,7 @@ private:
 			return 0;
 
 		auto &value = *found->second;
-		const auto header_limit = std::min (
+		auto header_limit = std::min (
 			self.m_config.h2.max_header_list_size,
 			self.m_config.request_limits.max_header_list_size
 		);
@@ -1578,9 +1578,9 @@ private:
 		while( copied < length and not value.m_outbound_chunks.empty() )
 		{
 			auto &chunk = value.m_outbound_chunks.front();
-			const auto available = chunk.size() - value.m_outbound_offset;
+			auto available = chunk.size() - value.m_outbound_offset;
 
-			const auto count = std::min(available, length - copied);
+			auto count = std::min(available, length - copied);
 			std::memcpy(buffer + copied, chunk.data() + value.m_outbound_offset, count);
 
 			copied += count;

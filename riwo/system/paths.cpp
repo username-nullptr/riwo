@@ -17,7 +17,7 @@ namespace fs = std::filesystem;
 
 [[nodiscard]] bool valid_app_id(std::string_view id) noexcept
 {
-	const auto alphanumeric = [](char c) {
+	auto alphanumeric = [](char c) {
 		return (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or (c >= '0' and c <= '9');
 	};
 	if( id.empty() or not alphanumeric(id.front()) or id.back() == '.' or
@@ -26,11 +26,11 @@ namespace fs = std::filesystem;
 		}) )
 		return false;
 
-	const auto prefix = id.substr(0, id.find('.'));
+	auto prefix = id.substr(0, id.find('.'));
 	if( prefix.size() != 3 and prefix.size() != 4 )
 		return true;
 
-	const auto lower = [](char c) {
+	auto lower = [](char c) {
 		return c >= 'A' and c <= 'Z' ? static_cast<char>(c + ('a' - 'A')) : c;
 	};
 	const std::array characters {
@@ -49,7 +49,7 @@ namespace fs = std::filesystem;
 [[nodiscard]] sys_expected<fs::path> known_folder(REFKNOWNFOLDERID id)
 {
 	PWSTR value = nullptr;
-	const auto result = SHGetKnownFolderPath(id, KF_FLAG_DONT_VERIFY, nullptr, &value);
+	auto result = SHGetKnownFolderPath(id, KF_FLAG_DONT_VERIFY, nullptr, &value);
 	const std::unique_ptr<wchar_t,decltype(&CoTaskMemFree)> memory(value, &CoTaskMemFree);
 
 	if( FAILED(result) )
@@ -62,7 +62,7 @@ namespace fs = std::filesystem;
 #else //_WIN32
 [[nodiscard]] sys_expected<fs::path> absolute_env_path(std::string_view name)
 {
-	const auto value = environment::get(name);
+	auto value = environment::get(name);
 	if( not value )
 		return sys_unexpected(value.error());
 
@@ -81,15 +81,15 @@ sys_expected<application_paths> app_paths(std::string_view app_id)
 	const fs::path id(app_id);
 
 #ifdef _WIN32
-	const auto roaming = known_folder(FOLDERID_RoamingAppData);
+	auto roaming = known_folder(FOLDERID_RoamingAppData);
 	if( not roaming )
 		return sys_unexpected(roaming.error());
 
-	const auto local = known_folder(FOLDERID_LocalAppData);
+	auto local = known_folder(FOLDERID_LocalAppData);
 	if( not local )
 		return sys_unexpected(local.error());
 
-	const auto base = *local / id;
+	auto base = *local / id;
 	return application_paths {
 		.config = *roaming / id / "config",
 		.data = base / "data",

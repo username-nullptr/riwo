@@ -109,7 +109,7 @@ public:
 		{
 			if( error )
 			{
-				const auto benign =
+				auto benign =
 					error == asio::error::make_error_code(asio::error::eof) or
 					error == asio::error::make_error_code(asio::error::connection_reset) or
 					error == asio::error::make_error_code(asio::error::operation_aborted);
@@ -195,7 +195,7 @@ public:
 
 	void start()
 	{
-		const auto h1 = permits_http1(m_config.protocols);
+		auto h1 = permits_http1(m_config.protocols);
 
 #if RIWO_HTTP_HTTP2_SUPPORT
 		if( permits_http2(m_config.protocols) )
@@ -322,7 +322,7 @@ error_code validate_server_config(const server_config &config) noexcept
 	)
 		return make_error_code(errc::negotiation_failed);
 
-	const auto &limits = config.request_limits;
+	auto &limits = config.request_limits;
 
 	if( limits.max_start_line_size == 0 or
 		limits.max_field_name_size == 0 or
@@ -335,7 +335,7 @@ error_code validate_server_config(const server_config &config) noexcept
 #if RIWO_HTTP_HTTP2_SUPPORT
 	if( permits_http2(config.protocols) )
 	{
-		const auto &value = config.v2;
+		auto &value = config.v2;
 		constexpr uint32_t maximum_window = 0x7fffffffU;
 
 		if( value.initial_stream_window == 0 or
@@ -354,7 +354,7 @@ error_code validate_server_config(const server_config &config) noexcept
 			value.outbound_connection_buffer == 0 )
 			return make_error_code(errc::operation_not_permitted);
 
-		const auto reserved =
+		auto reserved =
 			static_cast<uint64_t>(value.initial_stream_window) *
 			value.max_concurrent_streams;
 

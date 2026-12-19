@@ -72,10 +72,10 @@ template <typename Clock, typename Duration>
 awaitable<bool> shared_mutex::try_lock_until
 (concepts::sched auto &&exec, const time_point<Clock,Duration> &timeout)
 {
-	const auto now = Clock::now();
-	const auto wait_time = timeout <= now ? asio::steady_timer::duration::zero() :
+	auto now = Clock::now();
+	auto wait_time = timeout <= now ? asio::steady_timer::duration::zero() :
 		std::chrono::duration_cast<asio::steady_timer::duration>(timeout - now);
-	const auto deadline = asio::steady_timer::clock_type::now() + wait_time;
+	auto deadline = asio::steady_timer::clock_type::now() + wait_time;
 	return detail::shared_mutex_try_lock_until(m_impl,
 		get_executor_helper(std::forward<decltype(exec)>(exec)), deadline
 	);
@@ -111,12 +111,12 @@ template <typename Clock, typename Duration>
 awaitable<bool> shared_mutex::try_lock_shared_until
 (concepts::sched auto &&exec, const time_point<Clock,Duration> &timeout)
 {
-	const auto now = Clock::now();
-	const auto wait_time = timeout <= now ?
+	auto now = Clock::now();
+	auto wait_time = timeout <= now ?
 		asio::steady_timer::duration::zero() :
 		std::chrono::duration_cast<asio::steady_timer::duration>(timeout - now);
 
-	const auto deadline = asio::steady_timer::clock_type::now() + wait_time;
+	auto deadline = asio::steady_timer::clock_type::now() + wait_time;
 	return detail::shared_mutex_try_lock_shared_until(m_impl,
 		get_executor_helper(std::forward<decltype(exec)>(exec)), deadline
 	);
@@ -159,12 +159,12 @@ template <typename Clock, typename Duration>
 awaitable<bool> shared_lock::try_lock_shared_until
 (concepts::sched auto &&exec, const time_point<Clock,Duration> &timeout)
 {
-	const auto now = Clock::now();
-	const auto wait_time = timeout <= now ?
+	auto now = Clock::now();
+	auto wait_time = timeout <= now ?
 		asio::steady_timer::duration::zero() :
 		std::chrono::duration_cast<asio::steady_timer::duration>(timeout - now);
 
-	const auto deadline = asio::steady_timer::clock_type::now() + wait_time;
+	auto deadline = asio::steady_timer::clock_type::now() + wait_time;
 	return detail::shared_lock_try_lock_shared_until(m_impl,
 		get_executor_helper(std::forward<decltype(exec)>(exec)), deadline
 	);

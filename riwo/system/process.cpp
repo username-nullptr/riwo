@@ -39,7 +39,7 @@ public:
 		m_child.set_work_path(options.work_path);
 		if( options.timeout > clock_t::duration::zero() )
 		{
-			const auto now = clock_t::now();
+			auto now = clock_t::now();
 			m_deadline = now + std::min(options.timeout, clock_t::time_point::max() - now);
 		}
 	}
@@ -81,7 +81,7 @@ public:
 		std::chrono::nanoseconds remaining {};
 		if( m_deadline )
 		{
-			const auto duration = *m_deadline - clock_t::now();
+			auto duration = *m_deadline - clock_t::now();
 			remaining = std::chrono::duration_cast<std::chrono::nanoseconds>(duration);
 
 			if( remaining <= std::chrono::nanoseconds::zero() )
@@ -116,7 +116,7 @@ private:
 			if( m_error )
 				return ;
 
-			const auto keep = std::min(size, stream.limit - stream.output.size());
+			auto keep = std::min(size, stream.limit - stream.output.size());
 			stream.output.append(stream.buffer.data(), keep);
 
 			stream.truncated |= keep < size;
@@ -152,7 +152,7 @@ private:
 sys_expected<process_capture_result> process::capture
 (const path_t &cmd, const std::vector<path_t> &args, const process_capture_options &options)
 {
-	const auto has_null = [](const path_t &path) {
+	auto has_null = [](const path_t &path) {
 		return path.native().find(path_t::value_type{}) != path_t::string_type::npos;
 	};
 	if( cmd.empty() or has_null(cmd) or has_null(options.work_path) or
@@ -168,7 +168,7 @@ sys_expected<process_capture_result> process::capture
 
 sys_expected<uint64_t> process::set_single(std::string_view key)
 {
-	return home_directory().and_then([&](const auto &path) mutable {
+	return home_directory().and_then([&](auto &path) mutable {
 		return set_single(path, key);
 	});
 }

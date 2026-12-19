@@ -16,7 +16,7 @@ try
 		return 0;
 	}
 	// Run this executable in child mode so the example has no external dependency.
-	const auto executable = riwo::executable::path();
+	auto executable = riwo::executable::path();
 	riwo::sys_expected_loc_throw(executable, "Locate this executable");
 
 	riwo::system::process_capture_options options;
@@ -24,7 +24,7 @@ try
 	options.max_stdout_bytes = 1024;
 	options.max_stderr_bytes = 1024;
 
-	const auto result = riwo::system::process::capture (
+	auto result = riwo::system::process::capture (
 		*executable, {"--child", "spaces & punctuation"}, options
 	);
 	riwo::sys_expected_loc_throw(result, "Capture child output");

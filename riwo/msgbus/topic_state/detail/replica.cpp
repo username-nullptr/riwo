@@ -137,7 +137,7 @@ public:
 		if( is_stopping() )
 			return sys_unexpected(error_code(asio::error::not_connected));
 
-		const auto previous = view_locked();
+		auto previous = view_locked();
 		if( explicit_base and (not m_head or m_head->version() != *explicit_base) )
 			return sys_unexpected(make_error_code(errc::state_needs_rebase));
 
@@ -304,7 +304,7 @@ public:
 				auto &local_replica = dynamic_cast<replica_state&>(*owner);
 				if( auto current = pending.lock() )
 				{
-					std::erase_if(local_replica.m_state_waiters, [&current](const auto &entry) {
+					std::erase_if(local_replica.m_state_waiters, [&current](auto &entry) {
 						return entry.op == current;
 					});
 					current->finish(asio::error::operation_aborted, local_replica.snapshot());
@@ -353,7 +353,7 @@ private:
 	void change_view(Change change)
 	{
 		std::lock_guard lock(m_view_mutex);
-		const auto previous = view_locked();
+		auto previous = view_locked();
 		change();
 		publish_view_locked(previous);
 	}
@@ -364,7 +364,7 @@ private:
 		if( view == previous )
 			return ;
 
-		const auto changed = previous.value != view.value;
+		auto changed = previous.value != view.value;
 		if( changed )
 			++m_value_seq;
 
@@ -394,7 +394,7 @@ private:
 	void notify(callback_slot<Args...> &slot,
 		const std::weak_ptr<callback_handler<Args...>> &pending, const Args &...args)
 	{
-		const auto handler = pending.lock();
+		auto handler = pending.lock();
 		if( not handler )
 			return ;
 		{
@@ -458,7 +458,7 @@ private:
 				arguments.emplace(std::move(slot.pending.front()));
 				slot.pending.pop_front();
 			}
-			if( std::apply([&](const auto &...args) {
+			if( std::apply([&](auto &...args) {
 					return invoke_callback(slot, handler, args...);
 				}, *arguments) )
 				return ;
@@ -468,7 +468,7 @@ private:
 	void check_waiters(const view &view, uint64_t value_seq)
 	{
 		optional<topic_state::view> latest {};
-		std::erase_if(m_state_waiters, [this, &view, &latest, value_seq](const auto &entry)
+		std::erase_if(m_state_waiters, [this, &view, &latest, value_seq](auto &entry)
 		{
 			if( entry.op->cancelled )
 			{
@@ -489,7 +489,7 @@ private:
 			if( not latest->confirmed )
 				return false;
 
-			const auto &head = *latest->confirmed;
+			auto &head = *latest->confirmed;
 			if( head.config_revision < entry.version->revision )
 				return false;
 
@@ -553,7 +553,7 @@ private:
 			if( m_record.sequence == (std::numeric_limits<uint64_t>::max)() )
 				return sys_unexpected(make_error_code(errc::state_version_unavailable));
 
-			const auto previous = view_locked();
+			auto previous = view_locked();
 			++m_record.sequence;
 
 			m_record.pending = edit_request {
@@ -667,7 +667,7 @@ private:
 			}
 			else if( not m_draft or m_draft->follows == result.operation )
 			{
-				const auto base = version {
+				auto base = version {
 					.generation = binding.generation,
 					.revision = m_record.pending->base
 				};
@@ -709,8 +709,8 @@ private:
 		m_jitter ^= m_jitter >> 7;
 		m_jitter ^= m_jitter << 17;
 
-		const auto bucket = static_cast<uint64_t>(round.delay.count() / 4 + 1);
-		const auto jitter = milliseconds(static_cast<milliseconds::rep>(m_jitter % bucket));
+		auto bucket = static_cast<uint64_t>(round.delay.count() / 4 + 1);
+		auto jitter = milliseconds(static_cast<milliseconds::rep>(m_jitter % bucket));
 
 		round.next = now + (std::min)(m_options.retry_max, round.delay + jitter);
 		round.delay = (std::min)(m_options.retry_max, round.delay * 2);
@@ -721,7 +721,7 @@ private:
 		if( not is_ready() or storage_pending() )
 			return ;
 
-		const auto now = clock_t::now();
+		auto now = clock_t::now();
 		if( m_sync == sync_status::verified and now >= *m_verified + m_options.verification_window )
 		{
 			change_view([this]{
@@ -851,7 +851,7 @@ private:
 
 	void read_reply(const packet &packet)
 	{
-		const auto now = clock_t::now();
+		auto now = clock_t::now();
 		if( not m_read_round or packet.query != std::array{m_session_id, m_query_sequence} or
 			now >= m_read_round->deadline )
 			return ;
@@ -868,7 +868,7 @@ private:
 		}
 		else if( packet.snapshot and now < m_read_round->started + m_options.verification_window )
 		{
-			const auto reconnected = m_sync != sync_status::verified;
+			auto reconnected = m_sync != sync_status::verified;
 			if( merge(*packet.snapshot, m_read_round->started) )
 			{
 				finish_refresh({});
@@ -1063,7 +1063,7 @@ void commit_replica(replica_state_ptr state, bool retry, asio::cancellation_slot
 	msgbus::detail::completion_t<commit_result> done)
 {
 	post_request(std::move(state), cancel, std::move(done),
-	[retry](auto &current, const auto &op) {
+	[retry](auto &current, auto &op) {
 		return current.start_commit(retry, op);
 	});
 }
@@ -1072,7 +1072,7 @@ void refresh_replica
 (replica_state_ptr state, asio::cancellation_slot cancel, msgbus::detail::completion_t<view> done)
 {
 	post_request(std::move(state), cancel, std::move(done),
-		[](auto &current, const auto &op) {
+		[](auto &current, auto &op) {
 		current.refresh(op);
 	});
 }
@@ -1084,7 +1084,7 @@ void wait_replica(replica_state_ptr state, optional<version> version, asio::canc
 		state->value_sequence() : 0;
 
 	post_request(std::move(state), cancel, std::move(done),
-	[version, after](auto &current, const auto &op) {
+	[version, after](auto &current, auto &op) {
 		current.wait(version, after, op);
 	});
 }

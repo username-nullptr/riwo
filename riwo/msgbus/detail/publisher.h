@@ -29,7 +29,7 @@ template <concepts::publish_payload Payload>
 	if constexpr( riwo::concepts::any_string_p<Payload> )
 	{
 		using char_t = strtls::get_char_t<Payload>;
-		const auto text = [&]() -> std::basic_string_view<char_t>
+		auto text = [&]() -> std::basic_string_view<char_t>
 		{
 			if constexpr( riwo::is_any_std_string_v<value_t> or riwo::is_any_std_string_view_v<value_t> )
 				return {value.data(), value.size()};
@@ -37,7 +37,7 @@ template <concepts::publish_payload Payload>
 			else if constexpr( std::is_bounded_array_v<value_t> )
 			{
 				constexpr auto size = std::extent_v<value_t>;
-				const auto *end = std::char_traits<char_t>::find(value, size, char_t{});
+				auto *end = std::char_traits<char_t>::find(value, size, char_t{});
 				return {value, end ? static_cast<size_t>(end - value) : size};
 			}
 			else
@@ -132,7 +132,7 @@ sys_expected<void> basic_publisher<Exec>::open
 	if( m_impl->m_state and not detail::is_closed(*m_impl->m_state) )
 		return sys_unexpected(error_code(asio::error::already_open));
 
-	const auto binding = owner.endpoint_binding();
+	auto binding = owner.endpoint_binding();
 	auto state = binding.make_publisher (
 		strtls::as_string(std::forward<Topic>(topic)), options
 	);

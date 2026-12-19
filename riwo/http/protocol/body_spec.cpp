@@ -26,7 +26,7 @@ void validate(body_spec::mode mode, const body_spec::trailer_spec &trailers)
 			if( equal_name(trailers.names[index], trailers.names[previous]) )
 				invalid_argument::loc_throw("Duplicate HTTP trailer name");
 		}
-		const auto &name = trailers.names[index];
+		auto &name = trailers.names[index];
 		if( equal_name(name, "content-length") or equal_name(name, "transfer-encoding") or
 			equal_name(name, "host") or equal_name(name, "trailer") )
 			invalid_argument::loc_throw("Forbidden HTTP trailer name");

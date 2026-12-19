@@ -63,9 +63,9 @@ mutable_buffer receive_buffer::available_data() noexcept
 {
 	if( m_pending_offset < m_pending_data.size() )
 	{
-		const auto available = m_pending_data.size() - m_pending_offset;
+		auto available = m_pending_data.size() - m_pending_offset;
 
-		const auto size = m_read_buffer ?
+		auto size = m_read_buffer ?
 			std::min(available, m_read_buffer->size()) : available;
 
 		return {
@@ -126,7 +126,7 @@ sys_expected<optional<received_event>> receive_buffer::consume(receive_target ta
 	if( parsed->consumed == 0 )
 		return sys_unexpected(make_system_error_code(std::errc::io_error));
 
-	const auto &header = m_parser->header();
+	auto &header = m_parser->header();
 	if( parsed->header_ready )
 	{
 		const bool compressed = header.rsv.test_flag(reserved_bit::rsv1);
@@ -179,7 +179,7 @@ sys_expected<optional<received_event>> receive_buffer::consume(receive_target ta
 			size_t wire_limit = m_max_message_size;
 			if( m_message_compressed and wire_limit != 0 )
 			{
-				const auto overhead = wire_limit / 8 + 1024;
+				auto overhead = wire_limit / 8 + 1024;
 				wire_limit = overhead > std::numeric_limits<size_t>::max() - wire_limit ?
 					std::numeric_limits<size_t>::max() : wire_limit + overhead;
 			}
@@ -200,7 +200,7 @@ sys_expected<optional<received_event>> receive_buffer::consume(receive_target ta
 		if( header.mask )
 			apply_mask(parsed->payload, *header.mask, parsed->payload_offset);
 		try {
-			const auto *begin = static_cast<const std::byte*>(parsed->payload.data());
+			auto *begin = static_cast<const std::byte*>(parsed->payload.data());
 			if( is_control_opcode(header.op) )
 			{
 				m_control_body.insert(m_control_body.end(), begin,
@@ -216,10 +216,10 @@ sys_expected<optional<received_event>> receive_buffer::consume(receive_target ta
 				{
 					const bool final = parsed->frame_finished and header.fin;
 
-					const auto current_size = target == receive_target::chunk ?
+					auto current_size = target == receive_target::chunk ?
 						m_message_size : m_message_body.size();
 
-					const auto remaining = m_max_message_size == 0 ?
+					auto remaining = m_max_message_size == 0 ?
 						0 : m_max_message_size - std::min(current_size, m_max_message_size);
 
 					auto decoded = m_inflater.inflate_chunk (
@@ -242,7 +242,7 @@ sys_expected<optional<received_event>> receive_buffer::consume(receive_target ta
 
 					if( *m_message_type == message_type::text and application_size != 0 )
 					{
-						const auto text = std::string_view (
+						auto text = std::string_view (
 							reinterpret_cast<const char*>(application_begin), application_size
 						);
 						if( not m_chunk_utf8 or not m_chunk_utf8->consume(text) )
@@ -281,10 +281,10 @@ sys_expected<optional<received_event>> receive_buffer::consume(receive_target ta
 		(is_data_opcode(header.op) or header.op == opcode::continuation) and
 		not compression_finalized )
 	{
-		const auto current_size = target == receive_target::chunk ?
+		auto current_size = target == receive_target::chunk ?
 			m_message_size : m_message_body.size();
 
-		const auto remaining = m_max_message_size == 0 ?
+		auto remaining = m_max_message_size == 0 ?
 			0 : m_max_message_size - std::min(current_size, m_max_message_size);
 
 		auto decoded = m_inflater.inflate_chunk({}, true, remaining);
@@ -300,7 +300,7 @@ sys_expected<optional<received_event>> receive_buffer::consume(receive_target ta
 			{
 				if( *m_message_type == message_type::text )
 				{
-					const auto text = std::string_view (
+					auto text = std::string_view (
 						reinterpret_cast<const char*>(decoded_payload.data()),
 						decoded_payload.size()
 					);
@@ -395,7 +395,7 @@ sys_expected<optional<received_event>> receive_buffer::consume(receive_target ta
 		{
 			if( *m_message_type == message_type::text and target != receive_target::chunk )
 			{
-				const auto text = m_message_body.empty() ?
+				auto text = m_message_body.empty() ?
 					std::string_view{} :
 					std::string_view (
 						reinterpret_cast<const char*>(m_message_body.data()),

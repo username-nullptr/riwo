@@ -9,7 +9,7 @@ namespace http = riwo::http;
 int main(int argc, const char *argv[])
 try
 {
-	const auto port = static_cast<std::uint16_t>(
+	auto port = static_cast<std::uint16_t>(
 		argc > 1 ? std::stoul(argv[1]) : 8082
 	);
 	http::server service;
@@ -21,7 +21,7 @@ try
 	{
 		// docs:begin http.server-session.visit-counter
 		auto session = exchange.session();
-		const auto visits = session->attribute_as<int>("visits").value_or(0) + 1;
+		auto visits = session->attribute_as<int>("visits").value_or(0) + 1;
 
 		session
 		->set_attribute("example", std::string("active"))

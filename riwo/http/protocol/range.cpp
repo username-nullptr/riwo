@@ -19,7 +19,7 @@ namespace riwo::http { namespace
 		return sys_unexpected(invalid());
 
 	uint64_t result = 0;
-	const auto parsed = std::from_chars (
+	auto parsed = std::from_chars (
 		value.data(), value.data() + value.size(), result
 	);
 	if( parsed.ec != std::errc{} or parsed.ptr != value.data() + value.size() )
@@ -42,12 +42,12 @@ sys_expected<range_specifier> parse_range_header(std::string_view value) noexcep
 try
 {
 	value = detail::trim_ows(value);
-	const auto equal = value.find('=');
+	auto equal = value.find('=');
 
 	if( equal == std::string_view::npos )
 		return sys_unexpected(invalid());
 
-	const auto unit = detail::trim_ows(value.substr(0, equal));
+	auto unit = detail::trim_ows(value.substr(0, equal));
 	if( unit.empty() or std::ranges::any_of(unit,
 		[](unsigned char ch) {
 			return not detail::ascii_token_character(ch);
@@ -58,16 +58,16 @@ try
 	value.remove_prefix(equal + 1);
 	for(;;)
 	{
-		const auto comma = value.find(',');
-		const auto item = detail::trim_ows(value.substr(0, comma));
-		const auto dash = item.find('-');
+		auto comma = value.find(',');
+		auto item = detail::trim_ows(value.substr(0, comma));
+		auto dash = item.find('-');
 
 		if( item.empty() or dash == std::string_view::npos or
 			item.find('-', dash + 1) != std::string_view::npos )
 			return sys_unexpected(invalid());
 
-		const auto first = detail::trim_ows(item.substr(0, dash));
-		const auto last = detail::trim_ows(item.substr(dash + 1));
+		auto first = detail::trim_ows(item.substr(0, dash));
+		auto last = detail::trim_ows(item.substr(dash + 1));
 
 		byte_range_spec spec {};
 		if( first.empty() )
@@ -120,7 +120,7 @@ std::vector<resolved_byte_range> resolve_byte_ranges
 	if( specifier.unit != "bytes" or complete_length == 0 )
 		return result;
 	try {
-		for(const auto &spec : specifier.ranges)
+		for(auto &spec : specifier.ranges)
 		{
 			resolved_byte_range range {};
 			if( spec.type == byte_range_spec::form::suffix )
@@ -137,7 +137,7 @@ std::vector<resolved_byte_range> resolve_byte_ranges
 					continue;
 
 				range.offset = spec.first;
-				const auto last = spec.type == byte_range_spec::form::open_ended ?
+				auto last = spec.type == byte_range_spec::form::open_ended ?
 					complete_length - 1 : std::min(spec.last, complete_length - 1);
 
 				range.length = last - range.offset + 1;
@@ -155,12 +155,12 @@ sys_expected<content_range> parse_content_range(std::string_view value) noexcept
 try
 {
 	value = detail::trim_ows(value);
-	const auto space = value.find_first_of(" \t");
+	auto space = value.find_first_of(" \t");
 
 	if( space == std::string_view::npos )
 		return sys_unexpected(invalid());
 
-	const auto unit = value.substr(0, space);
+	auto unit = value.substr(0, space);
 
 	if( unit.empty() or std::ranges::any_of(unit,
 		[](unsigned char ch) {
@@ -185,8 +185,8 @@ try
 		result.complete_length = *complete;
 		return result;
 	}
-	const auto dash = value.find('-');
-	const auto slash = value.find('/',
+	auto dash = value.find('-');
+	auto slash = value.find('/',
 		dash == std::string_view::npos ? 0 : dash + 1
 	);
 	if( dash == std::string_view::npos or slash == std::string_view::npos )
@@ -213,7 +213,7 @@ try
 	result.first = *first;
 	result.last = *last;
 
-	const auto complete_text = value.substr(slash + 1);
+	auto complete_text = value.substr(slash + 1);
 	if( complete_text != "*" )
 	{
 		auto complete = decimal(complete_text);

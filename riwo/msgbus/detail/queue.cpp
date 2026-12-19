@@ -35,7 +35,7 @@ void queue_state::on_idle(std::function<void()> callback)
 
 void queue_state::enqueue(const std::shared_ptr<const message> &value)
 {
-	const auto size = value->bytes().size();
+	auto size = value->bytes().size();
 	{
 		std::lock_guard lock(group->mutex);
 		if( not accepting() )
@@ -70,17 +70,17 @@ bool queue_state::accepting() const noexcept
 
 bool queue_state::has_space(size_t size) const noexcept
 {
-	const auto pending = m_enqueued - m_started.load(std::memory_order_acquire);
-	const auto bytes = m_enqueued_bytes - m_started_bytes.load(std::memory_order_relaxed);
+	auto pending = m_enqueued - m_started.load(std::memory_order_acquire);
+	auto bytes = m_enqueued_bytes - m_started_bytes.load(std::memory_order_relaxed);
 	return pending < limits.queue_messages and size <= limits.queue_bytes - bytes;
 }
 
 void queue_state::prepare_enqueue()
 {
-	const auto capacity = m_pending.capacity();
+	auto capacity = m_pending.capacity();
 	if( m_pending.size() == capacity )
 	{
-		const auto growth = (std::min)((std::max)(capacity, size_t{1}), limits.queue_messages - capacity);
+		auto growth = (std::min)((std::max)(capacity, size_t{1}), limits.queue_messages - capacity);
 		m_pending.reserve(capacity + growth);
 	}
 	schedule();
@@ -109,7 +109,7 @@ void queue_state::commit_one(const std::shared_ptr<const message> &value, size_t
 void queue_state::drain()
 {
 	std::array<std::shared_ptr<const message>, drain_batch_size_v> batch {};
-	const auto limit = handler.type() == callback_type::async ? size_t{1} : batch.size();
+	auto limit = handler.type() == callback_type::async ? size_t{1} : batch.size();
 	size_t count = 0;
 	{
 		std::lock_guard lock(group->mutex);

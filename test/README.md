@@ -163,6 +163,13 @@ UBSan. Use `RelWithDebInfo`; unoptimized Debug + ASan can exceed the per-input
 timeout even for small inputs. Keep a Clang fuzz build for undefined behavior
 coverage and cross-toolchain validation.
 
+For clang-cl, use the same static build in a separate directory with
+`-DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl`. Install the
+matching LLVM compiler-rt libraries. This profile uses libFuzzer, ASan and
+UBSan and can include Stress. It defaults to the non-debug static CRT
+(`/MT`) to match LLVM's Windows libFuzzer driver. In Debug the fuzz build
+uses `/O1` to avoid invalid unwind sections in instrumented coroutine code.
+
 GNU uses the same harness sources and seed corpora without requiring Clang.
 Each target runs every corpus file, deterministic boundary inputs, and
 `RIWO_FUZZ_SMOKE_RUNS` reproducible mutations. This is a regression and

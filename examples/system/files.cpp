@@ -11,7 +11,7 @@ try
 {
 	using namespace riwo::system;
 
-	const auto paths = app_paths("org.riwo.example");
+	auto paths = app_paths("org.riwo.example");
 	riwo::sys_expected_loc_throw(paths, "Resolve application paths");
 
 	std::cout << "Config: " << paths->config << '\n'
@@ -21,14 +21,14 @@ try
 
 	// docs:begin system.files.temporary-and-lock
 	// Keep the demo's files in a temporary directory owned by this scope.
-	const auto scratch = temp_directory::create();
+	auto scratch = temp_directory::create();
 	riwo::sys_expected_loc_throw(scratch, "Create temporary directory");
 
-	const auto file = temp_file::create(scratch->path());
+	auto file = temp_file::create(scratch->path());
 	riwo::sys_expected_loc_throw(file, "Create temporary file");
 
 	// Cooperating writers use the same lock path for the shared resource.
-	const auto lock_path = scratch->path() / "write.lock";
+	auto lock_path = scratch->path() / "write.lock";
 	auto lock = file_lock::try_lock(lock_path);
 
 	riwo::sys_expected_loc_throw(lock, "Open file lock");

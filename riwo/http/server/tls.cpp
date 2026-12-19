@@ -175,7 +175,7 @@ public:
 			auto timer = std::make_shared<asio::steady_timer>(self->m_acceptor.get_executor());
 			auto expired = std::make_shared<std::atomic_bool>(false);
 
-			const auto timeout = self->m_context->config().handshake_timeout;
+			auto timeout = self->m_context->config().handshake_timeout;
 			if( timeout.count() > 0 )
 			{
 				timer->expires_after(timeout);
@@ -216,7 +216,7 @@ public:
 				}
 				if( not selected )
 				{
-					const auto &policy = self->m_context->config().protocols;
+					auto &policy = self->m_context->config().protocols;
 
 					if( policy.requirement != protocol_requirement::v1 and (
 						policy.requirement != protocol_requirement::automatic or
@@ -272,7 +272,7 @@ public:
 	void untrack(const std::shared_ptr<tls_socket_t> &socket)
 	{
 		std::lock_guard lock(m_mutex);
-		std::erase_if(m_handshakes, [&](const auto &value)
+		std::erase_if(m_handshakes, [&](auto &value)
 		{
 			auto current = value.lock();
 			return not current or current == socket;
@@ -288,7 +288,7 @@ public:
 		std::lock_guard lock(m_mutex);
 		m_cancelled = true;
 
-		for(const auto &value : m_handshakes)
+		for(auto &value : m_handshakes)
 		{
 			if( auto socket = value.lock() )
 				ignored = socket->next_layer().close(ignored);
@@ -393,7 +393,7 @@ int server_tls_context::select_alpn(void*,
 	const unsigned char **out, unsigned char *out_length,
 	const unsigned char *input, unsigned int input_length, void *argument) noexcept
 {
-	const auto &policy = static_cast<server_tls_context*>(argument)->m_config.protocols;
+	auto &policy = static_cast<server_tls_context*>(argument)->m_config.protocols;
 	for(auto preferred : policy.preference)
 	{
 		if( policy.requirement == protocol_requirement::v1 and preferred != protocol::v1_1 )
@@ -412,7 +412,7 @@ int server_tls_context::select_alpn(void*,
 
 		for(unsigned int offset=0; offset<input_length;)
 		{
-			const auto length = input[offset++];
+			auto length = input[offset++];
 			if( offset + length > input_length )
 				return SSL_TLSEXT_ERR_ALERT_FATAL;
 

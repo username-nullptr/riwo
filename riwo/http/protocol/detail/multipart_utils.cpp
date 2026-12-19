@@ -27,7 +27,7 @@ sys_expected<std::string> parse_multipart_boundary
 (std::string_view content_type, std::string_view expected_media_type) noexcept
 try
 {
-	const auto semicolon = content_type.find(';');
+	auto semicolon = content_type.find(';');
 
 	if( not strtls::ascii_equal(trim_ows(content_type.substr(0, semicolon)), expected_media_type, false) )
 		return sys_unexpected(make_system_error_code(std::errc::invalid_argument));
@@ -37,10 +37,10 @@ try
 
 	while( not rest.empty() )
 	{
-		const auto next = rest.find(';');
-		const auto item = trim_ows(rest.substr(0, next));
+		auto next = rest.find(';');
+		auto item = trim_ows(rest.substr(0, next));
 
-		if( const auto equal = item.find('=');
+		if( auto equal = item.find('=');
 			equal != std::string_view::npos and
 			strtls::ascii_equal(trim_ows(item.substr(0, equal)), "boundary", false) )
 		{

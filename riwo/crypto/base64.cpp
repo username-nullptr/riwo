@@ -30,7 +30,7 @@ constexpr decode_table_t make_decode_table_t(std::string_view alphabet)
 std::string encode(std::span<const std::byte> input, std::string_view alphabet, bool padded)
 {
 	std::string output {};
-	const auto tail = input.size() % 3;
+	auto tail = input.size() % 3;
 	auto output_size = input.size() / 3 * 4;
 
 	if( tail != 0 )
@@ -63,11 +63,11 @@ std::string encode(std::span<const std::byte> input, std::string_view alphabet, 
 
 optional<std::string> decode(std::string_view input, const decode_table_t &table, bool allow_unpadded)
 {
-	const auto digits = input.substr(0, input.find('='));
-	const auto padding = input.substr(digits.size());
+	auto digits = input.substr(0, input.find('='));
+	auto padding = input.substr(digits.size());
 
-	const auto remainder = digits.size() % 4;
-	const auto required_padding = (4 - remainder) % 4;
+	auto remainder = digits.size() % 4;
+	auto required_padding = (4 - remainder) % 4;
 
 	if( remainder == 1 or
 		((not allow_unpadded or not padding.empty()) and padding.size() != required_padding) or
@@ -82,7 +82,7 @@ optional<std::string> decode(std::string_view input, const decode_table_t &table
 
 	for(char character : digits)
 	{
-		const auto digit = table[static_cast<unsigned char>(character)];
+		auto digit = table[static_cast<unsigned char>(character)];
 		if( digit == g_invalid_digit )
 			return {};
 

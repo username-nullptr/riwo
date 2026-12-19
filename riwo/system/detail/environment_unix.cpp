@@ -30,7 +30,7 @@ sys_expected<optional<value_t>> get(std::string_view name) noexcept
 	const std::string key(name);
 	std::shared_lock lock(g_environment_mutex);
 
-	const auto *value = std::getenv(key.c_str());
+	auto *value = std::getenv(key.c_str());
 	if( value == nullptr )
 		return std::optional<value_t>{};
 
@@ -43,15 +43,15 @@ sys_expected<values_t> all() noexcept
 	std::shared_lock lock(g_environment_mutex);
 
 #ifdef __APPLE__
-	const auto entries = *_NSGetEnviron();
+	auto entries = *_NSGetEnviron();
 #else //__APPLE__
-	const auto entries = ::environ;
+	auto entries = ::environ;
 #endif //__APPLE__
 
 	for(auto current = entries; current and *current; ++current)
 	{
 		const std::string item(*current);
-		const auto separator = item.find('=');
+		auto separator = item.find('=');
 
 		if( separator == std::string::npos )
 			values.emplace(item, value_t{});

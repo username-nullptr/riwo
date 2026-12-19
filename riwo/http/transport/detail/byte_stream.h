@@ -35,7 +35,7 @@ public:
 		if( m_metadata.alpn )
 			result.alpn = m_metadata.alpn;
 
-		for(const auto &[name, value] : m_metadata.attributes)
+		for(auto &[name, value] : m_metadata.attributes)
 			result.attributes.insert_or_assign(name, value);
 		return result;
 	}
@@ -45,7 +45,7 @@ public:
 		if( m_initial_offset == m_initial_input.size() )
 			return read_some_impl(buffer, std::move(handler));
 
-		const auto count = copy_initial(buffer);
+		auto count = copy_initial(buffer);
 		asio::post(get_executor(),
 		[handler = std::move(handler), count]() mutable {
 			std::move(handler)(error_code{}, count);
@@ -118,7 +118,7 @@ protected:
 private:
 	[[nodiscard]] size_t copy_initial(const mutable_buffer &buffer) noexcept
 	{
-		const auto count = std::min(buffer.size(),
+		auto count = std::min(buffer.size(),
 			m_initial_input.size() - m_initial_offset
 		);
 		if( count != 0 )
@@ -146,7 +146,7 @@ private:
 
 		if( value.starts_with('[') )
 		{
-			const auto end = value.find(']');
+			auto end = value.find(']');
 			if( end == std::string_view::npos or end + 1 >= value.size() or
 				value[end + 1] != ':' )
 			{
@@ -158,7 +158,7 @@ private:
 		}
 		else
 		{
-			const auto colon = value.rfind(':');
+			auto colon = value.rfind(':');
 			if( colon == std::string_view::npos )
 			{
 				error = make_error_code(errc::operation_not_supported);
@@ -168,7 +168,7 @@ private:
 			port = value.substr(colon + 1);
 		}
 		uint16_t port_value = 0;
-		const auto parsed = std::from_chars (
+		auto parsed = std::from_chars (
 			port.data(), port.data() + port.size(), port_value
 		);
 		if( parsed.ec != std::errc{} or parsed.ptr != port.data() + port.size() )

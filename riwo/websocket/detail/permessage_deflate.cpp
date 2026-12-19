@@ -77,7 +77,7 @@ sys_expected<permessage_deflate_parameters> parse_parameters(const extension &va
 	bool server_max_window_bits = false;
 	bool client_max_window_bits = false;
 
-	for(const auto &parameter : value.parameters)
+	for(auto &parameter : value.parameters)
 	{
 		if( parameter.name == "server_no_context_takeover" )
 		{
@@ -147,7 +147,7 @@ sys_expected<std::vector<std::byte>> deflate_stream
 	sys_expected<std::vector<std::byte>> result = std::vector<std::byte>{};
 	try {
 		size_t input_size = 0;
-		for(const auto &buffer : buffers)
+		for(auto &buffer : buffers)
 		{
 			if( buffer.size() != 0 and buffer.data() == nullptr )
 				return result.despair(make_system_error_code(std::errc::invalid_argument));
@@ -167,10 +167,10 @@ sys_expected<std::vector<std::byte>> deflate_stream
 				stream.next_out = reinterpret_cast<Bytef*>(output.data());
 				stream.avail_out = static_cast<uInt>(output.size());
 
-				if( const auto code = ::deflate(&stream, flush); code != Z_OK )
+				if( auto code = ::deflate(&stream, flush); code != Z_OK )
 					return false;
 
-				const auto produced = output.size() - stream.avail_out;
+				auto produced = output.size() - stream.avail_out;
 				result->insert(result->end(), output.begin(),
 					output.begin() + static_cast<ptrdiff_t>(produced)
 				);
@@ -179,13 +179,13 @@ sys_expected<std::vector<std::byte>> deflate_stream
 			return true;
 		};
 
-		for(const auto &buffer : buffers)
+		for(auto &buffer : buffers)
 		{
 			auto *input = static_cast<const std::byte*>(buffer.data());
 			auto remaining = buffer.size();
 			while( remaining != 0 )
 			{
-				const auto size = static_cast<uInt>(std::min<size_t>(
+				auto size = static_cast<uInt>(std::min<size_t>(
 					remaining, std::numeric_limits<uInt>::max()
 				));
 				stream.next_in = reinterpret_cast<Bytef*>(
@@ -243,7 +243,7 @@ error_code permessage_deflater::reset(uint8_t window_bits, int compression_level
 	try {
 		auto state = std::make_unique<impl>();
 
-		if( const auto zlib_window_bits = window_bits == 8 ? 9 : window_bits;
+		if( auto zlib_window_bits = window_bits == 8 ? 9 : window_bits;
 			deflateInit2(&state->m_stream, compression_level, Z_DEFLATED,
 				-static_cast<int>(zlib_window_bits), 8, Z_DEFAULT_STRATEGY
 			) != Z_OK )
@@ -301,7 +301,7 @@ error_code permessage_inflater::reset(uint8_t window_bits, bool no_context_takeo
 		state->m_window_bits = window_bits;
 		state->m_no_context_takeover = no_context_takeover;
 
-		const auto zlib_window_bits = window_bits == 8 ? 9 : window_bits;
+		auto zlib_window_bits = window_bits == 8 ? 9 : window_bits;
 		if( inflateInit2(&state->m_stream, -static_cast<int>(zlib_window_bits)) != Z_OK )
 			return make_system_error_code(std::errc::io_error);
 
@@ -352,7 +352,7 @@ sys_expected<std::vector<std::byte>> permessage_inflater::inflate_chunk
 			size_t offset = 0;
 			while( offset < input.size() )
 			{
-				const auto size = static_cast<uInt>(std::min<size_t>(
+				auto size = static_cast<uInt>(std::min<size_t>(
 					input.size() - offset, std::numeric_limits<uInt>::max())
 				);
 				m_impl->m_stream.next_in = reinterpret_cast<Bytef*>(
@@ -363,8 +363,8 @@ sys_expected<std::vector<std::byte>> permessage_inflater::inflate_chunk
 					m_impl->m_stream.next_out = reinterpret_cast<Bytef*>(output.data());
 					m_impl->m_stream.avail_out = static_cast<uInt>(output.size());
 
-					const auto code = ::inflate(&m_impl->m_stream, Z_SYNC_FLUSH);
-					const auto produced = output.size() - m_impl->m_stream.avail_out;
+					auto code = ::inflate(&m_impl->m_stream, Z_SYNC_FLUSH);
+					auto produced = output.size() - m_impl->m_stream.avail_out;
 
 					if( code != Z_OK and code != Z_BUF_ERROR )
 						return make_error_code(protocol_errc::invalid_compressed_payload);
@@ -403,7 +403,7 @@ sys_expected<std::vector<std::byte>> permessage_inflater::inflate_chunk
 				return sys_unexpected(make_error_code(protocol_errc::invalid_compressed_payload));
 
 			m_impl->m_message_input_size = 0;
-			const auto zlib_window_bits = m_impl->m_window_bits == 8 ?
+			auto zlib_window_bits = m_impl->m_window_bits == 8 ?
 				9 : m_impl->m_window_bits;
 
 			if( m_impl->m_no_context_takeover and
@@ -430,7 +430,7 @@ bool supported_extension_offers(std::span<const extension> extensions) noexcept
 		return true;
 
 #if RIWO_WEBSOCKET_ZLIB_SUPPORT
-	return std::ranges::all_of(extensions, [](const auto &value) {
+	return std::ranges::all_of(extensions, [](auto &value) {
 		return !!parse_parameters(value, false);
 	});
 #else //RIWO_WEBSOCKET_ZLIB_SUPPORT
@@ -468,7 +468,7 @@ bool supported_extension_response
 	if( not parsed_response )
 		return false;
 
-	for(const auto &offer : offers)
+	for(auto &offer : offers)
 	{
 		auto parsed_offer = parse_parameters(offer, false);
 		if( parsed_offer and response_matches_offer(*parsed_response, *parsed_offer) )
@@ -580,7 +580,7 @@ sys_expected<std::vector<std::byte>> deflate_message
 		compression_level < -1 or compression_level > 9 )
 		return sys_unexpected(make_system_error_code(std::errc::invalid_argument));
 
-	const auto zlib_window_bits = window_bits == 8 ? 9 : window_bits;
+	auto zlib_window_bits = window_bits == 8 ? 9 : window_bits;
 	z_stream stream {};
 
 	if( deflateInit2(&stream, compression_level, Z_DEFLATED,

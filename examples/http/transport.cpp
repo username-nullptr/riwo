@@ -38,7 +38,7 @@ public:
 			std::move(handler)(asio::error::eof, 0);
 			return ;
 		}
-		const auto count = std::min (
+		auto count = std::min (
 			buffer.size(), m_state->response.size() - m_state->offset
 		);
 		std::memcpy(buffer.data(),

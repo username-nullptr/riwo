@@ -55,8 +55,8 @@ using detail::trim_ows;
 	size_t begin = 0;
 	while( begin < value.size() )
 	{
-		const auto end = value.find('.', begin);
-		const auto label = value.substr(begin,
+		auto end = value.find('.', begin);
+		auto label = value.substr(begin,
 			end == std::string_view::npos ? std::string_view::npos : end - begin
 		);
 		if( label.empty() or label.size() > 63 or label.starts_with('-') or
@@ -132,7 +132,7 @@ parse_http_date(std::string_view value) noexcept
 	if( not parsed )
 		return {};
 
-	const auto seconds = utc_time(&result);
+	auto seconds = utc_time(&result);
 	if( seconds == static_cast<std::time_t>(-1) )
 		return {};
 
@@ -163,11 +163,11 @@ parse_http_date(std::string_view value) noexcept
 		utc.tm_mon < 0 or utc.tm_mon >= static_cast<int>(months.size()) )
 		invalid_argument::loc_throw("Invalid Cookie expiry");
 
-	const auto weekday = weekdays[static_cast<size_t>(utc.tm_wday)];
-	const auto month = months[static_cast<size_t>(utc.tm_mon)];
+	auto weekday = weekdays[static_cast<size_t>(utc.tm_wday)];
+	auto month = months[static_cast<size_t>(utc.tm_mon)];
 	std::array<char,64> output {};
 
-	const auto size = std::snprintf (
+	auto size = std::snprintf (
 		output.data(), output.size(),
 		"%.*s, %02d %.*s %04d %02d:%02d:%02d GMT",
 		static_cast<int>(weekday.size()), weekday.data(), utc.tm_mday,
@@ -187,7 +187,7 @@ parse_http_date(std::string_view value) noexcept
 		return {};
 
 	int64_t seconds = 0;
-	const auto parsed = std::from_chars (
+	auto parsed = std::from_chars (
 		value.data(), value.data() + value.size(), seconds
 	);
 	if( parsed.ec != std::errc{} or parsed.ptr != value.data() + value.size() )
@@ -206,13 +206,13 @@ template <typename Value>
 try
 {
 	statement = trim_ows(statement);
-	const auto separator = statement.find('=');
+	auto separator = statement.find('=');
 
 	if( separator == std::string_view::npos )
 		return invalid_cookie<cookie_pair>();
 
-	const auto name = trim_ows(statement.substr(0, separator));
-	const auto value = trim_ows(statement.substr(separator + 1));
+	auto name = trim_ows(statement.substr(0, separator));
+	auto value = trim_ows(statement.substr(separator + 1));
 
 	if( not valid_token(name) or not valid_cookie_value(value) )
 		return invalid_cookie<cookie_pair>();
@@ -229,13 +229,13 @@ sys_expected<std::vector<cookie_pair>> parse_cookie_fields(const fields &values)
 try
 {
 	std::vector<cookie_pair> result {};
-	for(const auto &[key, value] : values.find_all("Cookie"))
+	for(auto &[key, value] : values.find_all("Cookie"))
 	{
 		size_t begin = 0;
 		while( begin <= value->size() )
 		{
-			const auto end = value->find(';', begin);
-			const auto statement = std::string_view(value.to_string())
+			auto end = value->find(';', begin);
+			auto statement = std::string_view(value.to_string())
 				.substr(begin, end == std::string::npos ? std::string::npos : end - begin);
 
 			if( trim_ows(statement).empty() )
@@ -261,7 +261,7 @@ catch(...) {
 sys_expected<response_cookie> parse_set_cookie(std::string_view value) noexcept
 try
 {
-	const auto first_end = value.find(';');
+	auto first_end = value.find(';');
 	auto first = parse_cookie_pair(value.substr(0, first_end));
 
 	if( not first )
@@ -275,7 +275,7 @@ try
 
 	while( begin < value.size() )
 	{
-		const auto end = value.find(';', begin);
+		auto end = value.find(';', begin);
 		auto statement = trim_ows (
 			value.substr(begin,end == std::string_view::npos ?
 				std::string_view::npos : end - begin
@@ -285,16 +285,16 @@ try
 		if( statement.empty() )
 			continue;
 
-		const auto separator = statement.find('=');
-		const auto attribute_name = trim_ows(statement.substr(0, separator));
+		auto separator = statement.find('=');
+		auto attribute_name = trim_ows(statement.substr(0, separator));
 
-		const auto attribute_value = separator == std::string_view::npos ?
+		auto attribute_value = separator == std::string_view::npos ?
 			std::string_view{} : trim_ows(statement.substr(separator + 1));
 
 		if( not valid_token(attribute_name) )
 			continue;
 
-		const auto name = lower(attribute_name);
+		auto name = lower(attribute_name);
 		if( name == "secure" )
 			result.secure = true;
 
@@ -329,7 +329,7 @@ try
 		}
 		else if( name == "samesite" )
 		{
-			const auto mode = lower(attribute_value);
+			auto mode = lower(attribute_value);
 			if( mode == "strict" )
 				result.same_site = cookie_same_site::strict;
 
@@ -359,9 +359,9 @@ catch(...) {
 std::string serialize_cookie(std::span<const cookie_pair> values)
 {
 	std::string result {};
-	for(const auto &item : values)
+	for(auto &item : values)
 	{
-		const auto &value = item.value.to_string();
+		auto &value = item.value.to_string();
 
 		if( not valid_token(item.name) or not valid_cookie_value(value) )
 			invalid_argument::loc_throw("Invalid HTTP Cookie pair");
@@ -416,7 +416,7 @@ std::string serialize_set_cookie(const response_cookie &value)
 	case cookie_same_site::none       : result += "; SameSite=None"  ; break;
 	case cookie_same_site::unspecified: break;
 	}
-	for(const auto &extension : value.extensions)
+	for(auto &extension : value.extensions)
 	{
 		if( not valid_token(extension.name) )
 			invalid_argument::loc_throw("Invalid Cookie extension name");
@@ -424,7 +424,7 @@ std::string serialize_set_cookie(const response_cookie &value)
 		result += "; " + extension.name;
 		if( extension.value )
 		{
-			const auto &text = extension.value->to_string();
+			auto &text = extension.value->to_string();
 			if( not valid_attribute_value(text) )
 				invalid_argument::loc_throw("Invalid Cookie extension value");
 

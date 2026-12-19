@@ -29,7 +29,7 @@ bool server_deadline_expired(
 bool header_has_token
 (const http::fields &headers, std::string_view name, std::string_view wanted) noexcept
 {
-	for(const auto &field : headers.find_all(name))
+	for(auto &field : headers.find_all(name))
 	{
 		std::string_view value = field.value.to_string();
 		while( not value.empty() )
@@ -57,7 +57,7 @@ bool header_has_token
 
 bool valid_rejection_status(http::status status) noexcept
 {
-	const auto value = status.code();
+	auto value = status.code();
 	return value >= 200 and value <= 599 and status != http::status::switching_protocols;
 }
 
@@ -116,7 +116,7 @@ try
 		);
 	}
 	else
-		for(const auto &offered : plan.opening.subprotocols)
+		for(auto &offered : plan.opening.subprotocols)
 		{
 			if( std::ranges::find(options.supported_subprotocols, offered) !=
 				options.supported_subprotocols.end() )
@@ -165,9 +165,9 @@ try
 	}
 	else if( not options.supported_extensions.empty() )
 	{
-		for(const auto &offered : plan.opening.extensions)
+		for(auto &offered : plan.opening.extensions)
 		{
-			for(const auto &policy : options.supported_extensions)
+			for(auto &policy : options.supported_extensions)
 			{
 				if( auto selected = negotiate_permessage_deflate(offered, policy) )
 				{
@@ -221,7 +221,7 @@ void finalize_server_upgrade_plan(server_upgrade_plan &plan,
 		erase_protocol_response_headers(plan.response.headers);
 		const bool h2 = server_is_h2(plan.request.version);
 
-		for(const auto &[key, value] : *headers)
+		for(auto &[key, value] : *headers)
 		{
 			if( not h2 and (server_equal_ci(key, "Connection") or
 				server_equal_ci(key, "Upgrade")) )
@@ -266,11 +266,11 @@ server_upgrade_plan make_server_upgrade_plan(request_info request,
 {
 	server_upgrade_plan plan {.request = std::move(request)};
 	try {
-		const auto subprotocol_selectors =
+		auto subprotocol_selectors =
 			static_cast<size_t>(static_cast<bool>(options.subprotocol_selector)) +
 			static_cast<size_t>(static_cast<bool>(options.async_subprotocol_selector));
 
-		const auto extension_selectors =
+		auto extension_selectors =
 			static_cast<size_t>(static_cast<bool>(options.extension_selector)) +
 			static_cast<size_t>(static_cast<bool>(options.async_extension_selector));
 
@@ -350,7 +350,7 @@ server_upgrade_plan make_server_upgrade_plan(request_info request,
 		if( options.origin_validator )
 		{
 			try {
-				const auto origin = plan.request.request_headers.find_first("Origin");
+				auto origin = plan.request.request_headers.find_first("Origin");
 				if( auto rejection = options.origin_validator(origin) )
 				{
 					reject_upgrade(plan, std::move(*rejection),

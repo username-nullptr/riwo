@@ -177,6 +177,9 @@ void application_compatibility_for(http::protocol_requirement requirement,
 	// A whole-second mtime must keep the same validator on successive requests.
 	std::filesystem::last_write_time(asset_path, std::chrono::floor<std::chrono::seconds>(
 		std::filesystem::file_time_type::clock::now()));
+#if RIWO_HTTP_ZLIB_SUPPORT
+	std::ofstream(temporary.path() / "large.txt", std::ios::binary) << std::string(4096, 'a');
+#endif
 	const auto stream_upload_path = temporary.path() / "stream-upload.bin";
 	const auto c_upload_path = temporary.path() / "c-upload.bin";
 
@@ -218,6 +221,13 @@ void application_compatibility_for(http::protocol_requirement requirement,
 			co_await exchange.respond_file(asset_path, {},
 				riwo::use_awaitable);
 		})
+#if RIWO_HTTP_ZLIB_SUPPORT
+		.on_request<http::method::get>("/large",
+		[](http::server_exchange &exchange) -> riwo::awaitable<void>
+		{
+			co_await exchange.respond_file("large.txt", riwo::use_awaitable);
+		})
+#endif
 		.on_request<http::method::post>("/upload",
 		[stream_upload_path]
 		(http::server_exchange &exchange) -> riwo::awaitable<void>
@@ -417,6 +427,65 @@ void application_compatibility_for(http::protocol_requirement requirement,
 		auto decoded = http::gzip_decompress(body_text(compressed_reply));
 		RIWO_TEST_CHECK(decoded.has_value());
 		RIWO_TEST_CHECK_EQ(decoded->size(), 2048U);
+
+		auto large_request = [&](std::string_view encoding)
+		{
+			http::request request(http::method::get, base + "/large");
+			request.headers().add("Accept-Encoding", encoding);
+			request.set_auto_decompression(false);
+			return request;
+		};
+		auto zipped = co_await client.fetch(large_request("gzip"), riwo::use_awaitable);
+		RIWO_TEST_CHECK_EQ(zipped.headers().find_first("content-encoding").value(), "gzip");
+		const std::string gzip_tag(zipped.headers().find_first("etag").value());
+		RIWO_TEST_CHECK(gzip_tag.starts_with("W/"));
+
+		auto check = large_request("gzip");
+		check.headers().add("If-None-Match", gzip_tag);
+		auto cached = co_await client.fetch(std::move(check), riwo::use_awaitable);
+		RIWO_TEST_CHECK_EQ(cached.status(), http::status::not_modified);
+		RIWO_TEST_CHECK_EQ(cached.headers().find_first("etag").value(), gzip_tag);
+		RIWO_TEST_CHECK_EQ(cached.headers().find_first("vary").value(), "Accept-Encoding");
+		RIWO_TEST_CHECK(body_text(cached).empty());
+
+		auto by_date = large_request("gzip");
+		by_date.headers().add("If-Modified-Since", zipped.headers().find_first("last-modified").value());
+		auto dated = co_await client.fetch(std::move(by_date), riwo::use_awaitable);
+		RIWO_TEST_CHECK_EQ(dated.status(), http::status::not_modified);
+		RIWO_TEST_CHECK_EQ(dated.headers().find_first("etag").value(), gzip_tag);
+
+		auto identity = large_request("identity");
+		identity.headers().add("If-None-Match", gzip_tag);
+		auto plain = co_await client.fetch(std::move(identity), riwo::use_awaitable);
+		RIWO_TEST_CHECK_EQ(plain.status(), http::status::ok);
+		RIWO_TEST_CHECK_EQ(body_text(plain), std::string(4096, 'a'));
+		auto disabled = large_request("gzip;q=0");
+		disabled.headers().add("If-None-Match", plain.headers().find_first("etag").value());
+		auto unencoded = co_await client.fetch(std::move(disabled), riwo::use_awaitable);
+		RIWO_TEST_CHECK_EQ(unencoded.status(), http::status::not_modified);
+		RIWO_TEST_CHECK_EQ(unencoded.headers().find_first("etag"), plain.headers().find_first("etag"));
+
+		auto switched = large_request("gzip");
+		switched.headers().add("If-None-Match", plain.headers().find_first("etag").value());
+		auto encoded = co_await client.fetch(std::move(switched), riwo::use_awaitable);
+		RIWO_TEST_CHECK_EQ(encoded.status(), http::status::ok);
+		RIWO_TEST_CHECK_EQ(encoded.headers().find_first("etag").value(), gzip_tag);
+		RIWO_TEST_CHECK_EQ(http::gzip_decompress(body_text(encoded)).value(), body_text(plain));
+
+		auto strong = large_request("gzip");
+		strong.headers().add("If-Match", plain.headers().find_first("etag").value());
+		auto rejected = co_await client.fetch(std::move(strong), riwo::use_awaitable);
+		RIWO_TEST_CHECK_EQ(rejected.status(), http::status::precondition_failed);
+		RIWO_TEST_CHECK(body_text(rejected).empty());
+		if( expected_protocol == http::protocol::v1_1 )
+			RIWO_TEST_CHECK_EQ(rejected.headers().find_first("content-length").value(), "0");
+
+		auto ranged = large_request("gzip");
+		ranged.headers().add("Range", "bytes=0-9");
+		ranged.headers().add("If-None-Match", gzip_tag);
+		auto slice = co_await client.fetch(std::move(ranged), riwo::use_awaitable);
+		RIWO_TEST_CHECK_EQ(slice.status(), http::status::partial_content);
+		RIWO_TEST_CHECK_EQ(body_text(slice), std::string(10, 'a'));
 #endif
 
 		http::request partial_request(http::method::get, base + "/asset");
@@ -426,6 +495,15 @@ void application_compatibility_for(http::protocol_requirement requirement,
 		RIWO_TEST_CHECK_EQ(partial.status(), http::status::partial_content);
 		RIWO_TEST_CHECK_EQ(body_text(partial), "2345");
 
+		http::request outside(http::method::get, base + "/asset");
+		outside.headers().add("Range", "bytes=10-");
+		auto unsatisfied = co_await client.fetch(std::move(outside), riwo::use_awaitable);
+		RIWO_TEST_CHECK_EQ(unsatisfied.status(), http::status::range_not_satisfiable);
+		RIWO_TEST_CHECK_EQ(unsatisfied.headers().find_first("content-range").value(), "bytes */10");
+		RIWO_TEST_CHECK(body_text(unsatisfied).empty());
+		if( expected_protocol == http::protocol::v1_1 )
+			RIWO_TEST_CHECK_EQ(unsatisfied.headers().find_first("content-length").value(), "0");
+
 		http::request conditional(http::method::get, base + "/asset");
 		conditional.headers().add("If-None-Match",
 			file.headers().find_first("etag").value());
@@ -433,6 +511,7 @@ void application_compatibility_for(http::protocol_requirement requirement,
 			riwo::use_awaitable);
 		RIWO_TEST_CHECK_EQ(unchanged.status(), http::status::not_modified);
 		RIWO_TEST_CHECK(body_text(unchanged).empty());
+		RIWO_TEST_CHECK(not unchanged.headers().find_first("content-length"));
 
 		http::request no_redirect(http::method::get, base + "/redirect");
 		no_redirect.set_redirects({.max_redirects = 0});
@@ -461,6 +540,7 @@ void application_compatibility_for(http::protocol_requirement requirement,
 		auto head = co_await client.fetch(http::request(http::method::head,
 			base + "/asset"), riwo::use_awaitable);
 		RIWO_TEST_CHECK_EQ(head.status(), http::status::ok);
+		RIWO_TEST_CHECK_EQ(head.headers().find_first("content-length").value(), "10");
 		RIWO_TEST_CHECK(body_text(head).empty());
 		server.stop();
 	}, asio::use_future);

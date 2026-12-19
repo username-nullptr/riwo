@@ -45,7 +45,7 @@ using envs_t = std::map<std::string, path_t>;
 #ifndef __ANDROID__
 [[nodiscard]] bool is_shell_assignment(std::string_view word) noexcept
 {
-	const auto equal_pos = word.find('=');
+	auto equal_pos = word.find('=');
 	if( equal_pos == std::string_view::npos or equal_pos == 0 )
 		return false;
 
@@ -264,7 +264,7 @@ public:
 		finish_io(m_generation.load(std::memory_order_acquire), true);
 
 		m_released.store(false, std::memory_order_release);
-		const auto generation = m_generation.fetch_add(1, std::memory_order_acq_rel) + 1;
+		auto generation = m_generation.fetch_add(1, std::memory_order_acq_rel) + 1;
 
 		std::array<child_stream,3> streams {};
 		const std::array targets {&stdio.input, &stdio.output, &stdio.error};
@@ -301,12 +301,12 @@ public:
 		arguments.reserve(args.size() + 2);
 		arguments.push_back(const_cast<char*>(cmd.data()));
 
-		for(const auto &arg : args)
+		for(auto &arg : args)
 			arguments.push_back(const_cast<char*>(arg.c_str()));
 		arguments.push_back(nullptr);
 
-		const auto parent_pid = getpid();
-		const auto child_pid = fork();
+		auto parent_pid = getpid();
+		auto child_pid = fork();
 
 		if( child_pid < 0 )
 			return sys_unexpected(sys_error());
@@ -333,7 +333,7 @@ public:
 			if( not work_path.empty() and ::chdir(work_path.data()) < 0 and literal )
 				fail_child_start(report_fd);
 
-			for(const auto &[key, value] : envs)
+			for(auto &[key, value] : envs)
 				::setenv(key.c_str(), value.c_str(), true);
 
 			if( shell )
@@ -442,14 +442,14 @@ public:
 
 	void terminate() const noexcept
 	{
-		const auto pid = m_pid.load(std::memory_order_acquire);
+		auto pid = m_pid.load(std::memory_order_acquire);
 		if( pid > 0 and m_state == process_state::running )
 			::kill(pid, SIGTERM);
 	}
 
 	void kill() noexcept
 	{
-		const auto pid = m_pid.load(std::memory_order_acquire);
+		auto pid = m_pid.load(std::memory_order_acquire);
 		if( pid > 0 and m_state == process_state::running )
 			::kill(pid, SIGKILL);
 	}
@@ -952,7 +952,7 @@ private:
 
 	void stop_and_reap(bool force) noexcept
 	{
-		const auto state = m_state.load(std::memory_order_acquire);
+		auto state = m_state.load(std::memory_order_acquire);
 		const int child_pid = m_pid.load(std::memory_order_acquire);
 		const bool must_stop = force or state == process_state::running;
 
@@ -1016,7 +1016,7 @@ private:
 
 	[[nodiscard]] static optional<std::string> default_shell(const envs_t &envs)
 	{
-		if( const auto shell = envs.find("SHELL"); shell != envs.end() )
+		if( auto shell = envs.find("SHELL"); shell != envs.end() )
 		{
 			if( not shell->second.empty() )
 				return shell->second.native();
@@ -1212,7 +1212,7 @@ sys_expected<> process::start_program(const path_t &cmd, const std::vector<path_
 	args_t arguments;
 	arguments.reserve(args.size());
 
-	for(const auto &arg : args)
+	for(auto &arg : args)
 		arguments.emplace_back(arg.native());
 
 	return m_impl->m_vindicator->start(false, cmd.native(), arguments,
@@ -1347,7 +1347,7 @@ void process::protect_io_error(const error_code &error) const noexcept
 	if( not error or state() != process_state::running )
 		return ;
 
-	if( const auto condition = error.default_error_condition();
+	if( auto condition = error.default_error_condition();
 		condition == std::errc::bad_file_descriptor or
 		condition == std::errc::io_error or
 		condition == std::errc::bad_address )

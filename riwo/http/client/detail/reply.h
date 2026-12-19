@@ -162,7 +162,7 @@ template <core_concepts::exec Exec>
 template <core_concepts::dis_detached_tf_opt_token<error_code,std::vector<std::byte>> Token>
 auto basic_reply<Exec>::read_all(Token &&token)
 {
-	const auto limit = m_impl->m_max_buffered_body;
+	auto limit = m_impl->m_max_buffered_body;
 	if constexpr( is_error_code_token_v<Token> or is_sync_opt_token_v<Token> )
 	{
 		std::vector<std::byte> result;

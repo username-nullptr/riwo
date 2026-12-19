@@ -206,7 +206,7 @@ public:
 		InitializeProcThreadAttributeList(nullptr, 1, 0, &size);
 
 		m_storage = std::make_unique<std::byte[]>(size);
-		const auto attributes = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(m_storage.get());
+		auto attributes = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(m_storage.get());
 
 		if( not InitializeProcThreadAttributeList(attributes, 1, 0, &size) )
 			return sys_error();
@@ -352,8 +352,8 @@ template <typename Pipe>
 	}
 	case process_stream_mode::inherit:
 	{
-		const auto source = GetStdHandle(standard_handle);
-		const auto self = GetCurrentProcess();
+		auto source = GetStdHandle(standard_handle);
+		auto self = GetCurrentProcess();
 
 		if( not source )
 			return make_system_error_code(std::errc::bad_file_descriptor);
@@ -420,7 +420,7 @@ public:
 		finish_io(m_generation.load(std::memory_order_acquire), true);
 
 		m_released.store(false, std::memory_order_release);
-		const auto generation = m_generation.fetch_add(1, std::memory_order_acq_rel) + 1;
+		auto generation = m_generation.fetch_add(1, std::memory_order_acq_rel) + 1;
 
 		write_pipe_t stdin_write(m_exec);
 		read_pipe_t stdout_read(m_exec);
@@ -453,7 +453,7 @@ public:
 		if( is_pipe )
 		{
 			wchar_t comspec[MAX_PATH] {};
-			const auto len = GetEnvironmentVariableW(L"COMSPEC", comspec, MAX_PATH);
+			auto len = GetEnvironmentVariableW(L"COMSPEC", comspec, MAX_PATH);
 
 			auto shell = len > 0 and len < MAX_PATH ? std::wstring(comspec, len) : L"cmd.exe";
 			command_line = make_cmdline(shell, {L"/C", std::wstring(cmd)});
@@ -497,7 +497,7 @@ public:
 		if( not AssignProcessToJobObject(job.get(), child_process.get()) or
 			ResumeThread(child_thread.get()) == static_cast<DWORD>(-1) )
 		{
-			const auto error = sys_error();
+			auto error = sys_error();
 			TerminateProcess(child_process.get(), static_cast<UINT>(-9));
 			WaitForSingleObject(child_process.get(), INFINITE);
 			return sys_unexpected(error);
@@ -680,8 +680,8 @@ private:
 
 	void stop_and_reap(bool force) noexcept
 	{
-		const auto state = m_state.load(std::memory_order_acquire);
-		const auto generation = m_generation.load(std::memory_order_acquire);
+		auto state = m_state.load(std::memory_order_acquire);
+		auto generation = m_generation.load(std::memory_order_acquire);
 		const bool must_stop = force or state == process_state::running;
 
 		if( must_stop )
@@ -1269,7 +1269,7 @@ sys_expected<> process::start_program(const path_t &cmd, const std::vector<path_
 	args_t arguments {};
 	arguments.reserve(args.size());
 
-	for(const auto &arg : args)
+	for(auto &arg : args)
 		arguments.emplace_back(arg.native());
 
 	return m_impl->m_vindicator->start (
@@ -1406,7 +1406,7 @@ void process::protect_io_error(const error_code &error) const noexcept
 	if( not error or state() != process_state::running )
 		return ;
 
-	if( const auto condition = error.default_error_condition();
+	if( auto condition = error.default_error_condition();
 		condition == std::errc::bad_file_descriptor or
 		condition == std::errc::io_error or
 		condition == std::errc::bad_address )

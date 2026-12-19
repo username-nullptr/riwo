@@ -32,7 +32,7 @@ public:
 	{
 		auto accepted = m_context.deliver(std::move(value), delivery, options);
 
-		const auto confirmed = delivery == reliability::reliable ?
+		auto confirmed = delivery == reliability::reliable ?
 			acknowledgement::subscribers_enqueued : acknowledgement::backend_accepted;
 
 		std::move(done)(accepted ? error_code{} : accepted.error(), confirmed);

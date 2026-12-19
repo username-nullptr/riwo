@@ -51,7 +51,7 @@ template <typename Value, typename Exec, typename Initiator, typename Token>
 [[nodiscard]] RIWO_WEBSOCKET_TAPI auto initiate_handshake_io(const Exec &exec, Initiator initiation,
 	std::chrono::milliseconds timeout, optional<stream_config> fallback_config, Token &&token)
 {
-	const auto effective_timeout = effective_handshake_timeout(timeout);
+	auto effective_timeout = effective_handshake_timeout(timeout);
 	return riwo::initiate_timed_io<Value>(exec,
 		std::move(initiation), effective_timeout,
 		handshake_fallback<Value>(exec, std::move(fallback_config)),

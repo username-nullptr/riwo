@@ -32,7 +32,7 @@ struct user_record
 		passwd value {};
 		passwd *result = nullptr;
 
-		const auto error = getpwuid_r (
+		auto error = getpwuid_r (
 			getuid(), &value, buffer.data(), buffer.size(), &result
 		);
 		if( error == ERANGE )
@@ -53,7 +53,7 @@ struct user_record
 		if( value.pw_dir != nullptr and *value.pw_dir != '\0' )
 			record.home = value.pw_dir;
 
-		else if( const auto *home = std::getenv("HOME"); home != nullptr )
+		else if( auto *home = std::getenv("HOME"); home != nullptr )
 			record.home = home;
 		return record;
 	}

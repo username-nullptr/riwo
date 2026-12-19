@@ -8,7 +8,9 @@
 
 #ifdef _MSC_VER
 
-# pragma execution_character_set("utf-8")
+# if !defined(__clang__)
+#  pragma execution_character_set("utf-8")
+# endif
 
 # define RIWO_DECL_EXPORT  __declspec(dllexport)
 # define RIWO_DECL_IMPORT  __declspec(dllimport)

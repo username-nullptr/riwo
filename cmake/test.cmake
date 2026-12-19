@@ -221,9 +221,50 @@ if (RIWO_BUILD_FUZZ_TESTS)
 		)
 		set(riwo_fuzzer_link_options /DEBUG /INCREMENTAL:NO)
 
+		if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+			# CMake invokes link.exe or lld-link directly. Reproduce clang-cl's
+			# runtime selection for both the probe and the test executables.
+			# LLVM ships its Windows fuzzer driver with the static release CRT.
+			# Include an STL header so the link probe also checks CRT compatibility.
+			if (NOT DEFINED CMAKE_MSVC_RUNTIME_LIBRARY)
+				set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
+			endif ()
+
+			string(PREPEND riwo_fuzzer_source "#include <vector>\n")
+
+			if (MSVC_CXX_ARCHITECTURE_ID STREQUAL "X86")
+				set(riwo_clang_arch i386)
+			elseif (MSVC_CXX_ARCHITECTURE_ID STREQUAL "ARM64")
+				set(riwo_clang_arch aarch64)
+			else ()
+				set(riwo_clang_arch x86_64)
+			endif ()
+
+			set(riwo_fuzzer_lib "clang_rt.fuzzer-${riwo_clang_arch}.lib")
+
+			execute_process(COMMAND "${CMAKE_CXX_COMPILER}" "--print-file-name=${riwo_fuzzer_lib}"
+				OUTPUT_VARIABLE riwo_fuzzer_path OUTPUT_STRIP_TRAILING_WHITESPACE
+			)
+			get_filename_component(riwo_clang_cl_runtime_dir "${riwo_fuzzer_path}" DIRECTORY)
+
+			set(riwo_clang_cl_asan_options
+				"/LIBPATH:${riwo_clang_cl_runtime_dir}"
+				"/DEFAULTLIB:clang_rt.asan_dynamic-${riwo_clang_arch}.lib"
+				"/WHOLEARCHIVE:clang_rt.asan_static_runtime_thunk-${riwo_clang_arch}.lib"
+				/DEBUG /INCREMENTAL:NO
+			)
+			set(riwo_fuzzer_compile_flags -fsanitize=fuzzer,address,undefined /Zi)
+			set(riwo_fuzzer_link_options ${riwo_clang_cl_asan_options} "/WHOLEARCHIVE:${riwo_fuzzer_lib}")
+
+			# At /Od LLVM can emit invalid associative .xdata sections for
+			# sanitizer-coverage-instrumented coroutine suspension wrappers.
+			add_compile_options("$<$<AND:$<CONFIG:Debug>,$<COMPILE_LANGUAGE:CXX>>:/O1>")
+		endif ()
+
 	elseif (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 		set(RIWO_FUZZER_STANDALONE TRUE)
 		set(riwo_fuzzer_source "int main() { return 0; }")
+
 		set(riwo_fuzzer_compile_flags
 			-fsanitize=address,undefined -fno-omit-frame-pointer
 			-fno-sanitize-recover=all

@@ -75,13 +75,13 @@ public:
 			error = make_error_code(errc::body_length_mismatch);
 			return 0;
 		}
-		const auto remaining = m_length - m_offset;
+		auto remaining = m_length - m_offset;
 
-		const auto requested = static_cast<std::streamsize>(std::min<uint64_t>(
+		auto requested = static_cast<std::streamsize>(std::min<uint64_t>(
 			remaining, std::min<uint64_t>(buffer.size(), std::numeric_limits<std::streamsize>::max())
 		));
 		m_stream->read(static_cast<char*>(buffer.data()), requested);
-		const auto count = m_stream->gcount();
+		auto count = m_stream->gcount();
 
 		if( count <= 0 )
 		{
@@ -149,17 +149,17 @@ private:
 		m_captured = true;
 		m_stream->seekg(0, std::ios::end);
 
-		const auto end = m_stream->tellg();
+		auto end = m_stream->tellg();
 		if( end < m_base )
 			throw_file_error();
 
-		const auto distance = end - m_base;
+		auto distance = end - m_base;
 		if( distance < 0 )
 			throw_file_error();
 
-		const auto available = static_cast<uint64_t>(distance);
-		const auto offset = span ? span->offset : 0;
-		const auto length = span ? span->length : available;
+		auto available = static_cast<uint64_t>(distance);
+		auto offset = span ? span->offset : 0;
+		auto length = span ? span->length : available;
 
 		if( offset > available or length > available - offset or
 			offset > static_cast<uint64_t>(std::numeric_limits<std::streamoff>::max()) )
@@ -248,7 +248,7 @@ public:
 				requested, *m_length - m_offset
 			));
 		}
-		if( const auto count = std::fread(buffer.data(), 1, requested, m_file); count != 0 )
+		if( auto count = std::fread(buffer.data(), 1, requested, m_file); count != 0 )
 		{
 			m_offset += count;
 			return count;
@@ -317,12 +317,12 @@ private:
 		m_base = c_file_tell(m_file);
 		if( m_base >= 0 and c_file_seek(m_file, 0, SEEK_END) == 0 )
 		{
-			const auto end = c_file_tell(m_file);
+			auto end = c_file_tell(m_file);
 			if( end >= m_base and c_file_seek(m_file, m_base, SEEK_SET) == 0 )
 			{
-				const auto available = static_cast<uint64_t>(end - m_base);
-				const auto offset = span ? span->offset : 0;
-				const auto length = span ? span->length : available;
+				auto available = static_cast<uint64_t>(end - m_base);
+				auto offset = span ? span->offset : 0;
+				auto length = span ? span->length : available;
 
 				if( offset > available or length > available - offset or
 					offset > static_cast<uint64_t>(std::numeric_limits<int64_t>::max() - m_base) )

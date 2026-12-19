@@ -165,7 +165,7 @@ auto basic_participant<Exec>::subscribe
 (core_concepts::text_p<char> auto &&topic, subscribe_options options, message_handler_t handler, Token &&token)
 	requires riwo::concepts::tf_opt_token<Token, error_code, subscription_t>
 {
-	const auto &owner = m_impl->m_domain;
+	auto &owner = m_impl->m_domain;
 	return detail::make_subscription<subscription_t>(owner.endpoint_binding().serial_executor(),
 		std::forward<Token>(token), [&](subscription_t &handle) {
 			return std::optional(handle.open(owner, std::forward<decltype(topic)>(topic),

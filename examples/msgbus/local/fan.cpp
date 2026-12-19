@@ -20,7 +20,7 @@ rb::subscription start_fan(rb::participant &bus, asio::any_io_executor worker)
 			if( request.text() == toggle )
 			{
 				running = not running;
-				const auto status = running ? "running" : "stopped";
+				auto status = running ? "running" : "stopped";
 
 				std::osyncstream(std::cout) << "[fan] switched to " << status << '\n';
 				state->publish(status);

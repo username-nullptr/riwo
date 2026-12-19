@@ -31,7 +31,7 @@ public:
 	void add(args_cache_t &cache, std::string_view rule,
 		std::string_view description, std::string_view identification)
 	{
-		const auto group = m_next_group++;
+		auto group = m_next_group++;
 		for(auto aliases = string_vector::from_string(rule, ",");
 			auto &alias : aliases)
 		{
@@ -118,11 +118,11 @@ public:
 		};
 		for(size_t i=1; i<args.size(); ++i)
 		{
-			const auto &arg = args[i];
+			auto &arg = args[i];
 
 			if( arg == "--" and not legacy )
 			{
-				const auto remaining = args.begin() + static_cast<std::ptrdiff_t>(i + 1);
+				auto remaining = args.begin() + static_cast<std::ptrdiff_t>(i + 1);
 				result.positional.insert(result.positional.end(), remaining, args.end());
 				break;
 			}
@@ -146,7 +146,7 @@ public:
 						.message = help(legacy)
 					};
 				}
-				const auto &version_text = arg == "--version" and not m_version.empty() ?
+				auto &version_text = arg == "--version" and not m_version.empty() ?
 					m_version : m_v;
 
 				if( is_version and not version_text.empty() )
@@ -238,7 +238,7 @@ public:
 			{
 				if( auto entry = m_commands.find(arg); entry != m_commands.end() )
 				{
-					const auto first = args.begin() + static_cast<std::ptrdiff_t>(i);
+					auto first = args.begin() + static_cast<std::ptrdiff_t>(i);
 					auto child = entry->second.parser->parse({first, args.end()});
 
 					child.command = child.command.empty() ?

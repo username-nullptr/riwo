@@ -106,7 +106,7 @@ void session::close(msgbus::detail::completion_t<> done)
 			if( not closing )
 				writers.push_back(writer);
 		}
-		for(const auto &writer : writers)
+		for(auto &writer : writers)
 			self->retire_writer(writer);
 
 		self->finish_close();
@@ -130,7 +130,7 @@ bool session::is_ready() const noexcept
 
 void session::listen(std::initializer_list<std::string> routes, msgbus::detail::completion_t<> done)
 {
-	const auto owner = m_owner.lock();
+	auto owner = m_owner.lock();
 	if( not owner or is_stopping() )
 	{
 		std::move(done)(asio::error::operation_aborted);
@@ -139,7 +139,7 @@ void session::listen(std::initializer_list<std::string> routes, msgbus::detail::
 	m_registering = routes.size();
 	m_on_registered = std::move(done);
 
-	for(const auto &route : routes)
+	for(auto &route : routes)
 	{
 		auto options = transport.subscription;
 		options.executor = serial;

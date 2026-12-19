@@ -58,7 +58,7 @@ public:
 		auto no_wait = [this]{
 			return join(-1ns);
 		};
-		auto wait_time = [](const auto &remaining)
+		auto wait_time = [](auto &remaining)
 		{
 			auto value = std::chrono::duration_cast
 				<std::chrono::nanoseconds>(remaining);
@@ -533,7 +533,7 @@ public:
 		auto read_result = m_detail.read(Channel, buffer(chunk));
 		while( read_result and *read_result != 0 )
 		{
-			const auto read_size = *read_result;
+			auto read_size = *read_result;
 			result.insert (
 				result.end(), chunk.begin(),
 				chunk.begin() + static_cast<ptrdiff_t>(read_size)
@@ -542,7 +542,7 @@ public:
 		}
 		if( not read_result )
 		{
-			if( const auto read_error = read_result.error(); not is_read_eof(read_error) )
+			if( auto read_error = read_result.error(); not is_read_eof(read_error) )
 			{
 				m_detail.protect_io_error(read_error);
 				return sys_unexpected(read_error);
@@ -683,8 +683,8 @@ public:
 	[[nodiscard]] static bool is_read_eof(const error_code &error) noexcept
 	{
 		const error_code eof_error = asio::error::eof;
-		const auto broken_pipe = std::make_error_condition(std::errc::broken_pipe);
-		const auto error_condition = error.default_error_condition();
+		auto broken_pipe = std::make_error_condition(std::errc::broken_pipe);
+		auto error_condition = error.default_error_condition();
 
 		return equivalent_error(error, eof_error) or
 			   equivalent_error(error_condition, broken_pipe);
@@ -891,7 +891,7 @@ auto basic_process<Exec>::join(Token &&token)
 	{
 		if( not m_impl )
 		{
-			const auto error = make_system_error_code(std::errc::invalid_argument);
+			auto error = make_system_error_code(std::errc::invalid_argument);
 			if constexpr( is_error_code_token_v<Token> )
 			{
 				token = error;
@@ -1262,7 +1262,7 @@ auto basic_process<Exec>::exec(Exec0 &&exec, const path_t &cmd,
 		}
 		catch(const std::system_error &exception)
 		{
-			const auto detach_error = exception.code();
+			auto detach_error = exception.code();
 			object->m_impl->cleanup_exec();
 			return sys_expected<int>(sys_unexpected(detach_error));
 		}
@@ -1270,7 +1270,7 @@ auto basic_process<Exec>::exec(Exec0 &&exec, const path_t &cmd,
 	}
 	else
 	{
-		const auto operation_error = object_expected ?
+		auto operation_error = object_expected ?
 			error_code{} : object_expected.error();
 
 		auto process_object = object_expected ?
@@ -1295,7 +1295,7 @@ auto basic_process<Exec>::exec(Exec0 &&exec, const path_t &cmd,
 			}
 			catch(...)
 			{
-				const auto operation_exception_error =
+				auto operation_exception_error =
 					exception_error(std::current_exception());
 
 				object->m_impl->cleanup_exec();
@@ -1303,7 +1303,7 @@ auto basic_process<Exec>::exec(Exec0 &&exec, const path_t &cmd,
 			}
 			if( not result )
 			{
-				const auto operation_result_error = result.error();
+				auto operation_result_error = result.error();
 				object->m_impl->cleanup_exec();
 				co_return sys_unexpected(operation_result_error);
 			}

@@ -77,11 +77,11 @@ void run_panel(rb::participant &bus, const std::string &id)
 		try {
 			if( line.starts_with("set ") )
 			{
-				const auto input = std::string_view(line).substr(4);
+				auto input = std::string_view(line).substr(4);
 				std::uint32_t value = 0;
 
-				const auto end = input.data() + input.size();
-				if( const auto [next, error] = std::from_chars(input.data(), end, value);
+				auto end = input.data() + input.size();
+				if( auto [next, error] = std::from_chars(input.data(), end, value);
 					error != std::errc{} or next != end or value > max_speed )
 					riwo::runtime_error::loc_throw("Enter a speed between 0 and 100");
 
@@ -93,7 +93,7 @@ void run_panel(rb::participant &bus, const std::string &id)
 
 			else if( line == "rebase" )
 			{
-				const auto view = panel.snapshot();
+				auto view = panel.snapshot();
 				if( not view.has_draft or not view.confirmed )
 					riwo::runtime_error::loc_throw("A draft and a confirmed revision are required");
 

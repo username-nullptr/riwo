@@ -44,7 +44,7 @@ sys_expected<library::path_t> library::impl::module::path() const
 	std::wstring result(MAX_PATH, L'\0');
 	for(;;)
 	{
-		const auto length = GetModuleFileNameW(m_handle, result.data(), static_cast<DWORD>(result.size()));
+		auto length = GetModuleFileNameW(m_handle, result.data(), static_cast<DWORD>(result.size()));
 		if( length == 0 )
 			return error_code(static_cast<int>(GetLastError()), system_category());
 

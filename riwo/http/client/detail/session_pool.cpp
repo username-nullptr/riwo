@@ -258,7 +258,7 @@ public:
 		std::lock_guard lock(m_mutex);
 		size_t result = 0;
 
-		for(const auto &[key, value] : m_buckets)
+		for(auto &[key, value] : m_buckets)
 		{
 			ignore_unused(key);
 			result += value.sessions.size();
@@ -271,10 +271,10 @@ public:
 		std::lock_guard lock(m_mutex);
 		size_t result = 0;
 
-		for(const auto &[key, value] : m_buckets)
+		for(auto &[key, value] : m_buckets)
 		{
 			ignore_unused(key);
-			for(const auto &item : value.sessions)
+			for(auto &item : value.sessions)
 			{
 				if( not item->busy and not item->session->closed() and
 					not item->session->draining() )
@@ -289,7 +289,7 @@ public:
 		std::lock_guard lock(m_mutex);
 		size_t result = 0;
 
-		for(const auto &[key, value] : m_buckets)
+		for(auto &[key, value] : m_buckets)
 		{
 			ignore_unused(key);
 			result += value.waiters.size();

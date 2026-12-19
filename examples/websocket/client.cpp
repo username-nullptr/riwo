@@ -81,7 +81,7 @@ try
 		<< "Subprotocol: " << stream.negotiated_subprotocol() << '\n'
 		<< "Echo: " << response.body << '\n';
 
-	const auto closed = stream.close (
+	auto closed = stream.close (
 		ws::close_frame(ws::close_code::normal_closure, "example complete")
 	);
 	std::cout << "Clean close: " << std::boolalpha << closed.clean << '\n';

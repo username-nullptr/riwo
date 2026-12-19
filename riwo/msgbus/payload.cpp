@@ -13,7 +13,7 @@ payload::payload(std::vector<std::byte> data) :
 		return ;
 
 	auto owner = std::make_shared<const std::vector<std::byte>>(std::move(data));
-	const auto *begin = owner->data();
+	auto *begin = owner->data();
 	m_data = std::shared_ptr<const std::byte>(std::move(owner), begin);
 }
 
@@ -24,7 +24,7 @@ payload::payload(std::string data) :
 		return ;
 
 	auto owner = std::make_shared<const std::string>(std::move(data));
-	const auto *begin = std::as_bytes(std::span(*owner)).data();
+	auto *begin = std::as_bytes(std::span(*owner)).data();
 	m_data = std::shared_ptr<const std::byte>(std::move(owner), begin);
 }
 
@@ -36,10 +36,10 @@ payload::payload(std::span<const std::byte> data) : m_size(data.size())
 #if defined(__cpp_lib_smart_ptr_for_overwrite) && __cpp_lib_smart_ptr_for_overwrite >= 202002L
 	auto owner = std::make_shared_for_overwrite<std::byte[]>(data.size());
 	std::ranges::copy(data, owner.get());
-	const auto *begin = owner.get();
+	auto *begin = owner.get();
 #else //202002
 	auto owner = std::make_shared<const std::vector<std::byte>>(data.begin(), data.end());
-	const auto *begin = owner->data();
+	auto *begin = owner->data();
 #endif //202002
 	m_data = std::shared_ptr<const std::byte>(std::move(owner), begin);
 }

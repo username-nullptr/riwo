@@ -372,6 +372,9 @@ if (MSVC)
 			"RIWO_BUILD_FUZZ_TESTS=ON"
 			"RIWO_BUILD_STATIC=OFF"
 	)
+endif ()
+
+if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
 	add_riwo_configure_case(msvc-fuzzer-with-stress
 		ERROR "Fuzz tests can combine with stress tests only under Clang"
 		OPTIONS
@@ -383,8 +386,15 @@ if (MSVC)
 endif ()
 
 if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+	set(riwo_clang_fuzz_options)
+
+	if (MSVC)
+		list(APPEND riwo_clang_fuzz_options "RIWO_BUILD_STATIC=ON")
+	endif ()
+
 	add_riwo_configure_case(clang-fuzzer-with-stress SUCCESS
 		OPTIONS
+			${riwo_clang_fuzz_options}
 			"BUILD_TESTING=ON"
 			"RIWO_BUILD_FUZZ_TESTS=ON"
 			"RIWO_BUILD_STRESS_TESTS=ON"
@@ -397,6 +407,7 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 	)
 	add_riwo_configure_case(http-fuzzer SUCCESS
 		OPTIONS
+			${riwo_clang_fuzz_options}
 			"BUILD_TESTING=ON"
 			"RIWO_BUILD_FUZZ_TESTS=ON"
 			"RIWO_BUILD_EXAMPLES=OFF"

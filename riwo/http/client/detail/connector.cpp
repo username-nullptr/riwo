@@ -38,7 +38,7 @@ namespace riwo::http::detail { namespace
 		if( error )
 			return endpoints;
 
-		for(const auto &value : results)
+		for(auto &value : results)
 			endpoints.emplace_back(value.endpoint());
 		return endpoints;
 	}
@@ -54,7 +54,7 @@ namespace riwo::http::detail { namespace
 		error = resolve_error;
 		if( not error )
 		{
-			for(const auto &value : results)
+			for(auto &value : results)
 				endpoints.emplace_back(value.endpoint());
 		}
 		completed = true;
@@ -80,10 +80,10 @@ void connect_with_timeout(Socket &socket, const std::vector<asio::ip::tcp::endpo
 		return ;
 	}
 #if !defined(_WIN32)
-	const auto deadline = std::chrono::steady_clock::now() + timeout;
-	for(const auto &endpoint : endpoints)
+	auto deadline = std::chrono::steady_clock::now() + timeout;
+	for(auto &endpoint : endpoints)
 	{
-		const auto remaining = std::chrono::duration_cast
+		auto remaining = std::chrono::duration_cast
 			<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now());
 
 		if( remaining.count() <= 0 )
@@ -99,7 +99,7 @@ void connect_with_timeout(Socket &socket, const std::vector<asio::ip::tcp::endpo
 		if( error )
 			return ;
 
-		const auto native_result = ::connect(socket.native_handle(),
+		auto native_result = ::connect(socket.native_handle(),
 			endpoint.data(), static_cast<socklen_t>(endpoint.size())
 		);
 		if( native_result != 0 and errno != EINPROGRESS and errno != EWOULDBLOCK )
@@ -116,7 +116,7 @@ void connect_with_timeout(Socket &socket, const std::vector<asio::ip::tcp::endpo
 				.events = POLLOUT,
 				.revents = 0
 			};
-			const auto result = ::poll(&descriptor, 1, static_cast<int>(remaining.count()));
+			auto result = ::poll(&descriptor, 1, static_cast<int>(remaining.count()));
 			if( result == 0 )
 			{
 				error = asio::error::make_error_code(asio::error::timed_out);
@@ -159,7 +159,7 @@ void connect_with_timeout(Socket &socket, const std::vector<asio::ip::tcp::endpo
 
 	jthread watchdog([&]
 	{
-		const auto deadline = std::chrono::steady_clock::now() + timeout;
+		auto deadline = std::chrono::steady_clock::now() + timeout;
 
 		while( not finished and std::chrono::steady_clock::now() < deadline )
 			std::this_thread::sleep_for(std::chrono::milliseconds(5));
@@ -195,7 +195,7 @@ void tls_handshake_with_timeout
 
 	jthread watchdog([&]
 	{
-		const auto deadline = std::chrono::steady_clock::now() + timeout;
+		auto deadline = std::chrono::steady_clock::now() + timeout;
 
 		while( not finished and std::chrono::steady_clock::now() < deadline )
 			std::this_thread::sleep_for(std::chrono::milliseconds(5));
@@ -258,7 +258,7 @@ struct proxy_target
 #if RIWO_OPENSSL_SUPPORT
 [[nodiscard]] std::string proxy_connect_request(const session_key &key)
 {
-	const auto authority = origin_authority(key);
+	auto authority = origin_authority(key);
 	auto result = "CONNECT " + authority + " HTTP/1.1\r\nHost: " + authority + "\r\n";
 
 	if( key.proxy.authorization )
@@ -542,7 +542,7 @@ socks5_connect_async(asio::ip::tcp::socket &socket, const session_key &key)
 
 	if( rule.starts_with('[') )
 	{
-		const auto close = rule.find(']');
+		auto close = rule.find(']');
 		if( close == std::string_view::npos )
 			return false;
 
@@ -576,7 +576,7 @@ socks5_connect_async(asio::ip::tcp::socket &socket, const session_key &key)
 		}
 	}
 
-	if( const auto slash = rule.rfind('/'); slash != std::string_view::npos )
+	if( auto slash = rule.rfind('/'); slash != std::string_view::npos )
 	{
 		unsigned prefix = 0;
 		auto parsed = std::from_chars (
@@ -648,11 +648,11 @@ try
 	if( text.find("://") == std::string::npos )
 		text.insert(0, "http://");
 
-	const auto scheme_end = text.find("://");
-	const auto authority_begin = scheme_end + 3;
+	auto scheme_end = text.find("://");
+	auto authority_begin = scheme_end + 3;
 
-	const auto authority_end = text.find_first_of("/?#", authority_begin);
-	const auto at = text.rfind('@', authority_end);
+	auto authority_end = text.find_first_of("/?#", authority_begin);
+	auto at = text.rfind('@', authority_end);
 
 	proxy_environment result {};
 	if( at != std::string::npos and at >= authority_begin )
@@ -660,7 +660,7 @@ try
 		const std::string_view user_info (
 			text.data() + authority_begin, at - authority_begin
 		);
-		const auto colon = user_info.find(':');
+		auto colon = user_info.find(':');
 
 		result.username = from_percent_encoding(user_info.substr(0, colon));
 		result.password = colon == std::string_view::npos ?
@@ -767,7 +767,7 @@ void mix(size_t &seed, size_t value) noexcept
 [[nodiscard]] std::vector<protocol> alpn_preference(const session_key &key)
 {
 	std::vector<protocol> result;
-	for(const auto value : key.protocols.preference)
+	for(auto value : key.protocols.preference)
 	{
 		if( not alpn_advertisable(value) )
 			continue;
@@ -1157,8 +1157,8 @@ public:
 		if( key.proxy.endpoint and not proxy )
 			return sys_unexpected(make_error_code(errc::invalid_target));
 
-		const auto connect_host = proxy ? proxy->host : key.host;
-		const auto connect_port = proxy ? proxy->port : key.port;
+		auto connect_host = proxy ? proxy->host : key.host;
+		auto connect_port = proxy ? proxy->port : key.port;
 
 		auto endpoints = resolve_with_timeout (
 			m_exec, connect_host, connect_port, config.timeout.connect, error
@@ -1213,7 +1213,7 @@ public:
 #if RIWO_OPENSSL_SUPPORT
 		if( proxy and proxy->type == proxy_type::http )
 		{
-			const auto request = proxy_connect_request(key);
+			auto request = proxy_connect_request(key);
 
 			tcp->set_read_timeout(config.timeout.connect);
 			tcp->set_write_timeout(config.timeout.connect);
@@ -1227,7 +1227,7 @@ public:
 
 			while( reply.find("\r\n\r\n") == std::string::npos )
 			{
-				const auto read = tcp->read_some_sync(riwo::buffer(buffer), error);
+				auto read = tcp->read_some_sync(riwo::buffer(buffer), error);
 				if( error )
 					return sys_unexpected(error);
 
@@ -1248,10 +1248,10 @@ public:
 				return sys_unexpected(make_error_code(errc::connection_protocol_error));
 
 			uint16_t code = 0;
-			const auto code_text = std::string_view(reply)
+			auto code_text = std::string_view(reply)
 				.substr(first + 1, second - first - 1);
 
-			const auto parsed_code = std::from_chars (
+			auto parsed_code = std::from_chars (
 				code_text.data(), code_text.data() + code_text.size(), code
 			);
 			if( parsed_code.ec != std::errc{} or
@@ -1449,7 +1449,7 @@ size_t session_key_hash::operator()(const session_key &value) const noexcept
 	mix(seed, std::hash<bool>{}(value.tls.verify_peer));
 	mix(seed, std::hash<std::string>{}(value.tls.certificate_authority_file));
 
-	for(const auto protocol_value : value.protocols.preference)
+	for(auto protocol_value : value.protocols.preference)
 		mix(seed, static_cast<size_t>(protocol_value) + 17U);
 
 	mix(seed, static_cast<size_t>(value.protocols.requirement) + 31U);
@@ -1464,7 +1464,7 @@ size_t session_key_hash::operator()(const session_key &value) const noexcept
 
 session_key make_session_key(const request_head &head, const client_config &config)
 {
-	const auto scheme = lower(head.scheme.empty() ?
+	auto scheme = lower(head.scheme.empty() ?
 		std::string_view(head.url.protocol()) : std::string_view(head.scheme));
 
 	uint16_t port = head.url.port();
@@ -1609,7 +1609,7 @@ sys_expected<protocol> negotiate_protocol
 		return sys_unexpected(make_error_code(errc::invalid_target));
 
 	std::vector<protocol> eligible {};
-	for(const auto value : policy.preference)
+	for(auto value : policy.preference)
 	{
 		if( value == protocol::v1_0 )
 		{

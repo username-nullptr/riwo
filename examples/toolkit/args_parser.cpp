@@ -40,10 +40,10 @@ int main(int argc, const char *const argv[])
 	if( not command.empty() )
 		std::cout << "command = " << command << '\n';
 
-	for(const auto &[name, value] : options)
+	for(auto &[name, value] : options)
 		std::cout << name << " = " << value.to_string() << '\n';
 
-	for(const auto &argument : positional)
+	for(auto &argument : positional)
 		std::cout << "positional = " << argument << '\n';
 	return 0;
 }

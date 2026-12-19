@@ -47,7 +47,7 @@ request &request::set_source(concepts::body_source_model_p auto &&source_value)
 	auto value = detail::make_body_source (
 		std::forward<decltype(source_value)>(source_value)
 	);
-	const auto size = value->size();
+	auto size = value->size();
 
 	m_impl->m_body.reset();
 	m_impl->m_source = std::move(value);

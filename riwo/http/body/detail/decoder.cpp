@@ -6,6 +6,8 @@
 
 #include <zlib.h>
 
+#include <utility>
+
 namespace riwo::http::detail { namespace
 {
 
@@ -21,7 +23,7 @@ struct RIWO_DECL_HIDDEN decoding_body_reader_adapter::impl
 	impl(std::shared_ptr<body_reader_state> source_value, std::string encoding_value) :
 		m_source(std::move(source_value)), m_encoding(std::move(encoding_value))
 	{
-		const auto window = m_encoding == "gzip" ?
+		auto window = m_encoding == "gzip" ?
 			16 + MAX_WBITS : MAX_WBITS;
 
 		m_stream.zalloc = Z_NULL;
@@ -68,7 +70,7 @@ bool decoding_body_reader_adapter::fill_input_sync(error_code &error)
 	auto &state = *m_impl;
 	while( state.m_input_begin == state.m_input_end and not state.m_source_eof )
 	{
-		const auto read = state.m_source->read_some(buffer(state.m_input), error);
+		auto read = state.m_source->read_some(buffer(state.m_input), error);
 		if( error )
 			return false;
 
@@ -113,9 +115,9 @@ bool decoding_body_reader_adapter::inflate_step
 	state.m_stream.avail_out = static_cast<uInt>(std::min<std::size_t>(
 		buffer.size() - produced, std::numeric_limits<uInt>::max()
 	));
-	const auto input_before = state.m_stream.avail_in;
-	const auto output_before = state.m_stream.avail_out;
-	const auto result = inflate(&state.m_stream, Z_NO_FLUSH);
+	auto input_before = state.m_stream.avail_in;
+	auto output_before = state.m_stream.avail_out;
+	auto result = inflate(&state.m_stream, Z_NO_FLUSH);
 
 	state.m_input_begin += input_before - state.m_stream.avail_in;
 	produced += output_before - state.m_stream.avail_out;
@@ -139,7 +141,7 @@ bool decoding_body_reader_adapter::drain_source_sync(error_code &error)
 	std::array<std::byte,4096> buffer {};
 	while( not state.m_source_eof )
 	{
-		const auto read = state.m_source->read_some(riwo::buffer(buffer), error);
+		auto read = state.m_source->read_some(riwo::buffer(buffer), error);
 		if( error )
 			return false;
 		if( read.eof )
@@ -204,7 +206,7 @@ class RIWO_DECL_HIDDEN decoding_body_reader_adapter::async_operation final :
 public:
 	async_operation
 	(decoding_body_reader_adapter_ptr owner_value, mutable_buffer target, read_handler_t completion) :
-		m_owner(std::move(owner_value)), m_target(target),
+		m_owner(std::move(owner_value)), m_target(std::move(target)),
 		m_handler(std::move(completion)) {}
 
 	void start() {

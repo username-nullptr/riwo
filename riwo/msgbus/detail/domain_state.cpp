@@ -308,7 +308,7 @@ void domain_state::close_endpoint(const subscription_state_ptr &subscriber)
 	queue_topic(subscriber->endpoint.topic,
 	[this, subscriber, done = std::move(wait_for_callback)]() mutable
 	{
-		const auto &topic = subscriber->endpoint.topic;
+		auto &topic = subscriber->endpoint.topic;
 		m_topics.at(topic).subscribers.erase(subscriber->queue);
 
 		remove_registration(topic,
@@ -399,7 +399,7 @@ void domain_state::register_subscription(const subscription_state_ptr &subscribe
 {
 	auto complete = [this, subscriber](error_code error)
 	{
-		const auto &topic = subscriber->endpoint.topic;
+		auto &topic = subscriber->endpoint.topic;
 		auto &entry = m_topics.at(topic);
 
 		if( not error )
@@ -430,7 +430,7 @@ void domain_state::register_subscription(const subscription_state_ptr &subscribe
 		complete(asio::error::operation_aborted);
 		return ;
 	}
-	const auto &topic = subscriber->endpoint.topic;
+	auto &topic = subscriber->endpoint.topic;
 	if( m_topics.at(topic).registered )
 	{
 		complete({});
@@ -478,8 +478,8 @@ void domain_state::subscribe_on_strand(const subscription_state_ptr &subscriber)
 		finish_registration(subscriber, error);
 		return ;
 	}
-	const auto &topic = subscriber->endpoint.topic;
-	const auto wildcard = is_all_topics(topic);
+	auto &topic = subscriber->endpoint.topic;
+	auto wildcard = is_all_topics(topic);
 
 	if( not wildcard and not valid_topic(topic) )
 	{
@@ -565,18 +565,18 @@ sys_expected<void> domain_state::deliver(message value, reliability delivery, pu
 
 	if( value.source.domain != m_name or not valid_topic(value.source.topic) )
 	{
-		const auto error = make_error_code(errc::invalid_message);
+		auto error = make_error_code(errc::invalid_message);
 		reporter()(error, std::move(value.source), value.id);
 		return sys_unexpected(error);
 	}
-	const auto size = value.bytes().size();
+	auto size = value.bytes().size();
 	if( m_supported.max_payload_bytes and size > *m_supported.max_payload_bytes )
 	{
-		const auto error = make_error_code(errc::message_too_large);
+		auto error = make_error_code(errc::message_too_large);
 		reporter()(error, std::move(value.source), value.id);
 		return sys_unexpected(error);
 	}
-	const auto expired = [&]{
+	auto expired = [&]{
 		return options.deadline and std::chrono::steady_clock::now() >= *options.deadline;
 	};
 	if( expired() )
@@ -633,7 +633,7 @@ sys_expected<void> domain_state::deliver(message value, reliability delivery, pu
 	if( inline_count == 0 )
 		return sys_unexpected(make_error_code(errc::no_subscribers));
 
-	const auto matching = std::span(inline_matches).first(inline_count);
+	auto matching = std::span(inline_matches).first(inline_count);
 	auto shared = std::make_shared<const message>(std::move(value));
 
 	// Reserve every slot and schedule the drains before committing to any queue.

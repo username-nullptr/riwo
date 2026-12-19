@@ -34,7 +34,7 @@ sys_expected<optional<message>> reassembly_table::accept
 		message value{std::move(address), part.id, part.payload};
 		return optional{std::move(value)};
 	}
-	const auto identity = std::make_pair(sender, part.id);
+	auto identity = std::make_pair(sender, part.id);
 	auto found = m_entries.find(identity);
 
 	if( found != m_entries.end() and found->second.expired(now, m_timeout) )
@@ -48,8 +48,8 @@ sys_expected<optional<message>> reassembly_table::accept
 		if( part.total > m_max_bytes or part.count > m_max_bytes - part.total )
 			return sys_unexpected(make_error_code(errc::reassembly_limit));
 
-		const auto required = part.total + part.count;
-		const auto has_space = [&] {
+		auto required = part.total + part.count;
+		auto has_space = [&] {
 			return m_entries.size() < m_max_entries and required <= m_max_bytes - m_bytes;
 		};
 		if( not has_space() )
@@ -108,9 +108,9 @@ void reassembly_table::expire(clock_t::time_point now)
 
 void reassembly_table::reclaim(clock_t::time_point now, std::chrono::milliseconds idle_limit)
 {
-	std::erase_if(m_entries, [this, now, idle_limit](const auto &entry)
+	std::erase_if(m_entries, [this, now, idle_limit](auto &entry)
 	{
-		const auto idle = std::chrono::duration_cast
+		auto idle = std::chrono::duration_cast
 			<std::chrono::milliseconds>(now - entry.second.last_progress);
 
 		if( not entry.second.expired(now, m_timeout) and idle < idle_limit )

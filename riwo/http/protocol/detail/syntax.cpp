@@ -27,7 +27,7 @@ bool comma_list_contains(std::string_view value,std::string_view token) noexcept
 {
 	for(;;)
 	{
-		const auto comma = value.find(',');
+		auto comma = value.find(',');
 		if( strtls::ascii_equal(trim_ows(value.substr(0, comma)), token, false) )
 			return true;
 

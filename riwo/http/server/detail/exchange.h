@@ -42,6 +42,9 @@ public:
 	[[nodiscard]] bool should_compress(const response_head &head, optional<uint64_t> length) const noexcept;
 	[[nodiscard]] bool prepare_compression(response_head &head, optional<uint64_t> length);
 
+	[[nodiscard]] optional<file_response_source> prepare_file (
+		response_head &head, std::filesystem::path path, file_response_options options
+	);
 	void respond(response_head head, const body_spec& spec, error_code &error) noexcept;
 	void respond(response_head head, const body_spec& spec, operation_handler_t handler);
 
@@ -654,13 +657,13 @@ auto basic_server_exchange<Exec>::respond_file
 
 		path = std::move(*resolved);
 	}
-	file_response_source source(std::move(path), request(), std::move(options));
-	auto head = source.response();
+	response_head head {};
+	auto source = m_impl->m_state->prepare_file(head, std::move(path), std::move(options));
 
-	if( not source.has_body() )
+	if( not source )
 		return respond(std::move(head), body_spec::empty(), std::forward<Token>(token));
 
-	return respond(std::move(head), std::move(source), std::forward<Token>(token));
+	return respond(std::move(head), std::move(*source), std::forward<Token>(token));
 }
 
 template <core_concepts::exec Exec>

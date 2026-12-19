@@ -22,7 +22,7 @@ namespace riwo::http { namespace
 	if( value.empty() or (value.front() != '0' and value.front() != '1') )
 		return {};
 
-	const auto whole = value.front();
+	auto whole = value.front();
 	value.remove_prefix(1);
 
 	if( value.empty() )
@@ -38,7 +38,7 @@ namespace riwo::http { namespace
 	double fraction = 0;
 	double divisor = 1;
 
-	for(const auto digit : value)
+	for(auto digit : value)
 	{
 		if( digit < '0' or digit > '9' or (whole == '1' and digit != '0') )
 			return {};
@@ -66,7 +66,7 @@ constexpr size_t gzip_io_buffer_size = 64 * 1024;
 double content_coding_quality(std::string_view value, std::string_view coding) noexcept
 try
 {
-	const auto wanted = lower(detail::trim_ows(coding));
+	auto wanted = lower(detail::trim_ows(coding));
 	size_t begin = 0;
 
 	optional<double> explicit_value {};
@@ -74,12 +74,12 @@ try
 
 	while( begin <= value.size() )
 	{
-		const auto comma = value.find(',', begin);
+		auto comma = value.find(',', begin);
 		auto item = value.substr(begin, comma == std::string_view::npos ?
 			value.size() - begin : comma - begin
 		);
-		const auto semicolon = item.find(';');
-		const auto name = lower(detail::trim_ows(item.substr(0, semicolon)));
+		auto semicolon = item.find(';');
+		auto name = lower(detail::trim_ows(item.substr(0, semicolon)));
 
 		double result = 1.;
 		bool valid = not name.empty();
@@ -87,7 +87,7 @@ try
 		if( semicolon != std::string_view::npos )
 		{
 			auto parameter = detail::trim_ows(item.substr(semicolon + 1));
-			const auto equal = parameter.find('=');
+			auto equal = parameter.find('=');
 			optional<double> parsed {};
 
 			if( equal != std::string_view::npos and
@@ -122,7 +122,7 @@ catch(...) {
 bool is_precompressed_mime_type(std::string_view value) noexcept
 try
 {
-	const auto type = lower(detail::trim_ows (
+	auto type = lower(detail::trim_ows (
 		value.substr(0, value.find(';'))
 	));
 	if( type.empty() or type == "application/octet-stream" )
@@ -143,7 +143,7 @@ catch(...) {
 bool is_compressible_mime_type(std::string_view value) noexcept
 try
 {
-	const auto type = lower(detail::trim_ows (
+	auto type = lower(detail::trim_ows (
 		value.substr(0, value.find(';'))
 	));
 	if( is_precompressed_mime_type(type) )
@@ -232,10 +232,10 @@ sys_expected<std::string> gzip_encoder::append(std::string_view data, bool finis
 	std::array<unsigned char,gzip_io_buffer_size> buffer {};
 
 	size_t offset = 0;
-	bool first = true;
+	bool first;
 	do {
 		first = false;
-		const auto input_size = static_cast<uInt>(std::min<size_t>(
+		auto input_size = static_cast<uInt>(std::min<size_t>(
 			data.size() - offset, std::numeric_limits<uInt>::max()
 		));
 		m_impl->stream.next_in = reinterpret_cast<Bytef*>(
@@ -243,10 +243,10 @@ sys_expected<std::string> gzip_encoder::append(std::string_view data, bool finis
 		);
 		m_impl->stream.avail_in = input_size;
 
-		const auto flush = finish and offset + input_size == data.size() ?
+		auto flush = finish and offset + input_size == data.size() ?
 			Z_FINISH : Z_NO_FLUSH;
 
-		int result = Z_OK;
+		int result;
 		do {
 			m_impl->stream.next_out = buffer.data();
 			m_impl->stream.avail_out = static_cast<uInt>(buffer.size());
@@ -382,7 +382,7 @@ sys_expected<std::string> gzip_decoder::append(std::string_view data, bool finis
 	size_t offset = 0;
 	while( offset < data.size() )
 	{
-		const auto input_size = static_cast<uInt>(std::min<size_t>(
+		auto input_size = static_cast<uInt>(std::min<size_t>(
 			data.size() - offset, std::numeric_limits<uInt>::max()
 		));
 		m_impl->stream.next_in = reinterpret_cast<Bytef*>(
@@ -390,7 +390,7 @@ sys_expected<std::string> gzip_decoder::append(std::string_view data, bool finis
 		);
 		m_impl->stream.avail_in = input_size;
 
-		int result = Z_OK;
+		int result;
 		do {
 			m_impl->stream.next_out = buffer.data();
 			m_impl->stream.avail_out = static_cast<uInt>(buffer.size());
@@ -399,7 +399,7 @@ sys_expected<std::string> gzip_decoder::append(std::string_view data, bool finis
 			if( result != Z_OK and result != Z_STREAM_END )
 				return sys_unexpected(codec_error());
 
-			const auto produced = buffer.size() - m_impl->stream.avail_out;
+			auto produced = buffer.size() - m_impl->stream.avail_out;
 			if( produced > m_impl->max_output - std::min(m_impl->output, m_impl->max_output) )
 				return sys_unexpected(make_system_error_code(std::errc::file_too_large));
 
@@ -412,7 +412,7 @@ sys_expected<std::string> gzip_decoder::append(std::string_view data, bool finis
 				m_impl->stream.avail_out == 0
 			)
 		);
-		const auto consumed = input_size - m_impl->stream.avail_in;
+		auto consumed = input_size - m_impl->stream.avail_in;
 		offset += consumed;
 
 		if( result == Z_STREAM_END )

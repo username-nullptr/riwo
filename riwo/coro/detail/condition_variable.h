@@ -124,13 +124,13 @@ awaitable<bool> condition_variable::wait_until
 (concepts::sched auto &&exec, unique_lock<Mutex> &lock, const time_point<Clock,Duration> &atime)
 {
 	auto _exec = get_executor_helper(std::forward<decltype(exec)>(exec));
-	const auto now = Clock::now();
+	auto now = Clock::now();
 
-	const auto wait_time = atime <= now ?
+	auto wait_time = atime <= now ?
 		asio::steady_timer::duration::zero() :
 		std::chrono::duration_cast<asio::steady_timer::duration>(atime - now);
 
-	const auto deadline = asio::steady_timer::clock_type::now() + wait_time;
+	auto deadline = asio::steady_timer::clock_type::now() + wait_time;
 	auto notified = co_await detail::condition_variable_wait (
 		m_impl, _exec, [&lock] { lock.unlock(); }, deadline
 	);

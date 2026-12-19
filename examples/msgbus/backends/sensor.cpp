@@ -17,7 +17,7 @@ riwo::awaitable<void> send_readings(rb::participant &telemetry)
 	asio::steady_timer cadence(co_await asio::this_coro::executor);
 	auto deadline = std::chrono::steady_clock::now() + 3s;
 
-	for(const auto temperature : temperatures)
+	for(auto temperature : temperatures)
 	{
 		cadence.expires_after(100ms);
 		co_await cadence.async_wait(riwo::use_awaitable);

@@ -66,7 +66,7 @@ bool utf8_validator::consume(std::string_view text) noexcept
 {
 	return std::ranges::all_of(text, [this](auto value)
 	{
-		const auto byte = static_cast<uint8_t>(value);
+		auto byte = static_cast<uint8_t>(value);
 		if( m_impl->m_remaining != 0 )
 		{
 			if( byte < m_impl->m_lower or byte > m_impl->m_upper )

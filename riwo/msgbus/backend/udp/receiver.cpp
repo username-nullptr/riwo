@@ -198,7 +198,7 @@ private:
 
 	void receive(std::span<const std::byte> bytes)
 	{
-		const auto now = clock_t::now();
+		auto now = clock_t::now();
 		if( not accept(bytes.size(), now) )
 			return ;
 

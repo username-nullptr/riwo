@@ -97,7 +97,7 @@ void automatic_ping::timer_completed(error_code error) noexcept
 			RIWO_UNUSED(payload);
 			self->write_completed(write_error);
 		});
-		const auto body = const_buffer(payload->data(), payload->size());
+		auto body = const_buffer(payload->data(), payload->size());
 		m_write_fn(owner.get(), body, std::move(handler));
 	}
 	catch(...) {

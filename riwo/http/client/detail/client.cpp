@@ -43,14 +43,14 @@ try
 	if( require_unbound and value.has_body_source() )
 		return sys_unexpected(make_error_code(errc::operation_not_permitted));
 
-	const auto &url = value.url();
-	const auto scheme = lower(url.protocol());
+	auto &url = value.url();
+	auto scheme = lower(url.protocol());
 
 	if( not url.is_valid() or (scheme != "http" and scheme != "https") or
 		url.host().empty() or url.has_fragment() or not ascii(url.host()) )
 		return sys_unexpected(make_error_code(errc::invalid_target));
 
-	for(const auto &header : value.headers())
+	for(auto &header : value.headers())
 	{
 		if( owned_header(header.name) )
 			return sys_unexpected(make_error_code(errc::invalid_field_name));
@@ -68,14 +68,14 @@ try
 			return sys_unexpected(make_error_code(errc::body_length_mismatch));
 	}
 	std::string authority;
-	const auto host = lower(url.host());
+	auto host = lower(url.host());
 
 	if( host.find(':') != std::string::npos )
 		authority = "[" + host + "]";
 	else
 		authority = host;
 
-	const auto default_port = scheme == "http" ? 80 : 443;
+	auto default_port = scheme == "http" ? 80 : 443;
 	if( url.port() != 0 and url.port() != default_port )
 		authority += ":" + std::to_string(url.port());
 
@@ -156,7 +156,7 @@ void add_proxy_authorization(request_head &head, const client_config &config)
 	if( head.scheme != "http" or head.headers.find_first("Proxy-Authorization") )
 		return ;
 
-	const auto key = make_session_key(head, config);
+	auto key = make_session_key(head, config);
 	if( not key.proxy.endpoint )
 		return ;
 
@@ -258,7 +258,7 @@ catch(...) {
 	else if( not policy.retry_non_idempotent )
 		return false;
 
-	const auto source = request_access::source(value);
+	auto source = request_access::source(value);
 	return not source or source->replayable();
 }
 
@@ -293,7 +293,7 @@ catch(...) {
 (const request &value, const reply_head &head, const redirect_policy &policy, error_code &error) noexcept
 {
 	error.clear();
-	const auto code = head.status.code();
+	auto code = head.status.code();
 
 	if( code != 301 and code != 302 and code != 303 and
 		code != 307 and code != 308 )
@@ -302,7 +302,7 @@ catch(...) {
 	if( request_access::redirect_count(value) >= policy.max_redirects )
 		return {};
 
-	const auto location = head.headers.find_first("Location");
+	auto location = head.headers.find_first("Location");
 	if( not location )
 		return {};
 
@@ -313,8 +313,8 @@ catch(...) {
 			error = make_error_code(errc::invalid_target);
 			return {};
 		}
-		const auto from_scheme = lower(value.url().protocol());
-		const auto to_scheme = lower(target.protocol());
+		auto from_scheme = lower(value.url().protocol());
+		auto to_scheme = lower(target.protocol());
 
 		if( to_scheme != "http" and to_scheme != "https" )
 		{
@@ -333,11 +333,11 @@ catch(...) {
 			next_method = method::get;
 			drop_body = true;
 		}
-		const auto source = request_access::source(value);
+		auto source = request_access::source(value);
 		if( not drop_body and source and not source->replayable() )
 			return {};
 
-		const auto strip_credentials = not same_origin(value.url(), target);
+		auto strip_credentials = not same_origin(value.url(), target);
 
 		auto next = std::make_unique<request>(
 			request_access::clone(value, std::move(target), std::move(next_method),
@@ -452,7 +452,7 @@ void client_state::open(const request &request_value, body_spec spec, open_handl
 
 void client_state::capture_cookies(const url &origin, const reply_head &head) noexcept
 {
-	const auto store = cookie_store();
+	auto store = cookie_store();
 	if( not store )
 		return ;
 	try {
@@ -552,7 +552,7 @@ send_result client_state::send(request request_value, error_code &error) noexcep
 
 		if( error )
 		{
-			const auto delivery = active_stream->delivery();
+			auto delivery = active_stream->delivery();
 			active_stream->cancel();
 
 			send_result retried {};
@@ -576,7 +576,7 @@ send_result client_state::send(request request_value, error_code &error) noexcep
 		);
 		if( error )
 		{
-			const auto delivery = active_stream->delivery();
+			auto delivery = active_stream->delivery();
 			source->cancel();
 			active_stream->cancel();
 
@@ -589,7 +589,7 @@ send_result client_state::send(request request_value, error_code &error) noexcep
 	auto reply_head_value = active_stream->wait_response_sync(error);
 	if( error )
 	{
-		const auto delivery = active_stream->delivery();
+		auto delivery = active_stream->delivery();
 		if( source )
 			source->cancel();
 
@@ -640,7 +640,7 @@ send_result client_state::send(request request_value, error_code &error) noexcep
 	body->set_ready();
 	if( download_progress )
 	{
-		const auto total = content_length(reply_head_value).value_or(0);
+		auto total = content_length(reply_head_value).value_or(0);
 		body = make_progress_body_reader (
 			std::move(body), total, std::move(download_progress)
 		);
@@ -812,7 +812,7 @@ struct send_operation : std::enable_shared_from_this<send_operation>
 
 				if( self->download_progress )
 				{
-					const auto total = content_length(head).value_or(0);
+					auto total = content_length(head).value_or(0);
 					inbound_body = make_progress_body_reader(std::move(inbound_body), total,
 						self->download_progress);
 				}
@@ -870,7 +870,7 @@ struct send_operation : std::enable_shared_from_this<send_operation>
 
 		void fail(error_code error)
 		{
-			const auto delivery = active_stream ?
+			auto delivery = active_stream ?
 				active_stream->delivery() : request_delivery::not_started;
 
 			if( source )

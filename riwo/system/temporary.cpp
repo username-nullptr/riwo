@@ -31,7 +31,7 @@ create_temporary_path(const std::filesystem::path &parent, bool directory)
 	else
 		directory_path = parent;
 
-	const auto root = fs::absolute(directory_path, error);
+	auto root = fs::absolute(directory_path, error);
 	if( error )
 		return sys_unexpected(error);
 
@@ -42,7 +42,7 @@ create_temporary_path(const std::filesystem::path &parent, bool directory)
 	for( int attempt = 0; attempt < 16; ++attempt )
 	{
 		GUID id {};
-		if( const auto result = CoCreateGuid(&id); FAILED(result) )
+		if( auto result = CoCreateGuid(&id); FAILED(result) )
 			return sys_unexpected(error_code(static_cast<int>(HRESULT_CODE(result)), system_category()));
 
 		wchar_t name[39] {};
@@ -56,7 +56,7 @@ create_temporary_path(const std::filesystem::path &parent, bool directory)
 		}
 		else
 		{
-			const auto handle = CreateFileW (
+			auto handle = CreateFileW (
 				path.c_str(), GENERIC_READ | GENERIC_WRITE, 0,
 				nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr
 			);
@@ -66,7 +66,7 @@ create_temporary_path(const std::filesystem::path &parent, bool directory)
 				return path;
 			}
 		}
-		const auto reason = GetLastError();
+		auto reason = GetLastError();
 		if( reason != ERROR_ALREADY_EXISTS and reason != ERROR_FILE_EXISTS )
 			return sys_unexpected(error_code(static_cast<int>(reason), system_category()));
 	}

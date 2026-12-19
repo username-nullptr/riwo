@@ -28,12 +28,12 @@ mapping::~mapping()
 error_code mapping::open(const std::string &domain, size_t bytes)
 {
 	std::error_code path_error;
-	const auto directory = std::filesystem::temp_directory_path(path_error);
+	auto directory = std::filesystem::temp_directory_path(path_error);
 
 	if( path_error )
 		return {path_error.value(), system_category()};
 
-	const auto path = directory / ("riwo-msgbus-shm-v1-" + std::to_string(geteuid()) + "-" + domain);
+	auto path = directory / ("riwo-msgbus-shm-v1-" + std::to_string(geteuid()) + "-" + domain);
 	m_file = ::open(path.c_str(), O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK, 0600);
 
 	if( m_file == -1 )
@@ -76,7 +76,7 @@ error_code mapping::open(const std::string &domain, size_t bytes)
 error_code mapping::lock(bool wait)
 {
 	using namespace std::chrono_literals;
-	const auto deadline = std::chrono::steady_clock::now() + (wait ? 20ms : 0ms);
+	auto deadline = std::chrono::steady_clock::now() + (wait ? 20ms : 0ms);
 	for(;;)
 	{
 		if( flock(m_file, LOCK_EX | LOCK_NB) == 0 )

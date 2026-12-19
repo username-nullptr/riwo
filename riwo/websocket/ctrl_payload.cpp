@@ -40,7 +40,7 @@ ctrl_payload &ctrl_payload::assign(std::string_view payload)
 		m_storage.clear();
 	else
 	{
-		const auto *first = reinterpret_cast<const std::byte *>(payload.data());
+		auto *first = reinterpret_cast<const std::byte *>(payload.data());
 		m_storage.assign(first, first + payload.size());
 	}
 	return *this;
@@ -57,7 +57,7 @@ ctrl_payload &ctrl_payload::assign(const const_buffer &payload)
 		m_storage.clear();
 	else
 	{
-		const auto *first = static_cast<const std::byte *>(payload.data());
+		auto *first = static_cast<const std::byte *>(payload.data());
 		m_storage.assign(first, first + payload.size());
 	}
 	return *this;

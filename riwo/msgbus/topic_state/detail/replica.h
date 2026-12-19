@@ -74,13 +74,13 @@ public:
 
 	[[nodiscard]] detail::replica_state_ptr state() const noexcept
 	{
-		const auto current = m_endpoint.load();
+		auto current = m_endpoint.load();
 		return current ? current->state : nullptr;
 	}
 
 	[[nodiscard]] executor_t get_executor() const noexcept
 	{
-		const auto current = m_endpoint.load();
+		auto current = m_endpoint.load();
 		return msgbus::detail::handle_executor(current ? current->executor : nullptr);
 	}
 
@@ -91,7 +91,7 @@ public:
 		if( not owner )
 			return std::move(done)(asio::error::not_connected);
 
-		const auto next = std::make_shared<const endpoint>(std::move(executor),
+		auto next = std::make_shared<const endpoint>(std::move(executor),
 			detail::make_replica_state(owner, std::move(binding), std::move(options))
 		);
 		auto previous = m_endpoint.load();

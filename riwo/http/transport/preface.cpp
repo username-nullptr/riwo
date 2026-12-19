@@ -66,14 +66,14 @@ preface_result v2_preface_detector::feed(const const_buffer &input)
 	if( m_result != preface_result::need_more )
 		return m_result;
 
-	const auto *data = static_cast<const char *>(input.data());
-	const auto available = m_max_bytes - std::min(m_max_bytes, m_buffer.size());
-	const auto count = std::min(input.size(), available);
+	auto *data = static_cast<const char*>(input.data());
+	auto available = m_max_bytes - std::min(m_max_bytes, m_buffer.size());
+	auto count = std::min(input.size(), available);
 
 	for(size_t index=0; index<count; ++index)
 	{
 		m_buffer.push_back(data[index]);
-		const auto position = m_buffer.size() - 1;
+		auto position = m_buffer.size() - 1;
 
 		if( position < v2_preface.size() )
 		{

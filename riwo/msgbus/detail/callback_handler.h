@@ -20,7 +20,7 @@ bool has_callback_target(const std::function<Signature> &handler) noexcept {
 
 template <typename Result, typename...Args>
 [[nodiscard]] RIWO_MSGBUS_TAPI
-awaitable<Result> invoke_sync_callback(const auto &callback, Args...args) {
+awaitable<Result> invoke_sync_callback(auto &callback, Args...args) {
 	// Signature value parameters belong to the coroutine frame.
 	co_return callback(std::forward<Args>(args)...);
 }
@@ -62,7 +62,7 @@ awaitable<Result> callback_handler<Result(Args...)>::operator()(call_arg_t<Args>
 	if( auto callback = std::get_if<async_t>(&m_handler) )
 		return (*callback)(std::forward<call_arg_t<Args>>(args)...);
 
-	const auto &callback = std::get<sync_t>(m_handler);
+	auto &callback = std::get<sync_t>(m_handler);
 	if constexpr( std::is_void_v<Result> )
 	{
 		callback(args...);
@@ -79,7 +79,7 @@ awaitable<Result> callback_handler<Result(Args...)>::operator()(call_arg_t<Args>
 template <typename Result, typename...Args>
 callback_handler<Result(Args...)>::operator bool() const noexcept
 {
-	return std::visit([](const auto &callback) {
+	return std::visit([](auto &callback) {
 		return static_cast<bool>(callback);
 	}, m_handler);
 }

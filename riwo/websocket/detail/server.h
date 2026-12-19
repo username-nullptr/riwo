@@ -92,13 +92,13 @@ RIWO_WEBSOCKET_TAPI request_info
 snapshot_request(const http::basic_server_exchange<Exec> &exchange)
 {
 	request_info result {};
-	const auto &head = exchange.request();
+	auto &head = exchange.request();
 
 	result.method = head.method;
 	result.version = exchange.selected_protocol();
 	result.target = head.target;
 
-	const auto query = result.target.find('?');
+	auto query = result.target.find('?');
 	result.path = result.target.substr(0, query);
 
 	if( result.path.empty() )
@@ -139,8 +139,8 @@ prepare_server_upgrade(const http::basic_server_exchange<Exec> &exchange,
 		reject_upgrade(plan, asio::error::make_error_code(asio::error::timed_out));
 		return plan;
 	}
-	const auto deadline = std::chrono::steady_clock::now() + options.handshake_timeout;
-	const auto &head = exchange.request();
+	auto deadline = std::chrono::steady_clock::now() + options.handshake_timeout;
+	auto &head = exchange.request();
 
 	const bool extended =
 		server_is_h2(exchange.selected_protocol()) and
@@ -211,7 +211,7 @@ co_upgrade(http::basic_server_exchange<Exec> *exchange, upgrade_options options)
 	try {
 		result.stream = basic_stream<Exec>(exchange->get_executor(), options.stream);
 
-		const auto deadline = std::chrono::steady_clock::now() + options.handshake_timeout;
+		auto deadline = std::chrono::steady_clock::now() + options.handshake_timeout;
 		auto plan = prepare_server_upgrade(*exchange, options, true);
 
 		if( plan.accepted and options.async_request_validator )
@@ -665,7 +665,7 @@ public:
 			});
 		}
 		std::lock_guard lock(m_mutex);
-		std::erase_if(m_all_accepts, [](const auto &item) {
+		std::erase_if(m_all_accepts, [](auto &item) {
 			return item.expired();
 		});
 		m_all_accepts.emplace_back(waiter);
@@ -683,7 +683,7 @@ public:
 			if( auto waiter = pop_accept_locked() )
 				co_return acquisition {.waiter = std::move(waiter)};
 
-			const auto config = m_config;
+			auto config = m_config;
 			if( config.max_pending_handshakes == 0 or
 				config.pending_handshake_timeout <= std::chrono::milliseconds::zero() or
 				m_pending_handshakes.size() >= config.max_pending_handshakes )
@@ -1289,7 +1289,7 @@ auto basic_server<Exec,ServiceExec>::config() const -> config_t
 template <core_concepts::exec Exec>
 bool is_upgrade_request(const http::basic_server_exchange<Exec> &exchange) noexcept
 {
-	const auto &request = exchange.request();
+	auto &request = exchange.request();
 	if( detail::server_is_h2(exchange.selected_protocol()) )
 	{
 		return request.method.known() == http::method::connect and request.connect_protocol and
@@ -1332,7 +1332,7 @@ auto upgrade(http::basic_server_exchange<Exec> &exchange, upgrade_options option
 	}
 	else
 	{
-		const auto timeout = options.handshake_timeout;
+		auto timeout = options.handshake_timeout;
 		return detail::initiate_handshake_io<result_t>(
 			exchange.get_executor(),
 			[&exchange, options = std::move(options)](auto handler) mutable {

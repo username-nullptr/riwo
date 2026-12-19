@@ -51,7 +51,7 @@ public:
 	[[nodiscard]] sys_expected<void> append_output(const std::string &bytes) noexcept
 	try
 	{
-		const auto active = output.size() - output_offset;
+		auto active = output.size() - output_offset;
 		if( bytes.size() > config.max_pending_output or active > config.max_pending_output - bytes.size() )
 			return sys_unexpected(make_error_code(errc::buffer_limit_exceeded));
 
@@ -72,7 +72,7 @@ public:
 		if( incoming_end_delivered )
 			return event_flow::Continue;
 
-		const auto flow = deliver(events, stream_end_event{incoming_stream});
+		auto flow = deliver(events, stream_end_event{incoming_stream});
 		if( flow == event_flow::Continue )
 		{
 			incoming_end_delivered = true;
@@ -175,7 +175,7 @@ try
 	if( m_impl->input_finished )
 		return sys_unexpected(make_error_code(errc::operation_not_permitted));
 
-	const auto *bytes = static_cast<const std::byte *>(input.data());
+	auto *bytes = static_cast<const std::byte *>(input.data());
 	size_t offset = 0;
 
 	if( m_impl->paused_event )
@@ -319,7 +319,7 @@ try
 		}
 		if( m_impl->incoming_framing == body_framing::content_length )
 		{
-			const auto count = static_cast<size_t>(std::min<uint64_t>(
+			auto count = static_cast<size_t>(std::min<uint64_t>(
 				m_impl->incoming_remaining, input.size() - offset
 			));
 			body_data_event event {
@@ -410,7 +410,7 @@ try
 
 		if( m_impl->incoming_framing == body_framing::until_eof )
 		{
-			const auto count = input.size() - offset;
+			auto count = input.size() - offset;
 			body_data_event event {
 				.stream = m_impl->incoming_stream,
 				.data = const_buffer(bytes + offset, count)
@@ -629,8 +629,8 @@ sys_expected<produce_result> connection_engine::produce(const mutable_buffer &ou
 	if( output.size() == 0 )
 		return sys_unexpected(make_error_code(errc::operation_not_permitted));
 
-	const auto available = m_impl->output.size() - m_impl->output_offset;
-	const auto count = std::min(output.size(), available);
+	auto available = m_impl->output.size() - m_impl->output_offset;
+	auto count = std::min(output.size(), available);
 
 	if( count != 0 )
 	{

@@ -15,7 +15,7 @@ namespace http = riwo::http;
 	std::array<char,4096> buffer {};
 	for(;;)
 	{
-		const auto read = co_await reader.read_some (
+		auto read = co_await reader.read_some (
 			riwo::buffer(buffer), riwo::use_awaitable
 		);
 		body.append(buffer.data(), read.bytes);
@@ -40,7 +40,7 @@ namespace http = riwo::http;
 int main(int argc, const char *argv[])
 try
 {
-	const auto port = static_cast<std::uint16_t>(
+	auto port = static_cast<std::uint16_t>(
 		argc > 1 ? std::stoul(argv[1]) : 8080
 	);
 	http::server_config config;
@@ -55,7 +55,7 @@ try
 	[](http::server_exchange &exchange) -> riwo::awaitable<void>
 	{
 		// docs:begin http.server.hello-route
-		const auto tags = exchange.query_parameters().find_all("tag");
+		auto tags = exchange.query_parameters().find_all("tag");
 		co_await respond_text(exchange, std::format("Hello, {}! ({} tags)\n",
 			exchange.path_parameter("name").value_or("anonymous"), tags.size()
 		));

@@ -148,7 +148,7 @@ void app_session::erase_attribute_impl(const std::string &key) noexcept
 optional<std::any> app_session::attribute_impl(const std::string &key) const
 {
 	std::lock_guard lock(m_impl->m_mutex);
-	const auto found = m_impl->m_attributes.find(key);
+	auto found = m_impl->m_attributes.find(key);
 
 	if( found == m_impl->m_attributes.end() )
 		return {};

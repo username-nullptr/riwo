@@ -49,7 +49,7 @@ std::shared_ptr<const route_pattern::impl> route_pattern::compile(std::string pa
 
 	for(size_t index=0; index<result->text.size(); ++index)
 	{
-		const auto current = result->text[index];
+		auto current = result->text[index];
 		if( current == '*' )
 		{
 			result->elements.push_back({.kind = route_element_kind::remainder});
@@ -62,7 +62,7 @@ std::shared_ptr<const route_pattern::impl> route_pattern::compile(std::string pa
 		}
 		else if( current == '{' )
 		{
-			const auto close = result->text.find('}', index + 1);
+			auto close = result->text.find('}', index + 1);
 			if( close == std::string::npos or close == index + 1 )
 				invalid_argument::loc_throw("riwo::http::route_pattern: invalid path argument");
 
@@ -130,7 +130,7 @@ optional<route_match> route_pattern::match_impl(std::string_view path) const noe
 	try {
 		if( m_impl->argument_names.empty() )
 		{
-			const auto wildcard_rank = wildcard_match(m_impl->text, path);
+			auto wildcard_rank = wildcard_match(m_impl->text, path);
 			if( wildcard_rank < 0 )
 				return {};
 
@@ -140,8 +140,8 @@ optional<route_match> route_pattern::match_impl(std::string_view path) const noe
 				.wildcard_rank = static_cast<size_t>(wildcard_rank)
 			};
 		}
-		const auto path_size = path.size();
-		const auto width = path_size + 1;
+		auto path_size = path.size();
+		auto width = path_size + 1;
 
 		std::vector<uint8_t> matches(width * (m_impl->elements.size() + 1));
 		matches[m_impl->elements.size() * width + path_size] = 1;
@@ -159,9 +159,9 @@ optional<route_match> route_pattern::match_impl(std::string_view path) const noe
 
 		for(size_t index=m_impl->elements.size(); index-- > 0; )
 		{
-			const auto &element = m_impl->elements[index];
-			const auto row = index * width;
-			const auto next_row = row + width;
+			auto &element = m_impl->elements[index];
+			auto row = index * width;
+			auto next_row = row + width;
 
 			if( element.kind == route_element_kind::remainder )
 			{
@@ -180,7 +180,7 @@ optional<route_match> route_pattern::match_impl(std::string_view path) const noe
 
 				for(size_t position=0; position<path_size; ++position)
 				{
-					const auto end = segment_ends[position];
+					auto end = segment_ends[position];
 					if( prefix_counts[end + 1] != prefix_counts[position + 1] )
 						matches[row + position] = 1;
 				}
@@ -207,8 +207,8 @@ optional<route_match> route_pattern::match_impl(std::string_view path) const noe
 
 		for(size_t index=0; index<m_impl->elements.size(); ++index)
 		{
-			const auto &element = m_impl->elements[index];
-			const auto next_row = (index + 1) * width;
+			auto &element = m_impl->elements[index];
+			auto next_row = (index + 1) * width;
 
 			if( element.kind == route_element_kind::remainder )
 			{
@@ -220,7 +220,7 @@ optional<route_match> route_pattern::match_impl(std::string_view path) const noe
 			}
 			else if( element.kind == route_element_kind::parameter )
 			{
-				const auto begin = path_position;
+				auto begin = path_position;
 				for(size_t position=begin + 1; position<=segment_ends[begin]; ++position)
 				{
 					if( matches[next_row + position] )

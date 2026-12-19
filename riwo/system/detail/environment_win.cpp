@@ -26,7 +26,7 @@ namespace riwo::system::environment
 	if( value.empty() )
 		return {};
 
-	const auto size = MultiByteToWideChar(CP_UTF8, 0, value.data(),
+	auto size = MultiByteToWideChar(CP_UTF8, 0, value.data(),
 		static_cast<int>(value.size()), nullptr, 0
 	);
 	if( size <= 0 )
@@ -44,7 +44,7 @@ namespace riwo::system::environment
 	if( value.empty() )
 		return {};
 
-	const auto size = WideCharToMultiByte(CP_UTF8, 0, value.data(),
+	auto size = WideCharToMultiByte(CP_UTF8, 0, value.data(),
 		static_cast<int>(value.size()), nullptr, 0, nullptr, nullptr
 	);
 	if( size <= 0 )
@@ -52,7 +52,7 @@ namespace riwo::system::environment
 		std::string result;
 		result.reserve(value.size());
 
-		for(const auto character : value)
+		for(auto character : value)
 			result.push_back(static_cast<char>(character));
 		return result;
 	}
@@ -65,13 +65,13 @@ namespace riwo::system::environment
 
 sys_expected<optional<value_t>> get(std::string_view name) noexcept
 {
-	const auto key = to_wstring(name);
+	auto key = to_wstring(name);
 	SetLastError(ERROR_SUCCESS);
 
-	const auto capacity = GetEnvironmentVariableW(key.c_str(), nullptr, 0);
+	auto capacity = GetEnvironmentVariableW(key.c_str(), nullptr, 0);
 	if( capacity == 0 )
 	{
-		const auto error = GetLastError();
+		auto error = GetLastError();
 		if( error == ERROR_ENVVAR_NOT_FOUND )
 			return std::optional<value_t>{};
 
@@ -81,7 +81,7 @@ sys_expected<optional<value_t>> get(std::string_view name) noexcept
 	}
 
 	std::wstring value(capacity, L'\0');
-	const auto size = GetEnvironmentVariableW(key.c_str(), value.data(), capacity);
+	auto size = GetEnvironmentVariableW(key.c_str(), value.data(), capacity);
 
 	if( size >= capacity )
 		return sys_error();
@@ -101,9 +101,9 @@ sys_expected<values_t> all() noexcept
 	for(const wchar_t *entry = block; *entry != L'\0'; )
 	{
 		const std::wstring_view item(entry);
-		const auto offset = item.starts_with(L'=') ? 1U : 0U;
+		auto offset = item.starts_with(L'=') ? 1U : 0U;
 
-		const auto separator = item.find(L'=', offset);
+		auto separator = item.find(L'=', offset);
 		if( separator != std::wstring_view::npos )
 		{
 			values.emplace (
@@ -128,8 +128,8 @@ sys_expected<> set(std::string_view name, std::string_view value, bool overwrite
 		if( existing->has_value() )
 			return {};
 	}
-	const auto key = to_wstring(name);
-	const auto text = to_wstring(value);
+	auto key = to_wstring(name);
+	auto text = to_wstring(value);
 
 	if( SetEnvironmentVariableW(key.c_str(), text.c_str()) )
 		return {};
@@ -139,7 +139,7 @@ sys_expected<> set(std::string_view name, std::string_view value, bool overwrite
 
 sys_expected<> unset(std::string_view name) noexcept
 {
-	if( const auto key = to_wstring(name); SetEnvironmentVariableW(key.c_str(), nullptr) )
+	if( auto key = to_wstring(name); SetEnvironmentVariableW(key.c_str(), nullptr) )
 		return {};
 
 	if( GetLastError() == ERROR_ENVVAR_NOT_FOUND )

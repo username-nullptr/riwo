@@ -52,7 +52,7 @@ auto parameter_view::values() const noexcept -> const container_t&
 
 optional<value> parameter_view::find_first_impl(std::string_view name) const
 {
-	for(const auto &value : m_values)
+	for(auto &value : m_values)
 	{
 		if( value.name == name )
 			return value.value;
@@ -63,7 +63,7 @@ optional<value> parameter_view::find_first_impl(std::string_view name) const
 std::vector<value> parameter_view::find_all_impl(std::string_view name) const
 {
 	std::vector<value> result {};
-	for(const auto &[key, value] : m_values)
+	for(auto &[key, value] : m_values)
 	{
 		if( key == name )
 			result.emplace_back(value);
@@ -73,7 +73,7 @@ std::vector<value> parameter_view::find_all_impl(std::string_view name) const
 
 bool parameter_view::contains_impl(std::string_view name) const noexcept
 {
-	return std::ranges::any_of(m_values, [name](const auto &value) {
+	return std::ranges::any_of(m_values, [name](auto &value) {
 		return value.name == name;
 	});
 }
@@ -86,16 +86,16 @@ try
 
 	for(size_t index=0; index<value.size(); ++index)
 	{
-		const auto current = static_cast<unsigned char>(value[index]);
+		auto current = static_cast<unsigned char>(value[index]);
 		if( current == '%' )
 		{
 			if( index + 2 >= value.size() )
 				return {};
 
-			const auto high = hex_value (
+			auto high = hex_value (
 				static_cast<unsigned char>(value[index + 1])
 			);
-			const auto low = hex_value (
+			auto low = hex_value (
 				static_cast<unsigned char>(value[index + 2])
 			);
 			if( high < 0 or low < 0 )
@@ -128,11 +128,11 @@ try
 	size_t begin = 0;
 	for(;;)
 	{
-		const auto end = query.find('&', begin);
-		const auto item = query.substr(begin,
+		auto end = query.find('&', begin);
+		auto item = query.substr(begin,
 			end == std::string_view::npos ? query.size() - begin : end - begin
 		);
-		const auto equal = item.find('=');
+		auto equal = item.find('=');
 		auto name = decode_uri_component(item.substr(0, equal), true);
 
 		auto value = decode_uri_component(equal == std::string_view::npos ?

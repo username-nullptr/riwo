@@ -81,7 +81,7 @@ size_t app_session_manager::purge_expired() noexcept
 			}
 		}
 	}
-	for(const auto &value : expired)
+	for(auto &value : expired)
 		value->notify_timeout();
 	return expired.size();
 }
@@ -109,7 +109,7 @@ app_session_ptr app_session_manager::get_impl(const std::string &id)
 	app_session_ptr expired {};
 	{
 		std::lock_guard lock(m_impl->mutex);
-		const auto found = m_impl->sessions.find(id);
+		auto found = m_impl->sessions.find(id);
 
 		if( found == m_impl->sessions.end() )
 			return {};

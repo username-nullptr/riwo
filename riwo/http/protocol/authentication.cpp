@@ -12,7 +12,7 @@ namespace riwo::http { namespace
 split_scheme(std::string_view value) noexcept
 {
 	value = detail::trim_ows(value);
-	const auto space = value.find_first_of(" \t");
+	auto space = value.find_first_of(" \t");
 
 	if( space == std::string_view::npos )
 		return {};
@@ -48,7 +48,7 @@ std::string make_bearer_authorization(std::string_view token)
 optional<basic_credentials> parse_basic_authorization(std::string_view value) noexcept
 try
 {
-	const auto split = split_scheme(value);
+	auto split = split_scheme(value);
 	if( not split or not strtls::ascii_equal(split->first, "Basic", false) )
 		return {};
 
@@ -56,7 +56,7 @@ try
 	if( not decoded )
 		return {};
 
-	const auto colon = decoded->find(':');
+	auto colon = decoded->find(':');
 	if( colon == std::string::npos )
 		return {};
 
@@ -72,7 +72,7 @@ catch(...) {
 optional<std::string> parse_bearer_authorization(std::string_view value) noexcept
 try
 {
-	const auto split = split_scheme(value);
+	auto split = split_scheme(value);
 	if( not split or not strtls::ascii_equal(split->first, "Bearer", false) )
 		return {};
 

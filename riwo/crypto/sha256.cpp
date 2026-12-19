@@ -29,7 +29,7 @@ public:
 		std::array<uint32_t,64> words {};
 		for(size_t i=0; i<16; i++)
 		{
-			const auto offset = i * 4;
+			auto offset = i * 4;
 			words[i] =
 				(std::to_integer<uint32_t>(block[offset    ]) << 24) |
 				(std::to_integer<uint32_t>(block[offset + 1]) << 16) |
@@ -38,11 +38,11 @@ public:
 		}
 		for(size_t i=16; i<words.size(); i++)
 		{
-			const auto x = words[i - 15];
-			const auto y = words[i - 2];
+			auto x = words[i - 15];
+			auto y = words[i - 2];
 
-			const auto sigma0 = std::rotr(x, 7) ^ std::rotr(x, 18) ^ (x >> 3);
-			const auto sigma1 = std::rotr(y, 17) ^ std::rotr(y, 19) ^ (y >> 10);
+			auto sigma0 = std::rotr(x, 7) ^ std::rotr(x, 18) ^ (x >> 3);
+			auto sigma1 = std::rotr(y, 17) ^ std::rotr(y, 19) ^ (y >> 10);
 
 			words[i] = words[i - 16] + sigma0 + words[i - 7] + sigma1;
 		}
@@ -50,14 +50,14 @@ public:
 
 		for(size_t i=0; i<words.size(); i++)
 		{
-			const auto sum1 = std::rotr(e, 6) ^ std::rotr(e, 11) ^ std::rotr(e, 25);
-			const auto choose = (e & f) ^ (~e & g);
+			auto sum1 = std::rotr(e, 6) ^ std::rotr(e, 11) ^ std::rotr(e, 25);
+			auto choose = (e & f) ^ (~e & g);
 
-			const auto temp1 = h + sum1 + choose + g_round_constants[i] + words[i];
-			const auto sum0 = std::rotr(a, 2) ^ std::rotr(a, 13) ^ std::rotr(a, 22);
+			auto temp1 = h + sum1 + choose + g_round_constants[i] + words[i];
+			auto sum0 = std::rotr(a, 2) ^ std::rotr(a, 13) ^ std::rotr(a, 22);
 
-			const auto majority = (a & b) ^ (a & c) ^ (b & c);
-			const auto temp2 = sum0 + majority;
+			auto majority = (a & b) ^ (a & c) ^ (b & c);
+			auto temp2 = sum0 + majority;
 
 			h = g;
 			g = f;
@@ -171,7 +171,7 @@ sha256 &sha256::append(span_t<> input)
 	if( buffered != 0 )
 	{
 		auto tail = std::span(m_impl->m_buffer).subspan(buffered);
-		const auto copied = std::min(tail.size(), input.size());
+		auto copied = std::min(tail.size(), input.size());
 
 		std::ranges::copy(input.first(copied), tail.begin());
 		if( copied < tail.size() )
@@ -232,7 +232,7 @@ sha256 &sha256::finalize() noexcept
 	std::ranges::fill(std::span(m_impl->m_buffer)
 		.subspan(buffered, length_offset - buffered), std::byte {});
 
-	const auto bit_count = m_impl->m_size * 8;
+	auto bit_count = m_impl->m_size * 8;
 	for(size_t byte = 0; byte < sizeof(bit_count); ++byte)
 		m_impl->m_buffer[block_size - 1 - byte] = static_cast<std::byte>((bit_count >> (byte * 8)) & 0xFF);
 
@@ -249,7 +249,7 @@ sha256::digest_t sha256::digest() const noexcept
 	digest_t result;
 	for(size_t word = 0; word < snapshot.m_impl->m_state.size(); ++word)
 	{
-		const auto value = snapshot.m_impl->m_state[word];
+		auto value = snapshot.m_impl->m_state[word];
 		for(size_t byte = 0; byte < 4; ++byte)
 			result[word * 4 + byte] = static_cast<std::byte>((value >> ((3 - byte) * 8)) & 0xFF);
 	}
@@ -258,15 +258,15 @@ sha256::digest_t sha256::digest() const noexcept
 
 std::string sha256::hex(bool upper_case) const
 {
-	const auto alphabet = upper_case ?
+	auto alphabet = upper_case ?
 		"0123456789ABCDEF" : "0123456789abcdef";
 
 	std::string result {};
 	result.reserve(digest_size * 2);
 
-	for(const auto byte : digest())
+	for(auto byte : digest())
 	{
-		const auto value = std::to_integer<uint8_t>(byte);
+		auto value = std::to_integer<uint8_t>(byte);
 		result += alphabet[value >> 4];
 		result += alphabet[value & 0xF];
 	}

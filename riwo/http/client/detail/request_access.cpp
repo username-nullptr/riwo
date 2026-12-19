@@ -34,7 +34,7 @@ size_t request_access::redirect_count(const request &value) noexcept
 client_config request_access::effective_config(const request &value, const client_config &base)
 {
 	auto result = base;
-	const auto &options = value.m_impl->m_options;
+	auto &options = value.m_impl->m_options;
 
 	if( options.proxy )
 		result.proxy = *options.proxy;
@@ -76,7 +76,7 @@ error_code request_access::prepare(request &value) noexcept
 		return {};
 	try {
 		file_body_source source(value.m_impl->m_file);
-		const auto size = source.size();
+		auto size = source.size();
 
 		value.m_impl->m_body.reset();
 		value.m_impl->m_source = make_body_source(std::move(source));

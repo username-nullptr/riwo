@@ -20,7 +20,7 @@ sha256::digest_t hmac_sha256(span_t<> key, span_t<> message)
 	for(auto &byte : key_block)
 		byte ^= inner_pad;
 
-	const auto inner_digest = sha256(key_block).append(message).digest();
+	auto inner_digest = sha256(key_block).append(message).digest();
 
 	for(auto &byte : key_block)
 		byte ^= inner_pad ^ outer_pad;
@@ -38,7 +38,7 @@ bool hmac_sha256_verify(span_t<> key, span_t<> message, span_t<> tag)
 	if( tag.size() != sha256::digest_size )
 		return false;
 
-	const auto actual = hmac_sha256(key, message);
+	auto actual = hmac_sha256(key, message);
 
 	// Observable updates prevent the compiler from replacing the loop with an early-exit comparison.
 	volatile unsigned int difference = 0;

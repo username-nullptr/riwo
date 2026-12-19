@@ -71,7 +71,7 @@ auto connection::local_endpoint(error_code &error) const noexcept -> endpoint_t
 void connection::write_span(std::span<const const_buffer> buffers, io_handler_t handler)
 {
 	size_t total = 0;
-	for(const auto &value : buffers)
+	for(auto &value : buffers)
 	{
 		if( value.size() > std::numeric_limits<size_t>::max() - total )
 		{
@@ -85,7 +85,7 @@ void connection::write_span(std::span<const const_buffer> buffers, io_handler_t 
 	auto bytes = std::make_shared<std::vector<std::byte>>(total);
 	size_t offset = 0;
 
-	for(const auto &value : buffers)
+	for(auto &value : buffers)
 	{
 		if( value.size() != 0 )
 			std::memcpy(bytes->data() + offset, value.data(), value.size());

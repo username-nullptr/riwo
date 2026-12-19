@@ -74,7 +74,7 @@ size_t memory_body_source::read_some(const mutable_buffer &buffer, error_code &e
 		error = eof_error();
 		return 0;
 	}
-	const auto size = std::min (
+	auto size = std::min (
 		buffer.size(), m_bytes.size() - m_offset
 	);
 	std::memcpy(buffer.data(), m_bytes.data() + m_offset, size);

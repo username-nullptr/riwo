@@ -117,7 +117,7 @@ std::string_view status::text() const noexcept
 
 bool status::allows_body() const noexcept
 {
-	const auto value = code();
+	auto value = code();
 	return value >= 200 and value != no_content and
 		value != reset_content and value != not_modified;
 }

@@ -23,7 +23,7 @@ error_code library::impl::module::open
 	if( m_handle )
 		return {};
 
-	if( const auto *loader_error = dlerror(); message and loader_error )
+	if( auto *loader_error = dlerror(); message and loader_error )
 		*message = loader_error;
 
 	return make_system_error_code(std::errc::io_error);

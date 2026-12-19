@@ -31,8 +31,8 @@ sys_expected<encoded_frame_header> encode_frame_header
 	if( not is_known_opcode(header.op) )
 		return sys_unexpected(make_error_code(protocol_errc::reserved_opcode));
 
-	const auto rsv = header.rsv.value<uint8_t>();
-	const auto allowed_rsv = config.allowed_rsv.value<uint8_t>();
+	auto rsv = header.rsv.value<uint8_t>();
+	auto allowed_rsv = config.allowed_rsv.value<uint8_t>();
 
 	if( (rsv & 0xF8) != 0 or (rsv & ~allowed_rsv) != 0 )
 		return sys_unexpected(make_error_code(protocol_errc::unexpected_rsv));
@@ -63,7 +63,7 @@ sys_expected<encoded_frame_header> encode_frame_header
 	storage[result.size++] = static_cast<std::byte> (
 		(header.fin ? 0x80 : 0x00) | (rsv << 4) | static_cast<uint8_t>(header.op)
 	);
-	const auto mask_flag = header.mask ? uint8_t {0x80} : uint8_t {0};
+	auto mask_flag = header.mask ? uint8_t {0x80} : uint8_t {0};
 	if( header.payload_size <= 125 )
 		storage[result.size++] = static_cast<std::byte>(mask_flag | header.payload_size);
 
@@ -81,7 +81,7 @@ sys_expected<encoded_frame_header> encode_frame_header
 	}
 	if( header.mask )
 	{
-		for(const auto value : header.mask->bytes)
+		for(auto value : header.mask->bytes)
 			storage[result.size++] = value;
 	}
 	return result;
@@ -125,7 +125,7 @@ sys_expected<encoded_close_payload> encode_close_payload(close_payload_view payl
 void apply_mask(const mutable_buffer &payload, const masking_key &key, uint64_t payload_offset) noexcept
 {
 	auto *data = static_cast<std::byte*>(payload.data());
-	const auto initial = payload_offset & 0x03;
+	auto initial = payload_offset & 0x03;
 
 	std::array<std::byte,16> expanded {};
 	for(size_t index=0; index<expanded.size(); ++index)
@@ -133,7 +133,7 @@ void apply_mask(const mutable_buffer &payload, const masking_key &key, uint64_t 
 
 	size_t index = 0;
 #if (defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))) || defined(__SSE2__)
-	const auto vector_mask = _mm_loadu_si128 (
+	auto vector_mask = _mm_loadu_si128 (
 		reinterpret_cast<const __m128i*>(expanded.data())
 	);
 	for(; payload.size()-index>=sizeof(__m128i); index+=sizeof(__m128i))
@@ -143,7 +143,7 @@ void apply_mask(const mutable_buffer &payload, const masking_key &key, uint64_t 
 		_mm_storeu_si128(reinterpret_cast<__m128i*>(data + index), value);
 	}
 #elif defined(__ARM_NEON) || defined(__aarch64__) || defined(_M_ARM64)
-	const auto vector_mask = vld1q_u8(reinterpret_cast<const uint8_t*>(expanded.data()));
+	auto vector_mask = vld1q_u8(reinterpret_cast<const uint8_t*>(expanded.data()));
 	for(; payload.size()-index>=sizeof(uint8x16_t); index+=sizeof(uint8x16_t))
 	{
 		auto value = vld1q_u8(reinterpret_cast<const uint8_t*>(data + index));
@@ -177,15 +177,15 @@ sys_expected<size_t> mask_copy(const mutable_buffer &destination, const const_bu
 		return size_t {0};
 
 	auto *target = static_cast<std::byte*>(destination.data());
-	const auto *input = static_cast<const std::byte*>(source.data());
+	auto *input = static_cast<const std::byte*>(source.data());
 
 	if( target == input )
 	{
 		apply_mask(mutable_buffer(target, source.size()), key, payload_offset);
 		return source.size();
 	}
-	const auto target_address = reinterpret_cast<uintptr_t>(target);
-	const auto input_address = reinterpret_cast<uintptr_t>(input);
+	auto target_address = reinterpret_cast<uintptr_t>(target);
+	auto input_address = reinterpret_cast<uintptr_t>(input);
 
 	const bool overlap = target_address < input_address ?
 		input_address - target_address < source.size() :
@@ -197,7 +197,7 @@ sys_expected<size_t> mask_copy(const mutable_buffer &destination, const const_bu
 		apply_mask(mutable_buffer(target, source.size()), key, payload_offset);
 		return source.size();
 	}
-	const auto initial = payload_offset & 0x03;
+	auto initial = payload_offset & 0x03;
 	std::array<std::byte,16> expanded {};
 
 	for(size_t index=0; index<expanded.size(); ++index)
@@ -205,7 +205,7 @@ sys_expected<size_t> mask_copy(const mutable_buffer &destination, const const_bu
 
 	size_t index = 0;
 #if (defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))) || defined(__SSE2__)
-	const auto vector_mask = _mm_loadu_si128(
+	auto vector_mask = _mm_loadu_si128(
 		reinterpret_cast<const __m128i*>(expanded.data())
 	);
 	for(; source.size()-index>=sizeof(__m128i); index+=sizeof(__m128i))
@@ -215,7 +215,7 @@ sys_expected<size_t> mask_copy(const mutable_buffer &destination, const const_bu
 		_mm_storeu_si128(reinterpret_cast<__m128i*>(target + index), value);
 	}
 #elif defined(__ARM_NEON) || defined(__aarch64__) || defined(_M_ARM64)
-	const auto vector_mask = vld1q_u8(reinterpret_cast<const uint8_t*>(expanded.data()));
+	auto vector_mask = vld1q_u8(reinterpret_cast<const uint8_t*>(expanded.data()));
 	for(; source.size()-index>=sizeof(uint8x16_t); index+=sizeof(uint8x16_t))
 	{
 		auto value = vld1q_u8(reinterpret_cast<const uint8_t*>(input + index));

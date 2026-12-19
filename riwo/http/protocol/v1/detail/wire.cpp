@@ -342,15 +342,15 @@ catch(...) {
 	return sys_unexpected(exception_error(std::current_exception()));
 }
 
-sys_expected<std::string> serialize_response
-(const response_head &head, const body_spec &spec, protocol version, bool close) noexcept
+sys_expected<std::string> serialize_response(const response_head &head,
+	const body_spec &spec, protocol version, const method *request_method, bool close) noexcept
 try
 {
 	if( version == protocol::v1_0 and spec.type() == body_spec::mode::streaming )
 		return sys_unexpected(make_error_code(errc::operation_not_supported));
 
-	const auto code = head.status.code();
-	const bool body_allowed = head.status.allows_body();
+	auto code = head.status.code();
+	bool body_allowed = head.status.allows_body();
 
 	if( not body_allowed and spec.type() != body_spec::mode::empty )
 		return sys_unexpected(make_error_code(errc::body_not_allowed));
@@ -383,6 +383,12 @@ try
 	}
 	else if( body_allowed and spec.type() == body_spec::mode::streaming )
 		result += "Transfer-Encoding: chunked\r\n";
+
+	// A persistent response with no payload would otherwise be delimited by EOF.
+	else if( body_allowed and not close and spec.type() == body_spec::mode::empty and
+		request_method and request_method->known() != method::head and
+		not (request_method->known() == method::connect and code >= 200 and code < 300) )
+		result += "Content-Length: 0\r\n";
 
 	append_trailer_declaration(result, spec.trailers());
 	if( close )

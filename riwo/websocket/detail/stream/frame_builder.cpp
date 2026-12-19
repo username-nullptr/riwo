@@ -274,7 +274,7 @@ sys_expected<prepared_message> frame_builder::prepare_message
 		size_t body_size = 0;
 		utf8_validator utf8 {};
 
-		for(const auto &buffer : buffers)
+		for(auto &buffer : buffers)
 		{
 			if( buffer.size() > std::numeric_limits<size_t>::max() - body_size )
 				return sys_unexpected(make_system_error_code(std::errc::value_too_large));
@@ -282,7 +282,7 @@ sys_expected<prepared_message> frame_builder::prepare_message
 			if( buffer.size() == 0 )
 				continue;
 
-			const auto *data = static_cast<const std::byte *>(buffer.data());
+			auto *data = static_cast<const std::byte *>(buffer.data());
 			if( data == nullptr )
 				return sys_unexpected(make_system_error_code(std::errc::invalid_argument));
 
@@ -336,11 +336,11 @@ sys_expected<prepared_message> frame_builder::prepare_message
 			};
 			payload_buffers = transformed_buffers;
 		}
-		const auto wire_body_size = transformed_owner ?
+		auto wire_body_size = transformed_owner ?
 			transformed_owner->size() : body_size;
 
 		prepared_message frames {};
-		const auto frame_count = wire_body_size == 0 or
+		auto frame_count = wire_body_size == 0 or
 			m_fragment_size == 0 ? 1 : 1 + (wire_body_size - 1) / m_fragment_size;
 
 		if( frame_count > frames.additional.max_size() )
@@ -353,8 +353,8 @@ sys_expected<prepared_message> frame_builder::prepare_message
 
 		bool first = true;
 		do {
-			const auto remaining = wire_body_size - offset;
-			const auto payload_size = m_fragment_size == 0 ?
+			auto remaining = wire_body_size - offset;
+			auto payload_size = m_fragment_size == 0 ?
 				remaining : std::min(remaining, m_fragment_size);
 
 			frame_header header {
@@ -417,11 +417,11 @@ sys_expected<prepared_message> frame_builder::prepare_message
 				if( buffer_index == payload_buffers.size() )
 					return sys_unexpected(make_system_error_code(std::errc::io_error));
 
-				const auto &source = payload_buffers[buffer_index];
-				const auto available = source.size() - buffer_offset;
+				auto &source = payload_buffers[buffer_index];
+				auto available = source.size() - buffer_offset;
 
-				const auto size = std::min(payload_size - frame_offset, available);
-				const auto *data = static_cast<const std::byte*>(source.data()) + buffer_offset;
+				auto size = std::min(payload_size - frame_offset, available);
+				auto *data = static_cast<const std::byte*>(source.data()) + buffer_offset;
 
 				if( header.mask )
 				{

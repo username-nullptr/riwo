@@ -28,7 +28,6 @@ function(riwo_enable_strict_warnings target)
 			/W4
 			/permissive-
 			/Zc:__cplusplus
-			/Zc:preprocessor
 			/utf-8
 			/external:W0
 		)

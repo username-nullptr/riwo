@@ -26,21 +26,21 @@ std::chrono::milliseconds suggest_retry_open_delay
 	if( failed_attempts == 0 )
 		return std::chrono::milliseconds::zero();
 
-	const auto initial_count = std::max<int64_t>(0, options.initial_delay.count());
-	const auto maximum_count = std::max<int64_t>(initial_count, options.max_delay.count());
+	auto initial_count = std::max<int64_t>(0, options.initial_delay.count());
+	auto maximum_count = std::max<int64_t>(initial_count, options.max_delay.count());
 
-	const auto multiplier = options.multiplier >= 1.0 and
+	auto multiplier = options.multiplier >= 1.0 and
 		options.multiplier <= std::numeric_limits<double>::max() ?
 		options.multiplier : 1.0;
 
-	const auto jitter = options.jitter >= 0.0 and options.jitter <= 1.0 ?
+	auto jitter = options.jitter >= 0.0 and options.jitter <= 1.0 ?
 		options.jitter : 0.0;
 
-	const auto exponent = static_cast<long double>(failed_attempts - 1);
-	const auto factor = std::pow(static_cast<long double>(multiplier), exponent);
+	auto exponent = static_cast<long double>(failed_attempts - 1);
+	auto factor = std::pow(static_cast<long double>(multiplier), exponent);
 
-	const auto uncapped = static_cast<long double>(initial_count) * factor;
-	const auto cap = static_cast<long double>(maximum_count);
+	auto uncapped = static_cast<long double>(initial_count) * factor;
+	auto cap = static_cast<long double>(maximum_count);
 	auto value = std::min(uncapped, cap);
 
 	if( jitter > 0.0 and value > 0.0L )
@@ -52,10 +52,10 @@ std::chrono::milliseconds suggest_retry_open_delay
 		random ^= random << 25;
 		random ^= random >> 27;
 
-		const auto unit = static_cast<long double>(random >> 11) /
+		auto unit = static_cast<long double>(random >> 11) /
 			static_cast<long double>(uint64_t{1} << 53);
 
-		const auto offset = (unit * 2.0L - 1.0L) *
+		auto offset = (unit * 2.0L - 1.0L) *
 			static_cast<long double>(jitter);
 
 		value *= 1.0L + offset;
@@ -75,7 +75,7 @@ retry_open_decision default_retry_open_decision
 
 	if( context.http_status )
 	{
-		const auto status = context.http_status->code();
+		auto status = context.http_status->code();
 		if( status == 408 or status == 429 or status >= 500 )
 			return retry_open_decision::retry_after(suggested_delay);
 

@@ -11,7 +11,7 @@ try
 {
 	using namespace riwo::system;
 
-	const auto output = temp_file::create();
+	auto output = temp_file::create();
 	riwo::sys_expected_loc_throw(output, "Create temporary output file");
 
 	process_stdio streams;
@@ -25,9 +25,9 @@ try
 	child.set_stdio(streams);
 
 #if defined(_WIN32)
-	const auto started = child.start("sort.exe");
+	auto started = child.start("sort.exe");
 #else
-	const auto started = child.start("sort");
+	auto started = child.start("sort");
 #endif
 	riwo::sys_expected_loc_throw(started, "Start sort");
 
@@ -40,7 +40,7 @@ try
 	// The child reads until EOF before it finishes sorting.
 	riwo::sys_expected_loc_throw(child.close_stdin(), "Close child stdin");
 
-	if( const auto exit_code = child.join(); exit_code != 0 )
+	if( auto exit_code = child.join(); exit_code != 0 )
 	{
 		std::cerr << "sort exited with code " << exit_code << '\n';
 		return exit_code;

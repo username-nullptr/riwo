@@ -8,7 +8,7 @@ namespace riwo::http::detail
 
 native_socket_timeout_t native_socket_timeout(connection::timeout_t value) noexcept
 {
-	const auto count = std::max<int64_t>(0, value.count());
+	auto count = std::max<int64_t>(0, value.count());
 #if defined(_WIN32)
 	return static_cast<DWORD>(count);
 #else //_WIN32
@@ -22,7 +22,7 @@ native_socket_timeout_t native_socket_timeout(connection::timeout_t value) noexc
 void apply_socket_timeout
 (asio::ip::tcp::socket &socket, int option, optional<connection::timeout_t> value) noexcept
 {
-	const auto timeout = value ?
+	auto timeout = value ?
 		native_socket_timeout(*value) : native_socket_timeout_t{};
 
 	(void)::setsockopt(socket.native_handle(), SOL_SOCKET, option,

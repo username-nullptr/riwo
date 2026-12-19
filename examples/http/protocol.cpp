@@ -73,19 +73,19 @@ void round_trip(std::string_view name, Client client, Server server)
 	http::stream_token_t server_stream = 0;
 	auto request_bytes = pump(client, server, [&](const http::protocol_event_t &event)
 	{
-		if( const auto *head = std::get_if<http::request_head_event>(&event) )
+		if( auto *head = std::get_if<http::request_head_event>(&event) )
 			server_stream = head->stream;
 		return http::event_flow::continue_;
 	});
 	// HTTP/2 may emit its initial SETTINGS before the request is delivered.
 	for(size_t round=0; server_stream==0 and round!=4; ++round)
 	{
-		(void)pump(server, client, [](const auto &) {
+		(void)pump(server, client, [](auto &) {
 			return http::event_flow::continue_;
 		});
 		request_bytes += pump(client, server, [&](const http::protocol_event_t &event)
 		{
-			if( const auto *head = std::get_if<http::request_head_event>(&event) )
+			if( auto *head = std::get_if<http::request_head_event>(&event) )
 				server_stream = head->stream;
 			return http::event_flow::continue_;
 		});
@@ -115,11 +115,11 @@ void round_trip(std::string_view name, Client client, Server server)
 	{
 		response_bytes += pump(server, client, [&](const http::protocol_event_t &event)
 		{
-			if( const auto *head = std::get_if<http::response_head_event>(&event) )
+			if( auto *head = std::get_if<http::response_head_event>(&event) )
 				status = head->head.status;
 			return http::event_flow::continue_;
 		});
-		(void)pump(client, server, [](const auto &) {
+		(void)pump(client, server, [](auto&) {
 			return http::event_flow::continue_;
 		});
 	}

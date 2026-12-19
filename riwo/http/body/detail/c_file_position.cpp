@@ -35,7 +35,7 @@ int64_t c_file_tell(std::FILE *file) noexcept
 #ifdef _WIN32
 	return ::_ftelli64(file);
 #else //_WIN32
-	const auto value = ::ftello(file);
+	auto value = ::ftello(file);
 	if( value < 0 )
 		return -1;
 

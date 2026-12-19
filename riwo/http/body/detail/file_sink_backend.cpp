@@ -90,7 +90,7 @@ public:
 			error = m_open_error;
 			return 0;
 		}
-		const auto maximum = static_cast<uint64_t>(
+		auto maximum = static_cast<uint64_t>(
 			std::numeric_limits<std::streamoff>::max()
 		);
 		if( not m_random_access or m_base_offset < 0 or
@@ -237,7 +237,7 @@ public:
 		size_t total = 0;
 		while( total != buffer.size() )
 		{
-			const auto count = std::fwrite (
+			auto count = std::fwrite (
 				static_cast<const std::byte*>(buffer.data()) + total,
 				1, buffer.size() - total, m_file
 			);

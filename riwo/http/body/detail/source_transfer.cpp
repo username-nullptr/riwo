@@ -181,7 +181,7 @@ uint64_t transfer_source_sync(body_source &source, body_writer_state &writer,
 				static_cast<size_t>(std::min<uint64_t>(target.size(), *options.length - total))
 			);
 		}
-		const auto read = source.read_some_sync(target, error);
+		auto read = source.read_some_sync(target, error);
 		if( eof_error(error) )
 		{
 			if( options.length )
@@ -198,7 +198,7 @@ uint64_t transfer_source_sync(body_source &source, body_writer_state &writer,
 			error = invalid_read(read, target.size());
 			break;
 		}
-		const auto written = writer.write (
+		auto written = writer.write (
 			const_buffer(target.data(), read), error
 		);
 		if( written > std::numeric_limits<uint64_t>::max() - total )

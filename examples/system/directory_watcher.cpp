@@ -12,7 +12,7 @@ try
 	using namespace riwo::system;
 
 	// docs:begin system.directory-watcher.waits
-	const auto scratch = temp_directory::create();
+	auto scratch = temp_directory::create();
 	riwo::sys_expected_loc_throw(scratch, "Create watched directory");
 
 	asio::io_context context;
@@ -23,7 +23,7 @@ try
 	riwo::sys_expected_loc_throw(file, "Create watched file");
 
 	// Synchronous waits scan without running the I/O context.
-	for(const auto &[kind, path] : watcher->wait(2s))
+	for(auto &[kind, path] : watcher->wait(2s))
 	{
 		if( kind == directory_change_kind::created )
 			std::cout << "Created: " << path << '\n';
@@ -33,7 +33,7 @@ try
 	riwo::sys_expected_loc_throw(file->remove(), "Remove watched file");
 
 	context.run();
-	for(const auto &[kind, path] : pending.get())
+	for(auto &[kind, path] : pending.get())
 	{
 		if( kind == directory_change_kind::removed )
 			std::cout << "Removed: " << path << '\n';

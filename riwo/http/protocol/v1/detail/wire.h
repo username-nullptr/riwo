@@ -47,9 +47,9 @@ sys_expected<std::string> serialize_request (
 ) noexcept;
 
 [[nodiscard]] RIWO_DECL_HIDDEN
-sys_expected<std::string> serialize_response(
+sys_expected<std::string> serialize_response (
 	const response_head &head, const body_spec &spec, protocol version,
-	bool close = true
+	const method *request_method = nullptr, bool close = true
 ) noexcept;
 
 [[nodiscard]] RIWO_DECL_HIDDEN

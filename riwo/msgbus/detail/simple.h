@@ -20,7 +20,7 @@ template <concepts::publish_payload Payload>
 		return std::forward<Payload>(value);
 	else
 	{
-		const auto bytes = publish_bytes(std::forward<Payload>(value));
+		auto bytes = publish_bytes(std::forward<Payload>(value));
 		if( bytes.empty() )
 			return std::vector<std::byte>{};
 		return std::vector<std::byte>(bytes.begin(), bytes.end());
@@ -115,7 +115,7 @@ auto subscribe(const address &addr, subscribe_options options, message_handler_t
 				addr.topic, std::move(options), handler, deferred));
 
 			detail::locked_domain reference(state);
-			if( const auto *owner = reference.get() )
+			if( auto *owner = reference.get() )
 			{
 				return std::optional(handle.open(*owner, addr.topic,
 					std::move(options), handler, deferred)

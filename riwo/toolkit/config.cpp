@@ -24,7 +24,7 @@ template <typename Number>
 			return std::nullopt;
 	}
 	Number number {};
-	const auto end = text.data() + text.size();
+	auto end = text.data() + text.size();
 
 	if constexpr( requires { std::from_chars(text.data(), end, number); } )
 	{

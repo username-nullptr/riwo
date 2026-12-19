@@ -196,8 +196,8 @@ field_range fields::find_all_impl(std::string name) const
 
 optional<std::string_view> fields::find_first_impl(std::string_view name) const noexcept
 {
-	const auto &values = m_values;
-	const auto found = std::ranges::find_if(values, [&](const field &item) {
+	auto &values = m_values;
+	auto found = std::ranges::find_if(values, [&](const field &item) {
 		return equal_name(item.name, name);
 	});
 	return found == values.end() ?

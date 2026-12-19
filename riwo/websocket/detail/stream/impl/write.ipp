@@ -55,8 +55,8 @@ size_t basic_stream<Exec>::impl::write
 	size_t body_transferred = 0;
 	for(size_t index = 0; index < prepared->size(); ++index)
 	{
-		const auto &frame = (*prepared)[index];
-		const auto wire_transferred = write_prepared(frame, error);
+		auto &frame = (*prepared)[index];
+		auto wire_transferred = write_prepared(frame, error);
 
 		if( error )
 		{
@@ -98,7 +98,7 @@ size_t basic_stream<Exec>::impl::write_prepared
 	catch(...) {
 		error = exception_error(std::current_exception());
 	}
-	const auto payload_size = wire_size > frame.header_size ?
+	auto payload_size = wire_size > frame.header_size ?
 		std::min(frame.payload_size, wire_size - frame.header_size) : 0;
 
 	if( not error and wire_size != frame.header_size + frame.payload_size )

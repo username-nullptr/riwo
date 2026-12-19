@@ -37,9 +37,9 @@ void stream_transport::start_write(const send_engine_owner_ptr &owner,
 	const prepared_frame &frame, wire_frame_kind kind, const send_operation_ptr &operation) noexcept
 {
 	try {
-		const auto header_size = frame.header_size;
-		const auto payload_size = frame.payload_size;
-		const auto application_size = frame.application_size;
+		auto header_size = frame.header_size;
+		auto payload_size = frame.payload_size;
+		auto application_size = frame.application_size;
 
 		auto wire_lifetime = operation ?
 			std::shared_ptr<std::vector<std::byte>>{} : frame.wire;

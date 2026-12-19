@@ -29,7 +29,7 @@ void observe_retry_open
 retry_open_decision decide_retry_open
 (const retry_open_options &options, const retry_open_context &context) noexcept
 {
-	const auto suggested = suggest_retry_open_delay(options, context.attempt);
+	auto suggested = suggest_retry_open_delay(options, context.attempt);
 	try {
 		if( options.decide )
 			return options.decide(context, suggested);

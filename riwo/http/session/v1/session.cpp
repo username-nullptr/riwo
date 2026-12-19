@@ -120,7 +120,7 @@ public:
 		error.clear();
 		if( not m_connection->pending.empty() )
 		{
-			const auto size = std::min(buffer.size(), m_connection->pending.size());
+			auto size = std::min(buffer.size(), m_connection->pending.size());
 			if( size != 0 )
 				std::memcpy(buffer.data(), m_connection->pending.data(), size);
 
@@ -134,7 +134,7 @@ public:
 	{
 		if( not m_connection->pending.empty() )
 		{
-			const auto size = std::min(buffer.size(), m_connection->pending.size());
+			auto size = std::min(buffer.size(), m_connection->pending.size());
 			if( size != 0 )
 				std::memcpy(buffer.data(), m_connection->pending.data(), size);
 
@@ -151,7 +151,7 @@ public:
 		error.clear();
 		size_t total = 0;
 
-		for(const auto &buffer : buffers)
+		for(auto &buffer : buffers)
 		{
 			auto size = m_connection->transport->write_sync(buffer, error);
 			total += size;
@@ -256,7 +256,7 @@ bounded_timeout(std::chrono::milliseconds idle, const timeout_policy &timeouts)
 		std::string_view text = iterator->value.to_string();
 		while( not text.empty() )
 		{
-			const auto comma = text.find(',');
+			auto comma = text.find(',');
 			auto item = http::detail::trim_ows(text.substr(0, comma));
 
 			if( item.empty() or not strtls::ascii_equal(item, "100-continue", false) )
@@ -450,13 +450,13 @@ public:
 		auto value = m_timeouts.body_idle;
 		if( m_timeouts.overall )
 		{
-			const auto remaining = *m_deadline - std::chrono::steady_clock::now();
+			auto remaining = *m_deadline - std::chrono::steady_clock::now();
 			if( remaining <= std::chrono::milliseconds(0) )
 			{
 				error = timeout_error();
 				return false;
 			}
-			const auto remaining_ms = std::chrono::duration_cast
+			auto remaining_ms = std::chrono::duration_cast
 				<std::chrono::milliseconds>(remaining);
 
 			if( value.count() <= 0 or remaining_ms < value )
@@ -529,7 +529,7 @@ private:
 
 	[[nodiscard]] size_t copy_pending(const mutable_buffer &buffer, size_t maximum, error_code &error)
 	{
-		const auto size = std::min ({
+		auto size = std::min ({
 			buffer.size(), maximum, m_connection->pending.size()
 		});
 		if( size == 0 )
@@ -1268,13 +1268,13 @@ private:
 		auto value = m_timeouts.body_idle;
 		if( m_timeouts.overall )
 		{
-			const auto remaining = *m_deadline - std::chrono::steady_clock::now();
+			auto remaining = *m_deadline - std::chrono::steady_clock::now();
 			if( remaining <= std::chrono::milliseconds(0) )
 			{
 				error = timeout_error();
 				return false;
 			}
-			const auto remaining_ms = std::chrono::duration_cast
+			auto remaining_ms = std::chrono::duration_cast
 				<std::chrono::milliseconds>(remaining);
 
 			if( value.count() <= 0 or remaining_ms < value )
@@ -1419,7 +1419,7 @@ public:
 			if( parsed->framing == body_framing::none and m_client )
 			{
 				m_inbound.set_finished();
-				const auto code = m_response.status.code();
+				auto code = m_response.status.code();
 
 				if( code != status::switching_protocols and
 					(m_request.method.known() != method::connect or code < 200 or code >= 300) )
@@ -1460,7 +1460,7 @@ public:
 			error = make_error_code(errc::operation_not_permitted);
 			return ;
 		}
-		auto wire = serialize_response(head, spec, m_version, not m_keep_alive);
+		auto wire = serialize_response(head, spec, m_version, &m_request.method, not m_keep_alive);
 		if( not wire )
 		{
 			error = wire.error();
@@ -1493,7 +1493,7 @@ public:
 			return ;
 		}
 		auto wire_value = serialize_response (
-			head, spec, m_version, not m_keep_alive
+			head, spec, m_version, &m_request.method, not m_keep_alive
 		);
 		if( not wire_value )
 		{
@@ -1524,7 +1524,7 @@ public:
 
 	void inform_sync(const response_head &head, error_code &error) noexcept override
 	{
-		auto wire = serialize_response(head, body_spec::empty(), m_version, false);
+		auto wire = serialize_response(head, body_spec::empty(), m_version, nullptr, false);
 		if( not wire )
 		{
 			error = wire.error();
@@ -1536,7 +1536,7 @@ public:
 	void inform(const response_head &head, operation_handler_t handler) override
 	{
 		auto wire_value = serialize_response (
-			head, body_spec::empty(), m_version, false
+			head, body_spec::empty(), m_version, nullptr, false
 		);
 		if( not wire_value )
 		{
@@ -1564,7 +1564,7 @@ public:
 		}
 		if( m_client )
 		{
-			const auto code = m_response.status.code();
+			auto code = m_response.status.code();
 			if( code != status::switching_protocols and
 				(m_request.method.known() != method::connect or code < 200 or code >= 300) )
 			{
@@ -1579,7 +1579,7 @@ public:
 				error = make_error_code(errc::operation_not_permitted);
 				return {};
 			}
-			const auto code = response->status.code();
+			auto code = response->status.code();
 
 			if( code != status::switching_protocols and
 				(m_request.method.known() != method::connect or code < 200 or code >= 300) )
@@ -1587,7 +1587,9 @@ public:
 				error = make_error_code(errc::invalid_status);
 				return {};
 			}
-			auto wire = serialize_response(*response, body_spec::empty(), m_version, false);
+			auto wire = serialize_response (
+				*response, body_spec::empty(), m_version, nullptr, false
+			);
 			if( not wire )
 			{
 				error = wire.error();
@@ -1627,7 +1629,7 @@ public:
 			);
 			return ;
 		}
-		const auto code = response->status.code();
+		auto code = response->status.code();
 
 		if( code != status::switching_protocols and
 			(m_request.method.known() != method::connect or code < 200 or code >= 300) )
@@ -1639,7 +1641,7 @@ public:
 			return ;
 		}
 		auto wire_value = serialize_response (
-			*response, body_spec::empty(), m_version, false
+			*response, body_spec::empty(), m_version, nullptr, false
 		);
 		if( not wire_value )
 		{
@@ -1683,12 +1685,10 @@ public:
 		return m_response_protocol;
 	}
 
-	[[nodiscard]] endpoint_t remote_endpoint(
-		error_code &error) const noexcept override {
+	[[nodiscard]] endpoint_t remote_endpoint(error_code &error) const noexcept override {
 		return m_connection->transport->remote_endpoint(error);
 	}
-	[[nodiscard]] endpoint_t local_endpoint(
-		error_code &error) const noexcept override {
+	[[nodiscard]] endpoint_t local_endpoint(error_code &error) const noexcept override {
 		return m_connection->transport->local_endpoint(error);
 	}
 
@@ -1733,7 +1733,7 @@ private:
 			if( parsed->framing == body_framing::none and self->m_client )
 			{
 				self->m_inbound.set_finished();
-				const auto code = self->m_response.status.code();
+				auto code = self->m_response.status.code();
 
 				if( code != status::switching_protocols and
 					(self->m_request.method.known() != method::connect or code < 200 or code >= 300) )
@@ -1832,7 +1832,7 @@ class RIWO_DECL_HIDDEN v1_client_session final : public client_session,
 				return ;
 			}
 			auto self = shared_from_this();
-			const auto port = static_cast<uint16_t>(
+			auto port = static_cast<uint16_t>(
 				head.url.port() == 0 ? 80 : head.url.port()
 			);
 			session->m_connection->connect_async(head.url.host(), port,
@@ -1949,7 +1949,7 @@ public:
 		try {
 			if( not m_preconnected )
 			{
-				const auto port = static_cast<uint16_t>(
+				auto port = static_cast<uint16_t>(
 					head.url.port() == 0 ? 80 : head.url.port()
 				);
 				m_connection->connect_sync(head.url.host(), port, error);
@@ -2158,7 +2158,7 @@ public:
 			auto parsed = parse_request(wire, self->m_limits);
 			if( not parsed )
 			{
-				const auto code = static_cast<std::uint16_t>(
+				auto code = static_cast<std::uint16_t>(
 					parsed.error() == make_error_code(errc::header_limit_exceeded) ? 431 : 400
 				);
 				error_code ignored {};

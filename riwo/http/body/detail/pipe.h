@@ -84,7 +84,7 @@ struct RIWO_HTTP_TAPI pipe_operation : std::enable_shared_from_this<pipe_operati
 
 	void write_complete(error_code error, size_t size)
 	{
-		const auto remaining = chunk_size - chunk_offset;
+		auto remaining = chunk_size - chunk_offset;
 		if( size > remaining )
 		{
 			fail(make_system_error_code(std::errc::io_error));
@@ -167,7 +167,7 @@ template <core_concepts::exec Exec, concepts::body_sink_model_p Sink,
 			size_t offset = 0;
 			while( offset != read.bytes )
 			{
-				const auto written = output.write (
+				auto written = output.write (
 					const_buffer(buffer.data() + offset, read.bytes - offset), error
 				);
 				if( written > read.bytes - offset )

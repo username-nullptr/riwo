@@ -20,8 +20,8 @@ int main()
 	digest.append("Hello from ").append("Riwo");
 	std::cout << "SHA-256: " << digest.finalize().hex() << '\n';
 
-	const auto encoded = base64_encode(message);
-	const auto decoded = base64_decode(encoded);
+	auto encoded = base64_encode(message);
+	auto decoded = base64_decode(encoded);
 
 	if( not decoded )
 	{
@@ -30,9 +30,9 @@ int main()
 	}
 	std::cout << "Base64: " << encoded << " -> " << *decoded << '\n';
 
-	const auto tag = hmac_sha256(demo_key, message);
-	const auto encoded_tag = base64url_encode(tag);
-	const auto decoded_tag = base64url_decode(encoded_tag);
+	auto tag = hmac_sha256(demo_key, message);
+	auto encoded_tag = base64url_encode(tag);
+	auto decoded_tag = base64url_decode(encoded_tag);
 
 	if( not decoded_tag )
 	{
@@ -40,7 +40,7 @@ int main()
 		return 1;
 	}
 	// Verification consumes the decoded bytes of the full tag.
-	const auto tag_bytes = std::as_bytes (
+	auto tag_bytes = std::as_bytes (
 		std::span(decoded_tag->data(), decoded_tag->size())
 	);
 	if( not hmac_sha256_verify(demo_key, message, tag_bytes) )

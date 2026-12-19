@@ -72,7 +72,7 @@ try
 	}
 	result.add(":authority", head.authority);
 
-	for(const auto &field : head.headers)
+	for(auto &field : head.headers)
 	{
 		auto name = lower(field.name);
 		if( name == "host" )
@@ -96,7 +96,7 @@ try
 	header_block result {};
 	result.add(":status", std::to_string(head.status.code()));
 
-	for(const auto &[key, value] : head.headers)
+	for(auto &[key, value] : head.headers)
 	{
 		auto name = lower(key);
 		if( forbidden(name) or (name == "te" and lower(value.to_string()) != "trailers") )
@@ -115,7 +115,7 @@ catch(...) {
 try
 {
 	header_block result {};
-	for(const auto &[key, value] : trailers)
+	for(auto &[key, value] : trailers)
 	{
 		auto name = lower(key);
 		if( name.starts_with(':') or forbidden(name) or name == "te" or
@@ -668,7 +668,7 @@ public:
 		while( copied < length and not value.outbound.empty() )
 		{
 			auto &chunk = value.outbound.front();
-			const auto count = std::min(length - copied, chunk.size() - value.outbound_offset);
+			auto count = std::min(length - copied, chunk.size() - value.outbound_offset);
 
 			std::memcpy(buffer + copied, chunk.data() + value.outbound_offset, count);
 			copied += count;
@@ -799,11 +799,11 @@ sys_expected<ingest_result> connection_engine::ingest
 				.needs_input = true
 			};
 		}
-		const auto size = input.size() - offset;
-		const auto *base = static_cast<const uint8_t *>(input.data());
+		auto size = input.size() - offset;
+		auto *base = static_cast<const uint8_t *>(input.data());
 
-		const auto *data = size == 0 ? nullptr : base + offset;
-		const auto consumed = api::session_mem_recv(m_impl->session, data, size);
+		auto *data = size == 0 ? nullptr : base + offset;
+		auto consumed = api::session_mem_recv(m_impl->session, data, size);
 
 		if( consumed < 0 )
 		{
@@ -828,7 +828,7 @@ sys_expected<ingest_result> connection_engine::ingest
 				.needs_input = false
 			};
 		}
-		const auto total = offset + static_cast<size_t>(consumed);
+		auto total = offset + static_cast<size_t>(consumed);
 
 		return ingest_result {
 			.consumed = total,
@@ -908,7 +908,7 @@ try
 					value.body.type() == body_spec::mode::known_length and
 					value.body.length().value_or(0) == 0
 				);
-			api::data_provider_t provider {};
+			api::data_provider_t provider;
 			api::data_provider_t *provider_ptr = nullptr;
 
 			state->provider = not state->outbound_finished;
@@ -918,7 +918,7 @@ try
 				provider.read_callback = &impl::data_read;
 				provider_ptr = &provider;
 			}
-			const auto id = api::submit_request(m_impl->session, nullptr,
+			auto id = api::submit_request(m_impl->session, nullptr,
 				headers->native.data(), headers->native.size(), provider_ptr, state.get()
 			);
 			if( id < 0 )
@@ -949,7 +949,7 @@ try
 					value.body.type() == body_spec::mode::known_length and
 					value.body.length().value_or(0) == 0
 				);
-			api::data_provider_t provider {};
+			api::data_provider_t provider;
 			api::data_provider_t *provider_ptr = nullptr;
 
 			state.provider = not state.outbound_finished;
@@ -1048,7 +1048,7 @@ sys_expected<produce_result> connection_engine::produce(const mutable_buffer &ou
 			m_impl->pending_output_offset = 0;
 
 			const uint8_t *data = nullptr;
-			const auto size = api::session_mem_send(m_impl->session, &data);
+			auto size = api::session_mem_send(m_impl->session, &data);
 
 			if( size < 0 )
 				return sys_unexpected(protocol_error());
@@ -1062,8 +1062,8 @@ sys_expected<produce_result> connection_engine::produce(const mutable_buffer &ou
 				std::memcpy(m_impl->pending_output.data(), data, static_cast<size_t>(size));
 			}
 		}
-		const auto available = m_impl->pending_output.size() - m_impl->pending_output_offset;
-		const auto count = std::min(output.size(), available);
+		auto available = m_impl->pending_output.size() - m_impl->pending_output_offset;
+		auto count = std::min(output.size(), available);
 
 		if( count != 0 )
 		{

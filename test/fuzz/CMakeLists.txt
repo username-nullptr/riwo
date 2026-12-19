@@ -17,15 +17,9 @@ function(add_riwo_fuzzer module name source library)
 	target_link_libraries(${target} PRIVATE ${library})
 
 	if (MSVC)
-		target_compile_options(${target} PRIVATE
-			/fsanitize=fuzzer
-			/fsanitize=address
-			/Zi
-		)
-		target_link_options(${target} PRIVATE
-			/DEBUG
-			/INCREMENTAL:NO
-		)
+		target_compile_options(${target} PRIVATE ${riwo_fuzzer_compile_flags})
+		target_link_options(${target} PRIVATE ${riwo_fuzzer_link_options})
+
 	elseif (RIWO_FUZZER_STANDALONE)
 		target_compile_options(${target} PRIVATE
 			-fsanitize=address,undefined
@@ -111,7 +105,7 @@ function(add_riwo_fuzzer module name source library)
 	set(fuzzer_environment
 		"ASAN_OPTIONS=detect_leaks=0:halt_on_error=1:abort_on_error=1"
 	)
-	if (NOT MSVC)
+	if (NOT MSVC OR riwo_clang_cl_asan_options)
 		list(APPEND fuzzer_environment
 			"UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1"
 		)
@@ -132,9 +126,18 @@ function(add_riwo_fuzzer module name source library)
 endfunction()
 
 
-foreach (target riwo.core riwo.crypto riwo.coro riwo.http riwo.websocket riwo.toolkit)
+set(riwo_fuzz_libraries riwo.core riwo.crypto riwo.coro riwo.http riwo.websocket riwo.toolkit)
+if (riwo_clang_cl_asan_options)
+	# MS STL requires matching ASan container annotations across all archives.
+	list(APPEND riwo_fuzz_libraries riwo.system riwo.msgbus)
+endif ()
+
+foreach (target IN LISTS riwo_fuzz_libraries)
 	if (TARGET ${target})
-		if (MSVC)
+		if (riwo_clang_cl_asan_options)
+			target_compile_options(${target} PRIVATE -fsanitize=fuzzer-no-link,address,undefined /Zi)
+
+		elseif (MSVC)
 			target_compile_options(${target} PRIVATE
 				/fsanitize=fuzzer
 				/fsanitize=address

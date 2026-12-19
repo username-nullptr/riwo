@@ -36,7 +36,7 @@ Exec handle_executor(const std::shared_ptr<const Exec> &executor) noexcept
 template <typename... Values, typename Token, typename Start>
 [[nodiscard]] RIWO_MSGBUS_TAPI auto perform(const strand_t &executor, Token &&token, Start start)
 {
-	const auto track_work = []<typename Executor>(const Executor &target)
+	auto track_work = []<typename Executor>(const Executor &target)
 	{
 		if constexpr( asio::execution::is_executor<Executor>::value )
 			return asio::prefer(target, asio::execution::outstanding_work_t::tracked);
@@ -66,7 +66,7 @@ template <typename... Values, typename Token, typename Start>
 
 			values = future.get();
 		}
-		const auto error = std::get<0>(values);
+		auto error = std::get<0>(values);
 		if constexpr( riwo::concepts::as_tuple_p<Token> )
 			return values;
 

@@ -32,7 +32,7 @@ namespace riwo::system
 	if( value.empty() )
 		return {};
 
-	const auto size = WideCharToMultiByte(CP_UTF8, 0, value.data(),
+	auto size = WideCharToMultiByte(CP_UTF8, 0, value.data(),
 		static_cast<int>(value.size()), nullptr, 0, nullptr, nullptr
 	);
 	if( size <= 0 )
@@ -40,7 +40,7 @@ namespace riwo::system
 		std::string result;
 		result.reserve(value.size());
 
-		for(const auto character : value)
+		for(auto character : value)
 			result.push_back(static_cast<char>(character));
 		return result;
 	}
@@ -69,7 +69,7 @@ sys_expected<std::string> current_user_name() noexcept
 sys_expected<std::filesystem::path> home_directory() noexcept
 {
 	PWSTR value = nullptr;
-	const auto result = SHGetKnownFolderPath(FOLDERID_Profile, 0, nullptr, &value);
+	auto result = SHGetKnownFolderPath(FOLDERID_Profile, 0, nullptr, &value);
 
 	if( SUCCEEDED(result) and value != nullptr )
 	{
@@ -90,7 +90,7 @@ sys_expected<std::filesystem::path> home_directory() noexcept
 	if( drive and path and drive->has_value() and path->has_value() )
 		return std::filesystem::path(**drive + **path);
 
-	const auto error = FAILED(result) ?
+	auto error = FAILED(result) ?
 		HRESULT_CODE(result) : ERROR_PATH_NOT_FOUND;
 
 	return sys_error(static_cast<DWORD>(

@@ -92,7 +92,7 @@ optional<fragment> parse(std::span<const std::byte> bytes, const config &options
 		return {};
 
 	fragment value {};
-	const auto *in = bytes.data() + signature.size();
+	auto *in = bytes.data() + signature.size();
 
 	std::copy_n(in, value.id.size(), value.id.begin());
 	in += value.id.size();
@@ -103,18 +103,18 @@ optional<fragment> parse(std::span<const std::byte> bytes, const config &options
 	in += sizeof(uint32_t); // The receiver has already checked the group.
 	value.stride = read_number<uint16_t>(in);
 
-	const auto domain_length = read_number<uint16_t>(in);
-	const auto topic_length = read_number<uint16_t>(in);
-	const auto schema_length = read_number<uint16_t>(in);
+	auto domain_length = read_number<uint16_t>(in);
+	auto topic_length = read_number<uint16_t>(in);
+	auto schema_length = read_number<uint16_t>(in);
 
-	const auto metadata =
+	auto metadata =
 		header_bytes + domain_length + topic_length + schema_length;
 
 	if( metadata > bytes.size() or value.stride == 0 or
 		value.stride > options.datagram_bytes - metadata or value.total > options.max_payload_bytes )
 		return {};
 
-	const auto *text = reinterpret_cast<const char *>(in);
+	auto *text = reinterpret_cast<const char *>(in);
 
 	value.domain = {text, domain_length};
 	value.topic = {text + domain_length, topic_length};
@@ -127,7 +127,7 @@ optional<fragment> parse(std::span<const std::byte> bytes, const config &options
 		not msgbus::detail::valid_topic(value.topic) )
 		return {};
 
-	const auto offset = value.index * value.stride;
+	auto offset = value.index * value.stride;
 	value.payload = bytes.subspan(metadata);
 
 	if( value.payload.size() != std::min(value.stride, value.total - offset) )

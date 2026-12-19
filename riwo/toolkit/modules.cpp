@@ -81,10 +81,10 @@ public:
 		current.init = std::move(func);
 		current.has_init = true;
 
-		for(const auto &child : dependencies.children)
+		for(auto &child : dependencies.children)
 			add_edge(current, child);
 
-		for(const auto &parent : dependencies.parents)
+		for(auto &parent : dependencies.parents)
 			add_edge(m_graph[parent], name);
 	}
 
@@ -145,7 +145,7 @@ public:
 
 			if( m_phase == phase::idle )
 			{
-				if( not std::ranges::any_of(m_graph, [](const auto &item) { return item.second.deinit_only(); }) )
+				if( not std::ranges::any_of(m_graph, [](auto &item) { return item.second.deinit_only(); }) )
 					return {};
 
 				m_order = startup_order();
@@ -266,9 +266,9 @@ private:
 			m_remaining.wait(remaining);
 
 		unexpected_t result {};
-		for(const auto *item : m_order)
+		for(auto *item : m_order)
 		{
-			const auto &[name, module] = *item;
+			auto &[name, module] = *item;
 			switch(module.result)
 			{
 				case outcome::started:                                         break;

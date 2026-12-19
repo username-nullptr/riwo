@@ -303,7 +303,7 @@ bool basic_uuid<CharT>::is_nil() const noexcept
 	if( not m_data )
 		return false;
 
-	return std::ranges::all_of(*m_data, [](const auto &byte_value) {
+	return std::ranges::all_of(*m_data, [](auto &byte_value) {
 		return byte_value == std::byte {0};
 	});
 }

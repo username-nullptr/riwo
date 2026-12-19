@@ -19,7 +19,7 @@ std::vector<fs::path> candidate_names(const fs::path &file_name, const library_o
 	if( options.exact_path )
 		return names;
 
-	const auto append_suffixes = [&](const fs::path &name)
+	auto append_suffixes = [&](const fs::path &name)
 	{
 #if defined(_WIN32)
 		names.emplace_back(fs::path(name).concat(".dll"));
@@ -66,19 +66,19 @@ resolve_paths(const fs::path &file_name, const library_options &options)
 		error = make_system_error_code(std::errc::invalid_argument);
 		return library::error {library::error_stage::resolve, error, {}, error.message()};
 	}
-	const auto names = candidate_names(file_name, options);
+	auto names = candidate_names(file_name, options);
 
 	const bool search = not options.exact_path and not file_name.has_parent_path()
 		and not file_name.has_root_path() and not options.search_dirs.empty();
 
-	const auto try_directory = [&](const fs::path &directory)
+	auto try_directory = [&](const fs::path &directory)
 	{
 		if( has_embedded_nul(directory) )
 		{
 			error = make_system_error_code(std::errc::invalid_argument);
 			return false;
 		}
-		for(const auto &name : names)
+		for(auto &name : names)
 		{
 			auto resolved = executable::resolve(directory / name);
 			if( not resolved )

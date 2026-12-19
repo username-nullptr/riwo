@@ -16,9 +16,9 @@ try
 			"[base-url] [auto|http1|http2]\n";
 		return 2;
 	}
-	const auto upload_file = std::filesystem::absolute(argv[1]);
+	auto upload_file = std::filesystem::absolute(argv[1]);
 
-	const auto download_file = std::filesystem::absolute(
+	auto download_file = std::filesystem::absolute(
 		argc > 2 ? argv[2] : "riwo-http-exp-downloaded.bin"
 	);
 	const std::string base = argc > 3 ?
@@ -58,8 +58,8 @@ try
 		download_total = total;
 	});
 	auto downloaded = client.send(std::move(download_request));
-	const auto etag = downloaded.headers().find_first("ETag");
-	const auto saved = downloaded.save_file(download_file);
+	auto etag = downloaded.headers().find_first("ETag");
+	auto saved = downloaded.save_file(download_file);
 
 	std::cout << "Download ["
 		<< http::example::protocol_text(downloaded.selected_protocol())
@@ -84,7 +84,7 @@ try
 		range.headers().add("Range", "bytes=0-15");
 
 		auto partial = client.send(std::move(range));
-		const auto body = partial.read_all();
+		auto body = partial.read_all();
 
 		std::cout << "Range GET ["
 			<< http::example::protocol_text(partial.selected_protocol())

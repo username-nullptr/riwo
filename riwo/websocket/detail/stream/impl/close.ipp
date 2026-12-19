@@ -362,7 +362,7 @@ auto basic_stream<Exec>::impl::close
 	m_state = connection_state::closing;
 
 	stop_automatic_ping();
-	const auto started = std::chrono::steady_clock::now();
+	auto started = std::chrono::steady_clock::now();
 
 	auto expired = [&]
 	{

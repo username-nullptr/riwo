@@ -88,7 +88,7 @@ public:
 	void async_publish
 	(message value, reliability delivery, publish_options options, send_handler_t done) override
 	{
-		const auto error = publish(value, delivery, options);
+		auto error = publish(value, delivery, options);
 		if( not error )
 			(void)m_context.deliver(std::move(value), reliability::best_effort, {});
 		std::move(done)(error, confirmed_v);
@@ -108,7 +108,7 @@ private:
 		if( not threads_ready )
 			return make_error_code(errc::backend_unavailable);
 
-		const auto type = m_options.bus == bus_type::session ? DBUS_BUS_SESSION : DBUS_BUS_SYSTEM;
+		auto type = m_options.bus == bus_type::session ? DBUS_BUS_SESSION : DBUS_BUS_SYSTEM;
 		m_connection.reset(dbus_bus_get_private(type, nullptr));
 
 		if( not m_connection )
@@ -135,7 +135,7 @@ private:
 		if( m_matched )
 			return {};
 
-		const auto match = std::string("type='signal',interface='") + interface_v +
+		auto match = std::string("type='signal',interface='") + interface_v +
 			"',path='" + path_v + "',member='" + member_v + "',arg0='" + m_context.domain + "'";
 
 		DBusError failure = DBUS_ERROR_INIT;
@@ -170,7 +170,7 @@ private:
 			if( not dbus_watch_get_enabled(watch) )
 				continue;
 
-			const auto flags = dbus_watch_get_flags(watch);
+			auto flags = dbus_watch_get_flags(watch);
 			pollfd descriptor {dbus_watch_get_unix_fd(watch), 0, 0};
 
 			if( flags & DBUS_WATCH_READABLE )
@@ -217,10 +217,10 @@ private:
 		const char *domain = value.source.domain.c_str();
 		const char *topic = value.source.topic.c_str();
 
-		const auto *id = reinterpret_cast<const unsigned char*>(value.id.data());
+		auto *id = reinterpret_cast<const unsigned char*>(value.id.data());
 		constexpr uint8_t empty = 0;
 
-		const auto *data = value.bytes().empty() ?
+		auto *data = value.bytes().empty() ?
 			&empty : reinterpret_cast<const unsigned char*>(value.bytes().data());
 
 		if( not signal or not dbus_message_append_args(signal.get(),

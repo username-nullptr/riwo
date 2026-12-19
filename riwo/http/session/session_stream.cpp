@@ -62,7 +62,7 @@ public:
 		error.clear();
 		size_t total = 0;
 
-		for(const auto &buffer : buffers)
+		for(auto &buffer : buffers)
 		{
 			auto size = m_writer->write(buffer, error);
 			total += size;
@@ -76,13 +76,13 @@ public:
 	void write(std::span<const const_buffer> buffers, io_handler_t handler) override
 	{
 		size_t total = 0;
-		for(const auto &buffer : buffers)
+		for(auto &buffer : buffers)
 			total += buffer.size();
 
 		auto bytes = std::make_shared<std::vector<std::byte>>(total);
 		size_t offset = 0;
 
-		for(const auto &buffer : buffers)
+		for(auto &buffer : buffers)
 		{
 			if( buffer.size() != 0 )
 				std::memcpy(bytes->data() + offset, buffer.data(), buffer.size());

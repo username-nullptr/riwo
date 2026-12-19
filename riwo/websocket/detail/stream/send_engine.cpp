@@ -48,7 +48,7 @@ auto send_engine::prepare_message
 		return sys_unexpected(make_error_code(protocol_errc::data_during_fragmentation));
 
 	if( (m_current_data and m_current_data->explicit_data_frame) or
-		std::ranges::any_of(m_data_write_queue, [](const auto &operation) {
+		std::ranges::any_of(m_data_write_queue, [](auto &operation) {
 			return operation->explicit_data_frame;
 		}) )
 		return sys_unexpected(make_system_error_code(std::errc::operation_in_progress));
@@ -81,7 +81,7 @@ auto send_engine::prepare_data_frame
 		if( payload.size() > std::numeric_limits<size_t>::max() - m_outgoing_message_size )
 			return sys_unexpected(make_system_error_code(std::errc::value_too_large));
 
-		const auto message_size = m_outgoing_message_size + payload.size();
+		auto message_size = m_outgoing_message_size + payload.size();
 		if( m_max_message_size != 0 and message_size > m_max_message_size )
 			return sys_unexpected(make_error_code(errc::message_too_big));
 
@@ -89,9 +89,9 @@ auto send_engine::prepare_data_frame
 		if( type == message_type::text )
 		{
 			next_utf8 = m_outgoing_utf8 ? *m_outgoing_utf8 : utf8_validator {};
-			const auto *data = static_cast<const char*>(payload.data());
+			auto *data = static_cast<const char*>(payload.data());
 
-			const auto text = payload.size() == 0 ?
+			auto text = payload.size() == 0 ?
 				std::string_view{} : std::string_view(data, payload.size());
 
 			if( not next_utf8->consume(text) or (fin and not next_utf8->complete()) )
@@ -648,7 +648,7 @@ void send_engine::wait_written(error_code &error) noexcept
 
 void send_engine::async_wait_written(void_handler_t completion)
 {
-	const auto target = m_last_write_sequence;
+	auto target = m_last_write_sequence;
 	if( target <= m_completed_write_sequence )
 	{
 		auto error = observe_write_error(target);
@@ -744,7 +744,7 @@ void send_engine::complete_wire_frame(size_t header_size, size_t payload_size,
 	m_wire_write_active = false;
 	const bool shutdown = not m_owner.send_transport_ready();
 
-	const auto transferred_payload = wire_size > header_size ?
+	auto transferred_payload = wire_size > header_size ?
 		std::min(payload_size, wire_size - header_size) : 0;
 
 	if( not error and wire_size != header_size + payload_size )
@@ -763,7 +763,7 @@ void send_engine::complete_wire_frame(size_t header_size, size_t payload_size,
 
 	if( error )
 	{
-		const auto completion_error = m_owner.protocol_failure_error(error);
+		auto completion_error = m_owner.protocol_failure_error(error);
 		if( operation )
 		{
 			if( operation->kind == send_kind::data )
