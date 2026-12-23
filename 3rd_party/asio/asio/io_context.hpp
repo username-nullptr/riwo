@@ -189,7 +189,13 @@ namespace detail {
  * ...
  * work.reset(); // Allow run() to exit. @endcode
  */
+#if defined(__m68k__)
+// The executor stores two flag bits in the context pointer. The m68k ABI
+// otherwise permits contexts at addresses that are only two-byte aligned.
+class alignas(4) io_context
+#else
 class io_context
+#endif
   : public execution_context
 {
 private:

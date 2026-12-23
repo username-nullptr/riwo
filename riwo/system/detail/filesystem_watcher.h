@@ -1,27 +1,37 @@
 // SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
 // SPDX-License-Identifier: MIT
 
-#ifndef RIWO_SYSTEM_DETAIL_DIRECTORY_WATCHER_H
-#define RIWO_SYSTEM_DETAIL_DIRECTORY_WATCHER_H
+#ifndef RIWO_SYSTEM_DETAIL_FILESYSTEM_WATCHER_H
+#define RIWO_SYSTEM_DETAIL_FILESYSTEM_WATCHER_H
 
 #include <riwo/core/asio/buffer.h>
-// #include <condition_variable>
-#include <map>
+#include <condition_variable>
 
 namespace riwo::system { namespace detail
 {
 
-using entry_metadata_t = std::array<std::uintmax_t,8>;
-using directory_snapshot_t = std::map<std::filesystem::path,entry_metadata_t>;
+enum class watch_mode {
+	file, directory, recursive, remove
+};
+struct watch_set;
 
-[[nodiscard]] RIWO_SYSTEM_API sys_expected<directory_snapshot_t>
-scan_directory(const std::filesystem::path &directory);
+[[nodiscard]] RIWO_SYSTEM_API
+std::shared_ptr<watch_set> make_watch_set(const asio::any_io_executor &exec);
 
-[[nodiscard]] RIWO_SYSTEM_API std::vector<directory_change>
-compare_directory_snapshots(const directory_snapshot_t &previous, const directory_snapshot_t &current);
+[[nodiscard]] RIWO_SYSTEM_API
+sys_expected<> configure_watch(watch_set &set, const std::filesystem::path &input, watch_mode mode);
+
+[[nodiscard]] RIWO_SYSTEM_API
+sys_expected<std::vector<filesystem_change>> collect_changes(watch_set &set);
+
+RIWO_SYSTEM_API void arm_watch(watch_set &set, std::function<void()> notify);
+RIWO_SYSTEM_API void disarm_watch(watch_set &set) noexcept;
+
+[[nodiscard]] RIWO_SYSTEM_API bool watch_ready(watch_set &set) noexcept;
 
 template <concepts::time_p Time>
-[[nodiscard]] std::chrono::steady_clock::time_point watcher_deadline(const Time &timeout)
+[[nodiscard]] RIWO_SYSTEM_TAPI
+std::chrono::steady_clock::time_point watcher_deadline(const Time &timeout)
 {
 	using std::chrono::steady_clock;
 	using duration_t = std::chrono::duration<long double>;
@@ -58,7 +68,7 @@ template <concepts::time_p Time>
 } //namespace detail
 
 template <concepts::exec Exec>
-class RIWO_SYSTEM_TAPI basic_directory_watcher<Exec>::impl
+class RIWO_SYSTEM_TAPI basic_filesystem_watcher<Exec>::impl
 {
 public:
 	using clock_t = std::chrono::steady_clock;
@@ -66,8 +76,8 @@ public:
 
 	struct pending_wait
 	{
-		uint64_t generation;
-		bool asynchronous;
+		uint64_t generation = 0;
+		bool asynchronous = false;
 	};
 
 	struct wait_guard
@@ -81,11 +91,34 @@ public:
 		}
 	};
 
-	impl(const executor_t &executor, path_t path,
-		interval_t poll_interval, detail::directory_snapshot_t initial
-	) :
-		timer(asio::make_strand(executor)), directory(std::move(path)),
-		interval(poll_interval), snapshot(std::move(initial)) {}
+	impl(const executor_t &executor, interval_t poll_interval) :
+		timer(asio::make_strand(executor)), interval(poll_interval),
+		paths(detail::make_watch_set(timer.get_executor())) {}
+
+	[[nodiscard]] static sys_expected<> configure
+	(const std::shared_ptr<impl> &self, const path_t &path, detail::watch_mode mode)
+	{
+		if( not self )
+			return sys_unexpected(make_system_error_code(std::errc::invalid_argument));
+
+		std::lock_guard lock(self->mutex);
+		if( auto result = detail::configure_watch(*self->paths, path, mode); not result )
+			return result;
+
+		if( self->active_wait and not self->changed )
+		{
+			self->changed = true;
+			if( self->active_wait->asynchronous )
+			{
+				asio::post(self->timer.get_executor(), [self] {
+					self->timer.cancel();
+				});
+			}
+			else
+				self->wake.notify_one();
+		}
+		return {};
+	}
 
 public:
 	static void cancel_wait(std::shared_ptr<impl> self, bool closing) noexcept
@@ -133,16 +166,24 @@ public:
 
 		while( changes and changes->empty() )
 		{
-			auto now = clock_t::now();
-			if( now >= deadline )
-				return sys_unexpected(make_system_error_code(std::errc::timed_out));
+			auto check = std::min(deadline, next_poll(clock_t::now()));
+			std::unique_lock lock(mutex);
 
-			if( std::unique_lock lock(mutex);
-				wake.wait_until(lock, std::min(deadline, next_poll(now)),
-				[&] { return cancelled(ticket); }) )
-				return sys_unexpected(make_error_code(asio::error::operation_aborted));
+			while( not changed and not cancelled(ticket) and not detail::watch_ready(*paths) )
+			{
+				auto now = clock_t::now();
+				if( now >= check )
+					break;
 
+				// Synchronous callers need no running Asio context. Probe only the
+				// native signal between full fallback scans, never the file tree.
+				wake.wait_until(lock, std::min(check, now + milliseconds(16)));
+			}
+			lock.unlock();
 			changes = poll(ticket);
+
+			if( changes and changes->empty() and clock_t::now() >= deadline )
+				return sys_unexpected(make_system_error_code(std::errc::timed_out));
 		}
 		return changes;
 	}
@@ -170,8 +211,17 @@ public:
 			state.timer.expires_at(state.next_poll(clock_t::now()));
 			error_code error {};
 
+			// Both completions run on the strand. A native notification or a
+			// registration change interrupts the fallback timer for an early scan.
+			detail::arm_watch(*state.paths, [weak = std::weak_ptr<impl>(self)]
+			{
+				if( auto active = weak.lock() )
+					active->timer.cancel();
+			});
 			co_await state.timer.async_wait(asio::redirect_error(use_awaitable, error));
-			if( error )
+			detail::disarm_watch(*state.paths);
+
+			if( error and error != asio::error::operation_aborted )
 				co_return sys_unexpected(error);
 
 			changes = state.poll(ticket, cancellation);
@@ -231,29 +281,12 @@ public:
 	[[nodiscard]] sys_expected<changes_t> poll
 	(uint64_t ticket, const asio::cancellation_state &cancellation = {})
 	{
-		auto aborted = make_error_code(asio::error::operation_aborted);
-		auto stopped = [&] {
-			return cancelled(ticket) or cancellation.cancelled() != asio::cancellation_type::none;
-		};
-		{
-			std::lock_guard lock(mutex);
-			if( stopped() )
-				return sys_unexpected(aborted);
-		}
-		auto current = detail::scan_directory(directory);
-		if( not current )
-			return sys_unexpected(current.error());
-
-		// The active wait owns the snapshot for both synchronous and asynchronous modes.
-		auto changes = detail::compare_directory_snapshots(snapshot, *current);
 		std::lock_guard lock(mutex);
+		if( cancelled(ticket) or cancellation.cancelled() != asio::cancellation_type::none )
+			return sys_unexpected(make_error_code(asio::error::operation_aborted));
 
-		if( stopped() )
-			return sys_unexpected(aborted);
-
-		if( not changes.empty() )
-			snapshot = std::move(*current);
-		return changes;
+		changed = false;
+		return detail::collect_changes(*paths);
 	}
 
 public:
@@ -261,10 +294,10 @@ public:
 		clock_t, asio::wait_traits<clock_t>, asio::strand<executor_t>
 	> timer;
 
-	std::filesystem::path directory {};
 	interval_t interval {};
 
-	detail::directory_snapshot_t snapshot {};
+	std::shared_ptr<detail::watch_set> paths;
+	bool changed = false;
 	std::mutex mutex {};
 
 	std::condition_variable wake {};
@@ -275,8 +308,8 @@ public:
 };
 
 template <concepts::exec Exec>
-auto basic_directory_watcher<Exec>::operator=(basic_directory_watcher &&other)
-	noexcept -> basic_directory_watcher&
+auto basic_filesystem_watcher<Exec>::operator=(basic_filesystem_watcher &&other)
+	noexcept -> basic_filesystem_watcher&
 {
 	if( this != &other )
 	{
@@ -287,19 +320,17 @@ auto basic_directory_watcher<Exec>::operator=(basic_directory_watcher &&other)
 }
 
 template <concepts::exec Exec>
-basic_directory_watcher<Exec>::~basic_directory_watcher()
+basic_filesystem_watcher<Exec>::~basic_filesystem_watcher()
 {
 	impl::cancel_wait(m_impl, true);
 }
 
 template <concepts::exec Exec>
 template <concepts::sched Scheduler, typename Rep, typename Period>
-auto basic_directory_watcher<Exec>::open
-(Scheduler &&scheduler, const path_t &directory, const duration<Rep,Period> &interval)
-	-> sys_expected<basic_directory_watcher>
+auto basic_filesystem_watcher<Exec>::open
+(Scheduler &&scheduler, const duration<Rep,Period> &interval) -> sys_expected<basic_filesystem_watcher>
 	requires concepts::match_sched<Scheduler,executor_t>
 {
-	namespace fs = std::filesystem;
 	using interval_t = std::chrono::steady_clock::duration;
 
 	executor_t executor(get_executor_helper(std::forward<Scheduler>(scheduler)));
@@ -318,39 +349,41 @@ auto basic_directory_watcher<Exec>::open
 	auto poll_interval = ticks == interval_t::max() ?
 		interval_t::max() : std::chrono::ceil<interval_t>(ticks);
 
-	if( directory.empty() or
-		directory.native().find(fs::path::value_type{}) != fs::path::string_type::npos )
-		return sys_unexpected(invalid);
-
-	error_code error {};
-	auto path = fs::absolute(directory, error);
-
-	if( error )
-		return sys_unexpected(error);
-
-	auto snapshot = detail::scan_directory(path);
-	if( not snapshot )
-		return sys_unexpected(snapshot.error());
-
-	basic_directory_watcher watcher;
-	watcher.m_impl = std::make_shared<impl>(
-		executor, std::move(path), poll_interval, std::move(*snapshot)
-	);
+	basic_filesystem_watcher watcher;
+	watcher.m_impl = std::make_shared<impl>(executor, poll_interval);
 	return watcher;
 }
 
 template <concepts::exec Exec>
 template <typename Rep, typename Period>
-auto basic_directory_watcher<Exec>::open
-(const path_t &directory, const duration<Rep,Period> &interval) -> sys_expected<basic_directory_watcher>
+auto basic_filesystem_watcher<Exec>::open
+(const duration<Rep,Period> &interval) -> sys_expected<basic_filesystem_watcher>
 	requires concepts::match_sched<io_executor_t,executor_t>
 {
-	return open(riwo::get_executor(), directory, interval);
+	return open(riwo::get_executor(), interval);
 }
 
 template <concepts::exec Exec>
-auto basic_directory_watcher<Exec>::get_executor() const
-	noexcept(concepts::match_def_exec<executor_t>) -> executor_t
+sys_expected<> basic_filesystem_watcher<Exec>::add_file(const path_t &path)
+{
+	return impl::configure(m_impl, path, detail::watch_mode::file);
+}
+
+template <concepts::exec Exec>
+sys_expected<> basic_filesystem_watcher<Exec>::add_directory(const path_t &path, bool recursive)
+{
+	return impl::configure(m_impl, path, recursive ?
+		detail::watch_mode::recursive : detail::watch_mode::directory);
+}
+
+template <concepts::exec Exec>
+sys_expected<> basic_filesystem_watcher<Exec>::remove(const path_t &path)
+{
+	return impl::configure(m_impl, path, detail::watch_mode::remove);
+}
+
+template <concepts::exec Exec>
+auto basic_filesystem_watcher<Exec>::get_executor() const noexcept -> executor_t
 {
 	if( m_impl )
 		return m_impl->timer.get_executor().get_inner_executor();
@@ -366,7 +399,7 @@ auto basic_directory_watcher<Exec>::get_executor() const
 
 template <concepts::exec Exec>
 template <typename Token>
-auto basic_directory_watcher<Exec>::wait(Token &&token) requires
+auto basic_filesystem_watcher<Exec>::wait(Token &&token) requires
 	concepts::tf_opt_token<Token,error_code,changes_t> or concepts::time_p<Token>
 {
 	if constexpr( is_error_code_token_v<Token> or is_sync_opt_token_v<Token> or concepts::time_p<Token> )
@@ -377,9 +410,9 @@ auto basic_directory_watcher<Exec>::wait(Token &&token) requires
 		if constexpr( concepts::time_p<Token> )
 			deadline = detail::watcher_deadline(token);
 
-		auto result = state ? state->wait_sync(deadline) :
-			sys_expected<changes_t>(sys_unexpected(make_system_error_code(std::errc::invalid_argument)));
-
+		auto result = state ? state->wait_sync(deadline) : sys_expected<changes_t>(
+			sys_unexpected(make_system_error_code(std::errc::invalid_argument))
+		);
 		if constexpr( is_error_code_token_v<Token> )
 			return expected_value_or_error(std::move(result), token);
 
@@ -407,7 +440,7 @@ auto basic_directory_watcher<Exec>::wait(Token &&token) requires
 }
 
 template <concepts::exec Exec>
-void basic_directory_watcher<Exec>::cancel() noexcept
+void basic_filesystem_watcher<Exec>::cancel() noexcept
 {
 	impl::cancel_wait(m_impl, false);
 }
@@ -415,4 +448,4 @@ void basic_directory_watcher<Exec>::cancel() noexcept
 } //namespace riwo::system
 
 
-#endif //RIWO_SYSTEM_DETAIL_DIRECTORY_WATCHER_H
+#endif //RIWO_SYSTEM_DETAIL_FILESYSTEM_WATCHER_H

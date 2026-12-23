@@ -2,19 +2,25 @@
 
 以下公开聚合成员按其 C++ 名称单独编入索引。调用相关操作前，先配置其所属对象中的选项字段。
 
-### 目录变更 <a name="directory-changes"></a>
+### 文件系统变更 <a name="filesystem-changes"></a>
 
-#### `riwo::system::directory_change::kind` <a name="system-field-directory-change-kind"></a>
+#### `riwo::system::filesystem_change::kind` <a name="system-field-filesystem-change-kind"></a>
 
-<!-- signature:riwo.system.field.directory-change-kind -->
+<!-- signature:riwo.system.field.filesystem-change-kind -->
 
-标识观察到的目录项是新建、修改还是删除。其类型为 `directory_change_kind`。
+标识观察到的目录项是新建、修改、删除还是重命名。其类型为 `filesystem_change_kind`。
 
-#### `riwo::system::directory_change::path` <a name="system-field-directory-change-path"></a>
+#### `riwo::system::filesystem_change::path` <a name="system-field-filesystem-change-path"></a>
 
-<!-- signature:riwo.system.field.directory-change-path -->
+<!-- signature:riwo.system.field.filesystem-change-path -->
 
 保存本次变更对应的文件系统路径。
+
+#### `riwo::system::filesystem_change::old_path` <a name="system-field-filesystem-change-old-path"></a>
+
+<!-- signature:riwo.system.field.filesystem-change-old-path -->
+
+重命名前的绝对路径。其他变更中此字段为空。
 
 ### 动态库加载 <a name="library-options"></a>
 

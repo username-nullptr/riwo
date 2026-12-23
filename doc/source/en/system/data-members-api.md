@@ -2,19 +2,25 @@
 
 The following public aggregate members are indexed by their C++ names. Configure each value before passing its containing object to the associated operation.
 
-### Directory changes <a name="directory-changes"></a>
+### Filesystem changes <a name="filesystem-changes"></a>
 
-#### `riwo::system::directory_change::kind` <a name="system-field-directory-change-kind"></a>
+#### `riwo::system::filesystem_change::kind` <a name="system-field-filesystem-change-kind"></a>
 
-<!-- signature:riwo.system.field.directory-change-kind -->
+<!-- signature:riwo.system.field.filesystem-change-kind -->
 
-Identifies whether the observed directory entry was created, modified, or removed. The value comes from `directory_change_kind`.
+Identifies whether the observed directory entry was created, modified, removed or renamed. The value comes from `filesystem_change_kind`.
 
-#### `riwo::system::directory_change::path` <a name="system-field-directory-change-path"></a>
+#### `riwo::system::filesystem_change::path` <a name="system-field-filesystem-change-path"></a>
 
-<!-- signature:riwo.system.field.directory-change-path -->
+<!-- signature:riwo.system.field.filesystem-change-path -->
 
 Contains the filesystem path associated with the reported change.
+
+#### `riwo::system::filesystem_change::old_path` <a name="system-field-filesystem-change-old-path"></a>
+
+<!-- signature:riwo.system.field.filesystem-change-old-path -->
+
+The previous absolute path for a rename. Empty for all other changes.
 
 ### Dynamic library loading <a name="library-options"></a>
 

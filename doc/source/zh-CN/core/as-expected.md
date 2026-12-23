@@ -13,7 +13,7 @@ target_link_libraries(app PRIVATE Riwo::core)
 
 异步适配器要求每条完成签名的首个参数在移除 cv 和引用限定符后为 `riwo::error_code`。没有后续参数时，结果为 `riwo::expected<void, riwo::error_code>`；后续只有一个参数时，结果保存该参数退化后的类型；有多个参数时，结果保存由这些退化类型构成的元组。结果的交付时间和执行位置由内层令牌决定。对于支持 Riwo 同步 expected 令牌的操作，可传入 `as_expected(riwo::use_sync)` 直接取得 expected。
 
-例如，在目录监视器的执行器运行期间可这样等待事件。
+例如，在文件系统监视器的执行器运行期间可这样等待事件。
 
 ```cpp
 auto result = co_await watcher.wait(riwo::as_expected(riwo::use_awaitable));
@@ -27,7 +27,7 @@ else
 }
 ```
 
-此片段假设监视器已经打开，两个处理函数由应用提供。完整调用见[目录监视器测试](../../../../test/functional/system/basic.cpp)。
+此片段假设监视器已注册路径，两个处理函数由应用提供。完整调用见[文件系统监视器测试](../../../../test/functional/system/basic.cpp)。
 
 ## 错误与生命周期 <a name="errors"></a>
 
@@ -166,4 +166,4 @@ Asio 为此执行器包装类型选择的默认令牌。
 - [完成令牌与适配器](operation-tokens-api.md)
 - [完成令牌概念与 traits](operation-token-concepts-api.md)
 - [结果与可选值类型](result-types-api.md)
-- [System 目录监视器示例](../system/directory-watcher-example.md)
+- [System 文件系统监视器示例](../system/filesystem-watcher-example.md)

@@ -34,7 +34,7 @@ Requires `RIWO_BUILD_CRYPTO=ON`.
 
 Requires `RIWO_BUILD_SYSTEM=ON`.
 
-- [Directory watcher walkthrough](../system/directory-watcher-example.md) — `riwo.example.system.directory_watcher`, `examples/system/directory_watcher.cpp`, synchronous and asynchronous directory notifications.
+- [Filesystem watcher walkthrough](../system/filesystem-watcher-example.md) — `riwo.example.system.filesystem_watcher`, `examples/system/filesystem_watcher.cpp`, synchronous and asynchronous directory notifications.
 - [Dynamic library walkthrough](../system/dynamic-library-example.md) — `riwo.example.system.dynamic_library`, `examples/system/dynamic_library.cpp`, loads a plugin and resolves a symbol. CMake also builds the `riwo.example.system.dynamic_library_plugin` shared-library fixture from `examples/system/dynamic_library_plugin.cpp`.
 - [Environment walkthrough](../system/environment-example.md) — `riwo.example.system.environment`, `examples/system/environment.cpp`, environment variables, user, and home directory.
 - [Files walkthrough](../system/files-example.md) — `riwo.example.system.files`, `examples/system/files.cpp`, application paths, temporary files, and file locks.

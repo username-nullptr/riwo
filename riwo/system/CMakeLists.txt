@@ -18,5 +18,6 @@ install(FILES ../system.h
 install(DIRECTORY ./
 	DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/riwo/system
 	FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp" PATTERN "*.ipp"
+	PATTERN "filesystem_watcher_native.h" EXCLUDE
 	PATTERN "library_module.h" EXCLUDE
 )

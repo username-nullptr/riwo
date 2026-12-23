@@ -105,8 +105,8 @@
       "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
     },
     {
-      "id": "system.example.directory-watcher", "page_id": "system.example.directory-watcher", "module": "System",
-      "target": "riwo.example.system.directory_watcher", "source": "examples/system/directory_watcher.cpp", "kind": "console",
+      "id": "system.example.filesystem-watcher", "page_id": "system.example.filesystem-watcher", "module": "System",
+      "target": "riwo.example.system.filesystem_watcher", "source": "examples/system/filesystem_watcher.cpp", "kind": "console",
       "dependencies": ["riwo.system"], "platforms": ["Windows", "Linux", "macOS"], "related_api": [],
       "related_pages": ["module.system", "examples.catalog"], "localizations": {"en": {"status": "published"}, "zh-CN": {"status": "published"}}
     },

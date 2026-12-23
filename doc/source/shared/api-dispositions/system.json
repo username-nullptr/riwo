@@ -3,7 +3,7 @@
   "component": "system",
   "reviewed_headers": [
     "riwo/system.h",
-    "riwo/system/directory_watcher.h",
+    "riwo/system/filesystem_watcher.h",
     "riwo/system/environment.h",
     "riwo/system/file_lock.h",
     "riwo/system/global.h",
@@ -13,7 +13,7 @@
     "riwo/system/temporary.h",
     "riwo/system/user.h"
   ],
-  "candidate_count": 186,
+  "candidate_count": 191,
   "dispositions": [
     {
       "header": "riwo/system/global.h",

@@ -30,10 +30,19 @@ using namespace std::chrono_literals;
 
 void portable_reactor_remains_available()
 {
+	// Exercise a member that would have bit 1 set in its address on an ABI
+	// with two-byte pointer alignment. The executor must preserve its address.
+	struct
+	{
+		alignas(4) unsigned char prefix[2] {};
+		riwo::io_context_t context;
+	} holder;
+	auto &context = holder.context;
+	RIWO_TEST_CHECK(&context.get_executor().context() == &context);
+
 	// io_uring may be compiled in while its setup syscall is denied by a
 	// container, seccomp profile, or LSM. Constructing and running an ordinary
 	// io_context must continue to use the platform reactor in that situation.
-	riwo::io_context_t context;
 	asio::steady_timer timer(context, 1ms);
 	bool invoked = false;
 	timer.async_wait([&](const riwo::error_code &error)

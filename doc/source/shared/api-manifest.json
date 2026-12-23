@@ -33812,7 +33812,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -33840,7 +33840,7 @@
       "errors": [],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -33868,7 +33868,7 @@
       "errors": [],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -33926,7 +33926,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -33956,7 +33956,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -33986,7 +33986,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34016,7 +34016,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34046,7 +34046,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34076,7 +34076,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34106,7 +34106,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34119,22 +34119,22 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.directory_change",
+      "entity_id": "riwo.system.filesystem.riwo.system.filesystem_change",
       "kind": "type",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-change",
-      "qualified_name": "riwo::system::directory_change",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-change",
+      "qualified_name": "riwo::system::filesystem_change",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
-      "signature": "struct directory_change;",
+      "signature": "struct filesystem_change;",
       "since": "2.0",
       "threading": "Synchronous operations run on the caller unless the declaration exposes an asynchronous completion token.",
       "ownership": "Ownership and cleanup follow the result or owning object described on this page.",
       "errors": [],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34147,22 +34147,22 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.directory_change_kind",
+      "entity_id": "riwo.system.filesystem.riwo.system.filesystem_change_kind",
       "kind": "enumeration",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-change-kind",
-      "qualified_name": "riwo::system::directory_change_kind",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-change-kind",
+      "qualified_name": "riwo::system::filesystem_change_kind",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
-      "signature": "enum class directory_change_kind { created, modified, removed };",
+      "signature": "enum class filesystem_change_kind { created, modified, removed, renamed };",
       "since": "2.0",
       "threading": "Synchronous operations run on the caller unless the declaration exposes an asynchronous completion token.",
       "ownership": "Ownership and cleanup follow the result or owning object described on this page.",
       "errors": [],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34175,12 +34175,12 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.directory_change_kind.created",
+      "entity_id": "riwo.system.filesystem.riwo.system.filesystem_change_kind.created",
       "kind": "constant",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-change-kind-created",
-      "qualified_name": "riwo::system::directory_change_kind::created",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-change-kind-created",
+      "qualified_name": "riwo::system::filesystem_change_kind::created",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
       "signature": "created",
@@ -34190,7 +34190,7 @@
       "errors": [],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34203,12 +34203,12 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.directory_change_kind.modified",
+      "entity_id": "riwo.system.filesystem.riwo.system.filesystem_change_kind.modified",
       "kind": "constant",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-change-kind-modified",
-      "qualified_name": "riwo::system::directory_change_kind::modified",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-change-kind-modified",
+      "qualified_name": "riwo::system::filesystem_change_kind::modified",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
       "signature": "modified",
@@ -34218,7 +34218,7 @@
       "errors": [],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34231,12 +34231,40 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.directory_change_kind.removed",
+      "entity_id": "riwo.system.filesystem.riwo.system.filesystem_change_kind.renamed",
       "kind": "constant",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-change-kind-removed",
-      "qualified_name": "riwo::system::directory_change_kind::removed",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-change-kind-renamed",
+      "qualified_name": "riwo::system::filesystem_change_kind::renamed",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
+      "component": "system",
+      "target": "Riwo::system",
+      "signature": "renamed",
+      "since": "2.0",
+      "threading": "Synchronous operations run on the caller unless the declaration exposes an asynchronous completion token.",
+      "ownership": "Ownership and cleanup follow the result or owning object described on this page.",
+      "errors": [],
+      "cancellation": "Synchronous operations do not expose cancellation.",
+      "related": [],
+      "probe": "riwo.example.system.filesystem_watcher",
+      "status": "published",
+      "page_id": "api.system.filesystem",
+      "localizations": {
+        "en": {
+          "status": "published"
+        },
+        "zh-CN": {
+          "status": "published"
+        }
+      }
+    },
+    {
+      "entity_id": "riwo.system.filesystem.riwo.system.filesystem_change_kind.removed",
+      "kind": "constant",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-change-kind-removed",
+      "qualified_name": "riwo::system::filesystem_change_kind::removed",
+      "module": "System",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
       "signature": "removed",
@@ -34246,7 +34274,7 @@
       "errors": [],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34259,22 +34287,22 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.directory_watcher",
+      "entity_id": "riwo.system.filesystem.riwo.system.filesystem_watcher",
       "kind": "type",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-watcher",
-      "qualified_name": "riwo::system::directory_watcher",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher",
+      "qualified_name": "riwo::system::filesystem_watcher",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
-      "signature": "using directory_watcher = basic_directory_watcher<>;",
+      "signature": "using filesystem_watcher = basic_filesystem_watcher<>;",
       "since": "2.0",
       "threading": "Synchronous waits run on the caller. Asynchronous waits use the associated executor. Only one wait may be active.",
       "ownership": "The execution context must outlive the watcher.",
       "errors": [],
       "cancellation": "Call cancel() to interrupt an active wait.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34287,22 +34315,22 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.basic_directory_watcher",
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher",
       "kind": "type",
-      "anchor": "riwo-system-filesystem-riwo-system-basic-directory-watcher",
-      "qualified_name": "riwo::system::basic_directory_watcher",
+      "anchor": "riwo-system-filesystem-riwo-system-basic-filesystem-watcher",
+      "qualified_name": "riwo::system::basic_filesystem_watcher",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
-      "signature": "template<concepts::exec Exec = asio::any_io_executor> class RIWO_SYSTEM_TAPI basic_directory_watcher;",
+      "signature": "template<concepts::exec Exec = asio::any_io_executor> class RIWO_SYSTEM_TAPI basic_filesystem_watcher;",
       "since": "2.0",
       "threading": "Synchronous waits run on the caller. Asynchronous waits use the associated executor. Only one wait may be active.",
       "ownership": "The execution context must outlive the watcher.",
       "errors": [],
       "cancellation": "Call cancel() to interrupt an active wait.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34315,12 +34343,102 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.basic_directory_watcher.cancel",
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher.add_file",
       "kind": "function",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-watcher-cancel",
-      "qualified_name": "riwo::system::basic_directory_watcher::cancel",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher-add-file",
+      "qualified_name": "riwo::system::basic_filesystem_watcher::add_file",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
+      "component": "system",
+      "target": "Riwo::system",
+      "signature": "[[nodiscard]] sys_expected<> add_file(const path_t& path);",
+      "since": "2.0",
+      "threading": "Synchronous operations run on the caller unless the declaration exposes an asynchronous completion token.",
+      "ownership": "Ownership and cleanup follow the result or owning object described on this page.",
+      "errors": [
+        "Check the declared expected or completion-token result for operating-system errors."
+      ],
+      "cancellation": "Synchronous operations do not expose cancellation.",
+      "related": [],
+      "probe": "riwo.example.system.filesystem_watcher",
+      "status": "published",
+      "page_id": "api.system.filesystem",
+      "localizations": {
+        "en": {
+          "status": "published"
+        },
+        "zh-CN": {
+          "status": "published"
+        }
+      }
+    },
+    {
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher.add_directory",
+      "kind": "function",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher-add-directory",
+      "qualified_name": "riwo::system::basic_filesystem_watcher::add_directory",
+      "module": "System",
+      "header": "riwo/system/filesystem_watcher.h",
+      "component": "system",
+      "target": "Riwo::system",
+      "signature": "[[nodiscard]] sys_expected<> add_directory(const path_t& path, bool recursive = false);",
+      "since": "2.0",
+      "threading": "Synchronous operations run on the caller unless the declaration exposes an asynchronous completion token.",
+      "ownership": "Ownership and cleanup follow the result or owning object described on this page.",
+      "errors": [
+        "Check the declared expected or completion-token result for operating-system errors."
+      ],
+      "cancellation": "Synchronous operations do not expose cancellation.",
+      "related": [],
+      "probe": "riwo.example.system.filesystem_watcher",
+      "status": "published",
+      "page_id": "api.system.filesystem",
+      "localizations": {
+        "en": {
+          "status": "published"
+        },
+        "zh-CN": {
+          "status": "published"
+        }
+      }
+    },
+    {
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher.remove",
+      "kind": "function",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher-remove",
+      "qualified_name": "riwo::system::basic_filesystem_watcher::remove",
+      "module": "System",
+      "header": "riwo/system/filesystem_watcher.h",
+      "component": "system",
+      "target": "Riwo::system",
+      "signature": "[[nodiscard]] sys_expected<> remove(const path_t& path);",
+      "since": "2.0",
+      "threading": "Synchronous operations run on the caller unless the declaration exposes an asynchronous completion token.",
+      "ownership": "Ownership and cleanup follow the result or owning object described on this page.",
+      "errors": [
+        "Check the declared expected or completion-token result for operating-system errors."
+      ],
+      "cancellation": "Synchronous operations do not expose cancellation.",
+      "related": [],
+      "probe": "riwo.example.system.filesystem_watcher",
+      "status": "published",
+      "page_id": "api.system.filesystem",
+      "localizations": {
+        "en": {
+          "status": "published"
+        },
+        "zh-CN": {
+          "status": "published"
+        }
+      }
+    },
+    {
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher.cancel",
+      "kind": "function",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher-cancel",
+      "qualified_name": "riwo::system::basic_filesystem_watcher::cancel",
+      "module": "System",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
       "signature": "void cancel() noexcept;",
@@ -34332,7 +34450,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34345,22 +34463,22 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.basic_directory_watcher.changes_t",
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher.changes_t",
       "kind": "type",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-watcher-changes-t",
-      "qualified_name": "riwo::system::basic_directory_watcher::changes_t",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher-changes-t",
+      "qualified_name": "riwo::system::basic_filesystem_watcher::changes_t",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
-      "signature": "using changes_t = std::vector<directory_change>;",
+      "signature": "using changes_t = std::vector<filesystem_change>;",
       "since": "2.0",
       "threading": "Synchronous operations run on the caller unless the declaration exposes an asynchronous completion token.",
       "ownership": "Ownership and cleanup follow the result or owning object described on this page.",
       "errors": [],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34373,15 +34491,15 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.basic_directory_watcher.destructor",
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher.destructor",
       "kind": "function",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-watcher-destructor",
-      "qualified_name": "riwo::system::basic_directory_watcher::~basic_directory_watcher",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher-destructor",
+      "qualified_name": "riwo::system::basic_filesystem_watcher::~basic_filesystem_watcher",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
-      "signature": "~basic_directory_watcher();",
+      "signature": "~basic_filesystem_watcher();",
       "since": "2.0",
       "threading": "Synchronous operations run on the caller unless the declaration exposes an asynchronous completion token.",
       "ownership": "Ownership and cleanup follow the result or owning object described on this page.",
@@ -34390,7 +34508,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34403,22 +34521,22 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.basic_directory_watcher.default-constructor",
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher.default-constructor",
       "kind": "function",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-watcher-default-constructor",
-      "qualified_name": "riwo::system::basic_directory_watcher::basic_directory_watcher",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher-default-constructor",
+      "qualified_name": "riwo::system::basic_filesystem_watcher::basic_filesystem_watcher",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
-      "signature": "basic_directory_watcher() noexcept = default;",
+      "signature": "basic_filesystem_watcher() noexcept = default;",
       "since": "2.0",
       "threading": "Synchronous operations run on the caller unless the declaration exposes an asynchronous completion token.",
       "ownership": "The watcher is empty until assigned the result of a successful open().",
       "errors": [],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34431,15 +34549,15 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.basic_directory_watcher.basic_directory_watcher",
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher.basic_filesystem_watcher",
       "kind": "function",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-watcher-directory-watcher",
-      "qualified_name": "riwo::system::basic_directory_watcher::basic_directory_watcher",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher-filesystem-watcher",
+      "qualified_name": "riwo::system::basic_filesystem_watcher::basic_filesystem_watcher",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
-      "signature": "basic_directory_watcher(basic_directory_watcher&& other) noexcept = default;",
+      "signature": "basic_filesystem_watcher(basic_filesystem_watcher&& other) noexcept = default;",
       "since": "2.0",
       "threading": "Synchronous operations run on the caller unless the declaration exposes an asynchronous completion token.",
       "ownership": "Ownership and cleanup follow the result or owning object described on this page.",
@@ -34448,7 +34566,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34461,12 +34579,12 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.basic_directory_watcher.executor_t",
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher.executor_t",
       "kind": "type",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-watcher-executor-t",
-      "qualified_name": "riwo::system::basic_directory_watcher::executor_t",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher-executor-t",
+      "qualified_name": "riwo::system::basic_filesystem_watcher::executor_t",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
       "signature": "using executor_t = executor_type;",
@@ -34476,7 +34594,7 @@
       "errors": [],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34489,12 +34607,12 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.basic_directory_watcher.executor_type",
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher.executor_type",
       "kind": "type",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-watcher-executor-type",
-      "qualified_name": "riwo::system::basic_directory_watcher::executor_type",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher-executor-type",
+      "qualified_name": "riwo::system::basic_filesystem_watcher::executor_type",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
       "signature": "using executor_type = Exec;",
@@ -34504,7 +34622,7 @@
       "errors": [],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34517,12 +34635,12 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.basic_directory_watcher.get_executor",
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher.get_executor",
       "kind": "function",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-watcher-get-executor",
-      "qualified_name": "riwo::system::basic_directory_watcher::get_executor",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher-get-executor",
+      "qualified_name": "riwo::system::basic_filesystem_watcher::get_executor",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
       "signature": "[[nodiscard]] executor_t get_executor() const noexcept(concepts::match_def_exec<executor_t>);",
@@ -34534,7 +34652,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34547,15 +34665,15 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.basic_directory_watcher.open",
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher.open",
       "kind": "function",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-watcher-open",
-      "qualified_name": "riwo::system::basic_directory_watcher::open",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher-open",
+      "qualified_name": "riwo::system::basic_filesystem_watcher::open",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
-      "signature": "template<concepts::sched Scheduler, typename Rep = milliseconds::rep, typename Period = milliseconds::period>[[nodiscard]] static sys_expected<basic_directory_watcher> open(Scheduler&& scheduler, const path_t& directory, const duration<Rep, Period>& interval = milliseconds(100)) requires concepts::match_sched<Scheduler, executor_t>;",
+      "signature": "template<concepts::sched Scheduler, typename Rep = milliseconds::rep, typename Period = milliseconds::period>[[nodiscard]] static sys_expected<basic_filesystem_watcher> open(Scheduler&& scheduler, const duration<Rep, Period>& interval = milliseconds(2000)) requires concepts::match_sched<Scheduler, executor_t>;",
       "since": "2.0",
       "threading": "Synchronous operations run on the caller unless the declaration exposes an asynchronous completion token.",
       "ownership": "Ownership and cleanup follow the result or owning object described on this page.",
@@ -34564,7 +34682,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34577,15 +34695,15 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.basic_directory_watcher.open.overload-2",
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher.open.overload-2",
       "kind": "function",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-watcher-open-overload-2",
-      "qualified_name": "riwo::system::basic_directory_watcher::open",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher-open-overload-2",
+      "qualified_name": "riwo::system::basic_filesystem_watcher::open",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
-      "signature": "template<typename Rep = milliseconds::rep, typename Period = milliseconds::period>[[nodiscard]] static sys_expected<basic_directory_watcher> open(const path_t& directory, const duration<Rep, Period>& interval = milliseconds(100)) requires concepts::match_sched<io_executor_t, executor_t>;",
+      "signature": "template<typename Rep = milliseconds::rep, typename Period = milliseconds::period>[[nodiscard]] static sys_expected<basic_filesystem_watcher> open(const duration<Rep, Period>& interval = milliseconds(2000)) requires concepts::match_sched<io_executor_t, executor_t>;",
       "since": "2.0",
       "threading": "Synchronous operations run on the caller unless the declaration exposes an asynchronous completion token.",
       "ownership": "Ownership and cleanup follow the result or owning object described on this page.",
@@ -34594,7 +34712,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34607,15 +34725,15 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.basic_directory_watcher.operator-equals",
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher.operator-equals",
       "kind": "function",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-watcher-operator-equals",
-      "qualified_name": "riwo::system::basic_directory_watcher::operator =",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher-operator-equals",
+      "qualified_name": "riwo::system::basic_filesystem_watcher::operator =",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
-      "signature": "basic_directory_watcher& operator = (basic_directory_watcher&& other) noexcept;",
+      "signature": "basic_filesystem_watcher& operator = (basic_filesystem_watcher&& other) noexcept;",
       "since": "2.0",
       "threading": "Synchronous operations run on the caller unless the declaration exposes an asynchronous completion token.",
       "ownership": "Ownership and cleanup follow the result or owning object described on this page.",
@@ -34624,7 +34742,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34637,12 +34755,12 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.basic_directory_watcher.path_t",
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher.path_t",
       "kind": "type",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-watcher-path-t",
-      "qualified_name": "riwo::system::basic_directory_watcher::path_t",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher-path-t",
+      "qualified_name": "riwo::system::basic_filesystem_watcher::path_t",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
       "signature": "using path_t = std::filesystem::path;",
@@ -34652,7 +34770,7 @@
       "errors": [],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34665,12 +34783,12 @@
       }
     },
     {
-      "entity_id": "riwo.system.filesystem.riwo.system.basic_directory_watcher.wait",
+      "entity_id": "riwo.system.filesystem.riwo.system.basic_filesystem_watcher.wait",
       "kind": "function",
-      "anchor": "riwo-system-filesystem-riwo-system-directory-watcher-wait",
-      "qualified_name": "riwo::system::basic_directory_watcher::wait",
+      "anchor": "riwo-system-filesystem-riwo-system-filesystem-watcher-wait",
+      "qualified_name": "riwo::system::basic_filesystem_watcher::wait",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
       "signature": "template<typename Token = use_sync_t> auto wait(Token&& token = {}) requires concepts::tf_opt_token<Token, error_code, changes_t> or concepts::time_p<Token>;",
@@ -34682,7 +34800,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34710,7 +34828,7 @@
       "errors": [],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34740,7 +34858,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34768,7 +34886,7 @@
       "errors": [],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34798,7 +34916,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34828,7 +34946,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34858,7 +34976,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34888,7 +35006,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34918,7 +35036,7 @@
       ],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34946,7 +35064,7 @@
       "errors": [],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -34974,7 +35092,7 @@
       "errors": [],
       "cancellation": "Synchronous operations do not expose cancellation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.filesystem",
       "localizations": {
@@ -51974,22 +52092,22 @@
       }
     },
     {
-      "entity_id": "riwo.system.field.directory-change-kind",
+      "entity_id": "riwo.system.field.filesystem-change-kind",
       "kind": "field",
-      "anchor": "system-field-directory-change-kind",
-      "qualified_name": "riwo::system::directory_change::kind",
+      "anchor": "system-field-filesystem-change-kind",
+      "qualified_name": "riwo::system::filesystem_change::kind",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
-      "signature": "directory_change_kind kind {};",
+      "signature": "filesystem_change_kind kind {};",
       "since": "2.0",
       "threading": "The field provides no synchronization. Follow the thread-safety contract of the containing object and operation.",
       "ownership": "The field belongs to its containing aggregate. The aggregate owns its stored values.",
       "errors": [],
       "cancellation": "Reading or assigning this field is synchronous and has no independent cancellation operation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.data-members",
       "localizations": {
@@ -52002,12 +52120,40 @@
       }
     },
     {
-      "entity_id": "riwo.system.field.directory-change-path",
+      "entity_id": "riwo.system.field.filesystem-change-old-path",
       "kind": "field",
-      "anchor": "system-field-directory-change-path",
-      "qualified_name": "riwo::system::directory_change::path",
+      "anchor": "system-field-filesystem-change-old-path",
+      "qualified_name": "riwo::system::filesystem_change::old_path",
       "module": "System",
-      "header": "riwo/system/directory_watcher.h",
+      "header": "riwo/system/filesystem_watcher.h",
+      "component": "system",
+      "target": "Riwo::system",
+      "signature": "std::filesystem::path old_path {};",
+      "since": "2.0",
+      "threading": "The field provides no synchronization. Follow the thread-safety contract of the containing object and operation.",
+      "ownership": "The field belongs to its containing aggregate. The aggregate owns its stored values.",
+      "errors": [],
+      "cancellation": "Reading or assigning this field is synchronous and has no independent cancellation operation.",
+      "related": [],
+      "probe": "riwo.example.system.filesystem_watcher",
+      "status": "published",
+      "page_id": "api.system.data-members",
+      "localizations": {
+        "en": {
+          "status": "published"
+        },
+        "zh-CN": {
+          "status": "published"
+        }
+      }
+    },
+    {
+      "entity_id": "riwo.system.field.filesystem-change-path",
+      "kind": "field",
+      "anchor": "system-field-filesystem-change-path",
+      "qualified_name": "riwo::system::filesystem_change::path",
+      "module": "System",
+      "header": "riwo/system/filesystem_watcher.h",
       "component": "system",
       "target": "Riwo::system",
       "signature": "std::filesystem::path path {};",
@@ -52017,7 +52163,7 @@
       "errors": [],
       "cancellation": "Reading or assigning this field is synchronous and has no independent cancellation operation.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.system.data-members",
       "localizations": {
@@ -54569,7 +54715,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -54597,7 +54743,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -54625,7 +54771,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -54653,7 +54799,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -54681,7 +54827,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -54709,7 +54855,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -54737,7 +54883,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -54765,7 +54911,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -54793,7 +54939,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -54821,7 +54967,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -54849,7 +54995,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -54877,7 +55023,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -54905,7 +55051,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -54933,7 +55079,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -54961,7 +55107,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -54989,7 +55135,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -55017,7 +55163,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -55045,7 +55191,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -55073,7 +55219,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -55101,7 +55247,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {
@@ -55129,7 +55275,7 @@
       "errors": [],
       "cancellation": "Cancellation follows the operation and inner token.",
       "related": [],
-      "probe": "riwo.example.system.directory_watcher",
+      "probe": "riwo.example.system.filesystem_watcher",
       "status": "published",
       "page_id": "api.core.as-expected",
       "localizations": {

@@ -13,7 +13,7 @@ target_link_libraries(app PRIVATE Riwo::core)
 
 The asynchronous adapter requires its completion signatures to begin with `riwo::error_code` after removing cv and reference qualifiers. With no remaining arguments the result is `riwo::expected<void, riwo::error_code>`. With one it holds the decayed argument type. With more than one it holds a tuple of the decayed argument types. The inner token determines when and where the result is delivered. On operations that support Riwo's synchronous expected token, pass `as_expected(riwo::use_sync)` to receive the expected directly.
 
-For example, while the directory watcher's executor is running:
+For example, while the filesystem watcher's executor is running:
 
 ```cpp
 auto result = co_await watcher.wait(riwo::as_expected(riwo::use_awaitable));
@@ -27,7 +27,7 @@ else
 }
 ```
 
-This fragment assumes an open watcher and application-provided handlers. See the [directory watcher tests](../../../../test/functional/system/basic.cpp) for complete calls.
+This fragment assumes an open watcher and application-provided handlers. See the [filesystem watcher tests](../../../../test/functional/system/basic.cpp) for complete calls.
 
 ## Errors and lifetime <a name="errors"></a>
 
@@ -166,4 +166,4 @@ Recognizes `as_expected_t<T>` after removing cv and reference qualifiers.
 - [Completion tokens and adapters](operation-tokens-api.md)
 - [Completion token concepts and traits](operation-token-concepts-api.md)
 - [Result and optional value types](result-types-api.md)
-- [System directory watcher example](../system/directory-watcher-example.md)
+- [System filesystem watcher example](../system/filesystem-watcher-example.md)

@@ -150,11 +150,11 @@ void file_lock_ownership()
 	RIWO_TEST_CHECK(file_lock::try_lock(first).value().has_value());
 }
 
-void empty_directory_watcher()
+void empty_filesystem_watcher()
 {
-	using riwo::system::basic_directory_watcher;
+	using riwo::system::basic_filesystem_watcher;
 	riwo::io_context_t context;
-	riwo::system::directory_watcher watcher;
+	riwo::system::filesystem_watcher watcher;
 	RIWO_TEST_CHECK(not watcher.get_executor());
 	watcher.cancel();
 
@@ -163,40 +163,41 @@ void empty_directory_watcher()
 
 	auto deferred = watcher.wait(riwo::deferred);
 	auto root = riwo::system::temp_directory::create().value();
-	watcher = riwo::system::directory_watcher::open(context, root.path()).value();
+	watcher = riwo::system::filesystem_watcher::open(context).value();
 	RIWO_TEST_CHECK(watcher.get_executor() == context.get_executor());
 	auto pending = std::move(deferred)(riwo::as_expected(riwo::use_future));
 	RIWO_TEST_CHECK(pending.wait_for(1s) == std::future_status::ready);
 	auto failed = pending.get();
 	RIWO_TEST_CHECK(not failed and failed.error() == std::errc::invalid_argument);
 
-	basic_directory_watcher<riwo::io_executor_t> typed;
+	basic_filesystem_watcher<riwo::io_executor_t> typed;
 	RIWO_TEST_CHECK(typed.get_executor() == riwo::get_executor());
-	basic_directory_watcher<asio::thread_pool::executor_type> unbound;
+	basic_filesystem_watcher<asio::thread_pool::executor_type> unbound;
 	RIWO_TEST_CHECK_THROWS(unbound.get_executor(), std::system_error);
 }
 
-void watch_directory_changes()
+void watch_filesystem_changes()
 {
-	using riwo::system::directory_change_kind;
-	using directory_watcher = riwo::system::basic_directory_watcher<riwo::io_executor_t>;
+	using riwo::system::filesystem_change_kind;
+	using filesystem_watcher = riwo::system::basic_filesystem_watcher<riwo::io_executor_t>;
 	auto root = riwo::system::temp_directory::create().value();
 	const auto file = root.path() / fs::path(u8"配置.ini");
 	riwo::io_context_t context;
 	const auto executor = context.get_executor();
-	RIWO_TEST_CHECK(not directory_watcher::open(executor, root.path(), 0ms));
-	RIWO_TEST_CHECK(not directory_watcher::open(executor, root.path(), -0.5ms));
-	auto watcher = directory_watcher::open(context, root.path(), 2.5ms).value();
+	RIWO_TEST_CHECK(not filesystem_watcher::open(executor, 0ms));
+	RIWO_TEST_CHECK(not filesystem_watcher::open(executor, -0.5ms));
+	auto watcher = filesystem_watcher::open(context, 2.5ms).value();
+	RIWO_TEST_CHECK(watcher.add_directory(root.path()));
 	static_assert(std::same_as<decltype(watcher.get_executor()),riwo::io_executor_t>);
 	RIWO_TEST_CHECK(watcher.get_executor() == context.get_executor());
 
-	auto check_change = [&](directory_change_kind kind, const auto &change) {
+	auto check_change = [&](filesystem_change_kind kind, const auto &change) {
 		change();
 		context.restart();
-		directory_watcher::changes_t changes;
+		filesystem_watcher::changes_t changes;
 		riwo::error_code error;
 		bool completed = false;
-		watcher.wait([&](riwo::error_code result, directory_watcher::changes_t value) {
+		watcher.wait([&](riwo::error_code result, filesystem_watcher::changes_t value) {
 			error = result;
 			changes = std::move(value);
 			completed = true;
@@ -213,27 +214,27 @@ void watch_directory_changes()
 		RIWO_TEST_CHECK_EQ(changes.front().path, file);
 	};
 
-	check_change(directory_change_kind::created, [&] {
+	check_change(filesystem_change_kind::created, [&] {
 		std::ofstream(file) << "version 1";
 	});
-	check_change(directory_change_kind::modified, [&] {
+	check_change(filesystem_change_kind::modified, [&] {
 		const auto modified = fs::last_write_time(file);
 		auto staging = riwo::system::temp_file::create(root.path()).value();
 		std::ofstream(staging.path()) << "version 2";
 		fs::last_write_time(staging.path(), modified);
 		fs::rename(staging.path(), file);
 	});
-	check_change(directory_change_kind::removed, [&] {
+	check_change(filesystem_change_kind::removed, [&] {
 		fs::remove(file);
 	});
 
 	context.restart();
 	riwo::error_code wait_error;
 	riwo::error_code duplicate_error;
-	watcher.wait([&](riwo::error_code error, directory_watcher::changes_t) {
+	watcher.wait([&](riwo::error_code error, filesystem_watcher::changes_t) {
 		wait_error = error;
 	});
-	watcher.wait([&](riwo::error_code error, directory_watcher::changes_t) {
+	watcher.wait([&](riwo::error_code error, filesystem_watcher::changes_t) {
 		duplicate_error = error;
 	});
 	context.poll();
@@ -245,36 +246,150 @@ void watch_directory_changes()
 	RIWO_TEST_CHECK_EQ(wait_error, asio::error::make_error_code(asio::error::operation_aborted));
 	RIWO_TEST_CHECK(duplicate_error == std::errc::device_or_resource_busy);
 
-	check_change(directory_change_kind::created, [&] {
+	check_change(filesystem_change_kind::created, [&] {
 		std::ofstream(file) << "version 3";
 	});
 }
 
+void filesystem_registrations()
+{
+	using namespace riwo::system;
+	using enum filesystem_change_kind;
+	auto temp = temp_directory::create().value();
+	const auto &root = temp.path();
+	const auto left = root / "left";
+	const auto right = root / "right";
+	const auto dir = left / "nested";
+	const auto original = dir / fs::path(u8"配置.txt");
+	const auto moved = right / "moved.txt";
+	fs::create_directories(dir);
+	fs::create_directory(right);
+
+	auto watcher = filesystem_watcher::open().value();
+	RIWO_TEST_CHECK(not watcher.add_file({}));
+	RIWO_TEST_CHECK(not watcher.add_file(left));
+	RIWO_TEST_CHECK(not watcher.add_directory(original));
+	RIWO_TEST_CHECK(not watcher.remove(original));
+	RIWO_TEST_CHECK(watcher.add_directory(left));
+	RIWO_TEST_CHECK(watcher.add_file(original));
+	RIWO_TEST_CHECK(watcher.add_file(original));
+	std::ofstream(original) << "created";
+	std::ofstream(dir / "ignored") << "unwatched";
+	auto batch = watcher.wait(1s);
+	RIWO_TEST_CHECK(batch.size() == 1 and batch.front().path == original and batch.front().kind == created);
+	RIWO_TEST_CHECK(watcher.remove(left));
+	RIWO_TEST_CHECK(watcher.add_directory(left, true));
+	RIWO_TEST_CHECK(watcher.add_directory(right));
+	RIWO_TEST_CHECK(watcher.remove(original));
+	fs::rename(original, moved);
+	batch = watcher.wait(1s);
+	RIWO_TEST_CHECK(batch.size() == 1 and batch.front().kind == renamed);
+	RIWO_TEST_CHECK(batch.front().old_path == original and batch.front().path == moved);
+	RIWO_TEST_CHECK(watcher.remove(left));
+	fs::remove(moved);
+	std::ofstream(original) << "ignored";
+	batch = watcher.wait(1s);
+	RIWO_TEST_CHECK(batch.size() == 1 and batch.front().kind == removed and batch.front().path == moved);
+	fs::remove(right);
+	RIWO_TEST_CHECK_EQ(watcher.wait(1s).at(0).kind, removed);
+	fs::create_directory(right);
+	RIWO_TEST_CHECK_EQ(watcher.wait(1s).at(0).kind, created);
+}
+
+void filesystem_native_wait()
+{
+	using namespace riwo::system;
+	auto temp = temp_directory::create().value();
+	const auto path = temp.path() / "tracked";
+	std::ofstream(path) << "old";
+	riwo::io_context_t context;
+	auto watcher = filesystem_watcher::open(context, 10s).value();
+	RIWO_TEST_CHECK(watcher.add_file(path));
+	auto pending = watcher.wait(riwo::use_future);
+	context.poll();
+	fs::remove(path);
+	context.run_for(1s);
+	RIWO_TEST_CHECK(pending.wait_for(0ms) == std::future_status::ready);
+	RIWO_TEST_CHECK_EQ(pending.get().at(0).kind, filesystem_change_kind::removed);
+
+	context.restart();
+	pending = watcher.wait(riwo::use_future);
+	context.poll();
+	RIWO_TEST_CHECK(watcher.remove(path));
+	const auto another = temp.path() / "another";
+	RIWO_TEST_CHECK(watcher.add_file(another));
+	context.poll();
+	std::ofstream(path) << "ignored";
+	std::ofstream(another) << "new";
+	context.run_for(1s);
+	RIWO_TEST_CHECK(pending.wait_for(0ms) == std::future_status::ready);
+	auto changes = pending.get();
+	RIWO_TEST_CHECK(changes.size() == 1 and changes.front().path == another);
+
+	RIWO_TEST_CHECK(watcher.remove(another));
+	RIWO_TEST_CHECK(watcher.add_directory(temp.path(), true));
+	auto nested = temp.path() / "new-subdirectory";
+	auto child = nested / "child";
+	auto observe = [&](auto action, const auto &expected, filesystem_change_kind kind) {
+		context.restart();
+		auto batch = watcher.wait(riwo::use_future);
+		context.poll();
+		action();
+		context.run_for(1s);
+		RIWO_TEST_CHECK(batch.wait_for(0ms) == std::future_status::ready);
+		auto events = batch.get();
+		RIWO_TEST_CHECK(events.size() == 1 and events.front().path == expected and events.front().kind == kind);
+	};
+	observe([&]{ fs::create_directory(nested); }, nested, filesystem_change_kind::created);
+	observe([&]{ std::ofstream(child) << "one"; }, child, filesystem_change_kind::created);
+	observe([&]{ std::ofstream(child) << "longer"; }, child, filesystem_change_kind::modified);
+	observe([&]{ fs::remove(child); }, child, filesystem_change_kind::removed);
+}
+
+void filesystem_fallback()
+{
+	using namespace riwo::system;
+	auto root = temp_directory::create().value();
+	const auto path = root.path() / "missing-parent" / "file";
+	riwo::io_context_t context;
+	auto watcher = filesystem_watcher::open(context, 30ms).value();
+	RIWO_TEST_CHECK(watcher.add_file(path));
+	auto pending = watcher.wait(riwo::use_future);
+	context.poll();
+	// No native directory subscription was possible when the wait started.
+	fs::create_directory(path.parent_path());
+	std::ofstream(path) << "first";
+	context.run_for(1s);
+	RIWO_TEST_CHECK(pending.wait_for(0ms) == std::future_status::ready);
+	RIWO_TEST_CHECK_EQ(pending.get().at(0).kind, filesystem_change_kind::created);
+}
+
 void watch_directory_sync()
 {
-	using riwo::system::directory_change_kind;
-	using riwo::system::directory_watcher;
+	using riwo::system::filesystem_change_kind;
+	using riwo::system::filesystem_watcher;
 	using third_millisecond = riwo::duration<int,std::ratio<1,3000>>;
-	static_assert(std::same_as<directory_watcher,riwo::system::basic_directory_watcher<>>);
+	static_assert(std::same_as<filesystem_watcher,riwo::system::basic_filesystem_watcher<>>);
 
 	auto root = riwo::system::temp_directory::create().value();
 	const auto file = root.path() / "config.ini";
 	riwo::io_context_t context;
-	RIWO_TEST_CHECK(directory_watcher::open(root.path()));
-	RIWO_TEST_CHECK(directory_watcher::open(root.path(), 0.5ns));
-	RIWO_TEST_CHECK(directory_watcher::open(root.path(), std::chrono::steady_clock::duration::max()));
-	RIWO_TEST_CHECK(not directory_watcher::open(root.path(), std::chrono::hours::max()));
-	auto watcher = directory_watcher::open(root.path(), third_millisecond(6)).value();
+	RIWO_TEST_CHECK(filesystem_watcher::open());
+	RIWO_TEST_CHECK(filesystem_watcher::open(0.5ns));
+	RIWO_TEST_CHECK(filesystem_watcher::open(std::chrono::steady_clock::duration::max()));
+	RIWO_TEST_CHECK(not filesystem_watcher::open(std::chrono::hours::max()));
+	auto watcher = filesystem_watcher::open(third_millisecond(6)).value();
+	RIWO_TEST_CHECK(watcher.add_directory(root.path()));
 
 	std::ofstream(file) << "initial";
-	RIWO_TEST_CHECK_EQ(watcher.wait().at(0).kind, directory_change_kind::created);
+	RIWO_TEST_CHECK_EQ(watcher.wait().at(0).kind, filesystem_change_kind::created);
 	std::ofstream(file) << "modified";
-	RIWO_TEST_CHECK_EQ(watcher.wait(riwo::use_sync).at(0).kind, directory_change_kind::modified);
+	RIWO_TEST_CHECK_EQ(watcher.wait(riwo::use_sync).at(0).kind, filesystem_change_kind::modified);
 	fs::remove(file);
 	std::error_code error = std::make_error_code(std::errc::io_error);
 	const auto removed = watcher.wait(error);
 	RIWO_TEST_CHECK(not error);
-	RIWO_TEST_CHECK_EQ(removed.at(0).kind, directory_change_kind::removed);
+	RIWO_TEST_CHECK_EQ(removed.at(0).kind, filesystem_change_kind::removed);
 
 	riwo::jthread writer([&] {
 		std::this_thread::sleep_for(10ms);
@@ -285,7 +400,7 @@ void watch_directory_sync()
 
 	std::ofstream(file) << "longer configuration";
 	RIWO_TEST_CHECK_EQ(watcher.wait(std::chrono::steady_clock::now() + 1s).at(0).kind,
-		directory_change_kind::modified);
+		filesystem_change_kind::modified);
 	const auto expect_timeout = [&](const auto &timeout) {
 		try {
 			RIWO_UNUSED(watcher.wait(timeout));
@@ -301,14 +416,14 @@ void watch_directory_sync()
 	fs::remove(file);
 	const auto [tuple_error, tuple_changes] = watcher.wait(riwo::as_tuple(riwo::use_sync));
 	RIWO_TEST_CHECK(not tuple_error);
-	RIWO_TEST_CHECK_EQ(tuple_changes.at(0).kind, directory_change_kind::removed);
+	RIWO_TEST_CHECK_EQ(tuple_changes.at(0).kind, filesystem_change_kind::removed);
 
 	std::ofstream(file) << "expected";
 	const auto expected = watcher.wait(riwo::as_expected(riwo::use_sync));
 	RIWO_TEST_CHECK(expected);
-	RIWO_TEST_CHECK_EQ(expected->at(0).kind, directory_change_kind::created);
+	RIWO_TEST_CHECK_EQ(expected->at(0).kind, filesystem_change_kind::created);
 
-	auto cancel_target = directory_watcher::open(context.get_executor(), root.path(), 10s).value();
+	auto cancel_target = filesystem_watcher::open(context.get_executor(), 10s).value();
 	auto pending = std::async(std::launch::async, [&] {
 		std::error_code wait_error;
 		return cancel_target.wait(wait_error).empty() ? wait_error : std::error_code {};
@@ -320,12 +435,13 @@ void watch_directory_sync()
 
 void watch_directory_completion_tokens()
 {
-	using riwo::system::directory_change_kind;
-	using riwo::system::directory_watcher;
+	using riwo::system::filesystem_change_kind;
+	using riwo::system::filesystem_watcher;
 	auto root = riwo::system::temp_directory::create().value();
 	const auto file = root.path() / "config.ini";
 	riwo::io_context_t context;
-	auto watcher = directory_watcher::open(context.get_executor(), root.path(), 2ms).value();
+	auto watcher = filesystem_watcher::open(context.get_executor(), 2ms).value();
+	RIWO_TEST_CHECK(watcher.add_directory(root.path()));
 
 	const auto complete = [&](auto future) {
 		context.restart();
@@ -334,20 +450,20 @@ void watch_directory_completion_tokens()
 		return future.get();
 	};
 	std::ofstream(file) << "created";
-	RIWO_TEST_CHECK_EQ(complete(watcher.wait(riwo::use_future)).at(0).kind, directory_change_kind::created);
+	RIWO_TEST_CHECK_EQ(complete(watcher.wait(riwo::use_future)).at(0).kind, filesystem_change_kind::created);
 
 	std::ofstream(file) << "new contents";
 	auto coroutine = asio::co_spawn(context,
-		[&]() -> riwo::awaitable<directory_watcher::changes_t> {
+		[&]() -> riwo::awaitable<filesystem_watcher::changes_t> {
 			co_return co_await watcher.wait(riwo::use_awaitable);
 		}, riwo::use_future);
-	RIWO_TEST_CHECK_EQ(complete(std::move(coroutine)).at(0).kind, directory_change_kind::modified);
+	RIWO_TEST_CHECK_EQ(complete(std::move(coroutine)).at(0).kind, filesystem_change_kind::modified);
 
 	auto deferred = watcher.wait(riwo::deferred);
 	watcher.cancel();
 	fs::remove(file);
 	RIWO_TEST_CHECK_EQ(complete(std::move(deferred)(riwo::use_future)).at(0).kind,
-		directory_change_kind::removed);
+		filesystem_change_kind::removed);
 
 	std::ofstream(file) << "detached";
 	watcher.wait(riwo::detached);
@@ -376,7 +492,7 @@ void watch_directory_completion_tokens()
 	fs::remove(file);
 	RIWO_TEST_CHECK_EQ(watcher.wait().at(0).path, file);
 
-	auto replaced = directory_watcher::open(context, root.path(), 10s).value();
+	auto replaced = filesystem_watcher::open(context, 10s).value();
 	context.restart();
 	auto replaced_wait = replaced.wait(riwo::as_expected(riwo::use_future));
 	auto transferred_wait = watcher.wait(riwo::use_future);
@@ -409,8 +525,11 @@ int main(int argc, const char *const argv[])
 		{"application directories", application_directories},
 		{"temporary resources", temporary_resources},
 		{"file lock ownership", file_lock_ownership},
-		{"empty directory watcher", empty_directory_watcher},
-		{"watch directory changes", watch_directory_changes},
+		{"empty filesystem watcher", empty_filesystem_watcher},
+		{"watch filesystem changes", watch_filesystem_changes},
+		{"filesystem registrations", filesystem_registrations},
+		{"native filesystem wait", filesystem_native_wait},
+		{"filesystem fallback", filesystem_fallback},
 		{"watch directory synchronously", watch_directory_sync},
 		{"watch directory completion tokens", watch_directory_completion_tokens},
 	});

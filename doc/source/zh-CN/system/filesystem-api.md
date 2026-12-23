@@ -1,4 +1,4 @@
-监视目录直接子项、通过锁文件协调进程、解析应用目录并管理临时资源。
+监视文件和目录、通过锁文件协调进程、解析应用目录并管理临时资源。
 
 ## 头文件和 CMake <a name="header-and-cmake"></a>
 
@@ -13,126 +13,151 @@ target_link_libraries(app PRIVATE Riwo::system)
 
 每个条目均展示安装头文件中的声明并说明用途。
 
-### `riwo::system::directory_change_kind` <a name="riwo-system-filesystem-riwo-system-directory-change-kind"></a>
+### `riwo::system::filesystem_change_kind` <a name="riwo-system-filesystem-riwo-system-filesystem-change-kind"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_change_kind -->
+<!-- signature:riwo.system.filesystem.riwo.system.filesystem_change_kind -->
 
-标识直接子项是新建、修改还是移除。
+标识新建、修改、移除或重命名。
 
-### `riwo::system::directory_change_kind::created` <a name="riwo-system-filesystem-riwo-system-directory-change-kind-created"></a>
+### `riwo::system::filesystem_change_kind::created` <a name="riwo-system-filesystem-riwo-system-filesystem-change-kind-created"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_change_kind.created -->
+<!-- signature:riwo.system.filesystem.riwo.system.filesystem_change_kind.created -->
 
 该目录项在前后两次目录快照之间出现。
 
-### `riwo::system::directory_change_kind::modified` <a name="riwo-system-filesystem-riwo-system-directory-change-kind-modified"></a>
+### `riwo::system::filesystem_change_kind::modified` <a name="riwo-system-filesystem-riwo-system-filesystem-change-kind-modified"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_change_kind.modified -->
+<!-- signature:riwo.system.filesystem.riwo.system.filesystem_change_kind.modified -->
 
 该目录项的元数据在前后两次目录快照之间发生变化。
 
-### `riwo::system::directory_change_kind::removed` <a name="riwo-system-filesystem-riwo-system-directory-change-kind-removed"></a>
+### `riwo::system::filesystem_change_kind::removed` <a name="riwo-system-filesystem-riwo-system-filesystem-change-kind-removed"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_change_kind.removed -->
+<!-- signature:riwo.system.filesystem.riwo.system.filesystem_change_kind.removed -->
 
 该目录项在前后两次目录快照之间消失。
 
-### `riwo::system::directory_change` <a name="riwo-system-filesystem-riwo-system-directory-change"></a>
+### `riwo::system::filesystem_change_kind::renamed` <a name="riwo-system-filesystem-riwo-system-filesystem-change-kind-renamed"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_change -->
+<!-- signature:riwo.system.filesystem.riwo.system.filesystem_change_kind.renamed -->
+
+两个受监视路径之间出现了文件标识匹配的移动。无法确定来源时可能分别报告移除和新建。
+
+### `riwo::system::filesystem_change` <a name="riwo-system-filesystem-riwo-system-filesystem-change"></a>
+
+<!-- signature:riwo.system.filesystem.riwo.system.filesystem_change -->
 
 公开字段：
 
-- `kind` — 表示该目录项是新建、修改还是移除。
-- `path` — 发生变化的直接子项路径。
+- `kind` — 变更类型。
+- `path` — 发生变化的绝对路径。
+- `old_path` — 重命名前的路径。
 
-### `riwo::system::directory_watcher` <a name="riwo-system-filesystem-riwo-system-directory-watcher"></a>
+### `riwo::system::filesystem_watcher` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.directory_watcher -->
+<!-- signature:riwo.system.filesystem.riwo.system.filesystem_watcher -->
 
-`directory_watcher` 是 `basic_directory_watcher<>` 的别名，默认执行器类型为 `asio::any_io_executor`。
+`filesystem_watcher` 是 `basic_filesystem_watcher<>` 的别名，默认执行器类型为 `asio::any_io_executor`。
 
-### `riwo::system::basic_directory_watcher` <a name="riwo-system-filesystem-riwo-system-basic-directory-watcher"></a>
+### `riwo::system::basic_filesystem_watcher` <a name="riwo-system-filesystem-riwo-system-basic-filesystem-watcher"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher -->
 
-在 `wait()` 期间定期比较目录直接子项的快照。可通过 `basic_directory_watcher<Exec>` 指定执行器类型。
+同一个执行器可监视多个文件和目录。Windows 使用 ReadDirectoryChangesW，Linux 和 Android 使用 inotify，macOS 和 FreeBSD 使用 kqueue。原生通知触发快照比较，定期扫描补查漏掉的变化，也适用于无法注册系统通知的路径。
 
-### `riwo::system::basic_directory_watcher::executor_type` <a name="riwo-system-filesystem-riwo-system-directory-watcher-executor-type"></a>
+### `riwo::system::basic_filesystem_watcher::executor_type` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher-executor-type"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.executor_type -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher.executor_type -->
 
-用于调度目录监视器操作的执行器类型。
+用于调度文件系统监视器操作的执行器类型。
 
-### `riwo::system::basic_directory_watcher::executor_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-executor-t"></a>
+### `riwo::system::basic_filesystem_watcher::executor_t` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher-executor-t"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.executor_t -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher.executor_t -->
 
 executor_type 的简写别名。
 
-### `riwo::system::basic_directory_watcher::path_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-path-t"></a>
+### `riwo::system::basic_filesystem_watcher::path_t` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher-path-t"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.path_t -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher.path_t -->
 
 监视目录和变化项使用的文件系统路径类型。
 
-### `riwo::system::basic_directory_watcher::changes_t` <a name="riwo-system-filesystem-riwo-system-directory-watcher-changes-t"></a>
+### `riwo::system::basic_filesystem_watcher::changes_t` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher-changes-t"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.changes_t -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher.changes_t -->
 
-wait() 返回的 directory_change 记录向量。
+wait() 返回的 filesystem_change 记录向量。
 
-### `riwo::system::basic_directory_watcher::basic_directory_watcher 默认构造` <a name="riwo-system-filesystem-riwo-system-directory-watcher-default-constructor"></a>
+### `riwo::system::basic_filesystem_watcher::basic_filesystem_watcher 默认构造` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher-default-constructor"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.default-constructor -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher.default-constructor -->
 
 创建空监视器。可以将 `open()` 成功返回的监视器移动赋值给它。默认构造或移出后的空对象调用 `cancel()` 不执行任何操作，调用 `wait()` 会报告 `std::errc::invalid_argument`。
 
-### `riwo::system::basic_directory_watcher::basic_directory_watcher 移动构造` <a name="riwo-system-filesystem-riwo-system-directory-watcher-directory-watcher"></a>
+### `riwo::system::basic_filesystem_watcher::basic_filesystem_watcher 移动构造` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher-filesystem-watcher"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.basic_directory_watcher -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher.basic_filesystem_watcher -->
 
 从 `other` 接管监视器及其尚未完成的等待操作。
 
-### `riwo::system::basic_directory_watcher::operator =` <a name="riwo-system-filesystem-riwo-system-directory-watcher-operator-equals"></a>
+### `riwo::system::basic_filesystem_watcher::operator =` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher-operator-equals"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.operator-equals -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher.operator-equals -->
 
 将 other 的所有权移动到此对象。
 
-### `riwo::system::basic_directory_watcher::~basic_directory_watcher` <a name="riwo-system-filesystem-riwo-system-directory-watcher-destructor"></a>
+### `riwo::system::basic_filesystem_watcher::~basic_filesystem_watcher` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher-destructor"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.destructor -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher.destructor -->
 
 释放此对象拥有的资源。
 
-### `riwo::system::basic_directory_watcher::open 重载 1` <a name="riwo-system-filesystem-riwo-system-directory-watcher-open"></a>
+### `riwo::system::basic_filesystem_watcher::open 重载 1` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher-open"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.open -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher.open -->
 
-使用传入的调度器打开现有目录。轮询间隔接受正的 `std::chrono::duration`，例如 `2.5ms`，默认值为 `100ms`。间隔会向上取整到时钟刻度。间隔超出有效范围时返回 `std::errc::invalid_argument`。
+在指定调度器上创建空监视器。兜底扫描间隔默认 2 秒，正的时间长度向上取整到时钟刻度。无效或超出范围的间隔返回 std::errc::invalid_argument。
 
-### `riwo::system::basic_directory_watcher::open 重载 2` <a name="riwo-system-filesystem-riwo-system-directory-watcher-open-overload-2"></a>
+### `riwo::system::basic_filesystem_watcher::open 重载 2` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher-open-overload-2"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.open.overload-2 -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher.open.overload-2 -->
 
-使用默认 I/O 执行器。轮询间隔规则与上一重载相同，默认值为 `100ms`。
+使用默认 I/O 执行器，间隔规则同上。
 
-### `riwo::system::basic_directory_watcher::wait` <a name="riwo-system-filesystem-riwo-system-directory-watcher-wait"></a>
+### `riwo::system::basic_filesystem_watcher::add_file` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher-add-file"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.wait -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher.add_file -->
 
-等待下一批新建、修改或移除的直接子项。任一时刻只能有一个活动等待操作。时间点或完成令牌决定同步或异步完成方式。
+按绝对路径监视单个文件。允许在文件创建前注册。重复注册同一文件没有副作用。传入目录会返回 is_a_directory。
 
-### `riwo::system::basic_directory_watcher::cancel` <a name="riwo-system-filesystem-riwo-system-directory-watcher-cancel"></a>
+### `riwo::system::basic_filesystem_watcher::add_directory` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher-add-directory"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.cancel -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher.add_directory -->
+
+注册现有目录和直接子项。传入 true 可监视所有后代，遍历时跳过目录符号链接和联接点。改变模式前先移除原注册。
+
+### `riwo::system::basic_filesystem_watcher::remove` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher-remove"></a>
+
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher.remove -->
+
+停止监视指定路径，不改动文件。其他重叠的注册仍然有效。未注册的路径返回 no_such_file_or_directory。
+
+### `riwo::system::basic_filesystem_watcher::wait` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher-wait"></a>
+
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher.wait -->
+
+返回下一批变更。每次只能有一个活动等待，等待期间可添加或移除路径。快照会合并短暂变化，继续调用 wait 可接收后续批次。
+
+### `riwo::system::basic_filesystem_watcher::cancel` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher-cancel"></a>
+
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher.cancel -->
 
 取消当前等待操作和定时器。之后再次调用 wait() 可继续观察目录变化。
 
-### `riwo::system::basic_directory_watcher::get_executor` <a name="riwo-system-filesystem-riwo-system-directory-watcher-get-executor"></a>
+### `riwo::system::basic_filesystem_watcher::get_executor` <a name="riwo-system-filesystem-riwo-system-filesystem-watcher-get-executor"></a>
 
-<!-- signature:riwo.system.filesystem.riwo.system.basic_directory_watcher.get_executor -->
+<!-- signature:riwo.system.filesystem.riwo.system.basic_filesystem_watcher.get_executor -->
 
 返回此监视器关联的执行器。其执行上下文必须比监视器对象活得更久。 空监视器的 `asio::any_io_executor` 为空。其他类型在兼容时使用默认 I/O 执行器，否则抛出 `std::system_error`。
 
@@ -269,7 +294,7 @@ wait() 返回的 directory_change 记录向量。
 
 ## 行为 <a name="behavior"></a>
 
-directory_watcher 轮询目录直接子项。监视器存续期间保持调度器有效，并且同一时刻只保留一个 wait。file_lock::try_lock 可以区分操作系统错误和锁已被其他进程持有。临时资源所有者会在析构时删除资源，除非 release() 已移交路径。app_paths() 只解析目录，不会创建目录。
+删除或重命名后，监视器继续监视原路径。监视器存续期间保持调度器有效，并且同一时刻只保留一个 wait。file_lock::try_lock 可以区分操作系统错误和锁已被其他进程持有。临时资源所有者会在析构时删除资源，除非 release() 已移交路径。app_paths() 只解析目录，不会创建目录。
 
 ## 错误和生命周期 <a name="errors"></a>
 
@@ -277,6 +302,6 @@ directory_watcher 轮询目录直接子项。监视器存续期间保持调度�
 
 ## 相关文档 <a name="related"></a>
 
-- [System 目录监视器示例](directory-watcher-example.md)
+- [System 文件系统监视器示例](filesystem-watcher-example.md)
 - [System 文件示例](files-example.md)
 - [System 模块](../modules/system-index.md)

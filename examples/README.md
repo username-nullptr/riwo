@@ -61,7 +61,7 @@ Requires `RIWO_BUILD_SYSTEM=ON` (the default).
 | --- | --- | --- |
 | [`environment`](system/environment.cpp) | Environment variables, current user, and home directory | Temporarily sets `RIWO_SYSTEM_EXAMPLE` |
 | [`files`](system/files.cpp) | Application paths, scoped temporary files and directories, and exclusive file locks | Writes and cleans up a temporary directory |
-| [`directory_watcher`](system/directory_watcher.cpp) | Synchronous and asynchronous waits for file creation and removal | Watches a temporary directory |
+| [`filesystem_watcher`](system/filesystem_watcher.cpp) | Synchronous and asynchronous waits for file creation and removal | Watches a temporary directory |
 | [`dynamic_library`](system/dynamic_library.cpp) | Load a shared library and resolve a symbol | Optional plugin path, defaults to the `dynamic_library_plugin` fixture built beside the example |
 | [`process`](system/process.cpp) | Child start, stdout, join, exit code | Runs the platform echo command |
 | [`process_capture`](system/process_capture.cpp) | Literal arguments, bounded stdout and stderr capture, and exit code | Runs itself as a child process |

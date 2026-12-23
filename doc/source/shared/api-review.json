@@ -238,7 +238,7 @@
     "riwo/msgbus/topic_state/replica.h": "msgbus-state",
     "riwo/msgbus/topic_state/store.h": "msgbus-state",
     "riwo/msgbus/topic_state/types.h": "msgbus-state",
-    "riwo/system/directory_watcher.h": "system-files",
+    "riwo/system/filesystem_watcher.h": "system-files",
     "riwo/system/environment.h": "system-process",
     "riwo/system/file_lock.h": "system-files",
     "riwo/system/global.h": "system-files",

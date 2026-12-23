@@ -53,13 +53,13 @@ riwo_add_example(core value           LIBRARIES riwo.core)
 
 # System
 if (RIWO_BUILD_SYSTEM)
-	riwo_add_example(system directory_watcher LIBRARIES riwo.system)
-	riwo_add_example(system dynamic_library   LIBRARIES riwo.system)
-	riwo_add_example(system environment       LIBRARIES riwo.system)
-	riwo_add_example(system files             LIBRARIES riwo.system)
-	riwo_add_example(system process           LIBRARIES riwo.system)
-	riwo_add_example(system process_capture   LIBRARIES riwo.system)
-	riwo_add_example(system process_stdio     LIBRARIES riwo.system)
+	riwo_add_example(system filesystem_watcher LIBRARIES riwo.system)
+	riwo_add_example(system dynamic_library    LIBRARIES riwo.system)
+	riwo_add_example(system environment        LIBRARIES riwo.system)
+	riwo_add_example(system files              LIBRARIES riwo.system)
+	riwo_add_example(system process            LIBRARIES riwo.system)
+	riwo_add_example(system process_capture    LIBRARIES riwo.system)
+	riwo_add_example(system process_stdio      LIBRARIES riwo.system)
 
 	add_library(riwo.example.system.dynamic_library_plugin SHARED
 		system/dynamic_library_plugin.cpp
@@ -188,7 +188,7 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES
 	core/execution.cpp
 	core/lock_free_queue.cpp
 	core/value.cpp
-	system/directory_watcher.cpp
+	system/filesystem_watcher.cpp
 	system/dynamic_library.cpp
 	system/dynamic_library_plugin.cpp
 	system/environment.cpp

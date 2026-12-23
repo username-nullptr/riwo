@@ -34,7 +34,7 @@
 
 需要启用 `RIWO_BUILD_SYSTEM=ON`。
 
-- [目录监视器](../system/directory-watcher-example.md) — `riwo.example.system.directory_watcher`，`examples/system/directory_watcher.cpp`，同步和异步目录通知。
+- [文件系统监视器](../system/filesystem-watcher-example.md) — `riwo.example.system.filesystem_watcher`，`examples/system/filesystem_watcher.cpp`，同步和异步目录通知。
 - [动态库](../system/dynamic-library-example.md) — `riwo.example.system.dynamic_library`，`examples/system/dynamic_library.cpp`，加载插件并解析符号。CMake 还会从 `examples/system/dynamic_library_plugin.cpp` 构建示例插件 `riwo.example.system.dynamic_library_plugin`。
 - [环境变量](../system/environment-example.md) — `riwo.example.system.environment`，`examples/system/environment.cpp`，环境变量、当前用户和主目录。
 - [文件操作](../system/files-example.md) — `riwo.example.system.files`，`examples/system/files.cpp`，应用路径、临时文件和文件锁。
