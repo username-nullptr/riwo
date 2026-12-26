@@ -59,6 +59,10 @@ if (UNIX)
 	find_package(Threads REQUIRED)
 	target_link_libraries(${target_name} PUBLIC Threads::Threads)
 
+	if (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+		riwo_link_atomic_runtime(${target_name})
+	endif ()
+
 elseif (WIN32)
 	# OpenSSL is an Asio dependency and is linked above. Keep its Windows API
 	# closure after the static archive; compression remains in HTTP/WebSocket.

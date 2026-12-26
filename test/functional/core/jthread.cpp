@@ -318,7 +318,7 @@ void stop_join_and_detach()
 
 	std::promise<void> detached_done;
 	auto detached_future = detached_done.get_future();
-	riwo::jthread detached([&] { detached_done.set_value(); });
+	riwo::jthread detached([done = std::move(detached_done)]() mutable { done.set_value(); });
 	detached.detach();
 	RIWO_TEST_CHECK(not detached.joinable());
 	RIWO_TEST_CHECK(detached_future.wait_for(2s) == std::future_status::ready);

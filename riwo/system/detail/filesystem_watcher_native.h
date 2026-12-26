@@ -58,7 +58,9 @@ private:
 	struct directory_subscription;
 
 	asio::windows::object_handle m_signal;
-	std::map<path_t,std::unique_ptr<directory_subscription>> m_subscriptions {};
+
+	// Construct the map in the Windows translation unit where its pointee is complete.
+	std::map<path_t,std::unique_ptr<directory_subscription>> m_subscriptions;
 
 #elif defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__)
 	asio::posix::stream_descriptor m_signal;

@@ -64,10 +64,12 @@ public:
 	// One wait may be active. Synchronous waits run on the calling thread.
 	template <typename Token = use_sync_t>
 	auto wait(Token &&token = {}) requires
-		concepts::tf_opt_token<Token,error_code,changes_t> or concepts::time_p<Token>;
+		concepts::tf_opt_token<Token,error_code,changes_t> or
+		concepts::time_p<Token>;
 
 	void cancel() noexcept;
-	[[nodiscard]] executor_t get_executor() const noexcept;
+	[[nodiscard]] executor_t get_executor() const
+		noexcept(concepts::match_def_exec<executor_t>);
 
 private:
 	class impl;

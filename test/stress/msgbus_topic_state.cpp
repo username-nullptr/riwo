@@ -382,7 +382,8 @@ void fault_recovery()
 	RIWO_TEST_CHECK(unknown.status == ts::commit_status::unknown);
 	RIWO_TEST_CHECK_EQ(unknown.operation, rounds + 2);
 	RIWO_TEST_CHECK(writer.snapshot().pending_operation == unknown.operation);
-	// The authority broadcast the accepted write while the reply path was blocked.
+	// The writer's timeout does not synchronize with the authority's broadcast.
+	wait_until([&] { return faults.lost_updates.load() >= 3; });
 	RIWO_TEST_CHECK_EQ(faults.lost_updates.load(), 3);
 	wait_until([&] {
 		for(const auto &peer : peers)

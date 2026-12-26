@@ -1,7 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Xiaoqiang <username_nullptr@163.com>
 # SPDX-License-Identifier: MIT
 
-add_riwo_performance_test(lock-free-queue lock_free_queue.cpp riwo.core)
+if (RIWO_TEST_LOCK_FREE_SIZE)
+	add_riwo_performance_test(lock-free-queue lock_free_queue.cpp riwo.core)
+endif ()
+
 add_riwo_performance_test(core core.cpp riwo.core)
 add_riwo_performance_test(mutex mutex.cpp riwo.core)
 

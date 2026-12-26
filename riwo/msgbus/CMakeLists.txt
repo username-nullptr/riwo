@@ -16,6 +16,27 @@ endif ()
 
 set(RIWO_MSGBUS_DBUS_ENABLED OFF)
 
+
+# A host pkg-config can find dbus-1 even when the target SDK has no D-Bus.
+# Verify the imported target with the selected linker before exporting it.
+function(riwo_check_dbus_link)
+	include(CMakePushCheckState)
+	include(CheckCSourceCompiles)
+
+	cmake_push_check_state(RESET)
+	set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
+	set(CMAKE_REQUIRED_LIBRARIES PkgConfig::RIWO_DBUS)
+	unset(RIWO_DBUS_LINKS CACHE)
+
+	check_c_source_compiles([=[
+#include <dbus/dbus.h>
+int main(void) { return !dbus_threads_init_default(); }
+]=] RIWO_DBUS_LINKS)
+
+	cmake_pop_check_state()
+endfunction()
+
+
 if (UNIX AND NOT ANDROID AND NOT RIWO_MSGBUS_DBUS_SUPPORT STREQUAL "OFF")
 	find_package(PkgConfig QUIET)
 
@@ -24,6 +45,10 @@ if (UNIX AND NOT ANDROID AND NOT RIWO_MSGBUS_DBUS_SUPPORT STREQUAL "OFF")
 	endif ()
 
 	if (TARGET PkgConfig::RIWO_DBUS)
+		riwo_check_dbus_link()
+	endif ()
+
+	if (TARGET PkgConfig::RIWO_DBUS AND RIWO_DBUS_LINKS)
 		set(RIWO_MSGBUS_DBUS_ENABLED ON)
 		target_compile_definitions(${target_name} PRIVATE RIWO_MSGBUS_HAS_DBUS)
 		target_link_libraries(${target_name} PRIVATE PkgConfig::RIWO_DBUS)
@@ -32,7 +57,7 @@ endif ()
 
 if (RIWO_MSGBUS_DBUS_SUPPORT STREQUAL "ON" AND NOT RIWO_MSGBUS_DBUS_ENABLED)
 	message(FATAL_ERROR
-		"${PRO_NAME}: Msgbus D-Bus requires a supported Unix platform and pkg-config dbus-1 >= 1.10."
+		"${PRO_NAME}: Msgbus D-Bus requires a supported Unix platform and a linkable pkg-config dbus-1 >= 1.10."
 	)
 endif ()
 

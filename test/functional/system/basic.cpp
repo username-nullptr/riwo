@@ -171,8 +171,10 @@ void empty_filesystem_watcher()
 	RIWO_TEST_CHECK(not failed and failed.error() == std::errc::invalid_argument);
 
 	basic_filesystem_watcher<riwo::io_executor_t> typed;
+	static_assert(noexcept(typed.get_executor()));
 	RIWO_TEST_CHECK(typed.get_executor() == riwo::get_executor());
 	basic_filesystem_watcher<asio::thread_pool::executor_type> unbound;
+	static_assert(not noexcept(unbound.get_executor()));
 	RIWO_TEST_CHECK_THROWS(unbound.get_executor(), std::system_error);
 }
 

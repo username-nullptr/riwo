@@ -383,7 +383,8 @@ sys_expected<> basic_filesystem_watcher<Exec>::remove(const path_t &path)
 }
 
 template <concepts::exec Exec>
-auto basic_filesystem_watcher<Exec>::get_executor() const noexcept -> executor_t
+auto basic_filesystem_watcher<Exec>::get_executor() const
+	noexcept(concepts::match_def_exec<executor_t>) -> executor_t
 {
 	if( m_impl )
 		return m_impl->timer.get_executor().get_inner_executor();

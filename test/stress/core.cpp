@@ -153,12 +153,15 @@ void run_queue_lifecycle_repetition(size_t rounds)
 void low_load_queue_lifecycle_repetition()
 {
 	const size_t rounds_per_queue = 128 * scale;
+#ifndef RIWO_TEST_NO_CIRCULAR_QUEUE
 	run_queue_lifecycle_repetition<riwo::circular_lock_free_queue<size_t>>(
 		rounds_per_queue);
+#endif
 	run_queue_lifecycle_repetition<riwo::linked_lock_free_queue<size_t>>(
 		rounds_per_queue);
 }
 
+#ifndef RIWO_TEST_NO_CIRCULAR_QUEUE
 void circular_queue_saturation_pressure()
 {
 	riwo::circular_lock_free_queue<uint64_t> queue(1);
@@ -229,6 +232,8 @@ void circular_queue_resize_pressure()
 			maintainer.join();
 	});
 }
+
+#endif
 
 void linked_queue_reclamation_pressure()
 {
@@ -349,9 +354,11 @@ int main(int argc, const char *const argv[])
 {
 	return riwo::test::run(argc, argv, {
 		{"low-load queue lifecycle repetition", low_load_queue_lifecycle_repetition},
+#ifndef RIWO_TEST_NO_CIRCULAR_QUEUE
 		{"circular queue saturation pressure", circular_queue_saturation_pressure},
 		{"circular queue growth backlog pressure", circular_queue_growth_backlog_pressure},
 		{"circular queue resize pressure", circular_queue_resize_pressure},
+#endif
 		{"linked queue reclamation pressure", linked_queue_reclamation_pressure},
 		{"forced queue eviction pressure", forced_eviction_pressure},
 		{"concurrent text and URL pressure", concurrent_text_and_url_pressure},

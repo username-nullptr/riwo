@@ -258,6 +258,7 @@ void check_linked_queue_exception_reuse()
 	RIWO_TEST_CHECK_EQ(checked_dequeue(queue).value, 42);
 }
 
+#ifndef RIWO_TEST_NO_CIRCULAR_QUEUE
 template <typename Queue>
 void check_circular_queue_exception_reuse(Queue &queue)
 {
@@ -335,6 +336,7 @@ void check_circular_queue_exception_reuse()
 	riwo::circular_lock_free_queue<throwing_queue_value> dynamic(4);
 	check_circular_queue_exception_reuse(dynamic);
 }
+#endif
 
 template <riwo::queue_type Type>
 void check_queue_type()
@@ -553,6 +555,7 @@ void check_mpmc_queue_type()
 	RIWO_TEST_CHECK(queue.empty());
 }
 
+#ifndef RIWO_TEST_NO_CIRCULAR_QUEUE
 void check_circular_queue_compact()
 {
 	riwo::circular_lock_free_queue<int> odd_capacity(3);
@@ -591,20 +594,25 @@ void check_circular_queue_compact()
 	RIWO_TEST_CHECK(queue.enqueue(3));
 	RIWO_TEST_CHECK_EQ(checked_dequeue(queue), 3);
 }
+#endif
 
 void lock_free_queues()
 {
 	check_queue_type<riwo::queue_type::linked>();
-	check_queue_type<riwo::queue_type::circular>();
 	check_queue_boundaries_and_reuse<riwo::queue_type::linked>();
-	check_queue_boundaries_and_reuse<riwo::queue_type::circular>();
 	check_concurrent_queue_type<riwo::queue_type::linked>();
-	check_concurrent_queue_type<riwo::queue_type::circular>();
 	check_mpmc_queue_type<riwo::queue_type::linked>();
-	check_mpmc_queue_type<riwo::queue_type::circular>();
 	check_linked_queue_exception_reuse();
+#ifdef RIWO_TEST_NO_CIRCULAR_QUEUE
+	static_assert(not std::atomic_size_t::is_always_lock_free);
+#else
+	check_queue_type<riwo::queue_type::circular>();
+	check_queue_boundaries_and_reuse<riwo::queue_type::circular>();
+	check_concurrent_queue_type<riwo::queue_type::circular>();
+	check_mpmc_queue_type<riwo::queue_type::circular>();
 	check_circular_queue_exception_reuse();
 	check_circular_queue_compact();
+#endif
 }
 
 void mime_detection()

@@ -43,6 +43,44 @@ function(riwo_validate_msvc_imported_targets package root_option)
 endfunction()
 
 
+# Some 32-bit Linux targets lower 64-bit atomic operations to runtime calls.
+# Test the target linker without executing a cross-compiled program.
+function(riwo_link_atomic_runtime target)
+	include(CMakePushCheckState)
+	include(CheckCXXSourceCompiles)
+
+	set(atomic_probe [=[
+#include <atomic>
+#include <cstdint>
+std::atomic<std::uint64_t> sequence{0};
+int main()
+{
+	sequence.fetch_add(1);
+	return sequence.load() != 1;
+}
+]=])
+	cmake_push_check_state(RESET)
+
+	set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
+	check_cxx_source_compiles("${atomic_probe}" RIWO_ATOMIC64_LINKS)
+
+	if (NOT RIWO_ATOMIC64_LINKS)
+		set(CMAKE_REQUIRED_LIBRARIES atomic)
+		check_cxx_source_compiles("${atomic_probe}" RIWO_ATOMIC64_LINKS_WITH_LIBATOMIC)
+
+		if (NOT RIWO_ATOMIC64_LINKS_WITH_LIBATOMIC)
+			message(FATAL_ERROR
+				"${PRO_NAME}: Cannot link 64-bit atomics with the target toolchain, even with libatomic."
+			)
+		endif ()
+
+		target_link_libraries(${target} PUBLIC atomic)
+	endif ()
+
+	cmake_pop_check_state()
+endfunction()
+
+
 # A few static OpenSSL distributions are built with zlib enabled but omit
 # zlib from OpenSSL::Crypto's imported link interface.  Core's logical
 # dependency remains OpenSSL; this function repairs only that imported

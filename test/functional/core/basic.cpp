@@ -492,17 +492,19 @@ void atomic_locks_with_policy()
 	shared_mutex.unlock();
 
 	shared_mutex.lock_shared();
-	std::atomic_bool writer_started {false};
+	// Use a native wait word. The libstdc++ byte-sized wait pool can fail
+	// with EFAULT under big-endian QEMU user emulation.
+	std::atomic_uint32_t writer_started {0};
 	std::atomic_bool writer_entered {false};
 	std::thread blocked_writer([&]
 	{
-		writer_started.store(true, std::memory_order_release);
+		writer_started.store(1, std::memory_order_release);
 		writer_started.notify_one();
 		std::unique_lock lock(shared_mutex);
 		writer_entered.store(true, std::memory_order_release);
 	});
 
-	writer_started.wait(false, std::memory_order_acquire);
+	writer_started.wait(0, std::memory_order_acquire);
 	bool writer_pending = false;
 	const auto pending_deadline =
 		std::chrono::steady_clock::now() + std::chrono::seconds(5);

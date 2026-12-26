@@ -89,7 +89,8 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 {
 	if(size == 0 or size > RIWO_FUZZ_MAX_LENGTH)
 		return 0;
-	exercise_queue<riwo::circular_lock_free_queue<uint32_t>>(data, size);
+	if constexpr( std::atomic_size_t::is_always_lock_free )
+		exercise_queue<riwo::circular_lock_free_queue<uint32_t>>(data, size);
 	exercise_queue<riwo::linked_lock_free_queue<uint32_t>>(data, size);
 	return 0;
 }

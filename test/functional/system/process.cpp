@@ -354,6 +354,8 @@ void child_process_cancel_options()
 			));
 		}, asio::use_future);
 
+		// Let the join register its wait before starting the cancellation clock.
+		context.poll();
 		asio::steady_timer timer(context, 5ms);
 		timer.async_wait([&](const std::error_code &error)
 		{

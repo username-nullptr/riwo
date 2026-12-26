@@ -22,13 +22,16 @@ inline void none_instruction() noexcept
 #elif defined(__GNUC__)
 # if defined(__x86_64__) || defined(__i386__) || defined(_M_X64) || defined(_M_IX86)
 	asm volatile("pause" : : : "memory");
-# elif defined(__aarch64__) || defined(__arm64__) || defined(__arm__)
+# elif defined(__aarch64__) || defined(__arm64__) || \
+	(defined(__arm__) && (__ARM_ARCH >= 7 || defined(__ARM_ARCH_6M__) || \
+	defined(__ARM_ARCH_6T2__) || (!defined(__thumb__) && \
+	(defined(__ARM_ARCH_6K__) || defined(__ARM_ARCH_6KZ__)))))
 	asm volatile("yield" : : : "memory");
 # elif defined(__powerpc__) || defined(__ppc__)
 	asm volatile("or 0, 0, 0" : : : "memory");
 # elif defined(__riscv)
 	asm volatile("fence w, 0" : : : "memory");
-# else // Unknown
+# else // No supported spin hint
 	asm volatile("" : : : "memory");
 # endif // CPU Architecture
 #endif //_MSC_VER

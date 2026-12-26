@@ -101,12 +101,52 @@ if (CMAKE_COMPILER_IS_GNUCXX)
 endif ()
 
 
+# Match the circular queue's compile-time requirement, even when the target
+# cannot run on the build host. A failed probe alone must not disable tests.
+function(riwo_check_test_queue_support)
+	include(CheckCXXSourceCompiles)
+	set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+
+	check_cxx_source_compiles([=[
+		#include <atomic>
+		static_assert(std::atomic_size_t::is_always_lock_free);
+	]=] RIWO_TEST_LOCK_FREE_SIZE)
+
+	if (NOT RIWO_TEST_LOCK_FREE_SIZE)
+		check_cxx_source_compiles([=[
+			#include <atomic>
+			static_assert(!std::atomic_size_t::is_always_lock_free);
+		]=] RIWO_TEST_NON_LOCK_FREE_SIZE)
+
+		if (NOT RIWO_TEST_NON_LOCK_FREE_SIZE)
+			message(FATAL_ERROR "${PRO_NAME}: Cannot determine atomic_size_t lock-free support.")
+		endif ()
+
+		message(STATUS
+			"${PRO_NAME}: Skipping circular queue tests because atomic_size_t is not always lock-free. Linked queue tests remain enabled."
+		)
+		add_compile_definitions(RIWO_TEST_NO_CIRCULAR_QUEUE)
+	endif ()
+endfunction()
+
+
+riwo_check_test_queue_support()
+
 # Build a test program without necessarily registering it as a standalone
 # CTest test. Interoperability runners use this for the Riwo peer process.
 function(add_riwo_test_program test_target source library)
 	add_executable(${test_target} ${source})
 	riwo_enable_strict_warnings(${test_target})
 	target_link_libraries(${test_target} PRIVATE ${library})
+
+	# QEMU linux-user write-protects translated code. On SPARC the PLT
+	# can share a page with libstdc++'s futex wait pool in writable data.
+	if (CMAKE_CROSSCOMPILING AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND
+		CMAKE_CROSSCOMPILING_EMULATOR MATCHES "(^|/)qemu-sparc64(-static)?(;|$)")
+		set(page_script "${RIWO_TEST_SOURCE_DIR}/cmake/qemu-sparc64.ld")
+		target_link_options(${test_target} PRIVATE "LINKER:-T,${page_script}")
+		set_property(TARGET ${test_target} APPEND PROPERTY LINK_DEPENDS "${page_script}")
+	endif ()
 
 	if ("${library}" MATCHES "^riwo\\.(http|websocket)$")
 		riwo_limit_heavy_compile(${test_target})
